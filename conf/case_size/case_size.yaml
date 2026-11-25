@@ -1,0 +1,40 @@
+# Case-size study: cases 1 and 2 of the partner workbook over the size ratio of the two lines
+# (docs/NN_case_size.md; readings pre-registered in the docstring of
+# scripts/analyze_case_size.py).
+#
+# STATUS: placeholder -- every number below is a study setting WITHOUT a measured source.
+# Model against model; no plant data, no partner file. Box of the eight inputs, admissibility,
+# ties and tree settings are those of conf/case_ranking/case_ranking.yaml (Befund 121) and are
+# read from there; they are not repeated here.
+
+version: 1
+
+# Ninth input: dry-air flow of line 2 over dry-air flow of line 1, sampled uniformly in its
+# logarithm (decision of the project lead, 2026-11-25; placeholder range, symmetric about equal
+# sizes).
+size_ratio: [0.5, 2.0]
+
+# Circuits: each circuit carries the flow per kg of dry air of its own line that the workbook has
+# (main variant, factor 1). Descriptive variants on the test stream: both circuits times a factor.
+circuit_factors: [0.5, 2.0]
+
+designs:
+  seed: 20261125          # box; the test stream uses seed + 100 (own stream)
+  box: 16384
+  test: 8192              # every reading is read on this set
+
+reading:
+  hit_rate: 0.95          # threshold of Befund 121 ("describes the boundary"), placeholder
+  size_classes: 8         # equal classes of log2 of the size ratio (descriptive)
+  usable_ratio_edges: [1.0, 1.25, 1.5, 2.0, 3.0]   # classes of the ratio of the usable
+                                                    # temperature differences (descriptive)
+
+control:
+  points: 64              # points of the box for the controls (a) and (b)
+  rebuild_tolerance: 1.0e-12
+  scale_tolerance: 1.0e-9
+
+run:
+  chunk_points: 256
+  max_workers: 8          # physical cores of this machine (as conf/case_ranking)
+  dry_run_points_per_chunk: 2
