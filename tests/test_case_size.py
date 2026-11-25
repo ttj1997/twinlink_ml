@@ -360,3 +360,189 @@ def test_tree_features(small, arrays) -> None:
     assert np.array_equal(x[:, 0], points[:, 8])
     assert np.all(x[:, 4] >= 1.0)
     assert set(np.unique(x[:, 5])) <= {0.0, 1.0}
+
+
+# ----------------------------------------------------------------------------- the artifacts
+def test_artifacts_hold_the_numbers_of_the_document_and_of_the_lab_book_entry() -> None:
+    run = json.loads((RUNS / "case_size_v1.json").read_text(encoding="utf-8"))
+    art = json.loads((RUNS / "case_size_v1_analysis.json").read_text(encoding="utf-8"))
+    assert run["provenance"]["git/dirty"] is False
+    assert art["provenance"]["git/dirty"] is False
+    assert art["run_dirty"] is False
+    assert art["read"] is True
+    controls = art["controls"]
+    assert f"{controls['a_workbook_ratio']['max_relative_difference']:.1e}" == "5.0e-16"
+    assert controls["b_scale"]["max_relative_difference"] == 0.0
+    assert (controls["units_done"], controls["units_total"]) == (160, 160)
+    assert controls["failed_units"] == []
+    assert controls["point_errors"] == 0
+    sets = art["sets"]
+    assert (sets["box/main"]["points"], sets["box/main"]["admissible"]) == (16384, 8398)
+    for name in ("test/main", "test/circuits_x0.5", "test/circuits_x2"):
+        assert (sets[name]["points"], sets[name]["admissible"]) == (8192, 4211)
+    assert all(s["mode_disagreements"] == 0 and s["points_with_errors"] == 0 for s in sets.values())
+    arrays = np.load(RUNS / "case_size_v1.npz", allow_pickle=False)
+    assert arrays["test/points"].shape == (8192, 9)
+    assert arrays["box/main/partner/fuel"].shape == (16384, 7)
+
+    modes = art["modes"]
+    main, pressurised, partner = (
+        modes["physical_unpressurised_95"],
+        modes["physical_pressurised"],
+        modes["partner"],
+    )
+    assert art["main_mode"] == "physical_unpressurised_95"
+
+    def row(reading: dict) -> tuple:
+        low, high = reading["ci95"]
+        return (
+            reading["n"],
+            round(reading["rate"], 3),
+            round(low, 3),
+            round(high, 3),
+            reading["code"],
+            reading["at_threshold"],
+        )
+
+    assert row(main["reading_g"]) == (3998, 0.802, 0.789, 0.814, "G1", False)
+    assert row(pressurised["reading_g"]) == (4200, 0.791, 0.779, 0.803, "G1", False)
+    assert row(partner["reading_g"]) == (4211, 0.793, 0.780, 0.805, "G1", False)
+    assert row(main["reading_e"]) == (3998, 0.956, 0.949, 0.962, "E0", True)
+    assert row(pressurised["reading_e"]) == (4200, 0.941, 0.933, 0.948, "E1", False)
+    assert row(partner["reading_e"]) == (4211, 0.997, 0.995, 0.998, "E0", False)
+    assert partner["reading_e"]["n"] - partner["reading_e"]["hits"] == 13
+    checks = art["predictions"]
+    assert all(c["confirmed"] for c in checks["G"].values())
+    assert [checks["E"][m]["confirmed"] for m in modes] == [True, True, False]
+    assert list(modes) == ["partner", "physical_unpressurised_95", "physical_pressurised"]
+
+    def rates(key: str, rule: str) -> list[float]:
+        return [round(m[key][rule]["rate"], 3) for m in (main, pressurised, partner)]
+
+    assert rates("clear", "generalised") == [0.803, 0.792, 0.807]
+    assert rates("box_decided", "generalised") == [0.803, 0.789, 0.788]
+    assert rates("decided", "worded") == [0.498, 0.522, 0.557]
+    assert rates("decided", "estimate_with_caps") == [0.937, 0.980, 1.0]
+    assert partner["decided"]["estimate_with_caps"]["hits"] == 4211
+    assert [round(m["case_1_better_share"], 3) for m in (main, pressurised, partner)] == [
+        0.688,
+        0.692,
+        0.698,
+    ]
+    for mode, staying, crossing in (
+        (main, 0.992, 0.613),
+        (pressurised, 0.989, 0.598),
+        (partner, 0.996, 0.594),
+    ):
+        rule = mode["generalised_rule"]
+        assert round(rule["not_crossing"]["rate"], 3) == staying
+        assert round(rule["crossing"]["rate"], 3) == crossing
+
+    classes = main["by_size_class"]
+    assert [round(c["size_ratio_low"], 2) for c in classes] == [
+        0.5,
+        0.59,
+        0.71,
+        0.84,
+        1.0,
+        1.19,
+        1.41,
+        1.68,
+    ]
+    assert [round(c["generalised"], 3) for c in classes] == [
+        0.643,
+        0.698,
+        0.878,
+        0.979,
+        0.905,
+        0.917,
+        0.8,
+        0.639,
+    ]
+    assert [round(c["estimate"], 3) for c in classes] == [
+        0.99,
+        0.977,
+        0.949,
+        0.983,
+        0.916,
+        0.93,
+        0.931,
+        0.964,
+    ]
+    assert [round(c["worded"], 3) for c in classes] == [
+        0.649,
+        0.7,
+        0.878,
+        0.981,
+        0.095,
+        0.081,
+        0.202,
+        0.361,
+    ]
+    assert [round(c["case_1_better_share"], 3) for c in classes] == [
+        0.94,
+        0.862,
+        0.729,
+        0.557,
+        0.486,
+        0.483,
+        0.624,
+        0.764,
+    ]
+    by_ratio = main["generalised_rule"]["crossing_by_usable_ratio"]
+    assert [c["usable_ratio"] for c in by_ratio] == [
+        "1 to 1.25",
+        "1.25 to 1.5",
+        "1.5 to 2",
+        "2 to 3",
+        "above 3",
+        "colder exhaust not usable",
+    ]
+    assert [c["n"] for c in by_ratio] == [305, 248, 371, 368, 583, 136]
+    assert [round(c["rate"], 3) for c in by_ratio] == [0.2, 0.419, 0.488, 0.666, 0.895, 0.882]
+
+    def cost(mode: dict, rule: str) -> tuple[float, float, float]:
+        c = mode["cost_percent_of_the_better_saving"][rule]
+        return round(c["mean"], 2), round(c["p95"], 2), round(c["max"], 2)
+
+    expected = {
+        "estimate": ((0.17, 0.0, 38.6), (0.78, 0.58, 69.19), (0.05, 0.0, 40.39)),
+        "generalised": ((1.65, 12.88, 38.6), (2.03, 13.67, 69.19), (0.63, 4.6, 40.39)),
+        "always_case_1": ((2.05, 13.34, 27.4), (1.71, 10.64, 27.33), (0.66, 4.29, 14.76)),
+        "worded": ((5.07, 22.93, 49.25), (4.68, 22.5, 55.91), (1.75, 9.36, 23.74)),
+        "always_case_2": ((9.2, 33.11, 72.74), (10.75, 39.54, 86.2), (4.23, 15.11, 71.85)),
+    }
+    for rule, values in expected.items():
+        assert tuple(cost(m, rule) for m in (main, pressurised, partner)) == values
+        median = [
+            m["cost_percent_of_the_better_saving"][rule]["median"]
+            for m in (main, pressurised, partner)
+        ]
+        assert all(v == 0.0 for v in median) == (rule != "always_case_2")
+    assert [round(m["tree"]["test_accuracy"], 3) for m in (main, pressurised, partner)] == [
+        0.881,
+        0.872,
+        0.894,
+    ]
+    assert main["cascade_in_front_share"] == pressurised["cascade_in_front_share"] == 0.0
+    assert round(partner["cascade_in_front_share"], 3) == 0.019
+    outer = partner["by_size_class"]
+    assert (
+        round(outer[0]["cascade_in_front_share"], 3),
+        round(outer[-1]["cascade_in_front_share"], 3),
+    ) == (0.06, 0.083)
+
+    def variant(mode: dict, name: str) -> tuple[float, float, float]:
+        v = mode["circuit_variants"][name]
+        return (
+            round(v["tied_share"], 3),
+            round(v["generalised"]["rate"], 3),
+            round(v["estimate"]["rate"], 3),
+        )
+
+    assert variant(main, "circuits_x0.5") == (0.629, 0.536, 1.0)
+    assert variant(pressurised, "circuits_x0.5") == (0.578, 0.553, 1.0)
+    assert variant(partner, "circuits_x0.5") == (0.0, 0.772, 0.999)
+    assert variant(main, "circuits_x2") == (0.02, 0.886, 0.953)
+    assert variant(pressurised, "circuits_x2") == (0.003, 0.868, 0.954)
+    assert variant(partner, "circuits_x2") == (0.0, 0.804, 0.993)
