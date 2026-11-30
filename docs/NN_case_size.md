@@ -5,8 +5,11 @@ generalised rule of Befund 133 makes the right choice between cases 1 and 2 at 0
 points, 0.61 where it crosses) and, for the closed-form estimate, E0 in the partner mode, E0 at the
 threshold in the main mode and E1 in the pressurised mode; prediction G confirmed, prediction E
 not confirmed in the pressurised mode (sections 15 to 17). The hit rates depend on the circuit
-flows, which are a convention of this study (section 15.5).** Not yet accepted by the project lead
-(section 17). Sections 1 to 14 are the design, committed before the first run of the driver and
+flows, which are a convention of this study (section 15.5). The practical recommendation is to
+compute both cases with the balance (following the closed-form estimate costs on average 0.17 % of
+the saving of the better case in the main mode); without a calculation case 1 is the better
+default (section 20).** Accepted by the project lead on 2026-11-30 (section 20). Sections 1 to 14
+are the design, committed before the first run of the driver and
 of the analysis (a986d53) and unchanged since except this paragraph; the results below them take
 their numbers only from the artifacts named there. Branch `case-size` (from `master`
 2f311f3), worktree `C:/twinlink_work/casesize`. Document and finding number are assigned by the
@@ -439,3 +442,33 @@ rates, cost, tree, variants);
 checks the numbers of sections 15 to 17 and of the lab-book entry against them. The cache of the
 run is in `C:/twinlink_runs/case-size/`; German report `local/reports/case_size_bericht.md` of the
 main checkout (not versioned).
+
+## 20. Decisions of the project lead (2026-11-30; added after the fact, sections 1 to 19 are unchanged)
+
+1. **G1 is accepted in all three modes; for the closed-form estimate E0 in the partner mode, E0
+   at the threshold in the main mode (the 95 % interval, 0.949 to 0.962, contains 0.95) and E1 in
+   the pressurised mode** (section 17, item 1). The statement on the predictions follows from
+   these readings and stands as reported: prediction G confirmed, prediction E not confirmed in
+   the pressurised mode.
+2. **The four decisions taken while writing the code are confirmed** (section 12, last part: the
+   second estimate with two caps as descriptive, the classes of the usable temperature
+   differences, the dry run without readings, driver and analysis as two scripts).
+3. **Befund 121 and Befund 133 get a further dated addendum** in the wording of section 17, item
+   2: append-only, entered by the managing session at the merge, not on this branch.
+4. **The practical recommendation belongs in the summary of this document:** compute both cases
+   with the balance, that is with the closed-form estimate of section 5 (following it costs on
+   average 0.17 % of the saving of the better case in the main mode; 0.78 % pressurised, 0.05 %
+   partner; section 15.5); without a calculation case 1 is the better default (always case 1
+   costs 2.05 % on average and at most 27.40 %, always case 2 9.20 % and at most 72.74 %, main
+   mode). It now stands in the status paragraph at the top.
+
+Not decided: section 17, item 4 (a qualifying sentence in the hint for the sender of Befund 133).
+It stays with the project lead, outside the repository.
+
+Full suite on the commit with the results and the test of the artifacts (a630fa2): 1838 passed,
+36 skipped (the worktree holds only the denylist and the price file of `local/`). This section,
+the status paragraph and the addendum to the lab-book entry are documentation only.
+
+With these decisions the study is closed on this branch. Open at the merge (managing session):
+document and finding number, the addendum to Befund 121 and Befund 133 (item 3), the row of
+`docs/12`, the README sentence.
