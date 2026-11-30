@@ -212,6 +212,8 @@ replace a product-moisture measurement.
 
 **The six heat-recovery cases at the plant inputs of the partner deliveries (Befund 133; model against model, placeholders).** At the plant inputs case 2, not case 1, is the best case at all nine admissible points (delivered units and all three modes of the rebuild), the worded rule of Befund 121 is wrong there, and exchanging the sizes of the two lines alone turns the order; with both circuits at the same small flow the two cases tie in the physical modes.
 
+**Cases 1 and 2 over the size ratio of the two lines (Befund 134; model against model, placeholders).** The generalised rule of Befund 133 (the warmer exhaust to the larger sink) does not hold when the size ratio varies (right at 0.80 of the points, 0.61 where it crosses); computing both cases with a closed-form balance costs 0.17 % of the saving on average, and without a calculation case 1 is the better default.
+
 **One-step bandit (Befund 93, follow-up of Befund 68).** A residual action and a separated
 moisture cost lift SAC from a negative to a clearly positive closed-regret fraction, but no cell
 meets the feasibility gate; RL stays a diagnostic finding. **Citation rule:** the median 0.91 of

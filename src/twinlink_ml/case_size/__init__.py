@@ -1,6 +1,6 @@
 """Cases 1 and 2 of the partner workbook over the size ratio of the two lines.
 
-Study ``docs/NN_case_size.md`` (number assigned at merge). Befund 121 found its rule for the
+Study ``docs/53_case_size.md`` (Befund 134). Befund 121 found its rule for the
 choice between cases 1 and 2 with the dry-air flows of the workbook; Befund 133 reported a
 generalised rule as a post-hoc hypothesis. Here the size ratio of the lines is a ninth input, the
 circuits grow with their lines, and the rules are scored on an own test stream:

@@ -1,4 +1,4 @@
-# NN -- Cases 1 and 2 over the size ratio of the two lines: does "the warmer exhaust to the larger sink" describe the choice, or does matching the sizes win?
+# 53 -- Cases 1 and 2 over the size ratio of the two lines: does "the warmer exhaust to the larger sink" describe the choice, or does matching the sizes win?
 
 Status: **complete. The controls held; pre-registered readings G1 in all three modes (the
 generalised rule of Befund 133 makes the right choice between cases 1 and 2 at 0.79 to 0.80 of the
@@ -12,8 +12,8 @@ default (section 20).** Accepted by the project lead on 2026-11-30 (section 20).
 are the design, committed before the first run of the driver and
 of the analysis (a986d53) and unchanged since except this paragraph; the results below them take
 their numbers only from the artifacts named there. Branch `case-size` (from `master`
-2f311f3), worktree `C:/twinlink_work/casesize`. Document and finding number are assigned by the
-managing session at the merge. Code `src/twinlink_ml/case_size/`, configuration
+2f311f3), worktree `C:/twinlink_work/casesize`. Document number 53 and finding number 134 (lab book); merged into
+`master` on 2026-11-30. Code `src/twinlink_ml/case_size/`, configuration
 `conf/case_size/case_size.yaml`, driver `scripts/run_case_size.py`, analysis
 `scripts/analyze_case_size.py` (the reading is in its docstring), tests `tests/test_case_size.py`.
 

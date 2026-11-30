@@ -1,7 +1,7 @@
 """The pre-registered readings and the reported numbers of the case-size study.
 
 Reading and predictions: docstring of ``scripts/analyze_case_size.py`` and
-``docs/NN_case_size.md``. :func:`analyse` takes the arrays of the run artifact and returns the
+``docs/53_case_size.md``. :func:`analyse` takes the arrays of the run artifact and returns the
 record of the analysis; nothing is evaluated with the flowsheet here.
 """
 
@@ -27,7 +27,7 @@ PREDICTIONS: dict[str, dict[str, str]] = {
     "G": dict.fromkeys(MODE_NAMES, "G1"),
     "E": dict.fromkeys(MODE_NAMES, "E0"),
 }
-"""Fixed with the design (docs/NN_case_size.md, section 8)."""
+"""Fixed with the design (docs/53_case_size.md, section 8)."""
 MAIN_MODE = "physical_unpressurised_95"
 TREE_FEATURES: tuple[str, ...] = (
     "log2_size_ratio",

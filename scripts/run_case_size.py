@@ -1,6 +1,6 @@
 r"""Driver of the case-size study: cases 1 and 2 over the size ratio of the two lines.
 
-Design: ``docs/NN_case_size.md``; the pre-registered reading is in the docstring of
+Design: ``docs/53_case_size.md``; the pre-registered reading is in the docstring of
 ``scripts/analyze_case_size.py``. This script only evaluates the points: the eight inputs of
 Befund 121 and the size ratio of the lines (dry-air flow of line 2 over line 1), with the
 evaluator of Befund 121 in its three modes and circuits that grow with their lines. Units: one

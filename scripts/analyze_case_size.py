@@ -1,6 +1,6 @@
 r"""Analysis of the case-size study: whether a rule makes the choice between cases 1 and 2.
 
-Design: ``docs/NN_case_size.md``. Lab book: Befund NN (number open).
+Design: ``docs/53_case_size.md``. Lab book: Befund 134.
 
 **Question.** Befund 121 found the rule "case 1 if exhaust 1 is at least as warm as exhaust 2"
 with the dry-air flows of the workbook, in which line 1 is the larger line at every point.
