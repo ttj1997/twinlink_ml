@@ -1,0 +1,202 @@
+{
+ "provenance": {
+  "git/commit": "a986d53e056f1f613a3d076a5c5299219604a103",
+  "git/dirty": false,
+  "python": "3.14.2",
+  "platform": "Windows-11-10.0.26200-SP0",
+  "code/package_dir": "src/twinlink_ml",
+  "code/interpreter": ".venv/Scripts/python.exe",
+  "code/root_checked": true,
+  "preset/new_study_version": 2,
+  "solver/bed_temperature_bracket": "T_amb+10 K; fallback [T_amb+0.5 K, T_amb+10 K] iff the residual at T_amb+10 K is negative",
+  "heatnetwork/approach_check": "not used",
+  "heatnetwork/fingerprint": "not used"
+ },
+ "study": "case_size",
+ "name": "case_size_v1",
+ "config_path": "conf/case_size/case_size.yaml",
+ "config_fingerprint": "8238b8cf94b1ee8b",
+ "config": {
+  "version": 1,
+  "size_ratio": [
+   0.5,
+   2.0
+  ],
+  "circuit_factors": [
+   0.5,
+   2.0
+  ],
+  "designs": {
+   "seed": 20261125,
+   "box": 16384,
+   "test": 8192
+  },
+  "reading": {
+   "hit_rate": 0.95,
+   "size_classes": 8,
+   "usable_ratio_edges": [
+    1.0,
+    1.25,
+    1.5,
+    2.0,
+    3.0
+   ]
+  },
+  "control": {
+   "points": 64,
+   "rebuild_tolerance": 1e-12,
+   "scale_tolerance": 1e-09
+  },
+  "run": {
+   "chunk_points": 256,
+   "max_workers": 8,
+   "dry_run_points_per_chunk": 2
+  }
+ },
+ "case_ranking_config_fingerprint": "0906db1d6b73f241",
+ "box": {
+  "ambient_celsius": [
+   -10.0,
+   40.0
+  ],
+  "ambient_relative_humidity": [
+   0.2,
+   0.95
+  ],
+  "inlet_1_celsius": [
+   60.0,
+   300.0
+  ],
+  "inlet_2_celsius": [
+   60.0,
+   200.0
+  ],
+  "spray_load_1_kg_per_kg": [
+   0.05,
+   0.15
+  ],
+  "spray_load_2_kg_per_kg": [
+   0.015,
+   0.045
+  ],
+  "solid_fraction_1": [
+   0.3,
+   0.7
+  ],
+  "solid_fraction_2": [
+   0.3,
+   0.7
+  ]
+ },
+ "input_names": [
+  "ambient_celsius",
+  "ambient_relative_humidity",
+  "inlet_1_celsius",
+  "inlet_2_celsius",
+  "spray_load_1_kg_per_kg",
+  "spray_load_2_kg_per_kg",
+  "solid_fraction_1",
+  "solid_fraction_2",
+  "log2_size_ratio"
+ ],
+ "controls": {
+  "points": 64,
+  "a_workbook_ratio": {
+   "max_relative_difference": 4.984153424056696e-16,
+   "tolerance": 1e-12,
+   "held": true
+  },
+  "b_scale": {
+   "max_relative_difference": 0.0,
+   "tolerance": 1e-09,
+   "held": true
+  },
+  "units_total": 160,
+  "units_done": 160,
+  "failed_units": [],
+  "point_errors": 0
+ },
+ "points": {
+  "box": 16384,
+  "test": 8192
+ },
+ "variants": {
+  "box": [
+   "main"
+  ],
+  "test": [
+   "main",
+   "circuits_x0.5",
+   "circuits_x2"
+  ]
+ },
+ "peak_memory_mb_per_worker_max": 118.66796875,
+ "cpu_seconds": 999.8270064012613,
+ "wall_seconds": 269.46035040006973,
+ "timing_context": "workers = 4 on this machine; not a result",
+ "arrays": "case_size_v1.npz",
+ "array_keys": [
+  "box/main/partner/error",
+  "box/main/partner/exh_T",
+  "box/main/partner/exh_Y",
+  "box/main/partner/exh_rh",
+  "box/main/partner/fuel",
+  "box/main/physical_pressurised/error",
+  "box/main/physical_pressurised/exh_T",
+  "box/main/physical_pressurised/exh_Y",
+  "box/main/physical_pressurised/exh_rh",
+  "box/main/physical_pressurised/fuel",
+  "box/main/physical_unpressurised_95/error",
+  "box/main/physical_unpressurised_95/exh_T",
+  "box/main/physical_unpressurised_95/exh_Y",
+  "box/main/physical_unpressurised_95/exh_rh",
+  "box/main/physical_unpressurised_95/fuel",
+  "box/points",
+  "test/circuits_x0.5/partner/error",
+  "test/circuits_x0.5/partner/exh_T",
+  "test/circuits_x0.5/partner/exh_Y",
+  "test/circuits_x0.5/partner/exh_rh",
+  "test/circuits_x0.5/partner/fuel",
+  "test/circuits_x0.5/physical_pressurised/error",
+  "test/circuits_x0.5/physical_pressurised/exh_T",
+  "test/circuits_x0.5/physical_pressurised/exh_Y",
+  "test/circuits_x0.5/physical_pressurised/exh_rh",
+  "test/circuits_x0.5/physical_pressurised/fuel",
+  "test/circuits_x0.5/physical_unpressurised_95/error",
+  "test/circuits_x0.5/physical_unpressurised_95/exh_T",
+  "test/circuits_x0.5/physical_unpressurised_95/exh_Y",
+  "test/circuits_x0.5/physical_unpressurised_95/exh_rh",
+  "test/circuits_x0.5/physical_unpressurised_95/fuel",
+  "test/circuits_x2/partner/error",
+  "test/circuits_x2/partner/exh_T",
+  "test/circuits_x2/partner/exh_Y",
+  "test/circuits_x2/partner/exh_rh",
+  "test/circuits_x2/partner/fuel",
+  "test/circuits_x2/physical_pressurised/error",
+  "test/circuits_x2/physical_pressurised/exh_T",
+  "test/circuits_x2/physical_pressurised/exh_Y",
+  "test/circuits_x2/physical_pressurised/exh_rh",
+  "test/circuits_x2/physical_pressurised/fuel",
+  "test/circuits_x2/physical_unpressurised_95/error",
+  "test/circuits_x2/physical_unpressurised_95/exh_T",
+  "test/circuits_x2/physical_unpressurised_95/exh_Y",
+  "test/circuits_x2/physical_unpressurised_95/exh_rh",
+  "test/circuits_x2/physical_unpressurised_95/fuel",
+  "test/main/partner/error",
+  "test/main/partner/exh_T",
+  "test/main/partner/exh_Y",
+  "test/main/partner/exh_rh",
+  "test/main/partner/fuel",
+  "test/main/physical_pressurised/error",
+  "test/main/physical_pressurised/exh_T",
+  "test/main/physical_pressurised/exh_Y",
+  "test/main/physical_pressurised/exh_rh",
+  "test/main/physical_pressurised/fuel",
+  "test/main/physical_unpressurised_95/error",
+  "test/main/physical_unpressurised_95/exh_T",
+  "test/main/physical_unpressurised_95/exh_Y",
+  "test/main/physical_unpressurised_95/exh_rh",
+  "test/main/physical_unpressurised_95/fuel",
+  "test/points"
+ ]
+}
