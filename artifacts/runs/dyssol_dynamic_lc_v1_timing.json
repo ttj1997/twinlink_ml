@@ -1,0 +1,139 @@
+{
+ "provenance": {
+  "git/commit": "a94a097ed7268eaf54cd7db439016883983e31b6",
+  "git/dirty": false,
+  "python": "3.14.2",
+  "platform": "Windows-11-10.0.26200-SP0",
+  "code/package_dir": "src/twinlink_ml",
+  "code/interpreter": ".venv/Scripts/python.exe",
+  "code/root_checked": true,
+  "preset/new_study_version": 2,
+  "solver/bed_temperature_bracket": "T_amb+10 K; fallback [T_amb+0.5 K, T_amb+10 K] iff the residual at T_amb+10 K is negative",
+  "heatnetwork/approach_check": "not used",
+  "heatnetwork/fingerprint": "not used",
+  "git/dirty_ignored_paths": [
+   "C:\\twinlink_work\\dynlc\\artifacts\\runs\\dyssol_dynamic_lc_v1_timing.json"
+  ]
+ },
+ "config_sha256": "177583deb26ca1e4b0af754ed9ad15f308c9abdc757ec0214aad6930d70b5323",
+ "data": {
+  "data_artifact": "dyssol_dynamic_lc_data_v1",
+  "data_commit": "b729e66155488a07c4d867074fda71f2d929dabf",
+  "packed_grid_sha256": "c23e28e5e42b15af3394ba96ce63f7a69b053e0caa192751a68631f4ab5a065d",
+  "start_up_s": 1800.0,
+  "n_steps": 217,
+  "spec": {
+   "data/sample_time_s": 25.0,
+   "data/run_duration_s": 5400.0,
+   "data/n_train_max": 64,
+   "data/n_val": 16,
+   "data/n_test": 16,
+   "data/history_length": 32,
+   "data/horizon": 36,
+   "data/stride": 8,
+   "data/target_names": [
+    "product_moisture_kg_per_kg",
+    "product_temperature_kelvin",
+    "exhaust_temperature_kelvin",
+    "exhaust_humidity_kg_per_kg"
+   ],
+   "data/observed_target_names": null,
+   "data/constant_run_fraction": 0.0,
+   "data/solid_fraction_process": "independent",
+   "data/gas_velocity_cap": "initial_diameter",
+   "data/new_study_version": 2,
+   "data/future_actions": "planned"
+  },
+  "preset_exceptions": {
+   "solid_fraction_process": "no disturbance channel in the flowsheet (feeds constant)",
+   "gas_velocity_cap": "the stock unit has no growth and no fluidisation window; no projection",
+   "measurement_noise": "measurements equal outputs (no sensor model for an invented design)",
+   "master_seed": "fixed pool; a seed permutes the pool and initialises the network (docs/45)"
+  },
+  "source_fingerprint": "420744dca23ce844:52b30d68dfabb91d:c23e28e5e42b15af:1800"
+ },
+ "threads": 1,
+ "fit_epochs": 2,
+ "n_train": 64,
+ "horizon_steps": 36,
+ "full_rollout_steps": 185,
+ "sample_time_s": 25.0,
+ "models": {
+  "persistence": {
+   "n_parameters": 0,
+   "windows_in_batch": 304,
+   "batch_of_all_windows": {
+    "median_s": 1.9799917936325073e-05,
+    "min_s": 1.95999164134264e-05,
+    "repeats": 15
+   },
+   "one_window_36_steps": {
+    "median_s": 2.200016751885414e-06,
+    "min_s": 2.09989957511425e-06,
+    "repeats": 300
+   },
+   "one_run_rollout": {
+    "median_s": 2.3997854441404343e-06,
+    "min_s": 2.299901098012924e-06,
+    "repeats": 100
+   }
+  },
+  "arx": {
+   "n_parameters": 104,
+   "windows_in_batch": 304,
+   "batch_of_all_windows": {
+    "median_s": 0.0005359998904168606,
+    "min_s": 0.0005157000850886106,
+    "repeats": 15
+   },
+   "one_window_36_steps": {
+    "median_s": 0.00016389996744692326,
+    "min_s": 0.00016240007244050503,
+    "repeats": 300
+   },
+   "one_run_rollout": {
+    "median_s": 0.0008282000198960304,
+    "min_s": 0.0008205999620258808,
+    "repeats": 100
+   }
+  },
+  "gru": {
+   "n_parameters": 54020,
+   "windows_in_batch": 304,
+   "batch_of_all_windows": {
+    "median_s": 0.041088599944487214,
+    "min_s": 0.040897500002756715,
+    "repeats": 15
+   },
+   "one_window_36_steps": {
+    "median_s": 0.006537750014103949,
+    "min_s": 0.006487499922513962,
+    "repeats": 300
+   },
+   "one_run_rollout": {
+    "median_s": 0.026577500044368207,
+    "min_s": 0.02637699991464615,
+    "repeats": 100
+   }
+  },
+  "lstm": {
+   "n_parameters": 71940,
+   "windows_in_batch": 304,
+   "batch_of_all_windows": {
+    "median_s": 0.026068500010296702,
+    "min_s": 0.025650300085544586,
+    "repeats": 15
+   },
+   "one_window_36_steps": {
+    "median_s": 0.008803650038316846,
+    "min_s": 0.008628800045698881,
+    "repeats": 300
+   },
+   "one_run_rollout": {
+    "median_s": 0.04260704992339015,
+    "min_s": 0.042310599936172366,
+    "repeats": 100
+   }
+  }
+ }
+}
