@@ -20,6 +20,8 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
+import numpy as np
+
 from twinlink_ml.dyssol_dynamic.excitation import Channel, ExcitationPlan
 
 GAS_TEMPERATURE = "gas_temperature_kelvin"
@@ -144,18 +146,31 @@ def dryer_script(
     ``compound_keys``: name -> unique key of the materials database (the compound parameters of
     the unit take keys, not names).
     """
-    gas, solid, liquid, vapour = DRYER_COMPOUNDS
-    fractions_solid = "0 0 1 0 0"
-    fractions_liquid = "0 0 0 1 0"
+    _gas, solid, liquid, vapour = DRYER_COMPOUNDS
     y = setup.gas_vapour_fraction
-    fractions_gas = f"0 {_fmt(1.0 - y)} 0 0 {_fmt(y)}"
-    psd = "0 " + " ".join(_fmt(v) for v in setup.size_fractions)
+    fractions = {"SOLID": [0.0, 1.0, 0.0, 0.0], "LIQUID": [0.0, 0.0, 1.0, 0.0]}
+    fractions["GAS"] = [1.0 - y, 0.0, 0.0, y]
     dry = setup.dry_solids_kg_per_s
+    # Dyssol wants every property of a holdup at every time point of that holdup, so each feed
+    # gets one set of time points: the solids feed those of the liquid feed, the gas feed the
+    # union of those of its flow and of its temperature.
     liquid_points = plan.points(LIQUID_FEED)
+    times = {
+        "FeedSolid": [t for t, _ in liquid_points],
+        "FeedGas": sorted({t for c in (GAS_FLOW, GAS_TEMPERATURE) for t, _ in plan.points(c)}),
+        "Dryer": [0.0],
+    }
+
+    def held(unit: str, values: Sequence[float]) -> str:
+        return _series([(t, values) for t in times[unit]])
+
+    def channel(name: str) -> str:
+        at, levels = zip(*plan.points(name), strict=True)
+        values = np.interp(times["FeedGas"], at, levels)
+        return _series([(t, [float(v)]) for t, v in zip(times["FeedGas"], values, strict=True)])
+
     feed_flow = _series([(t, [dry + v]) for t, v in liquid_points])
     feed_phases = _series([(t, [dry / (dry + v), v / (dry + v), 0.0]) for t, v in liquid_points])
-    gas_flow = _series([(t, [v]) for t, v in plan.points(GAS_FLOW)])
-    gas_temperature = _series([(t, [v]) for t, v in plan.points(GAS_TEMPERATURE)])
     bed_solid = 1.0 - setup.bed_liquid_fraction - setup.bed_gas_fraction
     side = (3.141592653589793 * setup.diameter_m**2 / 4.0) ** 0.5
     rows = [
@@ -195,13 +210,15 @@ def dryer_script(
         f'UNIT_PARAMETER "Dryer" "n_phi" {_fmt(setup.drying_exponent)}',
         "KEEP_EXISTING_HOLDUPS_VALUES NO",
         f'HOLDUP_OVERALL "FeedSolid" "InputMaterial" MASS_FLOW {feed_flow}',
-        f'HOLDUP_OVERALL "FeedSolid" "InputMaterial" TEMPERATURE {_fmt(setup.solids_feed_kelvin)}',
-        f'HOLDUP_OVERALL "FeedSolid" "InputMaterial" PRESSURE {_fmt(setup.pressure_pa)}',
+        'HOLDUP_OVERALL "FeedSolid" "InputMaterial" TEMPERATURE '
+        + held("FeedSolid", [setup.solids_feed_kelvin]),
+        'HOLDUP_OVERALL "FeedSolid" "InputMaterial" PRESSURE '
+        + held("FeedSolid", [setup.pressure_pa]),
         f'HOLDUP_PHASES "FeedSolid" "InputMaterial" {feed_phases}',
-        f'HOLDUP_OVERALL "FeedGas" "InputMaterial" MASS_FLOW {gas_flow}',
-        f'HOLDUP_OVERALL "FeedGas" "InputMaterial" TEMPERATURE {gas_temperature}',
-        f'HOLDUP_OVERALL "FeedGas" "InputMaterial" PRESSURE {_fmt(setup.pressure_pa)}',
-        'HOLDUP_PHASES "FeedGas" "InputMaterial" 0 0 0 1',
+        f'HOLDUP_OVERALL "FeedGas" "InputMaterial" MASS_FLOW {channel(GAS_FLOW)}',
+        f'HOLDUP_OVERALL "FeedGas" "InputMaterial" TEMPERATURE {channel(GAS_TEMPERATURE)}',
+        'HOLDUP_OVERALL "FeedGas" "InputMaterial" PRESSURE ' + held("FeedGas", [setup.pressure_pa]),
+        'HOLDUP_PHASES "FeedGas" "InputMaterial" ' + held("FeedGas", [0.0, 0.0, 1.0]),
         f'HOLDUP_OVERALL "Dryer" "Holdup" MASS {_fmt(setup.bed_mass_kg)}',
         f'HOLDUP_OVERALL "Dryer" "Holdup" TEMPERATURE {_fmt(setup.bed_kelvin)}',
         f'HOLDUP_OVERALL "Dryer" "Holdup" PRESSURE {_fmt(setup.pressure_pa)}',
@@ -214,14 +231,13 @@ def dryer_script(
         ("Dryer", "Holdup"),
     ):
         rows += [
-            f'HOLDUP_COMPOUNDS "{unit}" "{holdup}" SOLID {fractions_solid}',
-            f'HOLDUP_COMPOUNDS "{unit}" "{holdup}" LIQUID {fractions_liquid}',
-            f'HOLDUP_COMPOUNDS "{unit}" "{holdup}" GAS {fractions_gas}',
+            f'HOLDUP_COMPOUNDS "{unit}" "{holdup}" {phase} {held(unit, values)}'
+            for phase, values in fractions.items()
         ]
     for unit, holdup in (("FeedSolid", "InputMaterial"), ("Dryer", "Holdup")):
         rows.append(
             f'HOLDUP_DISTRIBUTION "{unit}" "{holdup}" SIZE "{solid}" MASS_FRACTION DIAMETER '
-            f"MANUAL {psd}"
+            f"MANUAL {held(unit, setup.size_fractions)}"
         )
     rows += [f'EXPORT_FILE "{export}"', "EXPORT_PRECISION 12"]
     for stream in ("Wet", "Gas", "Product", "Exhaust"):

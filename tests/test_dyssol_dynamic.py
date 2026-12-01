@@ -183,8 +183,22 @@ def test_dryer_script_writes_the_plan_as_time_dependent_feeds() -> None:
         if line.startswith('HOLDUP_OVERALL "FeedGas" "InputMaterial" TEMPERATURE')
     )
     numbers = [float(v) for v in gas_temperature.split()[4:]]
-    expected = [v for point in plan.points(GAS_TEMPERATURE) for v in point]
-    assert numbers == pytest.approx(expected)
+    times, values = numbers[0::2], numbers[1::2]
+    own = {t for t, _ in plan.points(GAS_TEMPERATURE)}
+    other = {t for t, _ in plan.points(GAS_FLOW)}
+    assert times == pytest.approx(sorted(own | other))
+    assert values == pytest.approx(
+        np.interp(times, *zip(*plan.points(GAS_TEMPERATURE), strict=True))
+    )
+    grid = uniform_grid(plan.duration_s, 1.0)
+    assert np.interp(grid, times, values) == pytest.approx(plan.on_grid(GAS_TEMPERATURE, grid))
+    gas_rows = [
+        line
+        for line in text.splitlines()
+        if line.startswith("HOLDUP_") and '"FeedGas" "InputMaterial"' in line
+    ]
+    assert len(gas_rows) == 7  # flow, temperature, pressure, phases, compounds of three phases
+    assert all(row.count(" 3600 ") == 1 for row in gas_rows)  # each one up to the last time point
     feed = next(
         line
         for line in text.splitlines()
