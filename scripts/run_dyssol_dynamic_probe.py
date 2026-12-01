@@ -22,10 +22,18 @@ Stages
     Time only: one run of ``--timing-duration`` seconds alone, then ``--workers`` such runs at the
     same time; from both the projection for 16 and 64 runs. The result files (``.dflw``) of this
     stage are deleted after their size is recorded.
+``--stage pack``
+    No Dyssol run. Collects the records of the stages above (the folders named in ``PACKED``) into
+    ``artifacts/runs/<name>.json``, adds the digests and sizes of the files kept per run (script,
+    Dyssol log, export, 1-s grid) and, computed from the kept exports, the error of a fixed grid of
+    ``MODEL_GRID_STEP_S`` seconds for every run of stage b. Also recorded: the lines of the four
+    compounds in the materials database, and the parameters and ports of the dryer unit as Dyssol
+    saved them in the result file of run 0 of stage b.
 
-Output: ``$TWINLINK_RUNS_DIR/<name>/`` (default ``C:/twinlink_runs/<branch>/<name>/``), never
-overwritten. ``$DYSSOL_HOME`` (default ``C:/Program Files/Dyssol``). Clean tree required; start
-with ``tools/run_here.sh scripts/run_dyssol_dynamic_probe.py ...``.
+Output of the stages a, b and timing: ``$TWINLINK_RUNS_DIR/<name>/`` (default
+``C:/twinlink_runs/<branch>/<name>/``), never overwritten. ``$DYSSOL_HOME`` (default
+``C:/Program Files/Dyssol``). Clean tree required; start with
+``tools/run_here.sh scripts/run_dyssol_dynamic_probe.py ...``.
 """
 
 from __future__ import annotations
@@ -51,10 +59,12 @@ sys.path.insert(0, str(ROOT / "scripts" / "verify"))
 
 from _common import (  # noqa: E402
     NO_HEAT_NETWORK,
+    RUNS_DIR,
     _json_default,
     git,
     provenance,
     require_clean_tree,
+    write_artifact,
 )
 
 from twinlink_ml.dyssol_dynamic.excitation import ExcitationPlan  # noqa: E402
@@ -77,6 +87,10 @@ from twinlink_ml.dyssol_dynamic.flowsheets import (  # noqa: E402
     dryer_script,
     granulator_stock_script,
 )
+from twinlink_ml.dyssol_dynamic.installation import (  # noqa: E402
+    database_entries,
+    unit_parameters,
+)
 from twinlink_ml.dyssol_dynamic.runner import DyssolRun, run_script  # noqa: E402
 from twinlink_ml.dyssol_steady.materials import compound_names, sha256_of  # noqa: E402
 
@@ -93,6 +107,22 @@ START_UP_S = 5.0
 """The first seconds of a run (the initial state settles) are left out of the 'smooth' part."""
 SETTLE_S = 2.0
 """Seconds after a step that count as the step's own window."""
+MODEL_GRID_STEP_S = 25.0
+"""Grid of the sequence models since Befund 94 (decision of the project lead, 2026-12-01)."""
+KEPT_FILES = ("script.txt", "dyssol.log", "export.txt", "grid_1s.npz")
+PACKED = {
+    "stage_a": ("probe_v1", "stage_a"),
+    "stage_b_first_attempt/0": ("probe_v1", "stage_b_run0"),
+    "stage_b_first_attempt/1": ("probe_v1", "stage_b_run1"),
+    "stage_b_first_attempt/2": ("probe_v1", "stage_b_run2"),
+    "stage_b/0": ("probe_v3", "stage_b_run0"),
+    "stage_b/1": ("probe_v3", "stage_b_run1"),
+    "stage_b/2": ("probe_v3", "stage_b_run2"),
+    "variant_ramp_5s": ("probe_v3_ramp5", "stage_b_run2"),
+    "variant_save_hint_1s": ("probe_v3_hint1", "stage_b_run2"),
+    "timing": ("probe_v3_timing", "timing"),
+}
+"""Key of the artifact -> folder below the runs folder and name of the record in it."""
 
 
 def runs_dir() -> Path:
@@ -568,10 +598,80 @@ def stage_timing(out: Path, duration: float, workers: int, save_hint: float) -> 
     )
 
 
+# ------------------------------------------------------------------------------------------ pack
+
+
+def model_grid_error(folder: Path, record: dict[str, Any]) -> dict[str, Any]:
+    """Error of the model grid for one run of stage b, from its kept export (no Dyssol run)."""
+    plan = default_plan(record["seed"], record["plan"]["duration_s"], record["plan"]["edge_s"])
+    if json.loads(json.dumps(asdict(plan))) != record["plan"]:
+        raise SystemExit(f"{folder}: the plan of the record is not the plan of this code")
+    data = parse_export(
+        (folder / "export.txt").read_text(encoding="utf-8"),
+        phases=3,
+        compounds=len(DRYER_COMPOUNDS),
+        classes=len(record["setup"]["size_fractions"]),
+    )
+    reference = data["STREAM_OVERALLS:Product"].time
+    native = dryer_signals(data, reference)
+    smooth = smooth_part(reference, plan)
+    return {
+        name: {
+            "whole_run": asdict(grid_error(reference, native[name], MODEL_GRID_STEP_S)),
+            "smooth_part": asdict(grid_error(reference, native[name], MODEL_GRID_STEP_S, smooth)),
+        }
+        for name in OUTPUTS
+    }
+
+
+def stage_pack(name: str) -> None:
+    base = runs_dir()
+    payload: dict[str, Any] = {
+        "_provenance": provenance(NO_HEAT_NETWORK, ignore_paths=[RUNS_DIR / f"{name}.json"]),
+        "runs_folder": str(base),
+        "packed": {key: "/".join(source) for key, source in PACKED.items()},
+        "model_grid_step_s": MODEL_GRID_STEP_S,
+        "model_grid_error": {},
+        "kept_files": {},
+        "materials_database": {
+            "sha256": sha256_of(MATERIALS_DB),
+            "entries": database_entries(
+                MATERIALS_DB.read_text(encoding="utf-8", errors="replace"), DRYER_COMPOUNDS
+            ),
+        },
+        "dryer_unit_as_saved_by_dyssol": unit_parameters(
+            base / "probe_v3" / "stage_b_run0" / "result.dflw", "X_eq"
+        ),
+    }
+    for key, (folder, record_name) in PACKED.items():
+        record = json.loads((base / folder / f"{record_name}.json").read_text(encoding="utf-8"))
+        node = payload
+        *parents, leaf = key.split("/")
+        for parent in parents:
+            node = node.setdefault(parent, {})
+        node[leaf] = record
+        run_folder = base / folder / record_name
+        if run_folder.is_dir():
+            payload["kept_files"][key] = {
+                file: {
+                    "bytes": (run_folder / file).stat().st_size,
+                    "sha256": sha256_of(run_folder / file),
+                }
+                for file in KEPT_FILES
+                if (run_folder / file).exists()
+            }
+        if record.get("run", {}).get("ok") and "plan" in record:
+            payload["model_grid_error"][key] = model_grid_error(run_folder, record)
+        print(f"pack: {key} from {folder}/{record_name}", flush=True)
+    write_artifact(name, payload)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--stage", required=True, choices=("a", "b", "timing"))
-    parser.add_argument("--name", required=True, help="output folder below the runs folder")
+    parser.add_argument("--stage", required=True, choices=("a", "b", "timing", "pack"))
+    parser.add_argument(
+        "--name", required=True, help="output folder below the runs folder; pack: the artifact"
+    )
     parser.add_argument("--seeds", type=int, nargs="+", default=[0, 1, 2])
     parser.add_argument("--duration", type=float, default=3600.0)
     parser.add_argument("--timing-duration", type=float, default=7200.0)
@@ -581,6 +681,9 @@ def main() -> None:
     parser.add_argument("--resume", action="store_true")
     args = parser.parse_args()
     require_clean_tree()
+    if args.stage == "pack":
+        stage_pack(args.name)
+        return
     out = runs_dir() / args.name
     out.mkdir(parents=True, exist_ok=True)
     if args.stage == "a":

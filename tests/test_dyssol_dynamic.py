@@ -28,6 +28,7 @@ from twinlink_ml.dyssol_dynamic.flowsheets import (
     dryer_script,
     granulator_stock_script,
 )
+from twinlink_ml.dyssol_dynamic.installation import database_entries, unit_parameters
 from twinlink_ml.dyssol_dynamic.runner import parse_log
 
 EXPORT = "\n".join(
@@ -249,3 +250,49 @@ def test_log_times_and_messages_are_read() -> None:
     assert simulation is None
     assert job is None
     assert len(messages) == 2
+
+
+def test_database_entries_are_the_lines_of_the_named_compounds() -> None:
+    text = "\n".join(
+        [
+            "DyssolMaterialsDatabase 3",
+            "",
+            "21 KEYAIR \t$ Compound's unique key",
+            "22 Air \t$ Compound's name",
+            "26 121 0.028951 \t$ Molar mass [kg/mol]",
+            "21 KEYH2O",
+            "22 H2O",
+            "27 207 2 10 10000 1000 1e+09 4185  \t$ Heat capacity [J/(kg K)]; Constant",
+            "21 KEYOTHER",
+            "22 Other stuff",
+            "26 121 1",
+        ]
+    )
+    entries = database_entries(text, ("Air", "H2O", "Missing"))
+    assert entries == {
+        "Air": ["26 121 0.028951 $ Molar mass [kg/mol]"],
+        "H2O": ["27 207 2 10 10000 1000 1e+09 4185 $ Heat capacity [J/(kg K)]; Constant"],
+    }
+
+
+def test_unit_parameters_are_read_from_a_result_file(tmp_path) -> None:
+    h5py = pytest.importorskip("h5py")
+    result = tmp_path / "result.dflw"
+    with h5py.File(result, "w") as file:
+        other = file.create_group("Flowsheet/Models/Model0/Unit/UnitParameters")
+        other.create_dataset("ParamsNames", data=[b"Something"])
+        unit = file.create_group("Flowsheet/Models/Model1/Unit")
+        parameters = unit.create_group("UnitParameters")
+        parameters.create_dataset("ParamsNames", data=[b"X_eq", b"cmp_liq", b"Table"])
+        parameters.create_dataset("UnitParameter0/Values", data=[0.01])
+        parameters.create_dataset("UnitParameter1/Values", data=[b"KEYH2O"])
+        parameters.create_dataset("UnitParameter2/Values", data=[1.0, 2.0])
+        unit.create_dataset("Ports/Port0/Name", data=b"External nuclei")
+        unit.create_dataset("Ports/Port1/Name", data=b"Product")
+    read = unit_parameters(result, "X_eq")
+    assert read == {
+        "parameters": {"X_eq": 0.01, "cmp_liq": "KEYH2O", "Table": [1.0, 2.0]},
+        "ports": ["External nuclei", "Product"],
+    }
+    with pytest.raises(ValueError, match="no unit"):
+        unit_parameters(result, "absent")
