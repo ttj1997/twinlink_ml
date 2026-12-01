@@ -111,7 +111,7 @@ class DryerSetup:
         return len(self.size_fractions)
 
 
-def default_plan(seed: int, duration_s: float) -> ExcitationPlan:
+def default_plan(seed: int, duration_s: float, edge_s: float = 1e-3) -> ExcitationPlan:
     """The probe's excitation: gas temperature, gas flow and liquid feed, holds of 2 to 10 min."""
     return ExcitationPlan(
         seed=seed,
@@ -123,6 +123,7 @@ def default_plan(seed: int, duration_s: float) -> ExcitationPlan:
             Channel(GAS_FLOW, 0.15, 0.25),
             Channel(LIQUID_FEED, 0.001, 0.004),
         ),
+        edge_s=edge_s,
     )
 
 
@@ -165,8 +166,7 @@ def dryer_script(
         return _series([(t, values) for t in times[unit]])
 
     def channel(name: str) -> str:
-        at, levels = zip(*plan.points(name), strict=True)
-        values = np.interp(times["FeedGas"], at, levels)
+        values = plan.applied(name, np.array(times["FeedGas"]))
         return _series([(t, [float(v)]) for t, v in zip(times["FeedGas"], values, strict=True)])
 
     feed_flow = _series([(t, [dry + v]) for t, v in liquid_points])

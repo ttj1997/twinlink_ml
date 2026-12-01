@@ -15,10 +15,13 @@ Stages
     ``--duration`` seconds of process time per seed; the runs are the units of this stage). Per
     run: time per process second, whether Dyssol applied the plan, behaviour at the steps, mass
     balances, error of the fixed grid. A finished run is written at once; ``--resume`` skips it; a
-    failing run is recorded and does not stop the others.
+    failing run is recorded and does not stop the others. Variants: ``--edge`` (seconds over
+    which a level changes into the next; default 1 ms, i.e. a step) and ``--save-hint`` (Dyssol's
+    ``SAVE_TIME_STEP_HINT`` in seconds; default 0, i.e. every time point of the solvers).
 ``--stage timing``
     Time only: one run of ``--timing-duration`` seconds alone, then ``--workers`` such runs at the
-    same time; from both the projection for 16 and 64 runs.
+    same time; from both the projection for 16 and 64 runs. The result files (``.dflw``) of this
+    stage are deleted after their size is recorded.
 
 Output: ``$TWINLINK_RUNS_DIR/<name>/`` (default ``C:/twinlink_runs/<branch>/<name>/``), never
 overwritten. ``$DYSSOL_HOME`` (default ``C:/Program Files/Dyssol``). Clean tree required; start
@@ -86,6 +89,10 @@ GRID_STEP_S = 1.0
 GRID_STEPS_B = (1.0, 5.0, 10.0, 30.0, 60.0)
 GRID_STEPS_A = (0.1, 0.5, 1.0)
 PROJECTED_RUNS = (16, 64)
+START_UP_S = 5.0
+"""The first seconds of a run (the initial state settles) are left out of the 'smooth' part."""
+SETTLE_S = 2.0
+"""Seconds after a step that count as the step's own window."""
 
 
 def runs_dir() -> Path:
@@ -120,9 +127,12 @@ def write_json(path: Path, payload: dict[str, Any]) -> None:
     print(f"wrote {path}", flush=True)
 
 
-def run_record(run: DyssolRun, process_seconds: float) -> dict[str, Any]:
+def run_record(run: DyssolRun, process_seconds: float, folder: Path) -> dict[str, Any]:
     record: dict[str, Any] = asdict(run)
     record["ok"] = run.ok
+    for name in ("result.dflw", "export.txt"):
+        file = folder / name
+        record[f"{name.split('.')[0]}_bytes"] = file.stat().st_size if file.exists() else None
     record["process_seconds"] = process_seconds
     record["wall_s_per_process_second"] = run.wall_s / process_seconds
     if run.simulation_s is not None:
@@ -179,7 +189,7 @@ def stage_a(out: Path) -> None:
     payload: dict[str, Any] = {
         **environment(),
         "stock_script_sha256": sha256_of(STOCK_GRANULATOR),
-        "run": run_record(run, 60.0),
+        "run": run_record(run, 60.0, folder),
     }
     if run.ok:
         data = parse_export(
@@ -260,7 +270,9 @@ def analyse_granulator(data: dict[str, Series], folder: Path) -> dict[str, Any]:
 # --------------------------------------------------------------------------------------- stage b
 
 
-def write_dryer_script(folder: Path, plan: ExcitationPlan, setup: DryerSetup) -> Path:
+def write_dryer_script(
+    folder: Path, plan: ExcitationPlan, setup: DryerSetup, save_hint: float = 0.0
+) -> Path:
     keys = {name: key for key, name in compound_names(MATERIALS_DB).items()}
     script = folder / "script.txt"
     script.write_text(
@@ -272,6 +284,7 @@ def write_dryer_script(folder: Path, plan: ExcitationPlan, setup: DryerSetup) ->
             models_dir=windows(UNITS_DIR),
             result=windows(folder / "result.dflw"),
             export=windows(folder / "export.txt"),
+            save_step_hint_s=save_hint,
         ),
         encoding="utf-8",
     )
@@ -318,6 +331,38 @@ OUTPUTS = (
 )
 
 
+def smooth_part(time_points: NDArray[np.float64], plan: ExcitationPlan) -> NDArray[np.bool_]:
+    """Time points after the start-up and outside the windows of the steps."""
+    keep = time_points > START_UP_S
+    for step in plan.step_times():
+        keep &= ~((time_points >= step - plan.edge_s - 1e-6) & (time_points <= step + SETTLE_S))
+    return keep
+
+
+def step_excursions(
+    time_points: NDArray[np.float64], values: NDArray[np.float64], plan: ExcitationPlan
+) -> dict[str, dict[str, float]]:
+    """Per channel: how far an output leaves the band between its values before and after a step.
+
+    'Before' is the value just before the level starts to change, 'after' the value ``SETTLE_S``
+    after the step time; the excursion is the largest distance of the output from the band
+    between the two, within that window and within its last second (``late``).
+    """
+    out = {}
+    for channel in plan.channels:
+        whole, late = [0.0], [0.0]
+        for step in plan.schedule(channel.name)[0][1:]:
+            before = float(np.interp(step - plan.edge_s - 0.01, time_points, values))
+            after = float(np.interp(step + SETTLE_S, time_points, values))
+            low, high = min(before, after), max(before, after)
+            for store, start in ((whole, step - plan.edge_s), (late, step + SETTLE_S - 1.0)):
+                window = values[(time_points >= start) & (time_points <= step + SETTLE_S)]
+                if window.size:
+                    store.append(max(float(window.max()) - high, low - float(window.min()), 0.0))
+        out[channel.name] = {"max": max(whole), "max_in_last_second_of_window": max(late)}
+    return out
+
+
 def analyse_dryer(
     data: dict[str, Series], plan: ExcitationPlan, setup: DryerSetup, folder: Path
 ) -> dict[str, Any]:
@@ -350,9 +395,10 @@ def analyse_dryer(
         }
 
     applied = {
-        channel.name: float(np.max(np.abs(fixed[channel.name] - plan.on_grid(channel.name, grid))))
+        channel.name: float(np.max(np.abs(fixed[channel.name] - plan.applied(channel.name, grid))))
         for channel in plan.channels
     }
+    smooth = smooth_part(reference, plan)
     bed_moisture = bed(reference, "liq") / bed(reference, "sol")
     steps = plan.step_times()
     after = [int(((reference > s) & (reference <= s + 1.0)).sum()) for s in steps]
@@ -378,6 +424,15 @@ def analyse_dryer(
         "temperatures_within_feed_bounds": bool(
             temperatures.min() >= lowest - 0.5 and temperatures.max() <= highest + 0.5
         ),
+        "exhaust_temperature_min_kelvin_smooth_part": float(
+            native["exhaust_temperature_kelvin"][smooth].min()
+        ),
+        "excursion_at_steps_by_channel": {
+            name: step_excursions(reference, native[name], plan) for name in OUTPUTS
+        },
+        "fixed_grid_exhaust_temperature_min_kelvin": float(
+            fixed["exhaust_temperature_kelvin"].min()
+        ),
         "steps": int(steps.size),
         "saved_points_in_first_second_after_step_min_median_max": [
             int(np.min(after)),
@@ -393,6 +448,10 @@ def analyse_dryer(
         name: [asdict(grid_error(reference, native[name], step)) for step in GRID_STEPS_B]
         for name in OUTPUTS
     }
+    errors_smooth = {
+        name: [asdict(grid_error(reference, native[name], step, smooth)) for step in GRID_STEPS_B]
+        for name in OUTPUTS
+    }
     np.savez_compressed(folder / "grid_1s.npz", time_s=grid, **fixed)
     return {
         "native_grid": describe_grid(reference),
@@ -403,10 +462,18 @@ def analyse_dryer(
         "mass_balance_fixed_grid": balances(fixed, grid),
         "output_ranges": {n: [float(native[n].min()), float(native[n].max())] for n in OUTPUTS},
         "grid_error": errors,
+        "smooth_part": {
+            "start_up_s": START_UP_S,
+            "settle_s": SETTLE_S,
+            "share_of_saved_points": float(smooth.mean()),
+        },
+        "grid_error_smooth_part": errors_smooth,
     }
 
 
-def stage_b(out: Path, seeds: list[int], duration: float, resume: bool) -> None:
+def stage_b(
+    out: Path, seeds: list[int], duration: float, resume: bool, edge: float, save_hint: float
+) -> None:
     setup = DryerSetup()
     env = environment()
     for seed in seeds:
@@ -417,18 +484,19 @@ def stage_b(out: Path, seeds: list[int], duration: float, resume: bool) -> None:
                 continue
             raise SystemExit(f"{target} exists -- use --resume or another --name")
         folder = out / f"stage_b_run{seed}"
-        plan = default_plan(seed, duration)
+        plan = default_plan(seed, duration, edge)
         payload: dict[str, Any] = {
             **env,
             "seed": seed,
+            "save_time_step_hint_s": save_hint,
             "setup": asdict(setup),
             "plan": asdict(plan),
             "plan_holds": {c.name: int(plan.schedule(c.name)[0].size) for c in plan.channels},
         }
         try:
             folder.mkdir(parents=True, exist_ok=resume)
-            run = run_script(EXECUTABLE, write_dryer_script(folder, plan, setup))
-            payload["run"] = run_record(run, duration)
+            run = run_script(EXECUTABLE, write_dryer_script(folder, plan, setup, save_hint))
+            payload["run"] = run_record(run, duration, folder)
             if run.ok:
                 data = parse_export(
                     (folder / "export.txt").read_text(encoding="utf-8"),
@@ -452,7 +520,7 @@ def stage_b(out: Path, seeds: list[int], duration: float, resume: bool) -> None:
 # ---------------------------------------------------------------------------------------- timing
 
 
-def stage_timing(out: Path, duration: float, workers: int) -> None:
+def stage_timing(out: Path, duration: float, workers: int, save_hint: float) -> None:
     setup = DryerSetup()
     env = environment()
     physical = os.cpu_count() or 1
@@ -460,11 +528,11 @@ def stage_timing(out: Path, duration: float, workers: int) -> None:
     def one(seed: int) -> dict[str, Any]:
         folder = out / f"timing_run{seed}"
         folder.mkdir(parents=True)
-        run = run_script(
-            EXECUTABLE, write_dryer_script(folder, default_plan(seed, duration), setup)
-        )
-        size = sum(p.stat().st_size for p in folder.iterdir())
-        return {"seed": seed, **run_record(run, duration), "folder_bytes": size}
+        plan = default_plan(seed, duration)
+        run = run_script(EXECUTABLE, write_dryer_script(folder, plan, setup, save_hint))
+        record = run_record(run, duration, folder)
+        (folder / "result.dflw").unlink(missing_ok=True)
+        return {"seed": seed, **record}
 
     alone = one(100)
     print(f"timing: alone, wall {alone['wall_s']:.1f} s, ok={alone['ok']}", flush=True)
@@ -479,13 +547,15 @@ def stage_timing(out: Path, duration: float, workers: int) -> None:
         projection[str(n)] = {
             "one_after_another_s": n * alone["wall_s"],
             f"{workers}_at_once_s": math.ceil(n / workers) * batch_wall,
-            "disk_bytes": n * alone["folder_bytes"],
+            "result_files_bytes": n * (alone["result_bytes"] or 0),
+            "export_files_bytes": n * (alone["export_bytes"] or 0),
         }
     write_json(
         out / "timing.json",
         {
             **env,
             "process_seconds_per_run": duration,
+            "save_time_step_hint_s": save_hint,
             "logical_processors": physical,
             "workers": workers,
             "alone": alone,
@@ -506,6 +576,8 @@ def main() -> None:
     parser.add_argument("--duration", type=float, default=3600.0)
     parser.add_argument("--timing-duration", type=float, default=7200.0)
     parser.add_argument("--workers", type=int, default=8)
+    parser.add_argument("--edge", type=float, default=1e-3)
+    parser.add_argument("--save-hint", type=float, default=0.0)
     parser.add_argument("--resume", action="store_true")
     args = parser.parse_args()
     require_clean_tree()
@@ -514,9 +586,9 @@ def main() -> None:
     if args.stage == "a":
         stage_a(out)
     elif args.stage == "b":
-        stage_b(out, args.seeds, args.duration, args.resume)
+        stage_b(out, args.seeds, args.duration, args.resume, args.edge, args.save_hint)
     else:
-        stage_timing(out, args.timing_duration, args.workers)
+        stage_timing(out, args.timing_duration, args.workers, args.save_hint)
 
 
 if __name__ == "__main__":

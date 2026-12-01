@@ -3,7 +3,9 @@
 Every channel draws its own hold times (whole seconds between ``hold_min_s`` and ``hold_max_s``)
 and its own levels (uniform between the bounds of the channel) from a generator seeded with the
 plan's seed and the channel's position. Dyssol interpolates linearly between the time points it
-is given, so a step is written as two time points ``edge_s`` apart.
+is given, so a step is written as two time points ``edge_s`` apart: the level is held until
+``edge_s`` before the next step time and reaches the next level at the step time. A larger
+``edge_s`` turns the steps into ramps.
 """
 
 from __future__ import annotations
@@ -37,8 +39,8 @@ class ExcitationPlan:
     def __post_init__(self) -> None:
         if not 0 < self.hold_min_s <= self.hold_max_s:
             raise ValueError("hold times must satisfy 0 < hold_min_s <= hold_max_s")
-        if not 0.0 < self.edge_s < 1.0:
-            raise ValueError("edge_s must lie between 0 and 1 s")
+        if not 0.0 < self.edge_s < self.hold_min_s:
+            raise ValueError("edge_s must lie between 0 and the shortest hold")
         if len({c.name for c in self.channels}) != len(self.channels):
             raise ValueError("channel names must be unique")
 
@@ -71,6 +73,11 @@ class ExcitationPlan:
             out.append((float(start), float(level)))
             out.append((float(end - self.edge_s), float(level)))
         return out
+
+    def applied(self, name: str, times: NDArray[np.float64]) -> NDArray[np.float64]:
+        """Value of the channel at the given times as Dyssol interpolates :meth:`points`."""
+        at, levels = zip(*self.points(name), strict=True)
+        return np.interp(times, at, levels)
 
     def on_grid(self, name: str, grid: NDArray[np.float64]) -> NDArray[np.float64]:
         """Level of the channel at every grid time (the hold that contains the time)."""

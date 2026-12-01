@@ -111,22 +111,28 @@ class GridError:
         return self.max_abs / self.value_range if self.value_range > 0.0 else 0.0
 
 
-def grid_error(time: NDArray[np.float64], values: NDArray[np.float64], step_s: float) -> GridError:
+def grid_error(
+    time: NDArray[np.float64],
+    values: NDArray[np.float64],
+    step_s: float,
+    keep: NDArray[np.bool_] | None = None,
+) -> GridError:
     """Error of the fixed grid with step ``step_s`` against the saved trajectory.
 
     The series is sampled on the fixed grid (linear interpolation), the samples are interpolated
     back to Dyssol's time points, and the difference to the saved values is reported: its largest
-    absolute value and its time-weighted root mean square.
+    absolute value and its time-weighted root mean square. ``keep`` restricts the report (error
+    and range) to a part of the time points, e.g. to those away from the steps of the inputs.
     """
-    end = float(time[-1])
-    grid = uniform_grid(end, step_s)
-    back = np.interp(time, grid, np.interp(grid, time, values))
-    difference = back - values
-    duration = end - float(time[0])
-    rms = float(np.sqrt(np.trapezoid(difference**2, time) / duration)) if duration > 0.0 else 0.0
+    grid = uniform_grid(float(time[-1]), step_s)
+    difference = np.interp(time, grid, np.interp(grid, time, values)) - values
+    weights = np.gradient(time)
+    if keep is not None:
+        difference, weights, values = difference[keep], weights[keep], values[keep]
+    total = float(weights.sum())
     return GridError(
         step_s=step_s,
         max_abs=float(np.max(np.abs(difference))),
-        rms=rms,
+        rms=float(np.sqrt((weights * difference**2).sum() / total)) if total > 0.0 else 0.0,
         value_range=float(np.max(values) - np.min(values)),
     )

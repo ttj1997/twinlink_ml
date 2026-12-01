@@ -88,6 +88,11 @@ def test_grid_error_is_zero_for_a_linear_series_and_sees_a_missed_peak() -> None
     assert peak.value_range == pytest.approx(5.0)
     assert peak.max_relative_to_range == pytest.approx(1.0)
     assert 0.0 < peak.rms < 5.0
+    away = grid_error(
+        time_points, np.array([0.0, 0.0, 0.0, 5.0, 0.0]), 2.0, keep=np.array([1, 1, 1, 0, 1], bool)
+    )
+    assert away.max_abs == pytest.approx(0.0)
+    assert away.value_range == pytest.approx(0.0)
 
 
 def _plan(seed: int = 3) -> ExcitationPlan:
@@ -137,11 +142,23 @@ def test_plan_points_hold_the_level_until_one_edge_before_the_next_step() -> Non
     assert held[int(starts[1]) - 1] == levels[0]
     assert held[-1] == levels[-1]
     assert plan.step_times().size == starts.size - 1 + plan.schedule("b")[0].size - 1
+    assert np.array_equal(plan.applied("a", grid), held)
+
+
+def test_a_larger_edge_turns_the_steps_into_ramps_that_end_at_the_step_time() -> None:
+    ramp = ExcitationPlan(3, 3600.0, 120, 600, (Channel("a", 1.0, 2.0),), edge_s=10.0)
+    starts, levels = ramp.schedule("a")
+    step = np.array([starts[1] - 10.0, starts[1] - 5.0, starts[1]])
+    assert ramp.applied("a", step) == pytest.approx(
+        [levels[0], 0.5 * (levels[0] + levels[1]), levels[1]]
+    )
 
 
 def test_invalid_plans_are_rejected() -> None:
     with pytest.raises(ValueError, match="hold"):
         ExcitationPlan(0, 10.0, 5, 4, (Channel("a", 0.0, 1.0),))
+    with pytest.raises(ValueError, match="edge_s"):
+        ExcitationPlan(0, 10.0, 2, 4, (Channel("a", 0.0, 1.0),), edge_s=2.0)
     with pytest.raises(ValueError, match="unique"):
         ExcitationPlan(0, 10.0, 1, 2, (Channel("a", 0.0, 1.0), Channel("a", 0.0, 1.0)))
 
