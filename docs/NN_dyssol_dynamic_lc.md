@@ -273,3 +273,78 @@ of `reading.thresholds` -> `training --dry-run` -> `training --probe` -> full su
 * The main runs are started detached from the session; stage outputs are `.json.gz`.
 * Scripts are committed before they run; clean tree for every run that writes an artifact;
   artifacts are never overwritten.
+
+## 10. Data stage and pre-check (results; before any training)
+
+**Data stage** (`artifacts/runs/dyssol_dynamic_lc_data_v1.json.gz`, written at b729e66,
+`git/dirty` False; Dyssol 1.6.0). Dry run first: all 104 runs with their own script for 60 s of
+process time, none failed (record local, `C:/twinlink_runs/dyssol-dynamic-lc/`). Main run: 104 of
+104 runs without an error or warning line, all values finite, 2955 s of wall time with eight
+processes at once (log of the run; per run 100 to 873 s, median
+170 s); largest peak working set of a process 412 MB; largest result
+file 767 MB (deleted after the export), exports 1.66 GB in total (kept). The
+packed 1-s grids (`grid_1s.npz`, 50.9 MB) are identified by their SHA-256 in the artifact;
+the training stage refuses another file.
+
+**Pre-check** (`artifacts/runs/dyssol_dynamic_lc_precheck_v1.json`, written at 7cf422c). Model
+grid of 25 s, start-up of 1800 s discarded: 217 steps per run.
+
+*Spread of the targets over the runs:*
+
+| Pool | Target | Run means | Std of the run means | Within-run std, median (range) | Pooled std |
+|---|---|---|---|---|---|
+| training pool | product moisture [kg/kg] | 0.0102 to 0.0148 | 0.000971 | 0.00146 (0.000147 to 0.00654) | 0.00231 |
+| training pool | product temperature [K] | 311 to 337 | 4.67 | 9.65 (5.24 to 14.1) | 11 |
+| training pool | exhaust temperature [K] | 311 to 337 | 4.66 | 9.63 (5.24 to 14) | 10.9 |
+| training pool | exhaust humidity [kg/kg] | 0.0176 to 0.0247 | 0.00132 | 0.00385 (0.00242 to 0.00531) | 0.00408 |
+| validation pool | product moisture [kg/kg] | 0.0109 to 0.013 | 0.000628 | 0.00145 (0.000704 to 0.0035) | 0.00203 |
+| validation pool | product temperature [K] | 318 to 327 | 3.11 | 10.4 (7.24 to 13.7) | 11.1 |
+| validation pool | exhaust temperature [K] | 318 to 327 | 3.11 | 10.4 (7.23 to 13.7) | 11.1 |
+| validation pool | exhaust humidity [kg/kg] | 0.0206 to 0.0236 | 0.00079 | 0.00413 (0.00284 to 0.00507) | 0.00425 |
+| excited test set | product moisture [kg/kg] | 0.0107 to 0.0125 | 0.000461 | 0.00136 (0.000479 to 0.00289) | 0.00178 |
+| excited test set | product temperature [K] | 320 to 330 | 2.55 | 10.2 (5.54 to 12.6) | 10.6 |
+| excited test set | exhaust temperature [K] | 321 to 330 | 2.55 | 10.2 (5.52 to 12.6) | 10.5 |
+| excited test set | exhaust humidity [kg/kg] | 0.0197 to 0.0238 | 0.00111 | 0.00399 (0.00317 to 0.00504) | 0.0042 |
+| constant-run test set | product moisture [kg/kg] | 0.0102 to 0.0172 | 0.00264 | 6.2e-07 (1.16e-07 to 0.00191) | 0.00278 |
+| constant-run test set | product temperature [K] | 308 to 340 | 11.3 | 0.0113 (0.000217 to 0.372) | 11.3 |
+| constant-run test set | exhaust temperature [K] | 308 to 340 | 11.3 | 0.0113 (0.000239 to 0.37) | 11.3 |
+| constant-run test set | exhaust humidity [kg/kg] | 0.018 to 0.0258 | 0.00306 | 6.64e-07 (7.76e-09 to 0.00017) | 0.00306 |
+
+*Excited test set: thresholds (rule of section 7), loss of the 25-s grid, persistence:*
+
+| Target | Within-run std, median | Threshold | Grid loss: rms, median over runs (largest absolute value) | Threshold / grid rms | Persistence h = 1 | Persistence h = 36 | Persistence, whole run (185 steps) | Persistence h = 36 / threshold |
+|---|---|---|---|---|---|---|---|---|
+| product moisture [kg/kg] | 0.00136 | **0.000136** | 1.82e-05 (0.000357) | 7.5 | 0.000188 | 0.00125 | 0.00172 | 9.2 |
+| product temperature [K] | 10.2 | **1.02** | 0.0759 (6.59) | 13.5 | 1.31 | 11.6 | 14 | 11.4 |
+| exhaust temperature [K] | 10.2 | **1.02** | 0.0768 (6.62) | 13.3 | 1.31 | 11.6 | 14 | 11.3 |
+| exhaust humidity [kg/kg] | 0.00399 | **0.000399** | 0.000327 (0.00692) | 1.2 | 0.00127 | 0.00491 | 0.00529 | 12.3 |
+
+*Constant-run test set: persistence and grid loss:*
+
+| Target | Persistence h = 1 | Persistence h = 36 | Persistence, whole run | Grid loss: rms, median (largest absolute value) |
+|---|---|---|---|---|
+| product moisture [kg/kg] | 2.54e-09 | 4.9e-08 | 2.67e-07 | 1.3e-09 (1.51e-06) |
+| product temperature [K] | 2.8e-05 | 0.000179 | 0.000843 | 1.49e-05 (0.0011) |
+| exhaust temperature [K] | 2.79e-05 | 0.000179 | 0.000848 | 1.48e-05 (0.0011) |
+| exhaust humidity [kg/kg] | 1.65e-09 | 1.07e-08 | 5.23e-08 | 1.38e-09 (4.94e-07) |
+
+* **The task is not trivial for the product moisture:** on the excited test set persistence has
+  0.00125 kg/kg at h = 36, 9.2 times the threshold; the study goes on. At h = 1
+  persistence is at 1.38 times the threshold: **the one-step error says little here.**
+* **The constant-run test set is at rest.** After the start-up the targets of a constant run
+  hardly move (within-run standard deviation of the product moisture: median 6.2e-07 kg/kg,
+  largest 0.00191 kg/kg), so persistence is all but exact there. On this test set a learned
+  model can only show that it holds a steady state; **factors against persistence are
+  meaningless on it.**
+* **All thresholds lie above the loss of the 25-s grid**, the exhaust humidity only just (ratio
+  1.2): the quantities on the gas side follow the inputs at once, and a ramp of 5 s
+  falls between two grid points. By the rule of section 7 all four targets are read.
+* Product temperature and exhaust temperature are the same signal to within 0.1 K (medians
+  of the run means on the excited test set); they are two targets in name.
+* **Guard:** an applied input differs from its planned level at 458 of
+  13888 grid steps of the training pool (113 of 3472 validation,
+  108 of 3472 excited test set, 0 of 1736 constant-run test set), in every
+  excited run: grid points inside a ramp, as expected.
+
+`reading.thresholds` of the YAML holds the four thresholds of the table (full precision), entered
+by the commit that adds this section, before any fit.

@@ -66,4 +66,9 @@ reading:
   # Threshold of a target = threshold_fraction x the median over the runs of the excited test set
   # of the standard deviation of the target within a run (model grid, start-up discarded).
   threshold_fraction: 0.10
-  thresholds: null
+  # From dyssol_dynamic_lc_precheck_v1 (rule above), entered before any training.
+  thresholds:
+    product_moisture_kg_per_kg: 0.00013623124432601662
+    product_temperature_kelvin: 1.0235442060036548
+    exhaust_temperature_kelvin: 1.021840984165338
+    exhaust_humidity_kg_per_kg: 0.000398859119529715
