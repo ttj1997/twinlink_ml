@@ -1,0 +1,3814 @@
+{
+ "provenance": {
+  "git/commit": "13a7cee4ea8598bccbd264b8755ebe60930e5036",
+  "git/dirty": false,
+  "python": "3.14.2",
+  "platform": "Windows-11-10.0.26200-SP0",
+  "code/package_dir": "src/twinlink_ml",
+  "code/interpreter": ".venv/Scripts/python.exe",
+  "code/root_checked": true,
+  "preset/new_study_version": 2,
+  "solver/bed_temperature_bracket": "T_amb+10 K; fallback [T_amb+0.5 K, T_amb+10 K] iff the residual at T_amb+10 K is negative",
+  "heatnetwork/approach_check": "not used",
+  "heatnetwork/fingerprint": "not used",
+  "git/dirty_ignored_paths": [
+   "C:\\twinlink_work\\dyndyn\\artifacts\\runs\\dyssol_dynamic_probe_v1.json"
+  ]
+ },
+ "runs_folder": "C:\\twinlink_runs\\dyssol-dynamic-probe",
+ "packed": {
+  "stage_a": "probe_v1/stage_a",
+  "stage_b_first_attempt/0": "probe_v1/stage_b_run0",
+  "stage_b_first_attempt/1": "probe_v1/stage_b_run1",
+  "stage_b_first_attempt/2": "probe_v1/stage_b_run2",
+  "stage_b/0": "probe_v3/stage_b_run0",
+  "stage_b/1": "probe_v3/stage_b_run1",
+  "stage_b/2": "probe_v3/stage_b_run2",
+  "variant_ramp_5s": "probe_v3_ramp5/stage_b_run2",
+  "variant_save_hint_1s": "probe_v3_hint1/stage_b_run2",
+  "timing": "probe_v3_timing/timing"
+ },
+ "model_grid_step_s": 25.0,
+ "model_grid_error": {
+  "stage_b/0": {
+   "product_moisture_kg_per_kg": {
+    "whole_run": {
+     "step_s": 25.0,
+     "max_abs": 0.00016735360128964857,
+     "rms": 1.9941955913388594e-05,
+     "value_range": 0.042490198819306185
+    },
+    "smooth_part": {
+     "step_s": 25.0,
+     "max_abs": 0.00016735144951496306,
+     "rms": 1.9335699734189743e-05,
+     "value_range": 0.04177818637381196
+    }
+   },
+   "product_temperature_kelvin": {
+    "whole_run": {
+     "step_s": 25.0,
+     "max_abs": 1.3676238430890066,
+     "rms": 0.11167609688872973,
+     "value_range": 29.82768107200002
+    },
+    "smooth_part": {
+     "step_s": 25.0,
+     "max_abs": 1.3674403830978008,
+     "rms": 0.10103818849656328,
+     "value_range": 29.827406596000003
+    }
+   },
+   "exhaust_temperature_kelvin": {
+    "whole_run": {
+     "step_s": 25.0,
+     "max_abs": 25.68464067269275,
+     "rms": 0.11469348714313149,
+     "value_range": 64.76531033200001
+    },
+    "smooth_part": {
+     "step_s": 25.0,
+     "max_abs": 1.4151826167077388,
+     "rms": 0.10040238449133347,
+     "value_range": 29.817732133999982
+    }
+   },
+   "exhaust_humidity_kg_per_kg": {
+    "whole_run": {
+     "step_s": 25.0,
+     "max_abs": 0.026808015151917178,
+     "rms": 0.0013734054573201694,
+     "value_range": 0.027643539370835052
+    },
+    "smooth_part": {
+     "step_s": 25.0,
+     "max_abs": 0.02136363380447965,
+     "rms": 0.0010061457629031798,
+     "value_range": 0.02158997391178802
+    }
+   }
+  },
+  "stage_b/1": {
+   "product_moisture_kg_per_kg": {
+    "whole_run": {
+     "step_s": 25.0,
+     "max_abs": 0.00017822132265576766,
+     "rms": 1.5377583703317907e-05,
+     "value_range": 0.04250375882221876
+    },
+    "smooth_part": {
+     "step_s": 25.0,
+     "max_abs": 0.00017821990839833775,
+     "rms": 1.4382746975684297e-05,
+     "value_range": 0.04191937572734531
+    }
+   },
+   "product_temperature_kelvin": {
+    "whole_run": {
+     "step_s": 25.0,
+     "max_abs": 0.9380776229175467,
+     "rms": 0.08722361286789225,
+     "value_range": 27.403562074000035
+    },
+    "smooth_part": {
+     "step_s": 25.0,
+     "max_abs": 0.937902321350748,
+     "rms": 0.07924052315940135,
+     "value_range": 27.40354547000004
+    }
+   },
+   "exhaust_temperature_kelvin": {
+    "whole_run": {
+     "step_s": 25.0,
+     "max_abs": 10.648867631915323,
+     "rms": 0.08851987854407747,
+     "value_range": 34.905065949000004
+    },
+    "smooth_part": {
+     "step_s": 25.0,
+     "max_abs": 0.9658804499536586,
+     "rms": 0.07900663759200503,
+     "value_range": 27.365589268000008
+    }
+   },
+   "exhaust_humidity_kg_per_kg": {
+    "whole_run": {
+     "step_s": 25.0,
+     "max_abs": 0.02693699075273661,
+     "rms": 0.0013577354399088508,
+     "value_range": 0.02771067373327339
+    },
+    "smooth_part": {
+     "step_s": 25.0,
+     "max_abs": 0.022073206897359386,
+     "rms": 0.0010233532900658215,
+     "value_range": 0.02122231727553263
+    }
+   }
+  },
+  "stage_b/2": {
+   "product_moisture_kg_per_kg": {
+    "whole_run": {
+     "step_s": 25.0,
+     "max_abs": 0.00018482574438031564,
+     "rms": 2.0443922085706354e-05,
+     "value_range": 0.04245860835363316
+    },
+    "smooth_part": {
+     "step_s": 25.0,
+     "max_abs": 0.00018482574438031564,
+     "rms": 1.8642241088038763e-05,
+     "value_range": 0.04208782158719054
+    }
+   },
+   "product_temperature_kelvin": {
+    "whole_run": {
+     "step_s": 25.0,
+     "max_abs": 0.4498401448452114,
+     "rms": 0.06981271729529302,
+     "value_range": 34.18946851499999
+    },
+    "smooth_part": {
+     "step_s": 25.0,
+     "max_abs": 0.4498228766919965,
+     "rms": 0.06403060849410756,
+     "value_range": 34.18946851499999
+    }
+   },
+   "exhaust_temperature_kelvin": {
+    "whole_run": {
+     "step_s": 25.0,
+     "max_abs": 16.595113737358076,
+     "rms": 0.0754108861464922,
+     "value_range": 48.21776178199997
+    },
+    "smooth_part": {
+     "step_s": 25.0,
+     "max_abs": 0.46279029061480514,
+     "rms": 0.06414040213379998,
+     "value_range": 34.19945333099997
+    }
+   },
+   "exhaust_humidity_kg_per_kg": {
+    "whole_run": {
+     "step_s": 25.0,
+     "max_abs": 0.026895345640700587,
+     "rms": 0.0013380004878914195,
+     "value_range": 0.02759555556791226
+    },
+    "smooth_part": {
+     "step_s": 25.0,
+     "max_abs": 0.021678044810916335,
+     "rms": 0.0009743214443608717,
+     "value_range": 0.02012751158190995
+    }
+   }
+  },
+  "variant_ramp_5s": {
+   "product_moisture_kg_per_kg": {
+    "whole_run": {
+     "step_s": 25.0,
+     "max_abs": 0.00015229149505546075,
+     "rms": 1.9397568538986307e-05,
+     "value_range": 0.042458524259424146
+    },
+    "smooth_part": {
+     "step_s": 25.0,
+     "max_abs": 0.00013047922395065248,
+     "rms": 1.5093029312954195e-05,
+     "value_range": 0.04208775362377127
+    }
+   },
+   "product_temperature_kelvin": {
+    "whole_run": {
+     "step_s": 25.0,
+     "max_abs": 0.5432571582625201,
+     "rms": 0.0719513871764681,
+     "value_range": 34.27466204199999
+    },
+    "smooth_part": {
+     "step_s": 25.0,
+     "max_abs": 0.4986628916641962,
+     "rms": 0.055471659800564274,
+     "value_range": 34.27466204199999
+    }
+   },
+   "exhaust_temperature_kelvin": {
+    "whole_run": {
+     "step_s": 25.0,
+     "max_abs": 6.078420726384138,
+     "rms": 0.07208213417172782,
+     "value_range": 34.28432554
+    },
+    "smooth_part": {
+     "step_s": 25.0,
+     "max_abs": 0.4974017734786571,
+     "rms": 0.05507004779297729,
+     "value_range": 34.28432554
+    }
+   },
+   "exhaust_humidity_kg_per_kg": {
+    "whole_run": {
+     "step_s": 25.0,
+     "max_abs": 0.026895345640700587,
+     "rms": 0.0013335248578172474,
+     "value_range": 0.02759555556791226
+    },
+    "smooth_part": {
+     "step_s": 25.0,
+     "max_abs": 0.021678044810916335,
+     "rms": 0.0009830421097234972,
+     "value_range": 0.020119882529225086
+    }
+   }
+  },
+  "variant_save_hint_1s": {
+   "product_moisture_kg_per_kg": {
+    "whole_run": {
+     "step_s": 25.0,
+     "max_abs": 0.0001690183289245785,
+     "rms": 2.0434305286064106e-05,
+     "value_range": 0.04245835232997046
+    },
+    "smooth_part": {
+     "step_s": 25.0,
+     "max_abs": 0.0001690183289245785,
+     "rms": 1.852664946750545e-05,
+     "value_range": 0.04202509959752577
+    }
+   },
+   "product_temperature_kelvin": {
+    "whole_run": {
+     "step_s": 25.0,
+     "max_abs": 0.43968680563881435,
+     "rms": 0.06974303575938327,
+     "value_range": 34.18946851499999
+    },
+    "smooth_part": {
+     "step_s": 25.0,
+     "max_abs": 0.43968680563881435,
+     "rms": 0.06416143586801404,
+     "value_range": 34.18946851499999
+    }
+   },
+   "exhaust_temperature_kelvin": {
+    "whole_run": {
+     "step_s": 25.0,
+     "max_abs": 2.1670738093415025,
+     "rms": 0.07840053044211343,
+     "value_range": 34.19945333099997
+    },
+    "smooth_part": {
+     "step_s": 25.0,
+     "max_abs": 0.4622297558651667,
+     "rms": 0.06428153540494713,
+     "value_range": 34.19945333099997
+    }
+   },
+   "exhaust_humidity_kg_per_kg": {
+    "whole_run": {
+     "step_s": 25.0,
+     "max_abs": 0.026713764175887576,
+     "rms": 0.0013047951342373004,
+     "value_range": 0.02759546931320763
+    },
+    "smooth_part": {
+     "step_s": 25.0,
+     "max_abs": 0.020601661688469906,
+     "rms": 0.0009404437839559596,
+     "value_range": 0.019866610410817682
+    }
+   }
+  }
+ },
+ "kept_files": {
+  "stage_a": {
+   "script.txt": {
+    "bytes": 8927,
+    "sha256": "a7739a787659c219c5ddd95523835d62bce6cc936bb8e79fd6ac99bd7ada9fae"
+   },
+   "dyssol.log": {
+    "bytes": 1537,
+    "sha256": "b788761ef0ad26694093c5537ad341f425fb094c0ebd6b6690a6d5ba8c4221f9"
+   },
+   "export.txt": {
+    "bytes": 919485,
+    "sha256": "f52cabeddd99af4666a05af4f0bd1cd3882e502ddc56c80d88cd39f3e0dffaf1"
+   },
+   "grid_1s.npz": {
+    "bytes": 2277,
+    "sha256": "0b99d66c859a50c731e3a10d56512d089ad9df039fdbfb767361d82e92e4ce52"
+   }
+  },
+  "stage_b_first_attempt/0": {
+   "script.txt": {
+    "bytes": 6796,
+    "sha256": "5953dc738b46a30dee627e2568df090217435523da9857544092196fd1649a7e"
+   },
+   "dyssol.log": {
+    "bytes": 581,
+    "sha256": "062b51387c5276ab5b99d2161d0aa71621beb464ddd61d7a002e9f58f305077e"
+   }
+  },
+  "stage_b_first_attempt/1": {
+   "script.txt": {
+    "bytes": 6516,
+    "sha256": "1883b52931bd9f2eb4cb8aee03adb8776176d5d893b70622f0ba8ae9c43aa34b"
+   },
+   "dyssol.log": {
+    "bytes": 581,
+    "sha256": "45c31c74c75424eb88473fc8f211f2119bbe0850056396f082c8cb7977ade498"
+   }
+  },
+  "stage_b_first_attempt/2": {
+   "script.txt": {
+    "bytes": 6628,
+    "sha256": "73e7106c74f1091a347c35871f2a53d77a77a69532b5b5550cf937e8be31676f"
+   },
+   "dyssol.log": {
+    "bytes": 581,
+    "sha256": "f6461c8992d000aa2e4c7505425e070560111d981299a032aeeab8ed37ef7b6a"
+   }
+  },
+  "stage_b/0": {
+   "script.txt": {
+    "bytes": 13328,
+    "sha256": "85953479c145bf91672469f5605fea3efadf1cad037c2bb9505f3f1874d68857"
+   },
+   "dyssol.log": {
+    "bytes": 1402,
+    "sha256": "27f6f294b198e271ce755faff0c28ff39e8806672218f46ad001c07ac4df89fa"
+   },
+   "export.txt": {
+    "bytes": 12451462,
+    "sha256": "0ac79c247e8563bcfa2b921d6c318e738cd8b4ba32e7cb7285898531f687b1f5"
+   },
+   "grid_1s.npz": {
+    "bytes": 264327,
+    "sha256": "cac22004f3fa0a4e8b31384d18bcb294a0dda84bb7e496d888a494ad2d8d665d"
+   }
+  },
+  "stage_b/1": {
+   "script.txt": {
+    "bytes": 12110,
+    "sha256": "82b157ab63c09143f9b32e89aee1052996d5026e17007f1b4da633d9e78bd7dc"
+   },
+   "dyssol.log": {
+    "bytes": 1402,
+    "sha256": "19cd4ff82bf24c1a75408fcc32bd696595a7bf778ab0b43c9448747567a4a07e"
+   },
+   "export.txt": {
+    "bytes": 11190173,
+    "sha256": "d8e91d03ad17863ce6d602ab5cb1873d271398574c77a6af9464d8425bd50241"
+   },
+   "grid_1s.npz": {
+    "bytes": 263653,
+    "sha256": "4a11be16f6fc7d6d7feea704be0eed79fa502a906f2d414763d7dafeafd447a7"
+   }
+  },
+  "stage_b/2": {
+   "script.txt": {
+    "bytes": 13048,
+    "sha256": "7938bfa43da0b40ef3420f0c6eafbf6821892ecb11cdeb9ce33020fdc8819ef4"
+   },
+   "dyssol.log": {
+    "bytes": 1402,
+    "sha256": "5a2b69a44aeef0866ac5a14d614292409df9cc0c059c5e61963bb88f41a07892"
+   },
+   "export.txt": {
+    "bytes": 9153700,
+    "sha256": "9bc5dcd6208d03647f89dea6515ef71028000a0e6a13bd37f17819a2c0cf013c"
+   },
+   "grid_1s.npz": {
+    "bytes": 261905,
+    "sha256": "6da7a602849e5bdda1051175676fe03f90480777a192514295d30c057618bebc"
+   }
+  },
+  "variant_ramp_5s": {
+   "script.txt": {
+    "bytes": 12184,
+    "sha256": "9f6d21330720a88a7a7549867ddec867640badd3c61dc99a0d6a4ed0f86f6812"
+   },
+   "dyssol.log": {
+    "bytes": 1409,
+    "sha256": "e27ee01f1278e871f74c5a4a1d335a576f32aa4c7687c3b2152863ec8cb5568f"
+   },
+   "export.txt": {
+    "bytes": 7569380,
+    "sha256": "59ea2de3b787f5d5dbade3bacf770684913327092da537d2dcb190f77deab20e"
+   },
+   "grid_1s.npz": {
+    "bytes": 263615,
+    "sha256": "a566e51ce408876cfce26ad1a628f329948135c76d2c39bddd779ebd31f7a88d"
+   }
+  },
+  "variant_save_hint_1s": {
+   "script.txt": {
+    "bytes": 13060,
+    "sha256": "a07bf77ffe7f3a29659e3dfdaa858d4aa4cabb2e7d841f359b3a3915e200daed"
+   },
+   "dyssol.log": {
+    "bytes": 1424,
+    "sha256": "3dd72ca95c8212c61932cabe5f92c41d48b26d2975c672b499b26ebd77ca6ab3"
+   },
+   "export.txt": {
+    "bytes": 6754288,
+    "sha256": "c5d396b1797bf02bd9da05dc302242a19508834b1597a14939ccfcfbafd49d37"
+   },
+   "grid_1s.npz": {
+    "bytes": 340995,
+    "sha256": "de632e2f1a9f0317b705579c42c1dbe9da7a1723ec664aa5ca0bf552d74c3aa7"
+   }
+  }
+ },
+ "materials_database": {
+  "sha256": "30188fb7a5678054b1819187359b0f5a04517f429ff52d35f0fda33c9b7ae30a",
+  "entries": {
+   "Air": [
+    "26 107 3.774e+06 $ Critical pressure [Pa]",
+    "26 108 132.45 $ Critical temperature [K]",
+    "26 114 744.272 $ Heat of fusion [J/mol]",
+    "26 115 5763.04 $ Heat of vaporization [J/mol]",
+    "26 121 0.028951 $ Molar mass [kg/mol]",
+    "26 122 78.67 $ Normal boiling point [K]",
+    "26 123 58 $ Normal freezing point [K]",
+    "26 141 2 $ State of aggregation [-]",
+    "27 207 2 10 10000 1000 1e+09 1006 $ Heat capacity [J/(kg\u00b7K)]; Constant",
+    "27 208 3 200 2773 1000 1e+09 1005 0 0 $ Enthalpy [J/kg]; Linear",
+    "27 222 0 10 10000 1000 1e+09 83.15 0.00782 123.15 0.01169 173.15 0.0162 198.15 0.01834 223.15 0.02041 248.15 0.02241 258.15 0.0232 263.15 0.02359 268.15 0.02397 273.15 0.02436 278.15 0.02474 283.15 0.02512 288.15 0.0255 293.15 0.02587 298.15 0.02624 303.15 0.02662 313.15 0.02735 323.15 0.02808 333.15 0.0288 353.15 0.03023 373.15 0.03162 398.15 0.03333 423.15 0.035 448.15 0.03664 473.15 0.03825 498.15 0.03983 573.15 0.04441 685.15 0.05092 773.15 0.05579 873.15 0.06114 973.15 0.06632 1073.15 0.07135 1173.15 0.07626 1273.15 0.08108 1373.15 0.08583 $ Thermal conductivity [W/(m\u00b7K)]; List of T-values",
+    "27 224 0 59 132.45 1000 1e+09 59 0 59.15 5642 60 6650 70 34132 80 116963 90 306404 100 665467 110 1.2616e+06 120 2.16059e+06 130 3.42264e+06 132.45 3.774e+06 $ Vapor pressure [Pa]; List of T-values",
+    "27 226 0 253.15 373.15 1000 1e+09 253.15 1.63e-05 273.15 1.71e-05 283.15 1.76e-05 293.15 1.82e-05 303.15 1.86e-05 323.15 1.95e-05 373.15 2.17e-05 $ Dynamic Viscosity [Pa\u00b7s]; List of T-values",
+    "27 234 12 248.15 498.15 1000 1e+09 0.028951 $ Density [kg/m<sup>3</sup>]; Ideal Gas",
+    "27 235 2 10 10000 1000 1e+09 8.86e-12 $ Permittivity [F/m]; Constant"
+   ],
+   "H2O": [
+    "26 107 2.21058e+07 $ Critical pressure [Pa]",
+    "26 115 40660.5 $ Heat of vaporization [J/mol]",
+    "26 131 -285820 $ Formation enthalpy [J/mol]",
+    "27 207 2 10 10000 1000 1e+09 4185 $ Heat capacity [J/(kg\u00b7K)]; Constant",
+    "42 207 At 20degC from VDI $ User provided description for dependent property",
+    "27 208 3 200 1000 1000 1e+09 4185.56 0 -1.14306e+06 $ Enthalpy [J/kg]; Linear",
+    "27 222 0 273 373 1000 1e+09 274.15 0.55818 275.15 0.56066 276.15 0.56309 277.15 0.56547 278.15 0.56779 279.15 0.57008 280.15 0.57231 281.15 0.57451 282.15 0.57666 283.15 0.57878 284.15 0.58085 285.15 0.58289 286.15 0.58489 287.15 0.58686 288.15 0.5888 289.15 0.5907 290.15 0.59257 291.15 0.59442 292.15 0.59623 293.15 0.59801 295.15 0.60149 297.15 0.60487 298.15 0.60652 299.15 0.60814 301.15 0.61131 303.15 0.61439 305.15 0.61738 307.15 0.62029 309.15 0.6231 311.15 0.62584 313.15 0.62849 315.15 0.63107 317.15 0.63357 319.15 0.636 321.15 0.63835 323.15 0.64064 328.15 0.64604 333.15 0.65102 338.15 0.65559 343.15 0.65978 348.15 0.66358 353.15 0.66701 358.15 0.67008 363.15 0.6728 368.15 0.67517 372.76 0.67707 $ Thermal conductivity [W/(m\u00b7K)]; List of T-values",
+    "27 224 4 255.9 373 1000 1e+09 100000 10 4.6543 0 0 -1435.26 1 -64.848 0 $ Vapor pressure [Pa]; Exponential",
+    "43 224 0 https://webbook.nist.gov/cgi/cbook.cgi?ID=C7732185&Type=ANTOINE&Plot=on#ANTOINE%@#https://dx.doi.org/10.1021/ie50448a022 $ User provided description for correlation",
+    "27 224 4 379 573 1000 1e+09 100000 10 3.55959 0 0 -643.748 1 -198.043 0 $ Vapor pressure [Pa]; Exponential",
+    "43 224 1 https://webbook.nist.gov/cgi/cbook.cgi?ID=C7732185&Type=ANTOINE&Plot=on#ANTOINE%@#https://dx.doi.org/10.1021/je60047a015 $ User provided description for correlation",
+    "42 224 https://webbook.nist.gov/cgi/cbook.cgi?ID=C7732185&Type=ANTOINE&Plot=on#ANTOINE $ User provided description for dependent property",
+    "27 226 0 273 373 1000 1e+09 274.15 0.001731 275.15 0.0016735 276.15 0.001619 277.15 0.0015673 278.15 0.0015182 279.15 0.0014715 280.15 0.001427 281.15 0.0013847 282.15 0.0013444 283.15 0.0013059 284.15 0.0012692 285.15 0.001234 286.15 0.0012005 287.15 0.0011683 288.15 0.0011376 289.15 0.0011081 290.15 0.0010798 291.15 0.0010527 292.15 0.0010266 293.15 0.0010016 295.15 0.0009544 297.15 0.00091068 298.15 0.00089002 299.15 0.00087011 301.15 0.00083238 303.15 0.00079722 305.15 0.00076441 307.15 0.00073373 309.15 0.00070499 311.15 0.00067804 313.15 0.00065273 315.15 0.00062892 317.15 0.0006065 319.15 0.00058535 321.15 0.00056539 323.15 0.00054652 328.15 0.00050363 333.15 0.00046604 338.15 0.00043291 343.15 0.00040356 348.15 0.00037742 353.15 0.00035406 358.15 0.00033308 363.15 0.00031418 368.15 0.00029709 372.76 0.00028275 $ Dynamic Viscosity [Pa\u00b7s]; List of T-values",
+    "27 234 0 273 1973 1000 1e+09 274.15 999.9 275.15 999.94 276.15 1000 277.15 1000 278.15 1000 279.15 999.94 280.15 999.9 281.15 999.85 282.15 999.78 283.15 999.7 284.15 999.61 285.15 999.5 286.15 999.38 287.15 999.25 288.15 999.1 289.15 998.94 290.15 998.78 291.15 998.6 292.15 998.41 293.15 998.21 295.15 997.77 297.15 997.3 298.15 997.05 299.15 996.79 301.15 996.24 303.15 995.65 305.15 995.03 307.15 994.38 309.15 993.69 311.15 992.97 313.15 992.22 315.15 991.44 317.15 990.64 319.15 989.8 321.15 988.94 323.15 988.05 328.15 985.71 333.15 983.21 338.15 980.57 343.15 977.78 348.15 974.86 353.15 971.8 358.15 968.62 363.15 965.32 368.15 961.89 372.76 958.64 $ Density [kg/m<sup>3</sup>]; List of T-values",
+    "27 235 0 10 10000 1000 1e+09 273.15 7.78e-10 293.15 7.1e-10 373.15 4.91e-10 $ Permittivity [F/m]; List of T-values"
+   ],
+   "H2O_gas": [
+    "26 107 2.21058e+07 $ Critical pressure [Pa]",
+    "26 115 40660.5 $ Heat of vaporization [J/mol]",
+    "26 131 -241826 $ Formation enthalpy [J/mol]",
+    "26 141 2 $ State of aggregation [-]",
+    "27 207 2 10 10000 1000 1e+09 1906 $ Heat capacity [J/(kg\u00b7K)]; Constant",
+    "42 207 At 20degC from VDI $ User provided description for dependent property",
+    "27 208 8 290 1700 1000 1e+09 1670.36 0.379262 0.000377093 -1.40685e-07 4.5594e+06 -1.3926e+07 -1.34234e+07 $ Enthalpy [J/kg]; Shomate standard enthalpy",
+    "27 208 8 1700 6000 1000 1e+09 2329.37 0.478596 -8.32503e-05 5.44643e-09 -6.19342e+08 -1.51083e+07 -1.34234e+07 $ Enthalpy [J/kg]; Shomate standard enthalpy",
+    "27 222 0 273 1273 1000 1e+09 273 0.0169995 373.12 0.025093 473 0.033276 573 0.043409 673 0.054744 773 0.066961 873 0.079877 973 0.093362 1073 0.10731 1173 0.12165 1273 0.13631 $ Thermal conductivity [W/(m\u00b7K)]; List of T-values",
+    "27 224 4 255.9 573 1000 1e+09 100000 10 4.6543 0 0 -1435.26 1 -64.848 0 $ Vapor pressure [Pa]; Exponential",
+    "43 224 0 https://webbook.nist.gov/cgi/cbook.cgi?ID=C7732185&Type=ANTOINE&Plot=on#ANTOINE%@#https://dx.doi.org/10.1021/ie50448a022 $ User provided description for correlation",
+    "42 224 https://webbook.nist.gov/cgi/cbook.cgi?ID=C7732185&Type=ANTOINE&Plot=on#ANTOINE $ User provided description for dependent property",
+    "27 226 2 10 10000 1000 1e+09 9.6e-08 $ Dynamic Viscosity [Pa\u00b7s]; Constant",
+    "27 234 0 273 1973 1000 1e+09 273 0.804195 373 0.588593 473 0.464155 573 0.383151 673 0.326219 773 0.284017 873 0.251484 973 0.225637 1073 0.204609 1173 0.187166 1273 0.172463 1373 0.159902 1473 0.149046 1573 0.139571 1673 0.131228 1773 0.123827 1873 0.117216 1973 0.111275 $ Density [kg/m<sup>3</sup>]; List of T-values",
+    "27 235 0 273.16 647.14 1000 1e+09 273.16 7.77488e-10 278.15 7.6062e-10 283.15 7.43841e-10 288.15 7.27258e-10 293.15 7.10917e-10 298.15 6.94853e-10 323.15 6.19211e-10 348.15 5.51577e-10 373.15 4.91358e-10 398.15 4.37629e-10 423.15 3.89448e-10 448.15 3.46281e-10 473.15 3.07087e-10 498.15 2.71047e-10 523.15 2.37564e-10 548.15 2.06017e-10 573.15 1.75683e-10 583.15 1.63659e-10 593.15 1.5158e-10 598.15 1.45466e-10 603.15 1.39257e-10 613.15 1.26481e-10 623.15 1.12819e-10 633.15 9.73066e-11 638.15 8.7266e-11 643.15 7.58973e-11 644.15 7.26975e-11 645.15 6.89203e-11 646.15 6.38381e-11 647.14 4.77688e-11 $ Permittivity [F/m]; List of T-values",
+    "27 236 0 10 10000 1000 1e+09 10 3.45e-08 20 1.32e-07 30 2.91e-07 40 5.08e-07 50 7.83e-07 60 1.12e-06 70 1.5e-06 80 1.95e-06 90 2.45e-06 100 3e-06 110 3.61e-06 120 4.28e-06 130 5e-06 140 5.77e-06 150 6.6e-06 160 7.48e-06 170 8.41e-06 180 9.39e-06 190 1.04e-05 200 1.15e-05 210 1.27e-05 220 1.39e-05 230 1.51e-05 240 1.64e-05 250 1.78e-05 260 1.92e-05 270 2.06e-05 280 2.21e-05 290 2.37e-05 300 2.53e-05 310 2.7e-05 320 2.87e-05 330 3.04e-05 340 3.23e-05 350 3.41e-05 360 3.6e-05 370 3.8e-05 380 4e-05 390 4.21e-05 400 4.42e-05 410 4.64e-05 420 4.86e-05 430 5.09e-05 440 5.32e-05 450 5.56e-05 460 5.8e-05 470 6.05e-05 480 6.3e-05 490 6.56e-05 500 6.82e-05 510 7.09e-05 520 7.36e-05 530 7.63e-05 540 7.92e-05 550 8.2e-05 560 8.49e-05 570 8.79e-05 580 9.09e-05 590 9.4e-05 600 9.71e-05 610 0.0001 620 0.000103 630 0.000107 640 0.00011 650 0.000113 660 0.000117 670 0.00012 680 0.000124 690 0.000127 700 0.000131 710 0.000135 720 0.000138 730 0.000142 740 0.000146 750 0.00015 760 0.000154 770 0.000158 780 0.000162 790 0.000166 800 0.00017 810 0.000174 820 0.000178 830 0.000182 840 0.000187 850 0.000191 860 0.000195 870 0.0002 880 0.000204 890 0.000209 900 0.000213 910 0.000218 920 0.000223 930 0.000227 940 0.000232 950 0.000237 960 0.000242 970 0.000247 980 0.000252 990 0.000257 1000 0.000262 1010 0.000267 1020 0.000272 1030 0.000277 1040 0.000282 1050 0.000288 1060 0.000293 1070 0.000298 1080 0.000304 1090 0.000309 1100 0.000315 1110 0.00032 1120 0.000326 1130 0.000332 1140 0.000337 1150 0.000343 1160 0.000349 1170 0.000355 1180 0.000361 1190 0.000367 1200 0.000373 1210 0.000379 1220 0.000385 1230 0.000391 1240 0.000397 1250 0.000403 1260 0.00041 1270 0.000416 1280 0.000422 1290 0.000429 1300 0.000435 1310 0.000442 1320 0.000448 1330 0.000455 1340 0.000462 1350 0.000468 1360 0.000475 1370 0.000482 1380 0.000489 1390 0.000496 1400 0.000503 1410 0.00051 1420 0.000517 1430 0.000524 1440 0.000531 1450 0.000538 1460 0.000545 1470 0.000552 1480 0.00056 1490 0.000567 1500 0.000574 1510 0.000582 1520 0.000589 1530 0.000597 1540 0.000605 1550 0.000612 1560 0.00062 1570 0.000628 1580 0.000635 1590 0.000643 1600 0.000651 1610 0.000659 1620 0.000667 1630 0.000675 1640 0.000683 1650 0.000691 1660 0.000699 1670 0.000708 1680 0.000716 1690 0.000724 1700 0.000732 1710 0.000741 1720 0.000749 1730 0.000758 1740 0.000766 1750 0.000775 1760 0.000783 1770 0.000792 1780 0.000801 1790 0.000809 1800 0.000818 1810 0.000827 1820 0.000836 1830 0.000845 1840 0.000854 1850 0.000863 1860 0.000872 1870 0.000881 1880 0.00089 1890 0.000899 1900 0.000909 1910 0.000918 1920 0.000927 1930 0.000937 1940 0.000946 1950 0.000956 1960 0.000965 1970 0.000975 1980 0.000984 1990 0.000994 2000 0.001 2010 0.00101 2020 0.00102 2030 0.00103 2040 0.00104 2050 0.00105 2060 0.00106 2070 0.00107 2080 0.00108 2090 0.00109 2100 0.0011 2110 0.00111 2120 0.00112 2130 0.00113 2140 0.00114 2150 0.00116 2160 0.00117 2170 0.00118 2180 0.00119 2190 0.0012 2200 0.00121 2210 0.00122 2220 0.00123 2230 0.00124 2240 0.00125 2250 0.00126 2260 0.00127 2270 0.00128 2280 0.00129 2290 0.00131 2300 0.00132 2310 0.00133 2320 0.00134 2330 0.00135 2340 0.00136 2350 0.00137 2360 0.00138 2370 0.0014 2380 0.00141 2390 0.00142 2400 0.00143 2410 0.00144 2420 0.00145 2430 0.00146 2440 0.00148 2450 0.00149 2460 0.0015 2470 0.00151 2480 0.00152 2490 0.00154 2500 0.00155 2510 0.00156 2520 0.00157 2530 0.00158 2540 0.0016 2550 0.00161 2560 0.00162 2570 0.00163 2580 0.00165 2590 0.00166 2600 0.00167 2610 0.00168 2620 0.00169 2630 0.00171 2640 0.00172 2650 0.00173 2660 0.00175 2670 0.00176 2680 0.00177 2690 0.00178 2700 0.0018 2710 0.00181 2720 0.00182 2730 0.00184 2740 0.00185 2750 0.00186 2760 0.00188 2770 0.00189 2780 0.0019 2790 0.00191 2800 0.00193 2810 0.00194 2820 0.00196 2830 0.00197 2840 0.00198 2850 0.002 2860 0.00201 2870 0.00202 2880 0.00204 2890 0.00205 2900 0.00206 2910 0.00208 2920 0.00209 2930 0.00211 2940 0.00212 2950 0.00213 2960 0.00215 2970 0.00216 2980 0.00218 2990 0.00219 3000 0.0022 3010 0.00222 3020 0.00223 3030 0.00225 3040 0.00226 3050 0.00228 3060 0.00229 3070 0.00231 3080 0.00232 3090 0.00233 3100 0.00235 3110 0.00236 3120 0.00238 3130 0.00239 3140 0.00241 3150 0.00242 3160 0.00244 3170 0.00245 3180 0.00247 3190 0.00248 3200 0.0025 3210 0.00251 3220 0.00253 3230 0.00254 3240 0.00256 $ Mass diffusion coefficient [m<sup>2</sup>/s]; List of T-values"
+   ],
+   "Sand": [
+    "26 114 9372 $ Heat of fusion [J/mol]",
+    "26 121 0.06008 $ Molar mass [kg/mol]",
+    "26 122 2503.15 $ Normal boiling point [K]",
+    "26 123 1993.15 $ Normal freezing point [K]",
+    "26 131 -911000 $ Formation enthalpy [J/mol]",
+    "26 132 15.51 $ Bond work index [kWh/t]",
+    "41 132 Bond work index for silica sand $ User provided description for const property",
+    "27 207 2 10 10000 1000 1e+09 830 $ Heat capacity [J/(kg\u00b7K)]; Constant",
+    "27 208 6 290 2000 1000 1e+09 -162751 223.262 1.22668 -0.000674659 1.3753e-07 0 0 0 $ Enthalpy [J/kg]; Polynomial",
+    "42 208 https://webbook.nist.gov/cgi/cbook.cgi?ID=C14808607&Units=SI&Type=JANAFS#JANAFS%@#Replaced with adjusted polynomial function $ User provided description for dependent property",
+    "27 222 2 10 10000 1000 1e+09 0.335 $ Thermal conductivity [W/(m\u00b7K)]; Constant",
+    "27 226 2 10 10000 1000 1e+09 1 $ Dynamic Viscosity [Pa\u00b7s]; Constant",
+    "27 234 2 10 10000 1000 1e+09 2200 $ Density [kg/m<sup>3</sup>]; Constant",
+    "27 235 2 10 10000 1000 1e+09 3.54e-11 $ Permittivity [F/m]; Constant"
+   ]
+  }
+ },
+ "dryer_unit_as_saved_by_dyssol": {
+  "parameters": {
+   "Geometry": 0,
+   "a_dryer": 0.443113462726,
+   "b_dryer": 0.443113462726,
+   "d_dryer": 0.5,
+   "H_dryer": 1.5,
+   "Outflow type": 0,
+   "H_weir": 0.2,
+   "Outflow mass flow rate": 0.0,
+   "Target bed mass": 1.0,
+   "alpha_elu": 8.0,
+   "a_elu": 1e-05,
+   "epsilon": 0.6,
+   "alpha_conv_loss_gasph": 0.0,
+   "alpha_conv_loss_solph": 0.0,
+   "T_env": 293.0,
+   "n_phi": 1.2,
+   "X_crit": 0.2,
+   "X_eq": 0.01,
+   "D_a1": 2.11e-05,
+   "D_a2": 1.94,
+   "cmp_liq": "4b3f8A1A71A315EFB4E5",
+   "cmp_vap": "Es8yKDAVn3QLJwWy0vNK",
+   "T0": 298.15,
+   "k_ctrl_sol": 1.0,
+   "Advanced settings": 0,
+   "Plot time step": 0.0,
+   "Relative tolerance": 1e-07,
+   "Absolute tolerance": 1e-07,
+   "Abs tol mdot_evp factor": 0.1,
+   "Min liquid mass": 0.001,
+   "mdot_evp_filter_on": 1e-06,
+   "mdot_evp_filter_off": 0.001,
+   "Max integration step": 0.0
+  },
+  "ports": [
+   "External nuclei",
+   "Fluidization gas",
+   "Dust",
+   "Product"
+  ]
+ },
+ "stage_a": {
+  "provenance": {
+   "git/commit": "9346524d9b446eaf605b3ce0ece2a502ca24504e",
+   "git/dirty": false,
+   "python": "3.14.2",
+   "platform": "Windows-11-10.0.26200-SP0",
+   "code/package_dir": "src/twinlink_ml",
+   "code/interpreter": ".venv/Scripts/python.exe",
+   "code/root_checked": true,
+   "preset/new_study_version": 2,
+   "solver/bed_temperature_bracket": "T_amb+10 K; fallback [T_amb+0.5 K, T_amb+10 K] iff the residual at T_amb+10 K is negative",
+   "heatnetwork/approach_check": "not used",
+   "heatnetwork/fingerprint": "not used"
+  },
+  "dyssol/version": "Version: 1.6.0",
+  "dyssol/materials_db_sha256": "30188fb7a5678054b1819187359b0f5a04517f429ff52d35f0fda33c9b7ae30a",
+  "stock_script_sha256": "7c81e1e7b62e2ecea3cfe6ce3770d62d8b67b5faf7df33e8b7a75aa895799b11",
+  "run": {
+   "returncode": 0,
+   "wall_s": 7.841535199899226,
+   "simulation_s": 0.21,
+   "job_s": 5.79,
+   "peak_bytes": 252989440,
+   "messages": [],
+   "ok": true,
+   "process_seconds": 60.0,
+   "wall_s_per_process_second": 0.13069225333165377,
+   "simulation_s_per_process_second": 0.0035
+  },
+  "native_grid": {
+   "points": 507,
+   "end_s": 60.0,
+   "step_min_s": 8.5533248886e-11,
+   "step_median_s": 0.010332070501000004,
+   "step_max_s": 17.2577696373,
+   "steps_below_1ms": 37
+  },
+  "fixed_grid": {
+   "step_s": 1.0,
+   "points": 61
+  },
+  "mass_balance_native": {
+   "total": {
+    "in_kg": 1140.0,
+    "out_kg": 1140.0,
+    "holdup_change_kg": 0.0,
+    "residual_kg": 0.0,
+    "residual_relative_to_in": 0.0
+   },
+   "solid": {
+    "in_kg": 600.0,
+    "out_kg": 600.0,
+    "holdup_change_kg": 0.0,
+    "residual_kg": 0.0,
+    "residual_relative_to_in": 0.0
+   },
+   "fluid": {
+    "in_kg": 540.0,
+    "out_kg": 540.0,
+    "holdup_change_kg": 0.0,
+    "residual_kg": 0.0,
+    "residual_relative_to_in": 0.0
+   }
+  },
+  "mass_balance_fixed_grid": {
+   "total": {
+    "in_kg": 1140.0,
+    "out_kg": 1140.0,
+    "holdup_change_kg": 0.0,
+    "residual_kg": 0.0,
+    "residual_relative_to_in": 0.0
+   },
+   "solid": {
+    "in_kg": 600.0,
+    "out_kg": 600.0,
+    "holdup_change_kg": 0.0,
+    "residual_kg": 0.0,
+    "residual_relative_to_in": 0.0
+   },
+   "fluid": {
+    "in_kg": 540.0,
+    "out_kg": 540.0,
+    "holdup_change_kg": 0.0,
+    "residual_kg": 0.0,
+    "residual_relative_to_in": 0.0
+   }
+  },
+  "value_first_last": {
+   "Atot": [
+    21710.7896439,
+    17021.7418767
+   ],
+   "G": [
+    2.09363851799e-07,
+    2.67038154988e-07
+   ],
+   "mass_mean_diameter_m": [
+    1.014999999813087e-06,
+    1.3022392829428988e-06
+   ]
+  },
+  "time_to_within_1_percent_of_final_s": {
+   "Atot": 4.74059336807,
+   "G": 5.04187654386,
+   "mass_mean_diameter_m": 4.70711745964
+  },
+  "grid_error": {
+   "Atot": [
+    {
+     "step_s": 0.1,
+     "max_abs": 3.971445615934499,
+     "rms": 0.31692449231041436,
+     "value_range": 4689.2494898
+    },
+    {
+     "step_s": 0.5,
+     "max_abs": 85.70421537604489,
+     "rms": 7.794668015399103,
+     "value_range": 4689.2494898
+    },
+    {
+     "step_s": 1.0,
+     "max_abs": 288.21766451708027,
+     "rms": 30.440400737311254,
+     "value_range": 4689.2494898
+    }
+   ],
+   "G": [
+    {
+     "step_s": 0.1,
+     "max_abs": 2.1862193962287158e-11,
+     "rms": 2.645655005812453e-12,
+     "value_range": 5.767746786400002e-08
+    },
+    {
+     "step_s": 0.5,
+     "max_abs": 5.397276542517351e-10,
+     "rms": 6.549994043662297e-11,
+     "value_range": 5.767746786400002e-08
+    },
+    {
+     "step_s": 1.0,
+     "max_abs": 2.1367943315957783e-09,
+     "rms": 2.61722642362235e-10,
+     "value_range": 5.767746786400002e-08
+    }
+   ],
+   "mass_mean_diameter_m": [
+    {
+     "step_s": 0.1,
+     "max_abs": 1.033196259023737e-10,
+     "rms": 1.0903161513782543e-11,
+     "value_range": 2.884598040865953e-07
+    },
+    {
+     "step_s": 0.5,
+     "max_abs": 2.3432795017473145e-09,
+     "rms": 2.6887753895412013e-10,
+     "value_range": 2.884598040865953e-07
+    },
+    {
+     "step_s": 1.0,
+     "max_abs": 8.525915873549197e-09,
+     "rms": 1.0659967074585168e-09,
+     "value_range": 2.884598040865953e-07
+    }
+   ]
+  }
+ },
+ "stage_b_first_attempt": {
+  "0": {
+   "provenance": {
+    "git/commit": "9346524d9b446eaf605b3ce0ece2a502ca24504e",
+    "git/dirty": false,
+    "python": "3.14.2",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "code/package_dir": "src/twinlink_ml",
+    "code/interpreter": ".venv/Scripts/python.exe",
+    "code/root_checked": true,
+    "preset/new_study_version": 2,
+    "solver/bed_temperature_bracket": "T_amb+10 K; fallback [T_amb+0.5 K, T_amb+10 K] iff the residual at T_amb+10 K is negative",
+    "heatnetwork/approach_check": "not used",
+    "heatnetwork/fingerprint": "not used"
+   },
+   "dyssol/version": "",
+   "dyssol/materials_db_sha256": "30188fb7a5678054b1819187359b0f5a04517f429ff52d35f0fda33c9b7ae30a",
+   "seed": 0,
+   "setup": {
+    "diameter_m": 0.5,
+    "height_m": 1.5,
+    "weir_height_m": 0.2,
+    "equilibrium_moisture": 0.01,
+    "critical_moisture": 0.2,
+    "drying_exponent": 1.2,
+    "dry_solids_kg_per_s": 0.02,
+    "solids_feed_kelvin": 293.15,
+    "gas_vapour_fraction": 0.01,
+    "pressure_pa": 101325.0,
+    "bed_mass_kg": 36.0,
+    "bed_kelvin": 313.15,
+    "bed_liquid_fraction": 0.05,
+    "bed_gas_fraction": 0.001,
+    "size_edges_m": [
+     0.0,
+     0.0002,
+     0.0004,
+     0.0006,
+     0.0008,
+     0.001,
+     0.0012,
+     0.0014,
+     0.0016,
+     0.0018,
+     0.002
+    ],
+    "size_fractions": [
+     0.0,
+     0.05,
+     0.25,
+     0.4,
+     0.25,
+     0.05,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "plan": {
+    "seed": 0,
+    "duration_s": 3600.0,
+    "hold_min_s": 120,
+    "hold_max_s": 600,
+    "channels": [
+     {
+      "name": "gas_temperature_kelvin",
+      "low": 333.15,
+      "high": 373.15
+     },
+     {
+      "name": "gas_mass_flow_kg_per_s",
+      "low": 0.15,
+      "high": 0.25
+     },
+     {
+      "name": "liquid_feed_kg_per_s",
+      "low": 0.001,
+      "high": 0.004
+     }
+    ],
+    "edge_s": 0.001
+   },
+   "plan_holds": {
+    "gas_temperature_kelvin": 12,
+    "gas_mass_flow_kg_per_s": 9,
+    "liquid_feed_kg_per_s": 12
+   },
+   "run": {
+    "returncode": 1,
+    "wall_s": 6.140001500025392,
+    "simulation_s": null,
+    "job_s": 3.566,
+    "peak_bytes": 235307008,
+    "messages": [
+     "Error during initialization: Phase fractions of holdup 'InputMaterial' in unit 'FeedGas' at time point 370.999000 s do not sum up to 1.",
+     "Finished with errors!"
+    ],
+    "ok": false,
+    "process_seconds": 3600.0,
+    "wall_s_per_process_second": 0.0017055559722292755
+   }
+  },
+  "1": {
+   "provenance": {
+    "git/commit": "9346524d9b446eaf605b3ce0ece2a502ca24504e",
+    "git/dirty": false,
+    "python": "3.14.2",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "code/package_dir": "src/twinlink_ml",
+    "code/interpreter": ".venv/Scripts/python.exe",
+    "code/root_checked": true,
+    "preset/new_study_version": 2,
+    "solver/bed_temperature_bracket": "T_amb+10 K; fallback [T_amb+0.5 K, T_amb+10 K] iff the residual at T_amb+10 K is negative",
+    "heatnetwork/approach_check": "not used",
+    "heatnetwork/fingerprint": "not used"
+   },
+   "dyssol/version": "",
+   "dyssol/materials_db_sha256": "30188fb7a5678054b1819187359b0f5a04517f429ff52d35f0fda33c9b7ae30a",
+   "seed": 1,
+   "setup": {
+    "diameter_m": 0.5,
+    "height_m": 1.5,
+    "weir_height_m": 0.2,
+    "equilibrium_moisture": 0.01,
+    "critical_moisture": 0.2,
+    "drying_exponent": 1.2,
+    "dry_solids_kg_per_s": 0.02,
+    "solids_feed_kelvin": 293.15,
+    "gas_vapour_fraction": 0.01,
+    "pressure_pa": 101325.0,
+    "bed_mass_kg": 36.0,
+    "bed_kelvin": 313.15,
+    "bed_liquid_fraction": 0.05,
+    "bed_gas_fraction": 0.001,
+    "size_edges_m": [
+     0.0,
+     0.0002,
+     0.0004,
+     0.0006,
+     0.0008,
+     0.001,
+     0.0012,
+     0.0014,
+     0.0016,
+     0.0018,
+     0.002
+    ],
+    "size_fractions": [
+     0.0,
+     0.05,
+     0.25,
+     0.4,
+     0.25,
+     0.05,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "plan": {
+    "seed": 1,
+    "duration_s": 3600.0,
+    "hold_min_s": 120,
+    "hold_max_s": 600,
+    "channels": [
+     {
+      "name": "gas_temperature_kelvin",
+      "low": 333.15,
+      "high": 373.15
+     },
+     {
+      "name": "gas_mass_flow_kg_per_s",
+      "low": 0.15,
+      "high": 0.25
+     },
+     {
+      "name": "liquid_feed_kg_per_s",
+      "low": 0.001,
+      "high": 0.004
+     }
+    ],
+    "edge_s": 0.001
+   },
+   "plan_holds": {
+    "gas_temperature_kelvin": 10,
+    "gas_mass_flow_kg_per_s": 10,
+    "liquid_feed_kg_per_s": 10
+   },
+   "run": {
+    "returncode": 1,
+    "wall_s": 5.870995899895206,
+    "simulation_s": null,
+    "job_s": 3.494,
+    "peak_bytes": 234999808,
+    "messages": [
+     "Error during initialization: Phase fractions of holdup 'InputMaterial' in unit 'FeedGas' at time point 346.999000 s do not sum up to 1.",
+     "Finished with errors!"
+    ],
+    "ok": false,
+    "process_seconds": 3600.0,
+    "wall_s_per_process_second": 0.001630832194415335
+   }
+  },
+  "2": {
+   "provenance": {
+    "git/commit": "9346524d9b446eaf605b3ce0ece2a502ca24504e",
+    "git/dirty": false,
+    "python": "3.14.2",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "code/package_dir": "src/twinlink_ml",
+    "code/interpreter": ".venv/Scripts/python.exe",
+    "code/root_checked": true,
+    "preset/new_study_version": 2,
+    "solver/bed_temperature_bracket": "T_amb+10 K; fallback [T_amb+0.5 K, T_amb+10 K] iff the residual at T_amb+10 K is negative",
+    "heatnetwork/approach_check": "not used",
+    "heatnetwork/fingerprint": "not used"
+   },
+   "dyssol/version": "",
+   "dyssol/materials_db_sha256": "30188fb7a5678054b1819187359b0f5a04517f429ff52d35f0fda33c9b7ae30a",
+   "seed": 2,
+   "setup": {
+    "diameter_m": 0.5,
+    "height_m": 1.5,
+    "weir_height_m": 0.2,
+    "equilibrium_moisture": 0.01,
+    "critical_moisture": 0.2,
+    "drying_exponent": 1.2,
+    "dry_solids_kg_per_s": 0.02,
+    "solids_feed_kelvin": 293.15,
+    "gas_vapour_fraction": 0.01,
+    "pressure_pa": 101325.0,
+    "bed_mass_kg": 36.0,
+    "bed_kelvin": 313.15,
+    "bed_liquid_fraction": 0.05,
+    "bed_gas_fraction": 0.001,
+    "size_edges_m": [
+     0.0,
+     0.0002,
+     0.0004,
+     0.0006,
+     0.0008,
+     0.001,
+     0.0012,
+     0.0014,
+     0.0016,
+     0.0018,
+     0.002
+    ],
+    "size_fractions": [
+     0.0,
+     0.05,
+     0.25,
+     0.4,
+     0.25,
+     0.05,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "plan": {
+    "seed": 2,
+    "duration_s": 3600.0,
+    "hold_min_s": 120,
+    "hold_max_s": 600,
+    "channels": [
+     {
+      "name": "gas_temperature_kelvin",
+      "low": 333.15,
+      "high": 373.15
+     },
+     {
+      "name": "gas_mass_flow_kg_per_s",
+      "low": 0.15,
+      "high": 0.25
+     },
+     {
+      "name": "liquid_feed_kg_per_s",
+      "low": 0.001,
+      "high": 0.004
+     }
+    ],
+    "edge_s": 0.001
+   },
+   "plan_holds": {
+    "gas_temperature_kelvin": 11,
+    "gas_mass_flow_kg_per_s": 12,
+    "liquid_feed_kg_per_s": 10
+   },
+   "run": {
+    "returncode": 1,
+    "wall_s": 5.7228054001461715,
+    "simulation_s": null,
+    "job_s": 3.502,
+    "peak_bytes": 235077632,
+    "messages": [
+     "Error during initialization: Phase fractions of holdup 'InputMaterial' in unit 'FeedGas' at time point 262.999000 s do not sum up to 1.",
+     "Finished with errors!"
+    ],
+    "ok": false,
+    "process_seconds": 3600.0,
+    "wall_s_per_process_second": 0.0015896681667072698
+   }
+  }
+ },
+ "stage_b": {
+  "0": {
+   "provenance": {
+    "git/commit": "f173fcd058d4e2d28e91985ec4886a2e25b14253",
+    "git/dirty": false,
+    "python": "3.14.2",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "code/package_dir": "src/twinlink_ml",
+    "code/interpreter": ".venv/Scripts/python.exe",
+    "code/root_checked": true,
+    "preset/new_study_version": 2,
+    "solver/bed_temperature_bracket": "T_amb+10 K; fallback [T_amb+0.5 K, T_amb+10 K] iff the residual at T_amb+10 K is negative",
+    "heatnetwork/approach_check": "not used",
+    "heatnetwork/fingerprint": "not used"
+   },
+   "dyssol/version": "Version: 1.6.0",
+   "dyssol/materials_db_sha256": "30188fb7a5678054b1819187359b0f5a04517f429ff52d35f0fda33c9b7ae30a",
+   "seed": 0,
+   "save_time_step_hint_s": 0.0,
+   "setup": {
+    "diameter_m": 0.5,
+    "height_m": 1.5,
+    "weir_height_m": 0.2,
+    "equilibrium_moisture": 0.01,
+    "critical_moisture": 0.2,
+    "drying_exponent": 1.2,
+    "dry_solids_kg_per_s": 0.02,
+    "solids_feed_kelvin": 293.15,
+    "gas_vapour_fraction": 0.01,
+    "pressure_pa": 101325.0,
+    "bed_mass_kg": 36.0,
+    "bed_kelvin": 313.15,
+    "bed_liquid_fraction": 0.05,
+    "bed_gas_fraction": 0.001,
+    "size_edges_m": [
+     0.0,
+     0.0002,
+     0.0004,
+     0.0006,
+     0.0008,
+     0.001,
+     0.0012,
+     0.0014,
+     0.0016,
+     0.0018,
+     0.002
+    ],
+    "size_fractions": [
+     0.0,
+     0.05,
+     0.25,
+     0.4,
+     0.25,
+     0.05,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "plan": {
+    "seed": 0,
+    "duration_s": 3600.0,
+    "hold_min_s": 120,
+    "hold_max_s": 600,
+    "channels": [
+     {
+      "name": "gas_temperature_kelvin",
+      "low": 333.15,
+      "high": 373.15
+     },
+     {
+      "name": "gas_mass_flow_kg_per_s",
+      "low": 0.15,
+      "high": 0.25
+     },
+     {
+      "name": "liquid_feed_kg_per_s",
+      "low": 0.001,
+      "high": 0.004
+     }
+    ],
+    "edge_s": 0.001
+   },
+   "plan_holds": {
+    "gas_temperature_kelvin": 12,
+    "gas_mass_flow_kg_per_s": 9,
+    "liquid_feed_kg_per_s": 12
+   },
+   "run": {
+    "returncode": 0,
+    "wall_s": 40.8639722999651,
+    "simulation_s": 9.838,
+    "job_s": 37.53,
+    "peak_bytes": 352641024,
+    "messages": [],
+    "ok": true,
+    "result_bytes": 344402536,
+    "export_bytes": 12451462,
+    "process_seconds": 3600.0,
+    "wall_s_per_process_second": 0.011351103416656972,
+    "simulation_s_per_process_second": 0.0027327777777777775
+   },
+   "native_grid": {
+    "points": 12391,
+    "end_s": 3600.0,
+    "step_min_s": 1.8500003307053703e-07,
+    "step_median_s": 0.101672299999791,
+    "step_max_s": 6.948042389999955,
+    "steps_below_1ms": 2381
+   },
+   "fixed_grid": {
+    "step_s": 1.0,
+    "points": 3601
+   },
+   "plan_applied_max_abs_deviation_on_grid": {
+    "gas_temperature_kelvin": 4.972662281943485e-10,
+    "gas_mass_flow_kg_per_s": 3.8519187839369806e-13,
+    "liquid_feed_kg_per_s": 8.471955775801732e-15
+   },
+   "stability": {
+    "all_values_finite": true,
+    "moisture_min_kg_per_kg": 0.010196845194612756,
+    "moisture_never_negative": true,
+    "temperature_min_kelvin": 297.516654282,
+    "temperature_max_kelvin": 362.281964614,
+    "temperatures_within_feed_bounds": true,
+    "exhaust_temperature_min_kelvin_smooth_part": 307.790124907,
+    "excursion_at_steps_by_channel": {
+     "product_moisture_kg_per_kg": {
+      "gas_temperature_kelvin": {
+       "max": 0.0,
+       "max_in_last_second_of_window": 0.0
+      },
+      "gas_mass_flow_kg_per_s": {
+       "max": 0.0,
+       "max_in_last_second_of_window": 0.0
+      },
+      "liquid_feed_kg_per_s": {
+       "max": 1.8830023725338596e-07,
+       "max_in_last_second_of_window": 0.0
+      }
+     },
+     "product_temperature_kelvin": {
+      "gas_temperature_kelvin": {
+       "max": 0.0009026637241618118,
+       "max_in_last_second_of_window": 0.0
+      },
+      "gas_mass_flow_kg_per_s": {
+       "max": 0.16189900446090633,
+       "max_in_last_second_of_window": 0.07603319146090826
+      },
+      "liquid_feed_kg_per_s": {
+       "max": 0.0002591245100802553,
+       "max_in_last_second_of_window": 0.0002591245100802553
+      }
+     },
+     "exhaust_temperature_kelvin": {
+      "gas_temperature_kelvin": {
+       "max": 0.0006860859541006903,
+       "max_in_last_second_of_window": 0.0
+      },
+      "gas_mass_flow_kg_per_s": {
+       "max": 25.46213240112337,
+       "max_in_last_second_of_window": 0.05588505412339373
+      },
+      "liquid_feed_kg_per_s": {
+       "max": 0.009300054391701451,
+       "max_in_last_second_of_window": 6.474794997757272e-05
+      }
+     },
+     "exhaust_humidity_kg_per_kg": {
+      "gas_temperature_kelvin": {
+       "max": 3.4864680976270934e-07,
+       "max_in_last_second_of_window": 0.0
+      },
+      "gas_mass_flow_kg_per_s": {
+       "max": 0.0009729921720959961,
+       "max_in_last_second_of_window": 9.943023236945459e-07
+      },
+      "liquid_feed_kg_per_s": {
+       "max": 1.0872765039346421e-07,
+       "max_in_last_second_of_window": 0.0
+      }
+     }
+    },
+    "fixed_grid_exhaust_temperature_min_kelvin": 297.521905005854,
+    "steps": 29,
+    "saved_points_in_first_second_after_step_min_median_max": [
+     14,
+     60.0,
+     343
+    ],
+    "largest_change_across_a_step_edge_relative_to_range": {
+     "product_moisture_kg_per_kg": 5.201967374293731e-06,
+     "product_temperature_kelvin": 0.00016441502737556612,
+     "exhaust_temperature_kelvin": 0.011334275080858387,
+     "exhaust_humidity_kg_per_kg": 0.008986450886179888
+    },
+    "product_against_bed_moisture_max_abs": 6.77092633991766e-08
+   },
+   "mass_balance_native": {
+    "water": {
+     "in_kg": 15.20444602436246,
+     "out_kg": 16.65351825888511,
+     "holdup_change_kg": -1.4490516762863002,
+     "residual_kg": -2.0558236351053694e-05,
+     "residual_relative_to_in": -1.3521200521290104e-06
+    },
+    "solids": {
+     "in_kg": 72.00000009233793,
+     "out_kg": 72.35862877591744,
+     "holdup_change_kg": -0.3586272214199937,
+     "residual_kg": -1.4621595170183355e-06,
+     "residual_relative_to_in": -2.0307771043654972e-08
+    }
+   },
+   "mass_balance_fixed_grid": {
+    "water": {
+     "in_kg": 15.205101293313724,
+     "out_kg": 16.65185776189803,
+     "holdup_change_kg": -1.4490516762863002,
+     "residual_kg": 0.0022952077019957606,
+     "residual_relative_to_in": 0.00015094984622069258
+    },
+    "solids": {
+     "in_kg": 72.0000000000415,
+     "out_kg": 72.35863408244133,
+     "holdup_change_kg": -0.3586272214199937,
+     "residual_kg": -6.86097983759737e-06,
+     "residual_relative_to_in": -9.529138663324188e-08
+    }
+   },
+   "output_ranges": {
+    "product_moisture_kg_per_kg": [
+     0.010196845194612756,
+     0.05268704401391894
+    ],
+    "product_temperature_kelvin": [
+     307.69780352,
+     337.525484592
+    ],
+    "exhaust_temperature_kelvin": [
+     297.516654282,
+     362.281964614
+    ],
+    "exhaust_humidity_kg_per_kg": [
+     0.010101010101010305,
+     0.03774454947184536
+    ]
+   },
+   "grid_error": {
+    "product_moisture_kg_per_kg": [
+     {
+      "step_s": 1.0,
+      "max_abs": 4.291112701608479e-06,
+      "rms": 7.145938920067695e-08,
+      "value_range": 0.042490198819306185
+     },
+     {
+      "step_s": 5.0,
+      "max_abs": 6.34120041079593e-05,
+      "rms": 2.1874023358549088e-06,
+      "value_range": 0.042490198819306185
+     },
+     {
+      "step_s": 10.0,
+      "max_abs": 0.00013502005293208885,
+      "rms": 6.698511297190784e-06,
+      "value_range": 0.042490198819306185
+     },
+     {
+      "step_s": 30.0,
+      "max_abs": 0.00022241813679804885,
+      "rms": 2.8019814903342143e-05,
+      "value_range": 0.042490198819306185
+     },
+     {
+      "step_s": 60.0,
+      "max_abs": 0.0004371966736994651,
+      "rms": 7.178069141127103e-05,
+      "value_range": 0.042490198819306185
+     }
+    ],
+    "product_temperature_kelvin": [
+     {
+      "step_s": 1.0,
+      "max_abs": 0.22229555561773395,
+      "rms": 0.003717707464434674,
+      "value_range": 29.82768107200002
+     },
+     {
+      "step_s": 5.0,
+      "max_abs": 0.2820057637534319,
+      "rms": 0.013576984653708846,
+      "value_range": 29.82768107200002
+     },
+     {
+      "step_s": 10.0,
+      "max_abs": 0.5611954926486078,
+      "rms": 0.0335195261858016,
+      "value_range": 29.82768107200002
+     },
+     {
+      "step_s": 30.0,
+      "max_abs": 1.112721904653597,
+      "rms": 0.12089784801590146,
+      "value_range": 29.82768107200002
+     },
+     {
+      "step_s": 60.0,
+      "max_abs": 3.1306421998542646,
+      "rms": 0.4711006352343219,
+      "value_range": 29.82768107200002
+     }
+    ],
+    "exhaust_temperature_kelvin": [
+     {
+      "step_s": 1.0,
+      "max_abs": 25.483990445394568,
+      "rms": 0.6482840188177423,
+      "value_range": 64.76531033200001
+     },
+     {
+      "step_s": 5.0,
+      "max_abs": 25.478973475300165,
+      "rms": 0.5637673641996973,
+      "value_range": 64.76531033200001
+     },
+     {
+      "step_s": 10.0,
+      "max_abs": 25.468006398854982,
+      "rms": 0.047026647003072124,
+      "value_range": 64.76531033200001
+     },
+     {
+      "step_s": 30.0,
+      "max_abs": 25.838572702298222,
+      "rms": 0.12359827432057259,
+      "value_range": 64.76531033200001
+     },
+     {
+      "step_s": 60.0,
+      "max_abs": 26.245601828117003,
+      "rms": 0.4736230420615886,
+      "value_range": 64.76531033200001
+     }
+    ],
+    "exhaust_humidity_kg_per_kg": [
+     {
+      "step_s": 1.0,
+      "max_abs": 0.021263274351051034,
+      "rms": 0.00024757005000052,
+      "value_range": 0.027643539370835052
+     },
+     {
+      "step_s": 5.0,
+      "max_abs": 0.02504593936135791,
+      "rms": 0.0005930061297626809,
+      "value_range": 0.027643539370835052
+     },
+     {
+      "step_s": 10.0,
+      "max_abs": 0.025982328007659615,
+      "rms": 0.0008527129205239105,
+      "value_range": 0.027643539370835052
+     },
+     {
+      "step_s": 30.0,
+      "max_abs": 0.026927673782570053,
+      "rms": 0.0015118969704746516,
+      "value_range": 0.027643539370835052
+     },
+     {
+      "step_s": 60.0,
+      "max_abs": 0.0272726658260464,
+      "rms": 0.002150601231713899,
+      "value_range": 0.027643539370835052
+     }
+    ]
+   },
+   "smooth_part": {
+    "start_up_s": 5.0,
+    "settle_s": 2.0,
+    "share_of_saved_points": 0.6959890242918247
+   },
+   "grid_error_smooth_part": {
+    "product_moisture_kg_per_kg": [
+     {
+      "step_s": 1.0,
+      "max_abs": 7.48696236670815e-07,
+      "rms": 4.3204701989077067e-08,
+      "value_range": 0.04177818637381196
+     },
+     {
+      "step_s": 5.0,
+      "max_abs": 6.340051122001936e-05,
+      "rms": 1.6824493203234507e-06,
+      "value_range": 0.04177818637381196
+     },
+     {
+      "step_s": 10.0,
+      "max_abs": 0.00013501629818812172,
+      "rms": 5.76733227927039e-06,
+      "value_range": 0.04177818637381196
+     },
+     {
+      "step_s": 30.0,
+      "max_abs": 0.00022241293817900493,
+      "rms": 2.694574001934532e-05,
+      "value_range": 0.04177818637381196
+     },
+     {
+      "step_s": 60.0,
+      "max_abs": 0.0004371966736994651,
+      "rms": 7.09855934600447e-05,
+      "value_range": 0.04177818637381196
+     }
+    ],
+    "product_temperature_kelvin": [
+     {
+      "step_s": 1.0,
+      "max_abs": 0.028341676972615915,
+      "rms": 0.0006236793259590986,
+      "value_range": 29.827406596000003
+     },
+     {
+      "step_s": 5.0,
+      "max_abs": 0.2817328706973967,
+      "rms": 0.008039944129784938,
+      "value_range": 29.827406596000003
+     },
+     {
+      "step_s": 10.0,
+      "max_abs": 0.561076054668888,
+      "rms": 0.026372547266594076,
+      "value_range": 29.827406596000003
+     },
+     {
+      "step_s": 30.0,
+      "max_abs": 1.1123736916555913,
+      "rms": 0.11124804162512161,
+      "value_range": 29.827406596000003
+     },
+     {
+      "step_s": 60.0,
+      "max_abs": 3.13051378044446,
+      "rms": 0.4551438616380137,
+      "value_range": 29.827406596000003
+     }
+    ],
+    "exhaust_temperature_kelvin": [
+     {
+      "step_s": 1.0,
+      "max_abs": 25.482422762155863,
+      "rms": 0.5379710204871377,
+      "value_range": 29.817732133999982
+     },
+     {
+      "step_s": 5.0,
+      "max_abs": 17.61369261337842,
+      "rms": 0.45848300735198644,
+      "value_range": 29.817732133999982
+     },
+     {
+      "step_s": 10.0,
+      "max_abs": 0.6271834540424379,
+      "rms": 0.02826547681127857,
+      "value_range": 29.817732133999982
+     },
+     {
+      "step_s": 30.0,
+      "max_abs": 1.1340750749737367,
+      "rms": 0.11048049375393607,
+      "value_range": 29.817732133999982
+     },
+     {
+      "step_s": 60.0,
+      "max_abs": 3.1773728579701697,
+      "rms": 0.45715818582122375,
+      "value_range": 29.817732133999982
+     }
+    ],
+    "exhaust_humidity_kg_per_kg": [
+     {
+      "step_s": 1.0,
+      "max_abs": 0.0035815055393573353,
+      "rms": 8.281035447932143e-05,
+      "value_range": 0.02158997391178802
+     },
+     {
+      "step_s": 5.0,
+      "max_abs": 0.0035144837304817815,
+      "rms": 0.00010491163987350912,
+      "value_range": 0.02158997391178802
+     },
+     {
+      "step_s": 10.0,
+      "max_abs": 0.012175880895831381,
+      "rms": 0.0003201020412055269,
+      "value_range": 0.02158997391178802
+     },
+     {
+      "step_s": 30.0,
+      "max_abs": 0.022357443630177304,
+      "rms": 0.0011720029106334132,
+      "value_range": 0.02158997391178802
+     },
+     {
+      "step_s": 60.0,
+      "max_abs": 0.024756470280173033,
+      "rms": 0.0019093295710468701,
+      "value_range": 0.02158997391178802
+     }
+    ]
+   }
+  },
+  "1": {
+   "provenance": {
+    "git/commit": "f173fcd058d4e2d28e91985ec4886a2e25b14253",
+    "git/dirty": false,
+    "python": "3.14.2",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "code/package_dir": "src/twinlink_ml",
+    "code/interpreter": ".venv/Scripts/python.exe",
+    "code/root_checked": true,
+    "preset/new_study_version": 2,
+    "solver/bed_temperature_bracket": "T_amb+10 K; fallback [T_amb+0.5 K, T_amb+10 K] iff the residual at T_amb+10 K is negative",
+    "heatnetwork/approach_check": "not used",
+    "heatnetwork/fingerprint": "not used"
+   },
+   "dyssol/version": "Version: 1.6.0",
+   "dyssol/materials_db_sha256": "30188fb7a5678054b1819187359b0f5a04517f429ff52d35f0fda33c9b7ae30a",
+   "seed": 1,
+   "save_time_step_hint_s": 0.0,
+   "setup": {
+    "diameter_m": 0.5,
+    "height_m": 1.5,
+    "weir_height_m": 0.2,
+    "equilibrium_moisture": 0.01,
+    "critical_moisture": 0.2,
+    "drying_exponent": 1.2,
+    "dry_solids_kg_per_s": 0.02,
+    "solids_feed_kelvin": 293.15,
+    "gas_vapour_fraction": 0.01,
+    "pressure_pa": 101325.0,
+    "bed_mass_kg": 36.0,
+    "bed_kelvin": 313.15,
+    "bed_liquid_fraction": 0.05,
+    "bed_gas_fraction": 0.001,
+    "size_edges_m": [
+     0.0,
+     0.0002,
+     0.0004,
+     0.0006,
+     0.0008,
+     0.001,
+     0.0012,
+     0.0014,
+     0.0016,
+     0.0018,
+     0.002
+    ],
+    "size_fractions": [
+     0.0,
+     0.05,
+     0.25,
+     0.4,
+     0.25,
+     0.05,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "plan": {
+    "seed": 1,
+    "duration_s": 3600.0,
+    "hold_min_s": 120,
+    "hold_max_s": 600,
+    "channels": [
+     {
+      "name": "gas_temperature_kelvin",
+      "low": 333.15,
+      "high": 373.15
+     },
+     {
+      "name": "gas_mass_flow_kg_per_s",
+      "low": 0.15,
+      "high": 0.25
+     },
+     {
+      "name": "liquid_feed_kg_per_s",
+      "low": 0.001,
+      "high": 0.004
+     }
+    ],
+    "edge_s": 0.001
+   },
+   "plan_holds": {
+    "gas_temperature_kelvin": 10,
+    "gas_mass_flow_kg_per_s": 10,
+    "liquid_feed_kg_per_s": 10
+   },
+   "run": {
+    "returncode": 0,
+    "wall_s": 38.24481229996309,
+    "simulation_s": 8.338,
+    "job_s": 33.503,
+    "peak_bytes": 331476992,
+    "messages": [],
+    "ok": true,
+    "result_bytes": 302591240,
+    "export_bytes": 11190173,
+    "process_seconds": 3600.0,
+    "wall_s_per_process_second": 0.010623558972211969,
+    "simulation_s_per_process_second": 0.002316111111111111
+   },
+   "native_grid": {
+    "points": 11110,
+    "end_s": 3600.0,
+    "step_min_s": 2.89745100851e-07,
+    "step_median_s": 0.10605907999979536,
+    "step_max_s": 12.760060070000009,
+    "steps_below_1ms": 2425
+   },
+   "fixed_grid": {
+    "step_s": 1.0,
+    "points": 3601
+   },
+   "plan_applied_max_abs_deviation_on_grid": {
+    "gas_temperature_kelvin": 3.341824594826903e-10,
+    "gas_mass_flow_kg_per_s": 4.366784711606897e-13,
+    "liquid_feed_kg_per_s": 5.353790327733421e-15
+   },
+   "stability": {
+    "all_values_finite": true,
+    "moisture_min_kg_per_kg": 0.01018328067266445,
+    "moisture_never_negative": true,
+    "temperature_min_kelvin": 306.676432077,
+    "temperature_max_kelvin": 341.581498026,
+    "temperatures_within_feed_bounds": true,
+    "exhaust_temperature_min_kelvin_smooth_part": 308.15296743,
+    "excursion_at_steps_by_channel": {
+     "product_moisture_kg_per_kg": {
+      "gas_temperature_kelvin": {
+       "max": 4.879967515324102e-08,
+       "max_in_last_second_of_window": 4.879967515324102e-08
+      },
+      "gas_mass_flow_kg_per_s": {
+       "max": 7.261322902685219e-08,
+       "max_in_last_second_of_window": 0.0
+      },
+      "liquid_feed_kg_per_s": {
+       "max": 1.382548284797197e-07,
+       "max_in_last_second_of_window": 0.0
+      }
+     },
+     "product_temperature_kelvin": {
+      "gas_temperature_kelvin": {
+       "max": 0.10812733421232679,
+       "max_in_last_second_of_window": 0.0
+      },
+      "gas_mass_flow_kg_per_s": {
+       "max": 0.10812733421232679,
+       "max_in_last_second_of_window": 0.023062376990594657
+      },
+      "liquid_feed_kg_per_s": {
+       "max": 6.157676426710168e-05,
+       "max_in_last_second_of_window": 0.0
+      }
+     },
+     "exhaust_temperature_kelvin": {
+      "gas_temperature_kelvin": {
+       "max": 9.348152439679893,
+       "max_in_last_second_of_window": 0.0
+      },
+      "gas_mass_flow_kg_per_s": {
+       "max": 10.564378036359756,
+       "max_in_last_second_of_window": 0.022965514359782446
+      },
+      "liquid_feed_kg_per_s": {
+       "max": 0.0008515409312508382,
+       "max_in_last_second_of_window": 0.0
+      }
+     },
+     "exhaust_humidity_kg_per_kg": {
+      "gas_temperature_kelvin": {
+       "max": 1.870499333894715e-08,
+       "max_in_last_second_of_window": 0.0
+      },
+      "gas_mass_flow_kg_per_s": {
+       "max": 0.0004534349584239157,
+       "max_in_last_second_of_window": 1.0367092053039512e-05
+      },
+      "liquid_feed_kg_per_s": {
+       "max": 2.2974671677958303e-07,
+       "max_in_last_second_of_window": 0.0
+      }
+     }
+    },
+    "fixed_grid_exhaust_temperature_min_kelvin": 306.6784240746834,
+    "steps": 26,
+    "saved_points_in_first_second_after_step_min_median_max": [
+     9,
+     59.0,
+     306
+    ],
+    "largest_change_across_a_step_edge_relative_to_range": {
+     "product_moisture_kg_per_kg": 5.3494633851140604e-06,
+     "product_temperature_kelvin": 0.0001705102419673617,
+     "exhaust_temperature_kelvin": 0.017423391289063794,
+     "exhaust_humidity_kg_per_kg": 0.010676178878988142
+    },
+    "product_against_bed_moisture_max_abs": 8.804422387334587e-08
+   },
+   "mass_balance_native": {
+    "water": {
+     "in_kg": 15.32722420042874,
+     "out_kg": 16.77785852562647,
+     "holdup_change_kg": -1.4506284921327,
+     "residual_kg": -5.833065030991236e-06,
+     "residual_relative_to_in": -3.805689115468195e-07
+    },
+    "solids": {
+     "in_kg": 72.00000008807332,
+     "out_kg": 72.3600530348114,
+     "holdup_change_kg": -0.3600520155600009,
+     "residual_kg": -9.311780786447343e-07,
+     "residual_relative_to_in": -1.2933028854245548e-08
+    }
+   },
+   "mass_balance_fixed_grid": {
+    "water": {
+     "in_kg": 15.327431993537113,
+     "out_kg": 16.775977249968935,
+     "holdup_change_kg": -1.4506284921327,
+     "residual_kg": 0.0020832357008773172,
+     "residual_relative_to_in": 0.00013591550768293892
+    },
+    "solids": {
+     "in_kg": 72.00000000006392,
+     "out_kg": 72.36005897527426,
+     "holdup_change_kg": -0.3600520155600009,
+     "residual_kg": -6.959650335147671e-06,
+     "residual_relative_to_in": -9.66618102102985e-08
+    }
+   },
+   "output_ranges": {
+    "product_moisture_kg_per_kg": [
+     0.01018328067266445,
+     0.05268703949488321
+    ],
+    "product_temperature_kelvin": [
+     308.039048565,
+     335.442610639
+    ],
+    "exhaust_temperature_kelvin": [
+     306.676432077,
+     341.581498026
+    ],
+    "exhaust_humidity_kg_per_kg": [
+     0.01010101010100959,
+     0.03781168383428298
+    ]
+   },
+   "grid_error": {
+    "product_moisture_kg_per_kg": [
+     {
+      "step_s": 1.0,
+      "max_abs": 3.545263287871303e-06,
+      "rms": 6.41852163046632e-08,
+      "value_range": 0.04250375882221876
+     },
+     {
+      "step_s": 5.0,
+      "max_abs": 5.796012815720633e-05,
+      "rms": 2.1884633389958906e-06,
+      "value_range": 0.04250375882221876
+     },
+     {
+      "step_s": 10.0,
+      "max_abs": 9.512401265369258e-05,
+      "rms": 5.088123726712979e-06,
+      "value_range": 0.04250375882221876
+     },
+     {
+      "step_s": 30.0,
+      "max_abs": 0.00017096261555840826,
+      "rms": 1.9988836067886742e-05,
+      "value_range": 0.04250375882221876
+     },
+     {
+      "step_s": 60.0,
+      "max_abs": 0.0003258358497966289,
+      "rms": 5.911797824187738e-05,
+      "value_range": 0.04250375882221876
+     }
+    ],
+    "product_temperature_kelvin": [
+     {
+      "step_s": 1.0,
+      "max_abs": 0.19825679076399183,
+      "rms": 0.0027827364695006906,
+      "value_range": 27.403562074000035
+     },
+     {
+      "step_s": 5.0,
+      "max_abs": 0.23410913871970251,
+      "rms": 0.009699543863441552,
+      "value_range": 27.403562074000035
+     },
+     {
+      "step_s": 10.0,
+      "max_abs": 0.412391920539676,
+      "rms": 0.022961477747503397,
+      "value_range": 27.403562074000035
+     },
+     {
+      "step_s": 30.0,
+      "max_abs": 1.1815842265822312,
+      "rms": 0.12243958263189716,
+      "value_range": 27.403562074000035
+     },
+     {
+      "step_s": 60.0,
+      "max_abs": 2.4218297580979993,
+      "rms": 0.31487448558010694,
+      "value_range": 27.403562074000035
+     }
+    ],
+    "exhaust_temperature_kelvin": [
+     {
+      "step_s": 1.0,
+      "max_abs": 10.570806997241618,
+      "rms": 0.28347808845292716,
+      "value_range": 34.905065949000004
+     },
+     {
+      "step_s": 5.0,
+      "max_abs": 10.546887638856902,
+      "rms": 0.022604089364022594,
+      "value_range": 34.905065949000004
+     },
+     {
+      "step_s": 10.0,
+      "max_abs": 10.608512910585546,
+      "rms": 0.03046306450152435,
+      "value_range": 34.905065949000004
+     },
+     {
+      "step_s": 30.0,
+      "max_abs": 10.721976741194624,
+      "rms": 0.1229525171337324,
+      "value_range": 34.905065949000004
+     },
+     {
+      "step_s": 60.0,
+      "max_abs": 11.694152673534177,
+      "rms": 0.3159732326447162,
+      "value_range": 34.905065949000004
+     }
+    ],
+    "exhaust_humidity_kg_per_kg": [
+     {
+      "step_s": 1.0,
+      "max_abs": 0.021608219128527645,
+      "rms": 0.00023902161939902934,
+      "value_range": 0.02771067373327339
+     },
+     {
+      "step_s": 5.0,
+      "max_abs": 0.02525034971932821,
+      "rms": 0.0005901252865541475,
+      "value_range": 0.02771067373327339
+     },
+     {
+      "step_s": 10.0,
+      "max_abs": 0.026148794990664824,
+      "rms": 0.0008464785466330728,
+      "value_range": 0.02771067373327339
+     },
+     {
+      "step_s": 30.0,
+      "max_abs": 0.027050426909005276,
+      "rms": 0.0014769724189623058,
+      "value_range": 0.02771067373327339
+     },
+     {
+      "step_s": 60.0,
+      "max_abs": 0.027372522738594814,
+      "rms": 0.0020933260828547074,
+      "value_range": 0.02771067373327339
+     }
+    ]
+   },
+   "smooth_part": {
+    "start_up_s": 5.0,
+    "settle_s": 2.0,
+    "share_of_saved_points": 0.6713771377137714
+   },
+   "grid_error_smooth_part": {
+    "product_moisture_kg_per_kg": [
+     {
+      "step_s": 1.0,
+      "max_abs": 9.913823605361277e-07,
+      "rms": 3.7373649380127825e-08,
+      "value_range": 0.04191937572734531
+     },
+     {
+      "step_s": 5.0,
+      "max_abs": 5.790173758562882e-05,
+      "rms": 1.8315853370552245e-06,
+      "value_range": 0.04191937572734531
+     },
+     {
+      "step_s": 10.0,
+      "max_abs": 9.511932364021994e-05,
+      "rms": 4.365239883714468e-06,
+      "value_range": 0.04191937572734531
+     },
+     {
+      "step_s": 30.0,
+      "max_abs": 0.0001709613107405781,
+      "rms": 1.9004813201388402e-05,
+      "value_range": 0.04191937572734531
+     },
+     {
+      "step_s": 60.0,
+      "max_abs": 0.0003258358497966289,
+      "rms": 5.833826584904801e-05,
+      "value_range": 0.04191937572734531
+     }
+    ],
+    "product_temperature_kelvin": [
+     {
+      "step_s": 1.0,
+      "max_abs": 0.01247801093398948,
+      "rms": 0.0002754808121254421,
+      "value_range": 27.40354547000004
+     },
+     {
+      "step_s": 5.0,
+      "max_abs": 0.13879265444938937,
+      "rms": 0.005867392116964162,
+      "value_range": 27.40354547000004
+     },
+     {
+      "step_s": 10.0,
+      "max_abs": 0.30288542143932773,
+      "rms": 0.017351518849365657,
+      "value_range": 27.40354547000004
+     },
+     {
+      "step_s": 30.0,
+      "max_abs": 1.1815232257715707,
+      "rms": 0.11337831823968665,
+      "value_range": 27.40354547000004
+     },
+     {
+      "step_s": 60.0,
+      "max_abs": 2.313561827347314,
+      "rms": 0.30540337732433626,
+      "value_range": 27.40354547000004
+     }
+    ],
+    "exhaust_temperature_kelvin": [
+     {
+      "step_s": 1.0,
+      "max_abs": 10.570806997241618,
+      "rms": 0.20525092098123454,
+      "value_range": 27.365589268000008
+     },
+     {
+      "step_s": 5.0,
+      "max_abs": 0.20653126184532766,
+      "rms": 0.007616595823682338,
+      "value_range": 27.365589268000008
+     },
+     {
+      "step_s": 10.0,
+      "max_abs": 0.3238480426077217,
+      "rms": 0.018534855194431373,
+      "value_range": 27.365589268000008
+     },
+     {
+      "step_s": 30.0,
+      "max_abs": 1.2321162110924888,
+      "rms": 0.11293645159273645,
+      "value_range": 27.365589268000008
+     },
+     {
+      "step_s": 60.0,
+      "max_abs": 2.346434852905759,
+      "rms": 0.30625498547704005,
+      "value_range": 27.365589268000008
+     }
+    ],
+    "exhaust_humidity_kg_per_kg": [
+     {
+      "step_s": 1.0,
+      "max_abs": 0.0019327130315390934,
+      "rms": 3.572934116111593e-05,
+      "value_range": 0.02122231727553263
+     },
+     {
+      "step_s": 5.0,
+      "max_abs": 0.001976726356060731,
+      "rms": 6.08264248090309e-05,
+      "value_range": 0.02122231727553263
+     },
+     {
+      "step_s": 10.0,
+      "max_abs": 0.013821701787117651,
+      "rms": 0.0003529649822597814,
+      "value_range": 0.02122231727553263
+     },
+     {
+      "step_s": 30.0,
+      "max_abs": 0.022961288619723436,
+      "rms": 0.0011672610107534812,
+      "value_range": 0.02122231727553263
+     },
+     {
+      "step_s": 60.0,
+      "max_abs": 0.025086361454740476,
+      "rms": 0.0018739163680753916,
+      "value_range": 0.02122231727553263
+     }
+    ]
+   }
+  },
+  "2": {
+   "provenance": {
+    "git/commit": "f173fcd058d4e2d28e91985ec4886a2e25b14253",
+    "git/dirty": false,
+    "python": "3.14.2",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "code/package_dir": "src/twinlink_ml",
+    "code/interpreter": ".venv/Scripts/python.exe",
+    "code/root_checked": true,
+    "preset/new_study_version": 2,
+    "solver/bed_temperature_bracket": "T_amb+10 K; fallback [T_amb+0.5 K, T_amb+10 K] iff the residual at T_amb+10 K is negative",
+    "heatnetwork/approach_check": "not used",
+    "heatnetwork/fingerprint": "not used"
+   },
+   "dyssol/version": "Version: 1.6.0",
+   "dyssol/materials_db_sha256": "30188fb7a5678054b1819187359b0f5a04517f429ff52d35f0fda33c9b7ae30a",
+   "seed": 2,
+   "save_time_step_hint_s": 0.0,
+   "setup": {
+    "diameter_m": 0.5,
+    "height_m": 1.5,
+    "weir_height_m": 0.2,
+    "equilibrium_moisture": 0.01,
+    "critical_moisture": 0.2,
+    "drying_exponent": 1.2,
+    "dry_solids_kg_per_s": 0.02,
+    "solids_feed_kelvin": 293.15,
+    "gas_vapour_fraction": 0.01,
+    "pressure_pa": 101325.0,
+    "bed_mass_kg": 36.0,
+    "bed_kelvin": 313.15,
+    "bed_liquid_fraction": 0.05,
+    "bed_gas_fraction": 0.001,
+    "size_edges_m": [
+     0.0,
+     0.0002,
+     0.0004,
+     0.0006,
+     0.0008,
+     0.001,
+     0.0012,
+     0.0014,
+     0.0016,
+     0.0018,
+     0.002
+    ],
+    "size_fractions": [
+     0.0,
+     0.05,
+     0.25,
+     0.4,
+     0.25,
+     0.05,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "plan": {
+    "seed": 2,
+    "duration_s": 3600.0,
+    "hold_min_s": 120,
+    "hold_max_s": 600,
+    "channels": [
+     {
+      "name": "gas_temperature_kelvin",
+      "low": 333.15,
+      "high": 373.15
+     },
+     {
+      "name": "gas_mass_flow_kg_per_s",
+      "low": 0.15,
+      "high": 0.25
+     },
+     {
+      "name": "liquid_feed_kg_per_s",
+      "low": 0.001,
+      "high": 0.004
+     }
+    ],
+    "edge_s": 0.001
+   },
+   "plan_holds": {
+    "gas_temperature_kelvin": 11,
+    "gas_mass_flow_kg_per_s": 12,
+    "liquid_feed_kg_per_s": 10
+   },
+   "run": {
+    "returncode": 0,
+    "wall_s": 26.855598299996927,
+    "simulation_s": 5.453,
+    "job_s": 24.287,
+    "peak_bytes": 319365120,
+    "messages": [],
+    "ok": true,
+    "result_bytes": 219500592,
+    "export_bytes": 9153700,
+    "process_seconds": 3600.0,
+    "wall_s_per_process_second": 0.007459888416665813,
+    "simulation_s_per_process_second": 0.0015147222222222222
+   },
+   "native_grid": {
+    "points": 9106,
+    "end_s": 3600.0,
+    "step_min_s": 9.399991540703923e-08,
+    "step_median_s": 0.06647787000019889,
+    "step_max_s": 9.807569889999968,
+    "steps_below_1ms": 2896
+   },
+   "fixed_grid": {
+    "step_s": 1.0,
+    "points": 3601
+   },
+   "plan_applied_max_abs_deviation_on_grid": {
+    "gas_temperature_kelvin": 3.3588776204851456e-10,
+    "gas_mass_flow_kg_per_s": 4.750921878127201e-13,
+    "liquid_feed_kg_per_s": 7.897328624384414e-15
+   },
+   "stability": {
+    "all_values_finite": true,
+    "moisture_min_kg_per_kg": 0.010228652355214566,
+    "moisture_never_negative": true,
+    "temperature_min_kelvin": 292.247297881,
+    "temperature_max_kelvin": 340.465059663,
+    "temperatures_within_feed_bounds": false,
+    "exhaust_temperature_min_kelvin_smooth_part": 305.229411878,
+    "excursion_at_steps_by_channel": {
+     "product_moisture_kg_per_kg": {
+      "gas_temperature_kelvin": {
+       "max": 1.2490100769965706e-07,
+       "max_in_last_second_of_window": 8.146259990876592e-08
+      },
+      "gas_mass_flow_kg_per_s": {
+       "max": 1.8981522577690702e-07,
+       "max_in_last_second_of_window": 0.0
+      },
+      "liquid_feed_kg_per_s": {
+       "max": 2.4780677553362662e-08,
+       "max_in_last_second_of_window": 0.0
+      }
+     },
+     "product_temperature_kelvin": {
+      "gas_temperature_kelvin": {
+       "max": 0.001095989844657197,
+       "max_in_last_second_of_window": 0.0
+      },
+      "gas_mass_flow_kg_per_s": {
+       "max": 0.06545297257912353,
+       "max_in_last_second_of_window": 0.028888583579146143
+      },
+      "liquid_feed_kg_per_s": {
+       "max": 0.00019383125197691697,
+       "max_in_last_second_of_window": 0.0
+      }
+     },
+     "exhaust_temperature_kelvin": {
+      "gas_temperature_kelvin": {
+       "max": 0.028156894956225642,
+       "max_in_last_second_of_window": 0.013395676956236002
+      },
+      "gas_mass_flow_kg_per_s": {
+       "max": 16.40376122364006,
+       "max_in_last_second_of_window": 0.019312666521045685
+      },
+      "liquid_feed_kg_per_s": {
+       "max": 0.0029678911861310553,
+       "max_in_last_second_of_window": 0.0
+      }
+     },
+     "exhaust_humidity_kg_per_kg": {
+      "gas_temperature_kelvin": {
+       "max": 3.777309243863103e-08,
+       "max_in_last_second_of_window": 0.0
+      },
+      "gas_mass_flow_kg_per_s": {
+       "max": 0.0011122643559242362,
+       "max_in_last_second_of_window": 9.841867331793208e-06
+      },
+      "liquid_feed_kg_per_s": {
+       "max": 1.1482030809126242e-07,
+       "max_in_last_second_of_window": 0.0
+      }
+     }
+    },
+    "fixed_grid_exhaust_temperature_min_kelvin": 292.25229016135916,
+    "steps": 30,
+    "saved_points_in_first_second_after_step_min_median_max": [
+     11,
+     52.0,
+     468
+    ],
+    "largest_change_across_a_step_edge_relative_to_range": {
+     "product_moisture_kg_per_kg": 3.437745860683019e-06,
+     "product_temperature_kelvin": 7.249808516088195e-05,
+     "exhaust_temperature_kelvin": 0.01862891396869678,
+     "exhaust_humidity_kg_per_kg": 0.007682428730183426
+    },
+    "product_against_bed_moisture_max_abs": 1.0493948577466883e-07
+   },
+   "mass_balance_native": {
+    "water": {
+     "in_kg": 16.368365481044815,
+     "out_kg": 17.821366722772893,
+     "holdup_change_kg": -1.4529879863734996,
+     "residual_kg": -1.3255354578411982e-05,
+     "residual_relative_to_in": -8.098154084940358e-07
+    },
+    "solids": {
+     "in_kg": 72.00000004925978,
+     "out_kg": 72.45857158266033,
+     "holdup_change_kg": -0.4585702990399909,
+     "residual_kg": -1.2343605533260416e-06,
+     "residual_relative_to_in": -1.7143896562243567e-08
+    }
+   },
+   "mass_balance_fixed_grid": {
+    "water": {
+     "in_kg": 16.368900524091092,
+     "out_kg": 17.820246016561303,
+     "holdup_change_kg": -1.4529879863734996,
+     "residual_kg": 0.0016424939032892993,
+     "residual_relative_to_in": 0.00010034234742107099
+    },
+    "solids": {
+     "in_kg": 72.00000000001727,
+     "out_kg": 72.45857463868855,
+     "holdup_change_kg": -0.4585702990399909,
+     "residual_kg": -4.339631288985402e-06,
+     "residual_relative_to_in": -6.027265679144946e-08
+    }
+   },
+   "output_ranges": {
+    "product_moisture_kg_per_kg": [
+     0.010228652355214566,
+     0.05268726070884772
+    ],
+    "product_temperature_kelvin": [
+     305.122355313,
+     339.311823828
+    ],
+    "exhaust_temperature_kelvin": [
+     292.247297881,
+     340.465059663
+    ],
+    "exhaust_humidity_kg_per_kg": [
+     0.010101010101013783,
+     0.03769656566892604
+    ]
+   },
+   "grid_error": {
+    "product_moisture_kg_per_kg": [
+     {
+      "step_s": 1.0,
+      "max_abs": 3.6097022314759974e-06,
+      "rms": 6.560942858798861e-08,
+      "value_range": 0.04245860835363316
+     },
+     {
+      "step_s": 5.0,
+      "max_abs": 5.6406887226405356e-05,
+      "rms": 2.1002585800832965e-06,
+      "value_range": 0.04245860835363316
+     },
+     {
+      "step_s": 10.0,
+      "max_abs": 0.00014600809698712275,
+      "rms": 6.792534752117168e-06,
+      "value_range": 0.04245860835363316
+     },
+     {
+      "step_s": 30.0,
+      "max_abs": 0.00017737543167220364,
+      "rms": 2.2434537360335295e-05,
+      "value_range": 0.04245860835363316
+     },
+     {
+      "step_s": 60.0,
+      "max_abs": 0.00038891694818252165,
+      "rms": 6.956335997778923e-05,
+      "value_range": 0.04245860835363316
+     }
+    ],
+    "product_temperature_kelvin": [
+     {
+      "step_s": 1.0,
+      "max_abs": 0.20162238736565996,
+      "rms": 0.0034110361767648407,
+      "value_range": 34.18946851499999
+     },
+     {
+      "step_s": 5.0,
+      "max_abs": 0.23625726623595256,
+      "rms": 0.009426492145890907,
+      "value_range": 34.18946851499999
+     },
+     {
+      "step_s": 10.0,
+      "max_abs": 0.24888624492615463,
+      "rms": 0.01767562169979852,
+      "value_range": 34.18946851499999
+     },
+     {
+      "step_s": 30.0,
+      "max_abs": 0.7957291875359829,
+      "rms": 0.09763149266387548,
+      "value_range": 34.18946851499999
+     },
+     {
+      "step_s": 60.0,
+      "max_abs": 1.5633471489092585,
+      "rms": 0.24901882581304546,
+      "value_range": 34.18946851499999
+     }
+    ],
+    "exhaust_temperature_kelvin": [
+     {
+      "step_s": 1.0,
+      "max_abs": 16.49346298661908,
+      "rms": 0.4836221610257283,
+      "value_range": 48.21776178199997
+     },
+     {
+      "step_s": 5.0,
+      "max_abs": 16.47728524865329,
+      "rms": 0.6565285482531676,
+      "value_range": 48.21776178199997
+     },
+     {
+      "step_s": 10.0,
+      "max_abs": 16.52254513992972,
+      "rms": 0.6778353247606956,
+      "value_range": 48.21776178199997
+     },
+     {
+      "step_s": 30.0,
+      "max_abs": 16.553070145683705,
+      "rms": 0.1009337844593098,
+      "value_range": 48.21776178199997
+     },
+     {
+      "step_s": 60.0,
+      "max_abs": 16.875205650160694,
+      "rms": 0.24937955365165915,
+      "value_range": 48.21776178199997
+     }
+    ],
+    "exhaust_humidity_kg_per_kg": [
+     {
+      "step_s": 1.0,
+      "max_abs": 0.021556746774487268,
+      "rms": 0.00024138834658452233,
+      "value_range": 0.02759555556791226
+     },
+     {
+      "step_s": 5.0,
+      "max_abs": 0.025217013853099397,
+      "rms": 0.0005917152547652671,
+      "value_range": 0.02759555556791226
+     },
+     {
+      "step_s": 10.0,
+      "max_abs": 0.02611630898984719,
+      "rms": 0.00084738500581096,
+      "value_range": 0.02759555556791226
+     },
+     {
+      "step_s": 30.0,
+      "max_abs": 0.027004684551680376,
+      "rms": 0.001458645064546175,
+      "value_range": 0.02759555556791226
+     },
+     {
+      "step_s": 60.0,
+      "max_abs": 0.027305842595969944,
+      "rms": 0.0020368337986413883,
+      "value_range": 0.02759555556791226
+     }
+    ]
+   },
+   "smooth_part": {
+    "start_up_s": 5.0,
+    "settle_s": 2.0,
+    "share_of_saved_points": 0.5553481221172853
+   },
+   "grid_error_smooth_part": {
+    "product_moisture_kg_per_kg": [
+     {
+      "step_s": 1.0,
+      "max_abs": 8.768073919106223e-07,
+      "rms": 3.9805955524580615e-08,
+      "value_range": 0.04208782158719054
+     },
+     {
+      "step_s": 5.0,
+      "max_abs": 5.639921654473218e-05,
+      "rms": 1.693441078694597e-06,
+      "value_range": 0.04208782158719054
+     },
+     {
+      "step_s": 10.0,
+      "max_abs": 0.00014600809698712275,
+      "rms": 5.5136825827796015e-06,
+      "value_range": 0.04208782158719054
+     },
+     {
+      "step_s": 30.0,
+      "max_abs": 0.00017737543167220364,
+      "rms": 2.1109741132550225e-05,
+      "value_range": 0.04208782158719054
+     },
+     {
+      "step_s": 60.0,
+      "max_abs": 0.0003889097954929907,
+      "rms": 6.84461475090391e-05,
+      "value_range": 0.04208782158719054
+     }
+    ],
+    "product_temperature_kelvin": [
+     {
+      "step_s": 1.0,
+      "max_abs": 0.019572006374744433,
+      "rms": 0.00039850877454700954,
+      "value_range": 34.18946851499999
+     },
+     {
+      "step_s": 5.0,
+      "max_abs": 0.13244468204254645,
+      "rms": 0.004928378164011868,
+      "value_range": 34.18946851499999
+     },
+     {
+      "step_s": 10.0,
+      "max_abs": 0.17358526052100842,
+      "rms": 0.012408121144619418,
+      "value_range": 34.18946851499999
+     },
+     {
+      "step_s": 30.0,
+      "max_abs": 0.7956126016520102,
+      "rms": 0.0904856387632982,
+      "value_range": 34.18946851499999
+     },
+     {
+      "step_s": 60.0,
+      "max_abs": 1.5633316209745658,
+      "rms": 0.2427037412333693,
+      "value_range": 34.18946851499999
+     }
+    ],
+    "exhaust_temperature_kelvin": [
+     {
+      "step_s": 1.0,
+      "max_abs": 16.49345132975003,
+      "rms": 0.3563393695681343,
+      "value_range": 34.19945333099997
+     },
+     {
+      "step_s": 5.0,
+      "max_abs": 15.79012920006403,
+      "rms": 0.5239180300547628,
+      "value_range": 34.19945333099997
+     },
+     {
+      "step_s": 10.0,
+      "max_abs": 15.791713047925157,
+      "rms": 0.5998048301115995,
+      "value_range": 34.19945333099997
+     },
+     {
+      "step_s": 30.0,
+      "max_abs": 0.8119374934618122,
+      "rms": 0.08987988268923561,
+      "value_range": 34.19945333099997
+     },
+     {
+      "step_s": 60.0,
+      "max_abs": 1.5910673466867706,
+      "rms": 0.24161587488892353,
+      "value_range": 34.19945333099997
+     }
+    ],
+    "exhaust_humidity_kg_per_kg": [
+     {
+      "step_s": 1.0,
+      "max_abs": 0.0025915850672192965,
+      "rms": 4.90971110363896e-05,
+      "value_range": 0.02012751158190995
+     },
+     {
+      "step_s": 5.0,
+      "max_abs": 0.0025936669735932005,
+      "rms": 8.313065408598767e-05,
+      "value_range": 0.02012751158190995
+     },
+     {
+      "step_s": 10.0,
+      "max_abs": 0.013163301577882508,
+      "rms": 0.00032765362129777865,
+      "value_range": 0.02012751158190995
+     },
+     {
+      "step_s": 30.0,
+      "max_abs": 0.02258101466351707,
+      "rms": 0.001124374085761041,
+      "value_range": 0.02012751158190995
+     },
+     {
+      "step_s": 60.0,
+      "max_abs": 0.024704525526244317,
+      "rms": 0.0018011488154082594,
+      "value_range": 0.02012751158190995
+     }
+    ]
+   }
+  }
+ },
+ "variant_ramp_5s": {
+  "provenance": {
+   "git/commit": "f173fcd058d4e2d28e91985ec4886a2e25b14253",
+   "git/dirty": false,
+   "python": "3.14.2",
+   "platform": "Windows-11-10.0.26200-SP0",
+   "code/package_dir": "src/twinlink_ml",
+   "code/interpreter": ".venv/Scripts/python.exe",
+   "code/root_checked": true,
+   "preset/new_study_version": 2,
+   "solver/bed_temperature_bracket": "T_amb+10 K; fallback [T_amb+0.5 K, T_amb+10 K] iff the residual at T_amb+10 K is negative",
+   "heatnetwork/approach_check": "not used",
+   "heatnetwork/fingerprint": "not used"
+  },
+  "dyssol/version": "Version: 1.6.0",
+  "dyssol/materials_db_sha256": "30188fb7a5678054b1819187359b0f5a04517f429ff52d35f0fda33c9b7ae30a",
+  "seed": 2,
+  "save_time_step_hint_s": 0.0,
+  "setup": {
+   "diameter_m": 0.5,
+   "height_m": 1.5,
+   "weir_height_m": 0.2,
+   "equilibrium_moisture": 0.01,
+   "critical_moisture": 0.2,
+   "drying_exponent": 1.2,
+   "dry_solids_kg_per_s": 0.02,
+   "solids_feed_kelvin": 293.15,
+   "gas_vapour_fraction": 0.01,
+   "pressure_pa": 101325.0,
+   "bed_mass_kg": 36.0,
+   "bed_kelvin": 313.15,
+   "bed_liquid_fraction": 0.05,
+   "bed_gas_fraction": 0.001,
+   "size_edges_m": [
+    0.0,
+    0.0002,
+    0.0004,
+    0.0006,
+    0.0008,
+    0.001,
+    0.0012,
+    0.0014,
+    0.0016,
+    0.0018,
+    0.002
+   ],
+   "size_fractions": [
+    0.0,
+    0.05,
+    0.25,
+    0.4,
+    0.25,
+    0.05,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "plan": {
+   "seed": 2,
+   "duration_s": 3600.0,
+   "hold_min_s": 120,
+   "hold_max_s": 600,
+   "channels": [
+    {
+     "name": "gas_temperature_kelvin",
+     "low": 333.15,
+     "high": 373.15
+    },
+    {
+     "name": "gas_mass_flow_kg_per_s",
+     "low": 0.15,
+     "high": 0.25
+    },
+    {
+     "name": "liquid_feed_kg_per_s",
+     "low": 0.001,
+     "high": 0.004
+    }
+   ],
+   "edge_s": 5.0
+  },
+  "plan_holds": {
+   "gas_temperature_kelvin": 11,
+   "gas_mass_flow_kg_per_s": 12,
+   "liquid_feed_kg_per_s": 10
+  },
+  "run": {
+   "returncode": 0,
+   "wall_s": 27.0867368998006,
+   "simulation_s": 4.971,
+   "job_s": 24.157,
+   "peak_bytes": 315613184,
+   "messages": [],
+   "ok": true,
+   "result_bytes": 244068072,
+   "export_bytes": 7569380,
+   "process_seconds": 3600.0,
+   "wall_s_per_process_second": 0.007524093583277944,
+   "simulation_s_per_process_second": 0.0013808333333333333
+  },
+  "native_grid": {
+   "points": 7531,
+   "end_s": 3600.0,
+   "step_min_s": 3.88903133401e-07,
+   "step_median_s": 0.1382269200000792,
+   "step_max_s": 11.794930860000022,
+   "steps_below_1ms": 393
+  },
+  "fixed_grid": {
+   "step_s": 1.0,
+   "points": 3601
+  },
+  "plan_applied_max_abs_deviation_on_grid": {
+   "gas_temperature_kelvin": 3.3588776204851456e-10,
+   "gas_mass_flow_kg_per_s": 4.750921878127201e-13,
+   "liquid_feed_kg_per_s": 4.1473155839980014e-05
+  },
+  "stability": {
+   "all_values_finite": true,
+   "moisture_min_kg_per_kg": 0.010228736449423579,
+   "moisture_never_negative": true,
+   "temperature_min_kelvin": 305.121321602,
+   "temperature_max_kelvin": 339.512702766,
+   "temperatures_within_feed_bounds": true,
+   "exhaust_temperature_min_kelvin_smooth_part": 305.228377226,
+   "excursion_at_steps_by_channel": {
+    "product_moisture_kg_per_kg": {
+     "gas_temperature_kelvin": {
+      "max": 1.3871709890287548e-06,
+      "max_in_last_second_of_window": 8.399776973196799e-07
+     },
+     "gas_mass_flow_kg_per_s": {
+      "max": 1.0341281249836437e-05,
+      "max_in_last_second_of_window": 9.15503759722075e-07
+     },
+     "liquid_feed_kg_per_s": {
+      "max": 3.493290007348243e-07,
+      "max_in_last_second_of_window": 0.0
+     }
+    },
+    "product_temperature_kelvin": {
+     "gas_temperature_kelvin": {
+      "max": 0.05510999406709516,
+      "max_in_last_second_of_window": 0.017142175067078824
+     },
+     "gas_mass_flow_kg_per_s": {
+      "max": 0.044309733806699114,
+      "max_in_last_second_of_window": 0.019588557806685003
+     },
+     "liquid_feed_kg_per_s": {
+      "max": 0.02299182081088702,
+      "max_in_last_second_of_window": 0.006167414361982537
+     }
+    },
+    "exhaust_temperature_kelvin": {
+     "gas_temperature_kelvin": {
+      "max": 0.06728761610685297,
+      "max_in_last_second_of_window": 0.017130082106859845
+     },
+     "gas_mass_flow_kg_per_s": {
+      "max": 0.0422846422104044,
+      "max_in_last_second_of_window": 0.00913343521040133
+     },
+     "liquid_feed_kg_per_s": {
+      "max": 0.020195633042533245,
+      "max_in_last_second_of_window": 0.005914047562214364
+     }
+    },
+    "exhaust_humidity_kg_per_kg": {
+     "gas_temperature_kelvin": {
+      "max": 4.006856604669984e-07,
+      "max_in_last_second_of_window": 0.0
+     },
+     "gas_mass_flow_kg_per_s": {
+      "max": 2.281096254849041e-05,
+      "max_in_last_second_of_window": 1.0708719347475582e-05
+     },
+     "liquid_feed_kg_per_s": {
+      "max": 1.0069985318945929e-05,
+      "max_in_last_second_of_window": 3.1007682949786564e-06
+     }
+    }
+   },
+   "fixed_grid_exhaust_temperature_min_kelvin": 305.22837783414485,
+   "steps": 30,
+   "saved_points_in_first_second_after_step_min_median_max": [
+    4,
+    15.0,
+    47
+   ],
+   "largest_change_across_a_step_edge_relative_to_range": {
+    "product_moisture_kg_per_kg": 0.010957004673531797,
+    "product_temperature_kelvin": 0.006051825157191664,
+    "exhaust_temperature_kelvin": 0.006035052279461083,
+    "exhaust_humidity_kg_per_kg": 0.013823762429210374
+   },
+   "product_against_bed_moisture_max_abs": 1.0493948577466883e-07
+  },
+  "mass_balance_native": {
+   "water": {
+    "in_kg": 16.370624955073612,
+    "out_kg": 17.823668353438286,
+    "holdup_change_kg": -1.4530218891589008,
+    "residual_kg": -2.1509205772929363e-05,
+    "residual_relative_to_in": -1.313890326848102e-06
+   },
+   "solids": {
+    "in_kg": 72.00044730483282,
+    "out_kg": 72.45841790435583,
+    "holdup_change_kg": -0.45796894395999743,
+    "residual_kg": -1.6555630111270148e-06,
+    "residual_relative_to_in": -2.299378785964695e-08
+   }
+  },
+  "mass_balance_fixed_grid": {
+   "water": {
+    "in_kg": 16.370640371397858,
+    "out_kg": 17.821751838441276,
+    "holdup_change_kg": -1.4530218891589008,
+    "residual_kg": 0.0019104221154826462,
+    "residual_relative_to_in": 0.00011669806874631861
+   },
+   "solids": {
+    "in_kg": 72.00043042046941,
+    "out_kg": 72.45840267778178,
+    "holdup_change_kg": -0.45796894395999743,
+    "residual_kg": -3.3133523658079866e-06,
+    "residual_relative_to_in": -4.601850775694828e-08
+   }
+  },
+  "output_ranges": {
+   "product_moisture_kg_per_kg": [
+    0.010228736449423579,
+    0.05268726070884772
+   ],
+   "product_temperature_kelvin": [
+    305.121321602,
+    339.395983644
+   ],
+   "exhaust_temperature_kelvin": [
+    305.228377226,
+    339.512702766
+   ],
+   "exhaust_humidity_kg_per_kg": [
+    0.010101010101013783,
+    0.03769656566892604
+   ]
+  },
+  "grid_error": {
+   "product_moisture_kg_per_kg": [
+    {
+     "step_s": 1.0,
+     "max_abs": 3.6097022314759974e-06,
+     "rms": 9.487669848164521e-08,
+     "value_range": 0.042458524259424146
+    },
+    {
+     "step_s": 5.0,
+     "max_abs": 3.646245270255352e-05,
+     "rms": 1.6462441690891685e-06,
+     "value_range": 0.042458524259424146
+    },
+    {
+     "step_s": 10.0,
+     "max_abs": 7.053557979585373e-05,
+     "rms": 4.3921851261959624e-06,
+     "value_range": 0.042458524259424146
+    },
+    {
+     "step_s": 30.0,
+     "max_abs": 0.00016156559142432858,
+     "rms": 2.2940294561824328e-05,
+     "value_range": 0.042458524259424146
+    },
+    {
+     "step_s": 60.0,
+     "max_abs": 0.00041711901598424916,
+     "rms": 7.434583774226409e-05,
+     "value_range": 0.042458524259424146
+    }
+   ],
+   "product_temperature_kelvin": [
+    {
+     "step_s": 1.0,
+     "max_abs": 0.20162238736565996,
+     "rms": 0.0022009930377330737,
+     "value_range": 34.27466204199999
+    },
+    {
+     "step_s": 5.0,
+     "max_abs": 0.23625726623595256,
+     "rms": 0.007085166713153087,
+     "value_range": 34.27466204199999
+    },
+    {
+     "step_s": 10.0,
+     "max_abs": 0.24888624492615463,
+     "rms": 0.016348972143677094,
+     "value_range": 34.27466204199999
+    },
+    {
+     "step_s": 30.0,
+     "max_abs": 0.78915427728748,
+     "rms": 0.09699353938611409,
+     "value_range": 34.27466204199999
+    },
+    {
+     "step_s": 60.0,
+     "max_abs": 1.6058872095836705,
+     "rms": 0.2520911256225108,
+     "value_range": 34.27466204199999
+    }
+   ],
+   "exhaust_temperature_kelvin": [
+    {
+     "step_s": 1.0,
+     "max_abs": 6.077394056275807,
+     "rms": 0.011822702148577745,
+     "value_range": 34.28432554
+    },
+    {
+     "step_s": 5.0,
+     "max_abs": 6.078140512432697,
+     "rms": 0.013168899477041805,
+     "value_range": 34.28432554
+    },
+    {
+     "step_s": 10.0,
+     "max_abs": 6.078267853664954,
+     "rms": 0.019419315680420886,
+     "value_range": 34.28432554
+    },
+    {
+     "step_s": 30.0,
+     "max_abs": 6.078454927204916,
+     "rms": 0.096239450051488,
+     "value_range": 34.28432554
+    },
+    {
+     "step_s": 60.0,
+     "max_abs": 6.078600360179962,
+     "rms": 0.25081860478210366,
+     "value_range": 34.28432554
+    }
+   ],
+   "exhaust_humidity_kg_per_kg": [
+    {
+     "step_s": 1.0,
+     "max_abs": 0.021556746774487268,
+     "rms": 0.00023581460943045203,
+     "value_range": 0.02759555556791226
+    },
+    {
+     "step_s": 5.0,
+     "max_abs": 0.025217013853099397,
+     "rms": 0.0005853229402508835,
+     "value_range": 0.02759555556791226
+    },
+    {
+     "step_s": 10.0,
+     "max_abs": 0.02611630898984719,
+     "rms": 0.0008410263210592905,
+     "value_range": 0.02759555556791226
+    },
+    {
+     "step_s": 30.0,
+     "max_abs": 0.027004684551680376,
+     "rms": 0.0014520737481687966,
+     "value_range": 0.02759555556791226
+    },
+    {
+     "step_s": 60.0,
+     "max_abs": 0.027305842595969944,
+     "rms": 0.0020348281910247,
+     "value_range": 0.02759555556791226
+    }
+   ]
+  },
+  "smooth_part": {
+   "start_up_s": 5.0,
+   "settle_s": 2.0,
+   "share_of_saved_points": 0.6608684105696455
+  },
+  "grid_error_smooth_part": {
+   "product_moisture_kg_per_kg": [
+    {
+     "step_s": 1.0,
+     "max_abs": 4.487765408126704e-07,
+     "rms": 3.4966122096720194e-08,
+     "value_range": 0.04208775362377127
+    },
+    {
+     "step_s": 5.0,
+     "max_abs": 1.66867068708363e-05,
+     "rms": 6.491706083514175e-07,
+     "value_range": 0.04208775362377127
+    },
+    {
+     "step_s": 10.0,
+     "max_abs": 4.549513163164785e-05,
+     "rms": 2.6079916821527903e-06,
+     "value_range": 0.04208775362377127
+    },
+    {
+     "step_s": 30.0,
+     "max_abs": 0.00015466675907752775,
+     "rms": 1.966443854285932e-05,
+     "value_range": 0.04208775362377127
+    },
+    {
+     "step_s": 60.0,
+     "max_abs": 0.00041711901598424916,
+     "rms": 7.139855889741012e-05,
+     "value_range": 0.04208775362377127
+    }
+   ],
+   "product_temperature_kelvin": [
+    {
+     "step_s": 1.0,
+     "max_abs": 0.000988407507577449,
+     "rms": 8.465705150803036e-05,
+     "value_range": 34.27466204199999
+    },
+    {
+     "step_s": 5.0,
+     "max_abs": 0.041757820203883966,
+     "rms": 0.0017283873388839284,
+     "value_range": 34.27466204199999
+    },
+    {
+     "step_s": 10.0,
+     "max_abs": 0.16306966848992488,
+     "rms": 0.008587531517912491,
+     "value_range": 34.27466204199999
+    },
+    {
+     "step_s": 30.0,
+     "max_abs": 0.7050051093029879,
+     "rms": 0.07600166965007295,
+     "value_range": 34.27466204199999
+    },
+    {
+     "step_s": 60.0,
+     "max_abs": 1.5905420643246089,
+     "rms": 0.2309882445559556,
+     "value_range": 34.27466204199999
+    }
+   ],
+   "exhaust_temperature_kelvin": [
+    {
+     "step_s": 1.0,
+     "max_abs": 0.0009882688095785852,
+     "rms": 8.48481691383297e-05,
+     "value_range": 34.28432554
+    },
+    {
+     "step_s": 5.0,
+     "max_abs": 0.05305388993542692,
+     "rms": 0.001971791632942676,
+     "value_range": 34.28432554
+    },
+    {
+     "step_s": 10.0,
+     "max_abs": 0.1261080632557423,
+     "rms": 0.008714079907342489,
+     "value_range": 34.28432554
+    },
+    {
+     "step_s": 30.0,
+     "max_abs": 0.7023726590444994,
+     "rms": 0.07494083784446803,
+     "value_range": 34.28432554
+    },
+    {
+     "step_s": 60.0,
+     "max_abs": 1.614203260433726,
+     "rms": 0.229585900389967,
+     "value_range": 34.28432554
+    }
+   ],
+   "exhaust_humidity_kg_per_kg": [
+    {
+     "step_s": 1.0,
+     "max_abs": 1.883618846934554e-05,
+     "rms": 4.405117210374414e-07,
+     "value_range": 0.020119882529225086
+    },
+    {
+     "step_s": 5.0,
+     "max_abs": 0.00036252870921023306,
+     "rms": 1.4431783087770252e-05,
+     "value_range": 0.020119882529225086
+    },
+    {
+     "step_s": 10.0,
+     "max_abs": 0.013163301577882508,
+     "rms": 0.00031182680410080256,
+     "value_range": 0.020119882529225086
+    },
+    {
+     "step_s": 30.0,
+     "max_abs": 0.02258101466351707,
+     "rms": 0.0011333769360055322,
+     "value_range": 0.020119882529225086
+    },
+    {
+     "step_s": 60.0,
+     "max_abs": 0.024704525526244317,
+     "rms": 0.0018264125067439627,
+     "value_range": 0.020119882529225086
+    }
+   ]
+  }
+ },
+ "variant_save_hint_1s": {
+  "provenance": {
+   "git/commit": "f173fcd058d4e2d28e91985ec4886a2e25b14253",
+   "git/dirty": false,
+   "python": "3.14.2",
+   "platform": "Windows-11-10.0.26200-SP0",
+   "code/package_dir": "src/twinlink_ml",
+   "code/interpreter": ".venv/Scripts/python.exe",
+   "code/root_checked": true,
+   "preset/new_study_version": 2,
+   "solver/bed_temperature_bracket": "T_amb+10 K; fallback [T_amb+0.5 K, T_amb+10 K] iff the residual at T_amb+10 K is negative",
+   "heatnetwork/approach_check": "not used",
+   "heatnetwork/fingerprint": "not used"
+  },
+  "dyssol/version": "Version: 1.6.0",
+  "dyssol/materials_db_sha256": "30188fb7a5678054b1819187359b0f5a04517f429ff52d35f0fda33c9b7ae30a",
+  "seed": 2,
+  "save_time_step_hint_s": 1.0,
+  "setup": {
+   "diameter_m": 0.5,
+   "height_m": 1.5,
+   "weir_height_m": 0.2,
+   "equilibrium_moisture": 0.01,
+   "critical_moisture": 0.2,
+   "drying_exponent": 1.2,
+   "dry_solids_kg_per_s": 0.02,
+   "solids_feed_kelvin": 293.15,
+   "gas_vapour_fraction": 0.01,
+   "pressure_pa": 101325.0,
+   "bed_mass_kg": 36.0,
+   "bed_kelvin": 313.15,
+   "bed_liquid_fraction": 0.05,
+   "bed_gas_fraction": 0.001,
+   "size_edges_m": [
+    0.0,
+    0.0002,
+    0.0004,
+    0.0006,
+    0.0008,
+    0.001,
+    0.0012,
+    0.0014,
+    0.0016,
+    0.0018,
+    0.002
+   ],
+   "size_fractions": [
+    0.0,
+    0.05,
+    0.25,
+    0.4,
+    0.25,
+    0.05,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "plan": {
+   "seed": 2,
+   "duration_s": 3600.0,
+   "hold_min_s": 120,
+   "hold_max_s": 600,
+   "channels": [
+    {
+     "name": "gas_temperature_kelvin",
+     "low": 333.15,
+     "high": 373.15
+    },
+    {
+     "name": "gas_mass_flow_kg_per_s",
+     "low": 0.15,
+     "high": 0.25
+    },
+    {
+     "name": "liquid_feed_kg_per_s",
+     "low": 0.001,
+     "high": 0.004
+    }
+   ],
+   "edge_s": 0.001
+  },
+  "plan_holds": {
+   "gas_temperature_kelvin": 11,
+   "gas_mass_flow_kg_per_s": 12,
+   "liquid_feed_kg_per_s": 10
+  },
+  "run": {
+   "returncode": 0,
+   "wall_s": 28.17849409999326,
+   "simulation_s": 7.5,
+   "job_s": 24.569,
+   "peak_bytes": 321118208,
+   "messages": [],
+   "ok": true,
+   "result_bytes": 210572800,
+   "export_bytes": 6754288,
+   "process_seconds": 3600.0,
+   "wall_s_per_process_second": 0.00782735947222035,
+   "simulation_s_per_process_second": 0.0020833333333333333
+  },
+  "native_grid": {
+   "points": 2042,
+   "end_s": 3600.0,
+   "step_min_s": 0.3926671899998837,
+   "step_median_s": 1.3925503099999332,
+   "step_max_s": 9.807569889999968,
+   "steps_below_1ms": 0
+  },
+  "fixed_grid": {
+   "step_s": 1.0,
+   "points": 3601
+  },
+  "plan_applied_max_abs_deviation_on_grid": {
+   "gas_temperature_kelvin": 16.487950718831712,
+   "gas_mass_flow_kg_per_s": 0.08825954811950384,
+   "liquid_feed_kg_per_s": 0.0021145072748314925
+  },
+  "stability": {
+   "all_values_finite": true,
+   "moisture_min_kg_per_kg": 0.010228686660283424,
+   "moisture_never_negative": true,
+   "temperature_min_kelvin": 305.122355313,
+   "temperature_max_kelvin": 339.428865209,
+   "temperatures_within_feed_bounds": true,
+   "exhaust_temperature_min_kelvin_smooth_part": 305.229411878,
+   "excursion_at_steps_by_channel": {
+    "product_moisture_kg_per_kg": {
+     "gas_temperature_kelvin": {
+      "max": 9.212712858037986e-08,
+      "max_in_last_second_of_window": 9.581330879734895e-09
+     },
+     "gas_mass_flow_kg_per_s": {
+      "max": 1.9647915436120378e-07,
+      "max_in_last_second_of_window": 0.0
+     },
+     "liquid_feed_kg_per_s": {
+      "max": 0.0,
+      "max_in_last_second_of_window": 0.0
+     }
+    },
+    "product_temperature_kelvin": {
+     "gas_temperature_kelvin": {
+      "max": 0.012043591164854206,
+      "max_in_last_second_of_window": 0.0
+     },
+     "gas_mass_flow_kg_per_s": {
+      "max": 0.023986661273966092,
+      "max_in_last_second_of_window": 0.010198996057738441
+     },
+     "liquid_feed_kg_per_s": {
+      "max": 0.0006577203157007716,
+      "max_in_last_second_of_window": 0.0
+     }
+    },
+    "exhaust_temperature_kelvin": {
+     "gas_temperature_kelvin": {
+      "max": 0.003665911851328474,
+      "max_in_last_second_of_window": 0.0
+     },
+     "gas_mass_flow_kg_per_s": {
+      "max": 0.04048976332444454,
+      "max_in_last_second_of_window": 0.009211076799658713
+     },
+     "liquid_feed_kg_per_s": {
+      "max": 0.00034853432777026683,
+      "max_in_last_second_of_window": 0.0
+     }
+    },
+    "exhaust_humidity_kg_per_kg": {
+     "gas_temperature_kelvin": {
+      "max": 0.0,
+      "max_in_last_second_of_window": 0.0
+     },
+     "gas_mass_flow_kg_per_s": {
+      "max": 1.4614902943157343e-05,
+      "max_in_last_second_of_window": 1.0609847616444013e-06
+     },
+     "liquid_feed_kg_per_s": {
+      "max": 1.601818545297895e-06,
+      "max_in_last_second_of_window": 0.0
+     }
+    }
+   },
+   "fixed_grid_exhaust_temperature_min_kelvin": 305.2294274830418,
+   "steps": 30,
+   "saved_points_in_first_second_after_step_min_median_max": [
+    0,
+    1.0,
+    1
+   ],
+   "largest_change_across_a_step_edge_relative_to_range": {
+    "product_moisture_kg_per_kg": 0.0,
+    "product_temperature_kelvin": 0.0,
+    "exhaust_temperature_kelvin": 0.0,
+    "exhaust_humidity_kg_per_kg": 0.0
+   },
+   "product_against_bed_moisture_max_abs": 6.32088707902545e-08
+  },
+  "mass_balance_native": {
+   "water": {
+    "in_kg": 16.46632837368322,
+    "out_kg": 17.82098145358586,
+    "holdup_change_kg": -1.4529879863734996,
+    "residual_kg": 0.09833490647085963,
+    "residual_relative_to_in": 0.005971878140607243
+   },
+   "solids": {
+    "in_kg": 72.02703334016297,
+    "out_kg": 72.45857161964845,
+    "holdup_change_kg": -0.4585702990399909,
+    "residual_kg": 0.027032019554511066,
+    "residual_relative_to_in": 0.0003753038033212698
+   }
+  },
+  "mass_balance_fixed_grid": {
+   "water": {
+    "in_kg": 16.466325111470812,
+    "out_kg": 17.8209354494763,
+    "holdup_change_kg": -1.4529879863734996,
+    "residual_kg": 0.09837764836801366,
+    "residual_relative_to_in": 0.0059744750393323385
+   },
+   "solids": {
+    "in_kg": 72.0270339188392,
+    "out_kg": 72.45859297584326,
+    "holdup_change_kg": -0.4585702990399909,
+    "residual_kg": 0.02701124203592542,
+    "residual_relative_to_in": 0.0003750153319705205
+   }
+  },
+  "output_ranges": {
+   "product_moisture_kg_per_kg": [
+    0.010228686660283424,
+    0.052687038990253884
+   ],
+   "product_temperature_kelvin": [
+    305.122355313,
+    339.311823828
+   ],
+   "exhaust_temperature_kelvin": [
+    305.229411878,
+    339.428865209
+   ],
+   "exhaust_humidity_kg_per_kg": [
+    0.010101010101013783,
+    0.03769647941422141
+   ]
+  },
+  "grid_error": {
+   "product_moisture_kg_per_kg": [
+    {
+     "step_s": 1.0,
+     "max_abs": 9.088837137889369e-06,
+     "rms": 3.259610150516744e-07,
+     "value_range": 0.04245835232997046
+    },
+    {
+     "step_s": 5.0,
+     "max_abs": 4.931963871226616e-05,
+     "rms": 2.15208760349888e-06,
+     "value_range": 0.04245835232997046
+    },
+    {
+     "step_s": 10.0,
+     "max_abs": 0.0001335343983129133,
+     "rms": 6.7936463205475364e-06,
+     "value_range": 0.04245835232997046
+    },
+    {
+     "step_s": 30.0,
+     "max_abs": 0.00016221458910601998,
+     "rms": 2.243715505278209e-05,
+     "value_range": 0.04245835232997046
+    },
+    {
+     "step_s": 60.0,
+     "max_abs": 0.0003838134565626525,
+     "rms": 6.955726527805892e-05,
+     "value_range": 0.04245835232997046
+    }
+   ],
+   "product_temperature_kelvin": [
+    {
+     "step_s": 1.0,
+     "max_abs": 0.02981018138206082,
+     "rms": 0.001161584976256705,
+     "value_range": 34.18946851499999
+    },
+    {
+     "step_s": 5.0,
+     "max_abs": 0.21287128217642248,
+     "rms": 0.008744285140897218,
+     "value_range": 34.18946851499999
+    },
+    {
+     "step_s": 10.0,
+     "max_abs": 0.246815220628946,
+     "rms": 0.017153669067111896,
+     "value_range": 34.18946851499999
+    },
+    {
+     "step_s": 30.0,
+     "max_abs": 0.7879155978095582,
+     "rms": 0.09757244305247625,
+     "value_range": 34.18946851499999
+    },
+    {
+     "step_s": 60.0,
+     "max_abs": 1.5484485745076313,
+     "rms": 0.24898277635980698,
+     "value_range": 34.18946851499999
+    }
+   ],
+   "exhaust_temperature_kelvin": [
+    {
+     "step_s": 1.0,
+     "max_abs": 0.21777873538638914,
+     "rms": 0.0040979245066621196,
+     "value_range": 34.19945333099997
+    },
+    {
+     "step_s": 5.0,
+     "max_abs": 1.5960420170913494,
+     "rms": 0.049653210811207465,
+     "value_range": 34.19945333099997
+    },
+    {
+     "step_s": 10.0,
+     "max_abs": 1.7927463010839233,
+     "rms": 0.07742382901376049,
+     "value_range": 34.19945333099997
+    },
+    {
+     "step_s": 30.0,
+     "max_abs": 2.154997546191055,
+     "rms": 0.10308683741809523,
+     "value_range": 34.19945333099997
+    },
+    {
+     "step_s": 60.0,
+     "max_abs": 2.2343576405049816,
+     "rms": 0.2503804043160776,
+     "value_range": 34.19945333099997
+    }
+   ],
+   "exhaust_humidity_kg_per_kg": [
+    {
+     "step_s": 1.0,
+     "max_abs": 0.0002304741984870476,
+     "rms": 1.0808436836429743e-05,
+     "value_range": 0.02759546931320763
+    },
+    {
+     "step_s": 5.0,
+     "max_abs": 0.022315424031916744,
+     "rms": 0.0005173587668101433,
+     "value_range": 0.02759546931320763
+    },
+    {
+     "step_s": 10.0,
+     "max_abs": 0.02508894937718313,
+     "rms": 0.0007945848285662826,
+     "value_range": 0.02759546931320763
+    },
+    {
+     "step_s": 30.0,
+     "max_abs": 0.026886053967711484,
+     "rms": 0.0014283387220258258,
+     "value_range": 0.02759546931320763
+    },
+    {
+     "step_s": 60.0,
+     "max_abs": 0.027291227233929988,
+     "rms": 0.0020150421454916147,
+     "value_range": 0.02759546931320763
+    }
+   ]
+  },
+  "smooth_part": {
+   "start_up_s": 5.0,
+   "settle_s": 2.0,
+   "share_of_saved_points": 0.9730656219392753
+  },
+  "grid_error_smooth_part": {
+   "product_moisture_kg_per_kg": [
+    {
+     "step_s": 1.0,
+     "max_abs": 9.088837137889369e-06,
+     "rms": 2.706246048547864e-07,
+     "value_range": 0.04202509959752577
+    },
+    {
+     "step_s": 5.0,
+     "max_abs": 4.931963871226616e-05,
+     "rms": 1.8277837021461143e-06,
+     "value_range": 0.04202509959752577
+    },
+    {
+     "step_s": 10.0,
+     "max_abs": 0.0001335343983129133,
+     "rms": 5.529743038811164e-06,
+     "value_range": 0.04202509959752577
+    },
+    {
+     "step_s": 30.0,
+     "max_abs": 0.00016221458910601998,
+     "rms": 2.1095324751015153e-05,
+     "value_range": 0.04202509959752577
+    },
+    {
+     "step_s": 60.0,
+     "max_abs": 0.0003803267655698439,
+     "rms": 6.84694542251165e-05,
+     "value_range": 0.04202509959752577
+    }
+   ],
+   "product_temperature_kelvin": [
+    {
+     "step_s": 1.0,
+     "max_abs": 0.027816736750821747,
+     "rms": 0.0007498977643750057,
+     "value_range": 34.18946851499999
+    },
+    {
+     "step_s": 5.0,
+     "max_abs": 0.11540788453123696,
+     "rms": 0.005388547208831247,
+     "value_range": 34.18946851499999
+    },
+    {
+     "step_s": 10.0,
+     "max_abs": 0.1579937817920154,
+     "rms": 0.01257595324646618,
+     "value_range": 34.18946851499999
+    },
+    {
+     "step_s": 30.0,
+     "max_abs": 0.7440371326451327,
+     "rms": 0.09012278858921345,
+     "value_range": 34.18946851499999
+    },
+    {
+     "step_s": 60.0,
+     "max_abs": 1.547335895015408,
+     "rms": 0.2422967086340828,
+     "value_range": 34.18946851499999
+    }
+   ],
+   "exhaust_temperature_kelvin": [
+    {
+     "step_s": 1.0,
+     "max_abs": 0.021281860507656347,
+     "rms": 0.0008717829228913293,
+     "value_range": 34.19945333099997
+    },
+    {
+     "step_s": 5.0,
+     "max_abs": 1.5960420170913494,
+     "rms": 0.04260581997757522,
+     "value_range": 34.19945333099997
+    },
+    {
+     "step_s": 10.0,
+     "max_abs": 1.7927463010839233,
+     "rms": 0.07162680359033019,
+     "value_range": 34.19945333099997
+    },
+    {
+     "step_s": 30.0,
+     "max_abs": 0.7592018173418751,
+     "rms": 0.08951301269152452,
+     "value_range": 34.19945333099997
+    },
+    {
+     "step_s": 60.0,
+     "max_abs": 1.5744407839188739,
+     "rms": 0.24122310396095178,
+     "value_range": 34.19945333099997
+    }
+   ],
+   "exhaust_humidity_kg_per_kg": [
+    {
+     "step_s": 1.0,
+     "max_abs": 0.0002304741984870476,
+     "rms": 7.712237165357293e-06,
+     "value_range": 0.019866610410817682
+    },
+    {
+     "step_s": 5.0,
+     "max_abs": 0.0016175524859682842,
+     "rms": 6.168200964028196e-05,
+     "value_range": 0.019866610410817682
+    },
+    {
+     "step_s": 10.0,
+     "max_abs": 0.010582918143215037,
+     "rms": 0.0002832891906624735,
+     "value_range": 0.019866610410817682
+    },
+    {
+     "step_s": 30.0,
+     "max_abs": 0.021664014912434512,
+     "rms": 0.0010925767319817168,
+     "value_range": 0.019866610410817682
+    },
+    {
+     "step_s": 60.0,
+     "max_abs": 0.02416234706011877,
+     "rms": 0.0017773691705883356,
+     "value_range": 0.019866610410817682
+    }
+   ]
+  }
+ },
+ "timing": {
+  "provenance": {
+   "git/commit": "f173fcd058d4e2d28e91985ec4886a2e25b14253",
+   "git/dirty": false,
+   "python": "3.14.2",
+   "platform": "Windows-11-10.0.26200-SP0",
+   "code/package_dir": "src/twinlink_ml",
+   "code/interpreter": ".venv/Scripts/python.exe",
+   "code/root_checked": true,
+   "preset/new_study_version": 2,
+   "solver/bed_temperature_bracket": "T_amb+10 K; fallback [T_amb+0.5 K, T_amb+10 K] iff the residual at T_amb+10 K is negative",
+   "heatnetwork/approach_check": "not used",
+   "heatnetwork/fingerprint": "not used"
+  },
+  "dyssol/version": "Version: 1.6.0",
+  "dyssol/materials_db_sha256": "30188fb7a5678054b1819187359b0f5a04517f429ff52d35f0fda33c9b7ae30a",
+  "process_seconds_per_run": 7200.0,
+  "save_time_step_hint_s": 0.0,
+  "logical_processors": 16,
+  "workers": 8,
+  "alone": {
+   "seed": 100,
+   "returncode": 0,
+   "wall_s": 91.5347696999088,
+   "simulation_s": 38.763,
+   "job_s": 87.922,
+   "peak_bytes": 419459072,
+   "messages": [],
+   "ok": true,
+   "result_bytes": 682686824,
+   "export_bytes": 25311965,
+   "process_seconds": 7200.0,
+   "wall_s_per_process_second": 0.012713162458320666,
+   "simulation_s_per_process_second": 0.00538375
+  },
+  "together": [
+   {
+    "seed": 101,
+    "returncode": 0,
+    "wall_s": 177.86782620009035,
+    "simulation_s": 97.994,
+    "job_s": 170.327,
+    "peak_bytes": 404369408,
+    "messages": [],
+    "ok": true,
+    "result_bytes": 555022400,
+    "export_bytes": 21317705,
+    "process_seconds": 7200.0,
+    "wall_s_per_process_second": 0.024703864750012548,
+    "simulation_s_per_process_second": 0.013610277777777778
+   },
+   {
+    "seed": 102,
+    "returncode": 0,
+    "wall_s": 229.3736157999374,
+    "simulation_s": 149.56,
+    "job_s": 225.211,
+    "peak_bytes": 425123840,
+    "messages": [],
+    "ok": true,
+    "result_bytes": 703313528,
+    "export_bytes": 26312770,
+    "process_seconds": 7200.0,
+    "wall_s_per_process_second": 0.031857446638880196,
+    "simulation_s_per_process_second": 0.020772222222222223
+   },
+   {
+    "seed": 103,
+    "returncode": 0,
+    "wall_s": 142.02704439987428,
+    "simulation_s": 70.734,
+    "job_s": 134.188,
+    "peak_bytes": 373567488,
+    "messages": [],
+    "ok": true,
+    "result_bytes": 472187976,
+    "export_bytes": 17985497,
+    "process_seconds": 7200.0,
+    "wall_s_per_process_second": 0.01972597838887143,
+    "simulation_s_per_process_second": 0.009824166666666665
+   },
+   {
+    "seed": 104,
+    "returncode": 0,
+    "wall_s": 183.74422250012867,
+    "simulation_s": 102.444,
+    "job_s": 178.52,
+    "peak_bytes": 409931776,
+    "messages": [],
+    "ok": true,
+    "result_bytes": 580014072,
+    "export_bytes": 21719307,
+    "process_seconds": 7200.0,
+    "wall_s_per_process_second": 0.02552003090279565,
+    "simulation_s_per_process_second": 0.014228333333333334
+   },
+   {
+    "seed": 105,
+    "returncode": 0,
+    "wall_s": 104.28843649988994,
+    "simulation_s": 45.618,
+    "job_s": 100.993,
+    "peak_bytes": 367030272,
+    "messages": [],
+    "ok": true,
+    "result_bytes": 445445104,
+    "export_bytes": 17170016,
+    "process_seconds": 7200.0,
+    "wall_s_per_process_second": 0.014484505069429159,
+    "simulation_s_per_process_second": 0.006335833333333334
+   },
+   {
+    "seed": 106,
+    "returncode": 0,
+    "wall_s": 194.154866799945,
+    "simulation_s": 111.11,
+    "job_s": 187.6,
+    "peak_bytes": 410976256,
+    "messages": [],
+    "ok": true,
+    "result_bytes": 592768848,
+    "export_bytes": 23209021,
+    "process_seconds": 7200.0,
+    "wall_s_per_process_second": 0.026965953722214584,
+    "simulation_s_per_process_second": 0.015431944444444444
+   },
+   {
+    "seed": 107,
+    "returncode": 0,
+    "wall_s": 207.1981711999979,
+    "simulation_s": 122.648,
+    "job_s": 200.15,
+    "peak_bytes": 414515200,
+    "messages": [],
+    "ok": true,
+    "result_bytes": 628042256,
+    "export_bytes": 23403751,
+    "process_seconds": 7200.0,
+    "wall_s_per_process_second": 0.028777523777777484,
+    "simulation_s_per_process_second": 0.017034444444444442
+   },
+   {
+    "seed": 108,
+    "returncode": 0,
+    "wall_s": 218.4546511999797,
+    "simulation_s": 131.552,
+    "job_s": 210.437,
+    "peak_bytes": 420638720,
+    "messages": [],
+    "ok": true,
+    "result_bytes": 653240072,
+    "export_bytes": 24500129,
+    "process_seconds": 7200.0,
+    "wall_s_per_process_second": 0.030340923777774958,
+    "simulation_s_per_process_second": 0.01827111111111111
+   }
+  ],
+  "together_all_ok": true,
+  "together_batch_wall_s": 229.43393329996616,
+  "peak_bytes_max": 425123840,
+  "projection": {
+   "16": {
+    "one_after_another_s": 1464.5563151985407,
+    "8_at_once_s": 458.8678665999323,
+    "result_files_bytes": 10922989184,
+    "export_files_bytes": 404991440
+   },
+   "64": {
+    "one_after_another_s": 5858.225260794163,
+    "8_at_once_s": 1835.4714663997293,
+    "result_files_bytes": 43691956736,
+    "export_files_bytes": 1619965760
+   }
+  }
+ }
+}
