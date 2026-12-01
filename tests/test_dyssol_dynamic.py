@@ -5,6 +5,7 @@ No test here needs the Dyssol installation.
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 
 import numpy as np
@@ -296,3 +297,89 @@ def test_unit_parameters_are_read_from_a_result_file(tmp_path) -> None:
     }
     with pytest.raises(ValueError, match="no unit"):
         unit_parameters(result, "absent")
+
+
+RUNS = Path(__file__).resolve().parents[1] / "artifacts" / "runs"
+
+
+def test_artifact_holds_the_numbers_of_the_document_and_of_the_lab_book_entry() -> None:
+    art = json.loads((RUNS / "dyssol_dynamic_probe_v1.json").read_text(encoding="utf-8"))
+    first = list(art["stage_b_first_attempt"].values())
+    runs = [art["stage_b"][seed] for seed in ("0", "1", "2")]
+    ramp, hint, timing = art["variant_ramp_5s"], art["variant_save_hint_1s"], art["timing"]
+    records = [art, art["stage_a"], *first, *runs, ramp, hint, timing]
+    assert all(r["provenance"]["git/dirty"] is False for r in records)
+    assert all(r["provenance"]["code/root_checked"] is True for r in records)
+
+    stage_a = art["stage_a"]
+    assert stage_a["run"]["ok"]
+    assert stage_a["native_grid"]["points"] == 507
+    assert [c["residual_kg"] for c in stage_a["mass_balance_native"].values()] == [0.0, 0.0, 0.0]
+    assert [c["residual_kg"] for c in stage_a["mass_balance_fixed_grid"].values()] == [
+        0.0,
+        0.0,
+        0.0,
+    ]
+
+    assert all(not r["run"]["ok"] for r in first)
+    assert all("do not sum up to 1" in r["run"]["messages"][0] for r in first)
+
+    for record in (*runs, ramp, hint):
+        assert record["run"]["ok"]
+        assert record["stability"]["all_values_finite"]
+        assert record["stability"]["moisture_never_negative"]
+    assert [round(r["run"]["wall_s"], 1) for r in runs] == [40.9, 38.2, 26.9]
+    assert [round(r["run"]["simulation_s"], 2) for r in runs] == [9.84, 8.34, 5.45]
+    assert [r["native_grid"]["points"] for r in runs] == [12391, 11110, 9106]
+
+    def excursion(record: dict, channel: str) -> float:
+        per = record["stability"]["excursion_at_steps_by_channel"]["exhaust_temperature_kelvin"]
+        return per[channel]["max"]
+
+    assert [round(excursion(r, GAS_FLOW), 1) for r in runs] == [25.5, 10.6, 16.4]
+    assert max(excursion(r, LIQUID_FEED) for r in runs) < 0.01
+    assert (
+        round(max(excursion(ramp, c) for c in (GAS_FLOW, GAS_TEMPERATURE, LIQUID_FEED)), 3) == 0.067
+    )
+    grid_minimum = [r["stability"]["fixed_grid_exhaust_temperature_min_kelvin"] for r in runs]
+    assert [round(v, 2) for v in grid_minimum] == [297.52, 306.68, 292.25]
+
+    def water(record: dict, which: str) -> float:
+        return abs(record[which]["water"]["residual_relative_to_in"])
+
+    assert max(water(r, "mass_balance_native") for r in runs) < 1.5e-6
+    assert max(water(r, "mass_balance_fixed_grid") for r in runs) < 1.6e-4
+    assert round(water(hint, "mass_balance_native"), 3) == 0.006
+    assert hint["native_grid"]["points"] == 2042
+    assert round(hint["plan_applied_max_abs_deviation_on_grid"][GAS_TEMPERATURE]) == 16
+
+    assert timing["together_all_ok"]
+    assert round(timing["alone"]["wall_s"], 1) == 91.5
+    assert round(timing["together_batch_wall_s"], 1) == 229.4
+    projection = {
+        n: (round(p["one_after_another_s"]), round(p["8_at_once_s"]))
+        for n, p in timing["projection"].items()
+    }
+    assert projection == {"16": (1465, 459), "64": (5858, 1835)}
+
+    assert art["model_grid_step_s"] == 25.0
+    model = [art["model_grid_error"][f"stage_b/{seed}"] for seed in ("0", "1", "2")]
+    temperature = [m["product_temperature_kelvin"]["whole_run"]["max_abs"] for m in model]
+    assert [round(v, 2) for v in temperature] == [1.37, 0.94, 0.45]
+    moisture = [m["product_moisture_kg_per_kg"]["whole_run"]["max_abs"] for m in model]
+    assert [round(v, 6) for v in moisture] == [0.000167, 0.000178, 0.000185]
+
+    entries = art["materials_database"]["entries"]
+    assert set(entries) == set(DRYER_COMPOUNDS)
+    assert not any(line.startswith("26 121 ") for line in entries["H2O"] + entries["H2O_gas"])
+    assert any(line.startswith("27 226 2 ") and " 9.6e-08 " in line for line in entries["H2O_gas"])
+    unit = art["dryer_unit_as_saved_by_dyssol"]
+    assert unit["ports"] == ["External nuclei", "Fluidization gas", "Dust", "Product"]
+    assert len(unit["parameters"]) == 33
+    assert unit["parameters"]["X_eq"] == 0.01
+    assert set(art["kept_files"]["stage_b/0"]) == {
+        "script.txt",
+        "dyssol.log",
+        "export.txt",
+        "grid_1s.npz",
+    }
