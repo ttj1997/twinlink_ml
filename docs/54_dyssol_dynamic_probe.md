@@ -1,9 +1,9 @@
-# NN -- Dynamic Dyssol runs as a data source: probe of the tool chain
+# 54 -- Dynamic Dyssol runs as a data source: probe of the tool chain
 
 Status: **descriptive; no pre-registered reading, no training, no study.** A probe of the chain
 excitation plan -> Dyssol script -> run -> export -> fixed time grid -> checks, on units and data
 shipped with Dyssol. Branch `dyssol-dynamic-probe` (from `master` 68610f6), worktree
-`C:/twinlink_work/dyndyn`. Document number open, finding number open (lab book: "Befund NN").
+`C:/twinlink_work/dyndyn`. Document number 54, finding number 135 (lab book: "Befund 135"); merged into `master` on 2026-12-01.
 Code `src/twinlink_ml/dyssol_dynamic/`, driver `scripts/run_dyssol_dynamic_probe.py`, tests
 `tests/test_dyssol_dynamic.py`. Every number below is in
 `artifacts/runs/dyssol_dynamic_probe_v1.json` (written at 13a7cee, `git/dirty` False) unless the

@@ -214,6 +214,8 @@ replace a product-moisture measurement.
 
 **Cases 1 and 2 over the size ratio of the two lines (Befund 134; model against model, placeholders).** The generalised rule of Befund 133 (the warmer exhaust to the larger sink) does not hold when the size ratio varies (right at 0.80 of the points, 0.61 where it crosses); computing both cases with a closed-form balance costs 0.17 % of the saving on average, and without a calculation case 1 is the better default.
 
+**Dynamic Dyssol runs as a data source (Befund 135; probe on the stock units, descriptive, placeholders).** The chain from excitation plan to fixed grid runs (2 h of process time in about 1.5 min, 64 runs in about 31 min with eight processes); steps of the gas flow need ramps, and the grid error of 25 s is to be named as a lower bound next to the model errors.
+
 **One-step bandit (Befund 93, follow-up of Befund 68).** A residual action and a separated
 moisture cost lift SAC from a negative to a clearly positive closed-regret fraction, but no cell
 meets the feasibility gate; RL stays a diagnostic finding. **Citation rule:** the median 0.91 of
