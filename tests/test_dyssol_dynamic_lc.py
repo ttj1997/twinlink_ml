@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import dataclasses
 import importlib.util
+import json
 import math
 import sys
 from pathlib import Path
@@ -487,3 +488,143 @@ def test_analysis_reads_the_curves_as_pre_registered() -> None:
         analysis.analyse(_fake_training(slow, thresholds), precheck, config)["reading"]["reading"]
         == "L2"
     )
+
+
+RUNS = ROOT / "artifacts" / "runs"
+
+
+def _artifact(name: str) -> dict:
+    path = RUNS / name
+    if path.suffix == ".gz":
+        import gzip
+
+        with gzip.open(path, "rt", encoding="utf-8") as handle:
+            return json.load(handle)
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def test_artifacts_hold_the_numbers_of_the_document_and_of_the_lab_book_entry() -> None:
+    moisture = "product_moisture_kg_per_kg"
+    names = (
+        "dyssol_dynamic_lc_startup_v1.json",
+        "dyssol_dynamic_lc_startup_v2.json",
+        "dyssol_dynamic_lc_startup_v1_residual.json",
+        "dyssol_dynamic_lc_startup_v2_residual.json",
+        "dyssol_dynamic_lc_data_v1.json.gz",
+        "dyssol_dynamic_lc_precheck_v1.json",
+        "dyssol_dynamic_lc_v1_training.json.gz",
+        "dyssol_dynamic_lc_v1_timing.json",
+        "dyssol_dynamic_lc_v1_analysis.json",
+    )
+    art = {name.split(".")[0]: _artifact(name) for name in names}
+    for record in art.values():
+        assert record["provenance"]["git/dirty"] is False
+        assert record["provenance"]["code/root_checked"] is True
+        assert record["provenance"]["preset/new_study_version"] == 2
+
+    # start-up: the rule, both measurements, what is left after 1800 s
+    v1, v2 = art["dyssol_dynamic_lc_startup_v1"], art["dyssol_dynamic_lc_startup_v2"]
+    assert (v1["start_up_by_rule_s"], v1["within_limit"]) == (7200.0, False)
+    assert (v2["start_up_by_rule_s"], v2["within_limit"]) == (5100.0, False)
+    assert v2["longest_start_up_s_by_kind"] == {"excited": 4883.0, "constant": 1388.0}
+    per_plan = v2["per_plan"]
+    assert sorted(v["start_up_s"] for k, v in per_plan.items() if k.startswith("excited")) == [
+        991.0,
+        1387.0,
+        1458.0,
+        1632.0,
+        1740.0,
+        2268.0,
+        3894.0,
+        4883.0,
+    ]
+    assert v1["runs"]["failed"] == [] and v2["runs"]["failed"] == []
+    worst = art["dyssol_dynamic_lc_startup_v2_residual"]["worst_max_abs_over_std_excited"]
+    assert round(worst[moisture]["1800"], 3) == 0.029
+    assert round(worst[moisture]["1500"], 3) == 0.139
+    assert max(worst[t]["1800"] for t in TARGET_NAMES if t != moisture) < 0.015
+    solids = art["dyssol_dynamic_lc_startup_v1_residual"]["per_plan"]["excited_9002"]
+    assert [round(solids["bed_solids_kg"][s][0], 3) for s in ("first", "second")] == [
+        34.164,
+        35.604,
+    ]
+
+    # data stage and settings
+    config = yaml.safe_load(
+        (ROOT / "conf" / "dyssol_dynamic" / "dyssol_dynamic_lc.yaml").read_text(encoding="utf-8")
+    )
+    assert config["startup"]["selected_s"] == 1800
+    data = art["dyssol_dynamic_lc_data_v1"]
+    assert (data["runs"]["units"], data["runs"]["ok"], data["runs"]["failed"]) == (104, 104, [])
+    assert data["dry_run"] is False and data["pool_fingerprint"] == PoolPlan().fingerprint
+    assert all(r["run"]["all_finite"] for r in data["records"].values())
+
+    # pre-check: thresholds as entered in the YAML, the task is not trivial
+    pre = art["dyssol_dynamic_lc_precheck_v1"]
+    assert pre["thresholds"] == config["reading"]["thresholds"]
+    assert pre["data"]["n_steps"] == 217 and pre["data"]["start_up_s"] == 1800.0
+    assert pre["trivial_for_reading_target"] is False
+    assert round(pre["thresholds"][moisture], 6) == 0.000136
+    assert round(pre["persistence_over_threshold"]["excited"][f"{moisture}/h36"], 1) == 9.2
+    assert round(pre["persistence_over_threshold"]["excited"][f"{moisture}/h1"], 2) == 1.38
+    assert round(pre["threshold_over_grid_rms_median"]["exhaust_humidity_kg_per_kg"], 1) == 1.2
+    assert pre["guard"]["train"] == {
+        "total_steps": 13888,
+        "steps_off_plan": 458,
+        "runs_off_plan": 64,
+    }
+    assert pre["guard"]["test_constant"]["steps_off_plan"] == 0
+
+    # training: all cells, the thresholds of the YAML, the commit of the run
+    training = art["dyssol_dynamic_lc_v1_training"]
+    assert len(training["cells"]) == 280 and training["failed"] == []
+    assert training["thresholds"] == config["reading"]["thresholds"]
+    assert training["max_epochs"] == 200 and training["dry_run"] is False
+    assert training["data"]["packed_grid_sha256"] == data["packed_grid"]["sha256"]
+
+    # analysis: the reading and the numbers around it
+    analysis = art["dyssol_dynamic_lc_v1_analysis"]
+    assert analysis["training_commit"] == training["provenance"]["git/commit"]
+    reading = analysis["reading"]
+    assert reading["reading"] == "L0"
+    assert reading["per_network"] == {"gru": "LA", "lstm": "L0"}
+    assert reading["n_star_ranges"] == {"gru": [8, 8], "lstm": [16, 16]}
+    stars = analysis["n_star"]["excited"][moisture]
+    assert stars["arx"]["plain"] is None and stars["persistence"]["plain"] is None
+    assert (stars["gru_F"]["plain"], stars["lstm_F"]["plain"]) == (8, 16)
+    curve = analysis["curves"]["excited"][moisture]["h36"]
+    assert [f"{curve['gru_V'][n]['median']:.3g}" for n in ("8", "16", "64")] == [
+        "0.000117",
+        "9.29e-05",
+        "6.74e-05",
+    ]
+    assert [f"{curve['lstm_V'][n]['median']:.3g}" for n in ("8", "16", "64")] == [
+        "0.000148",
+        "9.32e-05",
+        "7.26e-05",
+    ]
+    assert f"{curve['arx']['64']['median']:.3g}" == "0.000987"
+    feasible = analysis["feasibility_seeds_at_or_below_threshold"]["excited"][moisture]
+    assert list(feasible["gru_V"].values()) == [0, 0, 1, 4, 5, 5, 5]
+    assert list(feasible["lstm_V"].values()) == [0, 0, 0, 1, 4, 5, 5]
+    assert set(feasible["arx"].values()) == {0}
+    families = analysis["families"]
+    lstm_16 = families["lstm_V_vs_arx"]["excited"][moisture]["h36"]["16"]
+    gru_8 = families["gru_V_vs_arx"]["excited"][moisture]["h36"]["8"]
+    assert lstm_16["verdict"] == "better" and round(lstm_16["p_holm"], 4) == 0.0204
+    assert (gru_8["verdict"], gru_8["verdict_log"]) == ("unresolved", "better")
+    assert gru_8["seeds_candidate_lower"] == 5 and round(gru_8["p_holm"], 3) == 0.109
+    between = families["gru_V_vs_lstm_V"]["excited"][moisture]["h36"]
+    assert all(cell["verdict"] == "unresolved" for cell in between.values())
+    noise = analysis["reproduction_noise_of_median"]["excited"][moisture]
+    assert f"{noise['lstm_V']['16']:.2g}" == "9.9e-06"
+    assert max(v for k, v in noise["lstm_V"].items() if k != "16") < 1e-7
+    others = analysis["n_star"]["excited"]
+    assert [
+        (others[t]["gru_V"]["plain"], others[t]["lstm_V"]["plain"]) for t in TARGET_NAMES[1:]
+    ] == [(4, 2), (2, 2), (16, 32)]
+    assert all(others[t]["arx"]["plain"] is None for t in TARGET_NAMES)
+
+    timing = art["dyssol_dynamic_lc_v1_timing"]["models"]
+    per_window = {m: 1e3 * timing[m]["one_window_36_steps"]["median_s"] for m in timing}
+    assert [f"{per_window[m]:.3g}" for m in ("arx", "gru", "lstm")] == ["0.164", "6.54", "8.8"]

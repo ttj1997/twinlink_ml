@@ -1,7 +1,15 @@
 # NN -- Learning curves on dynamic Dyssol data (stock unit "Fluidized bed dryer")
 
-Status: **design and reading committed; no run yet.** Sections 1 to 9 are the design and the
-pre-registered reading. They are committed BEFORE any Dyssol run of this study; the two numbers
+Status: **complete; pre-registered reading L0** -- on the product moisture (excited test set,
+rollout over 900 s, early stopping on 16 validation runs) the LSTM meets the threshold from 16
+training runs on and is better than ARX there; the GRU meets it from 8 runs on, where the test
+as fixed does not resolve its advantage over ARX (section 14). ARX and persistence never meet the
+threshold. **Two deviations decided by the project lead on the way:** the start-up is 1800 s
+although the rule fixed beforehand gave 5100 s (section 3), and two arms are trained (section 4).
+Everything holds for the tool chain and the amount of data, not for a real process (section 1).
+Not merged, not pushed. Sections 1 to 9 are the design and the
+pre-registered reading. They are committed BEFORE any Dyssol run of this study (12a37fb; the
+dated additions to section 3 are marked as such); the two numbers
 the design leaves open (length of the start-up, thresholds) are fixed by rules stated here and
 entered by own commits before the stage that uses them (section 9). Results follow below
 section 9 and take their numbers only from the artifacts named there. Branch `dyssol-dynamic-lc`
@@ -368,3 +376,285 @@ an error that is not finite counts as infinite in medians and leaves its N witho
 every family is tested a second time on the logarithms of the errors (`verdict_log`),
 **descriptive only**, because one diverged rollout dominates the mean of the raw differences.
 The reading of section 8 stays on the test as fixed there.
+
+## 12. Main run
+
+Full suite on the commit of the run (eef7934) before the start: 1899 passed, 6 skipped (log of the
+suite, local). Probe before it (local record): the six largest cells (N = 64, seed 1, every
+network and arm) with the full settings in one worker, largest cell 139 s, peak working set of
+the worker 555 MB; eight workers stay far below 80 % of the memory.
+
+`artifacts/runs/dyssol_dynamic_lc_v1_training.json.gz` (written at eef7934, `git/dirty` False):
+280 cells, none failed, 1938 s of wall time with eight workers, largest cell
+281 s, largest peak working set of a worker 512 MB. Evaluation
+`artifacts/runs/dyssol_dynamic_lc_v1_analysis.json` (written at 9fd896f), timing
+`artifacts/runs/dyssol_dynamic_lc_v1_timing.json` (written at a94a097, right after the training
+stage). The detached chain committed the three artifacts between its stages.
+
+Every N of arm V is N training runs plus 16 validation runs. A run contributes 5400 s
+(217 steps, 19 windows).
+
+## 13. Product moisture, excited test set, h = 36 (the reading)
+
+Threshold 0.000136 kg/kg; loss of the 25-s grid 1.82e-05 kg/kg (rms, median over the runs
+of the test set). Median over the five seeds, range in brackets [kg/kg]:
+
+| Method | N = 1 | N = 2 | N = 4 | N = 8 | N = 16 | N = 32 | N = 64 |
+|---|---|---|---|---|---|---|---|
+| persistence | 0.00125 (0.0013 to 0.0013) | 0.00125 (0.0013 to 0.0013) | 0.00125 (0.0013 to 0.0013) | 0.00125 (0.0013 to 0.0013) | 0.00125 (0.0013 to 0.0013) | 0.00125 (0.0013 to 0.0013) | 0.00125 (0.0013 to 0.0013) |
+| ARX | 0.0212 (0.0019 to 9.8e+17) | 0.00461 (0.0012 to 0.0085) | 0.00198 (0.0012 to 0.012) | 0.00128 (0.00083 to 0.0035) | 0.000903 (0.00076 to 0.0016) | 0.001 (0.00095 to 0.0011) | 0.000987 (0.00099 to 0.00099) |
+| GRU, arm V | 0.000585 (0.00032 to 0.0012) | 0.000258 (0.00016 to 0.00092) | 0.000217 (0.00012 to 0.001) | 0.000117 (9e-05 to 0.00014) | 9.29e-05 (8.9e-05 to 0.00013) | 6.96e-05 (6.7e-05 to 0.00011) | 6.74e-05 (6e-05 to 6.9e-05) |
+| LSTM, arm V | 0.000478 (0.00046 to 0.0013) | 0.000261 (0.00024 to 0.00078) | 0.000214 (0.00019 to 0.00097) | 0.000148 (0.00012 to 0.00022) | 9.32e-05 (8.4e-05 to 0.00014) | 7.35e-05 (6.5e-05 to 9.1e-05) | 7.26e-05 (7.2e-05 to 8.4e-05) |
+| GRU, arm F | 0.000459 (0.00033 to 0.0013) | 0.000248 (0.00015 to 0.00037) | 0.000154 (0.00012 to 0.00022) | 0.000106 (8.7e-05 to 0.00012) | 9.3e-05 (8.5e-05 to 9.9e-05) | 7.05e-05 (6.3e-05 to 7.8e-05) | 6.33e-05 (5.8e-05 to 7.2e-05) |
+| LSTM, arm F | 0.000451 (0.00035 to 0.00096) | 0.000263 (0.00023 to 0.0004) | 0.000194 (0.00018 to 0.00026) | 0.000138 (0.00012 to 0.00016) | 9.21e-05 (8.4e-05 to 0.0001) | 6.89e-05 (6.3e-05 to 7.6e-05) | 5.78e-05 (5.5e-05 to 6.7e-05) |
+
+**Feasibility first** -- seeds (of five) at or below the threshold, and N\*:
+
+| Method | N = 1 | N = 2 | N = 4 | N = 8 | N = 16 | N = 32 | N = 64 | N\* |
+|---|---|---|---|---|---|---|---|---|
+| persistence | 0 | 0 | 0 | 0 | 0 | 0 | 0 | none |
+| ARX | 0 | 0 | 0 | 0 | 0 | 0 | 0 | none |
+| GRU, arm V | 0 | 0 | 1 | 4 | 5 | 5 | 5 | 8 |
+| LSTM, arm V | 0 | 0 | 0 | 1 | 4 | 5 | 5 | 16 |
+| GRU, arm F | 0 | 0 | 2 | 5 | 5 | 5 | 5 | 8 |
+| LSTM, arm F | 0 | 0 | 0 | 2 | 5 | 5 | 5 | 16 |
+
+* **GRU has N\* = 8, LSTM N\* = 16** (arm V; the same in arm F). ARX and
+  persistence have none: ARX ends at 0.000987 kg/kg at 64 runs, 7.2 times the threshold and
+  0.79 of persistence.
+* **Reproduction noise:** with targets that differ by a relative 1e-12 (arm R) most medians
+  move by less than 1e-07 kg/kg, **but one moves by 9.9e-06 kg/kg** (LSTM at 16 runs: 11 % of
+  that median, 0.07 of the threshold), the pattern of Befund 131. That median lies at 0.68 of
+  the threshold, 4.3e-05 kg/kg away from it; no median of any target lies within its noise of
+  its threshold, so every N\* is a single value.
+* At 64 runs the networks are at 6.74e-05 (GRU) and 7.26e-05 kg/kg (LSTM), 0.49 and
+  0.53 of the threshold and 3.7 and 4.0 times the loss of the 25-s grid.
+
+**Rank claims of the reading** (paired over the seeds, Holm over the seven N of a family;
+verdict of the candidate; in brackets the uncorrected and the Holm-adjusted p value, the number
+of seeds in which the candidate has the lower error, and the descriptive verdict on the
+logarithms):
+
+| Family | N = 1 | N = 2 | N = 4 | N = 8 | N = 16 | N = 32 | N = 64 |
+|---|---|---|---|---|---|---|---|
+| GRU, arm V against ARX | unresolved (p 0.374, Holm 0.374; 5/5; log: unresolved) | unresolved (p 0.035, Holm 0.109; 5/5; log: better) | unresolved (p 0.139, Holm 0.278; 5/5; log: better) | unresolved (p 0.0273, Holm 0.109; 5/5; log: better) | better (p 0.00361, Holm 0.018; 5/5; log: better) | better (p 1.49e-05, Holm 8.91e-05; 5/5; log: better) | better (p 4.87e-11, Holm 3.41e-10; 5/5; log: better) |
+| LSTM, arm V against ARX | unresolved (p 0.374, Holm 0.374; 5/5; log: unresolved) | unresolved (p 0.0344, Holm 0.125; 5/5; log: better) | unresolved (p 0.136, Holm 0.273; 5/5; log: better) | unresolved (p 0.0311, Holm 0.125; 5/5; log: better) | better (p 0.00408, Holm 0.0204; 5/5; log: better) | better (p 6.56e-06, Holm 3.94e-05; 5/5; log: better) | better (p 2.34e-10, Holm 1.64e-09; 5/5; log: better) |
+| GRU, arm V against LSTM, arm V | unresolved (p 0.747, Holm 1; 3/5; log: unresolved) | unresolved (p 0.733, Holm 1; 3/5; log: unresolved) | unresolved (p 0.775, Holm 1; 4/5; log: unresolved) | unresolved (p 0.101, Holm 0.603; 4/5; log: unresolved) | unresolved (p 0.479, Holm 1; 3/5; log: unresolved) | unresolved (p 0.846, Holm 1; 4/5; log: unresolved) | unresolved (p 0.0225, Holm 0.157; 5/5; log: unresolved) |
+
+## 14. Reading
+
+**L0** (as computed by `scripts/analyze_dyssol_dynamic_lc.py`; per network: GRU
+LA, LSTM L0).
+
+* **LSTM qualifies with N\* = 16:** it meets the threshold from 16 runs on and is better than ARX
+  at 16 runs in the family of the reading (Holm-adjusted p 0.0204; lower error in 5 of 5
+  seeds).
+* **GRU has the smaller N\* (8) but does not qualify there by the test as fixed:** at 8 runs its
+  error is lower than that of ARX in 5 of 5 seeds, but the test on the mean of the raw
+  differences is not resolved after Holm (p 0.0273, Holm 0.109): the error of ARX scatters between
+  0.00083 and 0.0035 kg/kg over the seeds. The descriptive test on the logarithms is resolved at
+  8 runs (better). From 16 runs on GRU is better than ARX in the test of the reading as well
+  (Holm 0.018).
+* **L0 therefore rests on the LSTM at exactly the boundary N = 16**, with 16 validation runs on
+  top (32 Dyssol runs of 2 h in total). The GRU reaches the threshold with half the training
+  runs; that it is better than ARX there is shown by the count of the seeds and by the
+  descriptive test only.
+* GRU against LSTM: not resolved at any N.
+
+## 15. The other targets, excited test set, h = 36 (without a reading)
+
+Median over the five seeds.
+
+*product temperature [K]* -- threshold 1.02, loss of the 25-s grid (rms, median over runs) 0.0759:
+
+| Method | N = 1 | N = 2 | N = 4 | N = 8 | N = 16 | N = 32 | N = 64 |
+|---|---|---|---|---|---|---|---|
+| persistence | 11.6 | 11.6 | 11.6 | 11.6 | 11.6 | 11.6 | 11.6 |
+| ARX | 28.3 | 4.31 | 3.33 | 1.48 | 1.49 | 1.44 | 1.35 |
+| GRU, arm V | 1.24 | 1.04 | 0.698 | 0.598 | 0.476 | 0.443 | 0.416 |
+| LSTM, arm V | 1.57 | 0.987 | 0.706 | 0.6 | 0.48 | 0.454 | 0.412 |
+| GRU, arm F | 1.24 | 1.04 | 0.698 | 0.598 | 0.476 | 0.442 | 0.42 |
+| LSTM, arm F | 1.51 | 0.987 | 0.706 | 0.6 | 0.476 | 0.45 | 0.417 |
+
+N\*: persistence none, ARX none, GRU, arm V 4, LSTM, arm V 2, GRU, arm F 4, LSTM, arm F 2.
+
+*exhaust temperature [K]* -- threshold 1.02, loss of the 25-s grid (rms, median over runs) 0.0768:
+
+| Method | N = 1 | N = 2 | N = 4 | N = 8 | N = 16 | N = 32 | N = 64 |
+|---|---|---|---|---|---|---|---|
+| persistence | 11.6 | 11.6 | 11.6 | 11.6 | 11.6 | 11.6 | 11.6 |
+| ARX | 28.2 | 4.31 | 3.33 | 1.47 | 1.48 | 1.43 | 1.35 |
+| GRU, arm V | 1.39 | 0.917 | 0.712 | 0.571 | 0.47 | 0.433 | 0.416 |
+| LSTM, arm V | 1.57 | 1.02 | 0.754 | 0.605 | 0.491 | 0.438 | 0.411 |
+| GRU, arm F | 1.39 | 0.917 | 0.712 | 0.571 | 0.47 | 0.435 | 0.423 |
+| LSTM, arm F | 1.48 | 1.02 | 0.754 | 0.605 | 0.494 | 0.456 | 0.411 |
+
+N\*: persistence none, ARX none, GRU, arm V 2, LSTM, arm V 2, GRU, arm F 2, LSTM, arm F 2.
+
+*exhaust humidity [kg/kg]* -- threshold 0.000399, loss of the 25-s grid (rms, median over runs) 0.000327:
+
+| Method | N = 1 | N = 2 | N = 4 | N = 8 | N = 16 | N = 32 | N = 64 |
+|---|---|---|---|---|---|---|---|
+| persistence | 0.00491 | 0.00491 | 0.00491 | 0.00491 | 0.00491 | 0.00491 | 0.00491 |
+| ARX | 0.0242 | 0.00441 | 0.0022 | 0.00119 | 0.0011 | 0.00105 | 0.000994 |
+| GRU, arm V | 0.00163 | 0.000992 | 0.000736 | 0.000537 | 0.000361 | 0.000319 | 0.000306 |
+| LSTM, arm V | 0.00236 | 0.0014 | 0.00119 | 0.000705 | 0.000401 | 0.000311 | 0.000289 |
+| GRU, arm F | 0.00194 | 0.000992 | 0.000736 | 0.000537 | 0.000356 | 0.000315 | 0.000282 |
+| LSTM, arm F | 0.0031 | 0.00152 | 0.00113 | 0.000705 | 0.000398 | 0.000312 | 0.000296 |
+
+N\*: persistence none, ARX none, GRU, arm V 16, LSTM, arm V 32, GRU, arm F 16, LSTM, arm F 16.
+
+* The two temperatures behave alike (they are the same signal, section 10): the networks meet the
+  threshold from 2 to 4 runs on, ARX at none (1.35 K at 64 runs).
+* **Exhaust humidity: the networks end at the loss of the 25-s grid** (0.000306 and 0.000289 kg/kg at
+  64 runs against a grid loss of 0.000327 kg/kg); the threshold lies only 1.2 times above that
+  loss, so the N\* of this target says how fast a model gets to the floor of the grid, not how
+  well it describes the process.
+
+Rank verdicts over the four targets and seven N (28 cells per family; test of the reading and,
+descriptive, on the logarithms):
+
+| Family | better | worse | unresolved | log: better | log: worse | log: unresolved |
+|---|---|---|---|---|---|---|
+| GRU, arm V against ARX | 15 | 0 | 13 | 24 | 0 | 4 |
+| LSTM, arm V against ARX | 15 | 0 | 13 | 22 | 0 | 6 |
+| GRU, arm V against persistence | 28 | 0 | 0 | 26 | 0 | 2 |
+| LSTM, arm V against persistence | 28 | 0 | 0 | 28 | 0 | 0 |
+| ARX against persistence | 14 | 0 | 14 | 14 | 0 | 14 |
+| GRU, arm V against LSTM, arm V | 2 | 0 | 26 | 3 | 0 | 25 |
+| GRU, arm F against ARX | 15 | 0 | 13 | 24 | 0 | 4 |
+| LSTM, arm F against ARX | 15 | 0 | 13 | 22 | 0 | 6 |
+| GRU, arm F against GRU, arm V | 0 | 0 | 28 | 0 | 0 | 28 |
+| LSTM, arm F against LSTM, arm V | 0 | 0 | 28 | 0 | 0 | 28 |
+
+## 16. One-step error and rollout over the whole run (excited test set, N = 64, arm V)
+
+Median over the five seeds; last column the loss of the 25-s grid (rms, median over runs).
+
+| Target | Number | persistence | ARX | GRU | LSTM | grid loss |
+|---|---|---|---|---|---|---|
+| product moisture [kg/kg] | h = 1 | 0.000188 | 5.45e-05 | 3.49e-05 | 4.48e-05 | 1.82e-05 |
+| product moisture [kg/kg] | h = 36 | 0.00125 | 0.000987 | 6.74e-05 | 7.26e-05 | 1.82e-05 |
+| product moisture [kg/kg] | whole run (185 steps) | 0.00172 | 0.00131 | 6.99e-05 | 8.61e-05 | 1.82e-05 |
+| product temperature [K] | h = 1 | 1.31 | 0.263 | 0.27 | 0.28 | 0.0759 |
+| product temperature [K] | h = 36 | 11.6 | 1.35 | 0.416 | 0.412 | 0.0759 |
+| product temperature [K] | whole run (185 steps) | 14 | 1.54 | 0.431 | 0.43 | 0.0759 |
+| exhaust temperature [K] | h = 1 | 1.31 | 0.263 | 0.269 | 0.285 | 0.0768 |
+| exhaust temperature [K] | h = 36 | 11.6 | 1.35 | 0.416 | 0.411 | 0.0768 |
+| exhaust temperature [K] | whole run (185 steps) | 14 | 1.54 | 0.428 | 0.434 | 0.0768 |
+| exhaust humidity [kg/kg] | h = 1 | 0.00127 | 0.000667 | 0.000325 | 0.000322 | 0.000327 |
+| exhaust humidity [kg/kg] | h = 36 | 0.00491 | 0.000994 | 0.000306 | 0.000289 | 0.000327 |
+| exhaust humidity [kg/kg] | whole run (185 steps) | 0.00529 | 0.00106 | 0.000314 | 0.00029 | 0.000327 |
+
+* **At h = 1 ARX is as good as the networks on the temperatures** (0.263 against 0.27 and
+  0.28 K) and within a factor of 1.6 on the product moisture; over 36 steps it is
+  15 times worse on the moisture. The one-step error does not separate the models here.
+* The rollout of the networks over the whole run (185 steps, 77 min) is hardly worse than over
+  36 steps (product moisture, GRU: 6.99e-05 against 6.74e-05 kg/kg): with the planned inputs known the
+  error does not grow with the length of the rollout.
+* ARX rollouts diverge at small N in single seeds (section 11); the medians of ARX at N = 1 to 4
+  over the whole run lie above persistence.
+
+## 17. Constant-run test set (without a reading)
+
+Median over the five seeds at h = 36 for N = 1 / 16 / 64. Persistence is all but exact on this
+test set (section 10); the numbers say whether a model holds a steady state.
+
+| Target | Threshold | persistence | ARX | GRU, arm V | LSTM, arm V | N\* |
+|---|---|---|---|---|---|---|
+| product moisture [kg/kg] | 0.000136 | 4.9e-08 / 4.9e-08 / 4.9e-08 | 0.0033 / 0.000636 / 0.000598 | 0.000223 / 2.16e-05 / 1.66e-05 | 0.000218 / 3.06e-05 / 3.06e-05 | ARX none, GRU, arm V 2, LSTM, arm V 2 |
+| product temperature [K] | 1.02 | 0.000179 / 0.000179 / 0.000179 | 3.47 / 0.606 / 0.659 | 0.536 / 0.0967 / 0.0764 | 0.818 / 0.0807 / 0.0576 | ARX 8, GRU, arm V 1, LSTM, arm V 1 |
+| exhaust temperature [K] | 1.02 | 0.000179 / 0.000179 / 0.000179 | 3.46 / 0.604 / 0.659 | 0.47 / 0.103 / 0.0628 | 0.739 / 0.0837 / 0.0646 | ARX 8, GRU, arm V 1, LSTM, arm V 1 |
+| exhaust humidity [kg/kg] | 0.000399 | 1.07e-08 / 1.07e-08 / 1.07e-08 | 0.00191 / 0.000301 / 0.000427 | 0.000685 / 3.83e-05 / 2.91e-05 | 0.00117 / 8.49e-05 / 2.72e-05 | ARX none, GRU, arm V 2, LSTM, arm V 2 |
+
+The networks hold the steady state within the thresholds from 1 or 2 runs on; ARX drifts on the
+product moisture (0.000598 kg/kg at 64 runs, 4.4 times the threshold). No factor against
+persistence is given.
+
+## 18. Arms, epochs, training time
+
+* **Arm F against arm V** (no validation pool, 200 epochs): the same N\* on the product moisture
+  (GRU 8, LSTM 16); no cell of the families F against V on the moisture is resolved. At
+  64 runs arm F is at 6.33e-05 (GRU) and 5.78e-05 kg/kg (LSTM). The validation pool buys nothing
+  that these data resolve; the data need read on arm F counts every Dyssol run.
+* **Epochs run in arm V** (median over seeds and targets, range in brackets; cap 200):
+
+| Method | N = 1 | N = 2 | N = 4 | N = 8 | N = 16 | N = 32 | N = 64 |
+|---|---|---|---|---|---|---|---|
+| GRU, arm V | 122 (34 to 200) | 200 (42 to 200) | 200 (31 to 200) | 200 (117 to 200) | 200 (99 to 200) | 200 (63 to 200) | 164.5 (118 to 200) |
+| LSTM, arm V | 127 (48 to 200) | 167 (50 to 200) | 193.5 (36 to 200) | 200 (129 to 200) | 200 (103 to 200) | 200 (135 to 200) | 176.5 (103 to 200) |
+
+  From 8 to 32 runs the median fit of both networks ends at the cap of 200 epochs (GRU from 2
+  runs on), not by early stopping: the networks are not trained out, and the curves are those of
+  this budget (as in the addenda to Befund 94).
+* **Training time per cell** (median over the seeds, seconds, one thread, eight workers at once):
+
+| Method | N = 1 | N = 2 | N = 4 | N = 8 | N = 16 | N = 32 | N = 64 |
+|---|---|---|---|---|---|---|---|
+| GRU, arm V | 20 | 31 | 30 | 44 | 70 | 116 | 166 |
+| LSTM, arm V | 17 | 22 | 25 | 40 | 75 | 137 | 223 |
+| GRU, arm F | 14 | 16 | 21 | 27 | 55 | 99 | 216 |
+| LSTM, arm F | 13 | 15 | 19 | 29 | 68 | 128 | 279 |
+
+## 19. Inference time
+
+`dyssol_dynamic_lc_v1_timing`: one thread, right after the training stage, models at N = 64
+(networks fitted for 2 epochs; the cost does not depend on the weights). Median of 300 (window),
+100 (run) and 15 (batch) calls after 3 warm-up calls.
+
+| Model | Parameters | One window of 36 steps [ms] | Rollout over a run of 185 steps [ms] | Batch of 304 windows, per window [us] | Per window under the load of the training run [us] |
+|---|---|---|---|---|---|
+| persistence | 0 | 0.0022 | 0.0024 | 0.0651 | 0.161 |
+| ARX | 104 | 0.164 | 0.828 | 1.76 | 3.52 |
+| GRU | 54020 | 6.54 | 26.6 | 135 | 238 |
+| LSTM | 71940 | 8.8 | 42.6 | 85.8 | 159 |
+
+A window of 36 steps covers 900 s of process time; the slowest model (LSTM, 8.8 ms) is faster
+than real time by five orders of magnitude.
+
+## 20. Caveats and disclosure
+
+1. **Not a process statement.** Invented design, example material properties, `X_eq` a constant
+   without a source; liquid with the solids feed, no spray (section 1). The product moisture
+   sits at `X_eq` for a good part of every run (pre-check: within-run standard deviation 0.00136
+   kg/kg at a level of 0.011 kg/kg).
+2. **The start-up deviates from its rule.** By the rule fixed beforehand it would be 5100 s; the
+   project lead set 1800 s. The first measurement (v1) had a flaw of the set-up (more solids in
+   the second state) and is kept as the disclosed first attempt. The solids hold-up of the bed is
+   a slow state that the models do not see; from 1800 s on the initial state still moves the
+   product moisture by up to 2.9 % of its within-run spread (section 3).
+3. **L0 sits on the boundary.** N\* = 16 is the last N that counts as L0, and it is the LSTM
+   that qualifies there; the GRU, with N\* = 8, is not resolved against ARX at 8 runs by the
+   test on the raw differences (5 of 5 seeds lower, log test resolved). The test on the
+   logarithms was added after the dry run of the training stage and is descriptive.
+4. **The thresholds are a setting** (10 % of the within-run spread). With 5 % the product
+   moisture would have no N\* up to 64 runs for the LSTM (0.53 of the threshold at 64 runs) and
+   the GRU (0.49) would only just meet it at 64; with 20 % N\* would be 2 for both. Read from the table of
+   section 13, not computed as a reading.
+5. **Baseline numbers were seen before the networks were trained** (ARX and persistence in the
+   dry run of the training stage, section 11); one seed of every network at 64 runs in the probe.
+6. **Stride 8 as in Befund 94** leaves 19 windows per run of 5400 s; ARX has 26 coefficients per
+   target and diverges in rollouts at 1 to 4 runs in single seeds. A smaller stride was not
+   examined.
+7. **The fits are not trained out** (the median fit ends at the cap of 200 epochs from 8 to 32
+   runs, section 18).
+8. **Five seeds; at 64 runs the seeds share all training runs** and differ only in the network.
+   The test sets are fixed (16 excited runs, 8 constant runs); no spread over test sets.
+9. **The constant-run test set is at rest** after the start-up; persistence is all but exact
+   there and no factor against it means anything.
+10. **Exhaust humidity** is read at the floor of the 25-s grid (threshold 1.2 times the grid
+    loss).
+11. Numbers named as local (dry runs, probe, suite, wall time of the data stage) are in logs and
+    records under `C:/twinlink_runs/dyssol-dynamic-lc/` and `C:/twinlink_work/`, not in an
+    artifact.
+
+## 21. Open for the project lead
+
+1. Acceptance of the reading L0 as worded in section 14 (LSTM at the boundary; GRU earlier but
+   not resolved against ARX by the test as fixed).
+2. Whether the data need is to be cited on arm V ("16 training runs plus 16 validation runs") or
+   on arm F ("16 runs", GRU 8), section 18.
+3. The start-up of 1800 s against the rule (decided on 2026-12-01; to be confirmed for the
+   record), and whether later data runs get a longer run or an initial bed closer to operation.
+4. Whether a follow-up with stride 1 (more windows per run, a fairer ARX) is wanted.
+5. Document and finding number, the row of docs/12 and a README sentence are left to the merge.
