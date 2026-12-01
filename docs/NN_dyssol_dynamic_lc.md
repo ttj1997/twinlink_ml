@@ -118,6 +118,35 @@ repeat the measurement with a second state of **the same solids mass** as the fi
 unchanged. Artifact `artifacts/runs/dyssol_dynamic_lc_startup_v2.json`; v1 stays in the
 repository as the disclosed first attempt.
 
+**Result of v2 and decision (2026-12-01, before any data run).** `dyssol_dynamic_lc_startup_v2`
+(written at 905abe3; all 24 runs without an error): tolerances 2.02e-05 kg/kg (product moisture),
+0.206 K (both temperatures), 1.07e-04 kg/kg (exhaust humidity). Start-up per plan by the rule:
+constant plans 1026, 1178, 1371, 1388 s; excited plans 991, 1387, 1458, 1632, 1740, 2268, 3894,
+4883 s. The three long ones are late crossings of the tolerance of the product moisture alone
+(the other three targets end at 1677 s at the latest). **By the rule: 5100 s, above the limit;
+the study stopped and reported a second time.** What is left
+(`dyssol_dynamic_lc_startup_v2_residual`; largest difference of the two trajectories from a cut
+time on, relative to the standard deviation of the target in the run from 1800 s on, worst of the
+eight excited plans):
+
+| Cut | Product moisture | Product temperature | Exhaust temperature | Exhaust humidity |
+|---|---|---|---|---|
+| from 1500 s | 0.139 | 0.087 | 0.087 | 0.022 |
+| from 1800 s | 0.029 | 0.014 | 0.014 | 0.015 |
+
+From 1500 s on, seven of the eight plans stay at or below 0.052 for the product moisture. The
+start-up itself leaves a difference in the solids hold-up of the bed that decays over hours (plan
+9002: 34.164 kg in both states at the start, 33.854 against 34.100 kg at 600 s, 33.734 against
+33.775 kg at 7200 s; in v1 35.604 against 34.164 kg at the start,
+`dyssol_dynamic_lc_startup_v1_residual`). The hold-up is neither an input nor a target of the
+models: a slow state they do not see, in every run.
+
+**Decision of the project lead: the start-up is 1800 s** (the limit of the rule), a deviation
+from the rule as fixed above. 5400 s of every run remain (217 steps of 25 s; 19 windows of
+Befund 94 per run; rollout over the whole run 185 steps). The residual influence of the initial
+state from 1800 s on, at most 2.9 % of the within-run spread of the product moisture, is below a
+third of the threshold rule of section 7 (10 %). `startup.selected_s: 1800`.
+
 ## 4. Models, arms, seeds
 
 Configuration of Befund 94 (`scripts/run_arch_learning_curve_worker.py`): history 32 steps

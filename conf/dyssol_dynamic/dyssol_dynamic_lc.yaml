@@ -36,7 +36,11 @@ startup:
     bed_mass_kg: 34.5439838220
     bed_kelvin: 333.15
     bed_liquid_fraction: 0.01
-  selected_s: null
+  # Decision of the project lead (2026-12-01) after dyssol_dynamic_lc_startup_v2: by the rule
+  # 5100 s (three of eight excited plans exceed the tolerance of the product moisture late); the
+  # start-up is set to the limit of the rule. Residual after 1800 s: at most 2.9 % of the
+  # within-run standard deviation (dyssol_dynamic_lc_startup_v2_residual).
+  selected_s: 1800
 
 window:                   # Befund 94
   sample_time_s: 25
