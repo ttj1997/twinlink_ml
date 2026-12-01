@@ -7,4 +7,11 @@
 ``installation`` -- entries of the materials database, unit parameters of a result file.
 
 Driver: ``scripts/run_dyssol_dynamic_probe.py``.
+
+Learning-curve study on these data (``docs/NN_dyssol_dynamic_lc.md``):
+
+``datasource``     -- pools of runs, the dryer's signals, a ``Trajectory`` behind ``DataSpec``.
+``learning_curve`` -- cells (model x arm x N x seed), N*, the pre-registered reading.
+
+Drivers: ``scripts/run_dyssol_dynamic_lc.py``, ``scripts/analyze_dyssol_dynamic_lc.py``.
 """
