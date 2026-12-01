@@ -10,6 +10,9 @@ Stages
     Measures the length of the start-up by the rule of the YAML (same inputs from two initial
     states of the bed). One Dyssol run per (plan, state); artifact ``artifacts/runs/<n>.json``.
     The result is copied into ``startup.selected_s`` (own commit) before the data stage.
+``--stage startup-residual --name <n> --data <start-up measurement>``
+    No Dyssol run: what is left of the difference between the two initial states after 600 to
+    3600 s, and the solids hold-up of the bed in both states. Artifact ``artifacts/runs/<n>.json``.
 ``--stage data --name <n>``
     One Dyssol run per run of the four pools (the units of this stage). A finished run writes its
     record and its files (script, Dyssol log, export, 1-s grid) at once; the result file is
@@ -424,6 +427,82 @@ def stage_startup(name: str, workers: int, resume: bool) -> None:
         print(f"ABOVE THE LIMIT of {rule['limit_s']} s: stop and report", flush=True)
 
 
+def stage_startup_residual(name: str, startup_name: str) -> None:
+    """What is left of the difference between the two initial states after a given time.
+
+    No Dyssol run: reads the kept grids and exports of a start-up measurement. Per excited plan and
+    target the largest and the root mean square difference of the two trajectories from a cut time
+    on, absolute and relative to the standard deviation of the target in the run from the first
+    state (from ``REFERENCE_FROM_S`` on); per plan the solids hold-up of the bed in both states.
+    """
+    config = load_config()
+    rule = config["startup"]
+    source = read_json(RUNS_DIR / f"{startup_name}.json")
+    out = Path(source["runs_folder"])
+    setup = DryerSetup()
+    cuts = (600, 900, 1200, 1500, 1800, 2400, 3600)
+    reference_from = 1800
+    hold_up_at = (0.0, 600.0, 1800.0, 3600.0, 7200.0)
+    plans = [f"excited_{seed}" for seed in rule["excited_seeds"]]
+    plans += [f"constant_{seed}" for seed in rule["constant_seeds"]]
+    per_plan: dict[str, Any] = {}
+    for plan_name in plans:
+        grids, solids = {}, {}
+        for state in ("first", "second"):
+            folder = out / f"{plan_name}_{state}"
+            with np.load(folder / "grid_1s.npz") as data:
+                grids[state] = {key: data[key] for key in data.files}
+            export = parse_export(
+                (folder / "export.txt").read_text(encoding="utf-8"),
+                phases=3,
+                compounds=len(DRYER_COMPOUNDS),
+                classes=setup.classes,
+            )
+            times = export["UNIT_STATE_VAR:m_sol0"].time
+            mass = sum(
+                export[f"UNIT_STATE_VAR:m_sol{i}"].values[:, 0] for i in range(setup.classes)
+            )
+            solids[state] = [float(np.interp(t, times, mass)) for t in hold_up_at]
+        entry: dict[str, Any] = {"bed_solids_kg": {"at_s": list(hold_up_at), **solids}}
+        for target in TARGET_NAMES:
+            difference = np.abs(grids["first"][target] - grids["second"][target])
+            spread = float(grids["first"][target][reference_from:].std())
+            entry[target] = {
+                "std_first_state": spread,
+                "after_s": {
+                    str(cut): {
+                        "max_abs": float(difference[cut:].max()),
+                        "rms": float(np.sqrt(np.mean(difference[cut:] ** 2))),
+                        "max_abs_over_std": float(difference[cut:].max() / spread)
+                        if spread > 0.0
+                        else None,
+                    }
+                    for cut in cuts
+                },
+            }
+        per_plan[plan_name] = entry
+    excited = [p for p in plans if p.startswith("excited")]
+    worst = {
+        target: {
+            str(cut): max(
+                per_plan[p][target]["after_s"][str(cut)]["max_abs_over_std"] for p in excited
+            )
+            for cut in cuts
+        }
+        for target in TARGET_NAMES
+    }
+    payload = {
+        **environment([RUNS_DIR / f"{name}.json"]),
+        "startup_artifact": startup_name,
+        "startup_commit": source["provenance"]["git/commit"],
+        "reference_from_s": reference_from,
+        "per_plan": per_plan,
+        "worst_max_abs_over_std_excited": worst,
+    }
+    write_json(RUNS_DIR / f"{name}.json", payload)
+    print(json.dumps(worst, indent=1), flush=True)
+
+
 # ---------------------------------------------------------------------------------------- data
 
 
@@ -833,10 +912,16 @@ def stage_timing(name: str, data_name: str) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument(
-        "--stage", required=True, choices=("startup", "data", "precheck", "training", "timing")
+        "--stage",
+        required=True,
+        choices=("startup", "startup-residual", "data", "precheck", "training", "timing"),
     )
     parser.add_argument("--name", required=True, help="name of the output (folder and artifact)")
-    parser.add_argument("--data", help="name of the data artifact (precheck, training, timing)")
+    parser.add_argument(
+        "--data",
+        help="name of the data artifact (precheck, training, timing) or of the start-up "
+        "measurement (startup-residual)",
+    )
     parser.add_argument("--workers", type=int, default=8)
     parser.add_argument("--resume", action="store_true")
     parser.add_argument("--dry-run", action="store_true")
@@ -849,6 +934,10 @@ def main() -> None:
         stage_startup(args.name, args.workers, args.resume)
     elif args.stage == "data":
         stage_data(args.name, args.workers, args.resume, args.dry_run)
+    elif args.stage == "startup-residual":
+        if not args.data:
+            raise SystemExit("--stage startup-residual needs --data <start-up measurement>")
+        stage_startup_residual(args.name, args.data)
     else:
         if not args.data:
             raise SystemExit(f"--stage {args.stage} needs --data")
