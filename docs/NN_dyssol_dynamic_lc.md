@@ -348,3 +348,23 @@ grid of 25 s, start-up of 1800 s discarded: 217 steps per run.
 
 `reading.thresholds` of the YAML holds the four thresholds of the table (full precision), entered
 by the commit that adds this section, before any fit.
+
+## 11. Dry run of the training stage (before the main run)
+
+All 280 cells with one epoch, eight workers: none failed, 95 s of wall time, largest peak working
+set of a worker 501 MB (local record under `C:/twinlink_runs/dyssol-dynamic-lc/`, not an
+artifact). The dry run surfaced one edge case:
+
+* **Rollouts of ARX diverge at small N in single seeds** (largest errors of the product moisture
+  over the whole run at N = 1: 2.0e+112 kg/kg in seed 3, 9.1e+06 in seed 4; at N = 2: 3.8e+06 in
+  seed 2; at N = 4: 20.8 in seed 5; none at N = 8). With stride 8 a run of 217 steps gives 19
+  windows, and ARX(4, 2) on four targets and three inputs has 26 coefficients per target.
+* ARX and persistence have no epochs: **their numbers in the dry run are their final numbers.**
+  They were seen before any network was trained with the full settings. Networks were seen with
+  one epoch only.
+
+Changed in the evaluation after this dry run and before the main run (commit of this section):
+an error that is not finite counts as infinite in medians and leaves its N without a test; and
+every family is tested a second time on the logarithms of the errors (`verdict_log`),
+**descriptive only**, because one diverged rollout dominates the mean of the raw differences.
+The reading of section 8 stays on the test as fixed there.

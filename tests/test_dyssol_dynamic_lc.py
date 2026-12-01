@@ -330,8 +330,23 @@ def test_holm_and_family_tests() -> None:
     assert [tests[n]["verdict"] for n in (1, 2, 4)] == ["better", "unresolved", "worse"]
     assert tests[1]["seeds_candidate_lower"] == 5 and tests[4]["seeds_candidate_lower"] == 0
     assert tests[1]["p_holm"] >= tests[1]["p_value"]
+    assert [tests[n]["verdict_log"] for n in (1, 2, 4)] == ["better", "unresolved", "worse"]
     same = lc.family_tests(reference, reference, candidate_label="c", reference_label="r")
     assert all(t["degenerate"] and t["verdict"] == "unresolved" for t in same.values())
+    # one diverged rollout of the reference: the raw test is lost in it, the log test is not,
+    # and an error that left the floats leaves the N without a test
+    wild = {n: dict(v) for n, v in reference.items()}
+    wild[1][3] = 1e112
+    wild[4][2] = math.inf
+    lost = lc.family_tests(candidate, wild, candidate_label="c", reference_label="r")
+    assert lost[1]["verdict"] == "unresolved" and lost[1]["verdict_log"] == "unresolved"
+    assert lost[1]["seeds_candidate_lower"] == 5 and lost[1]["tested"]
+    assert not lost[4]["tested"] and lost[4]["verdict"] == "unresolved"
+    assert lost[4]["p_value"] is None and lost[4]["p_holm"] == 1.0
+    mild = {n: dict(v) for n, v in reference.items()}
+    mild[1][3] = 3.0
+    one = lc.family_tests(candidate, mild, candidate_label="c", reference_label="r")[1]
+    assert (one["verdict"], one["verdict_log"]) == ("unresolved", "better")
 
 
 def test_reading_names_every_outcome() -> None:

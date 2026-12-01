@@ -25,6 +25,8 @@ pre-check and are committed in the YAML before any fit):
   set and one number over the seven N. A rank is claimed only where the uncorrected test is
   resolved and the Holm-adjusted p value is below 0.05. The test is on the mean of the paired
   differences; tables report medians.
+  Next to it, descriptive: the same family on the logarithms of the errors (``verdict_log``),
+  added after the dry run of the training stage showed rollouts of ARX that diverge at small N.
 * **Reading** (product moisture, arm ``V``, excited test set, h = 36): a network (GRU or LSTM)
   *qualifies* when it has an N\* and is better than ARX at its N\* (upper end of a range) in the
   family above. ``L0``: a network qualifies with N\* <= 16. ``L1``: only with N\* > 16. ``L2``: no
@@ -44,6 +46,7 @@ from __future__ import annotations
 import argparse
 import gzip
 import json
+import math
 import statistics
 import sys
 from pathlib import Path
@@ -93,6 +96,10 @@ def read(name: str) -> dict[str, Any]:
     raise SystemExit(f"no artifact {name}")
 
 
+def finite(value: float) -> float | None:
+    return value if math.isfinite(value) else None
+
+
 def analyse(training: dict[str, Any], precheck: dict[str, Any], config: dict[str, Any]) -> dict:
     rule = config["reading"]
     sizes, seeds = training["sizes"], training["seeds"]
@@ -110,7 +117,11 @@ def analyse(training: dict[str, Any], precheck: dict[str, Any], config: dict[str
         out: dict[int, dict[int, float]] = {n: {} for n in sizes}
         for record in cells.values():
             if record["label"] == label:
-                out[record["cell"]["n_train"]][record["cell"]["seed"]] = record["metrics"][key]
+                value = record["metrics"][key]
+                # a rollout that left the floats is recorded as null: it counts as infinite
+                out[record["cell"]["n_train"]][record["cell"]["seed"]] = (
+                    math.inf if value is None else value
+                )
         for n in sizes:
             if sorted(out[n]) != sorted(seeds):
                 raise SystemExit(f"{label}, N = {n}: seeds {sorted(out[n])}, expected {seeds}")
@@ -128,10 +139,10 @@ def analyse(training: dict[str, Any], precheck: dict[str, Any], config: dict[str
                     per_n = values(label, test, target, number)
                     node[label] = {
                         str(n): {
-                            "median": statistics.median(per_n[n].values()),
-                            "min": min(per_n[n].values()),
-                            "max": max(per_n[n].values()),
-                            "by_seed": {str(s): per_n[n][s] for s in seeds},
+                            "median": finite(statistics.median(per_n[n].values())),
+                            "min": finite(min(per_n[n].values())),
+                            "max": finite(max(per_n[n].values())),
+                            "by_seed": {str(s): finite(per_n[n][s]) for s in seeds},
                         }
                         for n in sizes
                     }
@@ -149,7 +160,10 @@ def analyse(training: dict[str, Any], precheck: dict[str, Any], config: dict[str
                 cell_noise = dict.fromkeys(sizes, 0.0)
                 if label.endswith("_V"):
                     repeated = medians(values(label[:-1] + "R", test, target, number))
-                    cell_noise = {n: abs(repeated[n] - med[n]) for n in sizes}
+                    cell_noise = {
+                        n: abs(repeated[n] - med[n]) if math.isfinite(med[n]) else 0.0
+                        for n in sizes
+                    }
                     noise.setdefault(test, {}).setdefault(target, {})[label] = {
                         str(n): cell_noise[n] for n in sizes
                     }
@@ -158,7 +172,7 @@ def analyse(training: dict[str, Any], precheck: dict[str, Any], config: dict[str
                     "plain": lc.n_star(med, threshold),
                     "lower": lower,
                     "upper": upper,
-                    "median_over_threshold": {str(n): med[n] / threshold for n in sizes},
+                    "median_over_threshold": {str(n): finite(med[n] / threshold) for n in sizes},
                 }
                 feasibility.setdefault(test, {}).setdefault(target, {})[label] = {
                     str(n): sum(v <= threshold for v in per_n[n].values()) for n in sizes

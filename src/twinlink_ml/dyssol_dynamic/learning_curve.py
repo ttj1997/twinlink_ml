@@ -281,6 +281,35 @@ def holm(p_values: Sequence[float]) -> NDArray[np.float64]:
     return adjusted
 
 
+def _paired(
+    candidate: Mapping[int, float],
+    reference: Mapping[int, float],
+    alpha: float,
+    *,
+    log: bool = False,
+) -> PairedComparison | None:
+    """Paired test of one N, or ``None`` where a value is missing, not finite or (log) not > 0."""
+    values = [*candidate.values(), *reference.values()]
+    if any(v is None or not math.isfinite(v) or (log and v <= 0.0) for v in values):
+        return None
+    if log:
+        candidate = {s: math.log(v) for s, v in candidate.items()}
+        reference = {s: math.log(v) for s, v in reference.items()}
+    return paired_comparison(candidate, reference, confidence=1.0 - alpha)
+
+
+def _verdicts(tests: Sequence[PairedComparison | None], alpha: float) -> list[tuple[str, float]]:
+    """(verdict, Holm-adjusted p) per test of a family; a missing test is unresolved with p 1."""
+    adjusted = holm([math.nan if t is None else t.p_value for t in tests])
+    out = []
+    for test, q in zip(tests, adjusted, strict=True):
+        verdict = "unresolved"
+        if test is not None and test.is_resolved and float(q) < alpha:
+            verdict = "better" if test.mean_difference > 0.0 else "worse"
+        out.append((verdict, float(q)))
+    return out
+
+
 def family_tests(
     candidate: Mapping[int, Mapping[int, float]],
     reference: Mapping[int, Mapping[int, float]],
@@ -293,41 +322,44 @@ def family_tests(
 
     ``candidate[n][seed]`` and ``reference[n][seed]`` are errors (lower is better). ``verdict`` is
     ``"better"`` or ``"worse"`` (candidate against reference) only where the uncorrected test is
-    resolved and the Holm-adjusted p value is below ``alpha``; otherwise ``"unresolved"``.
+    resolved and the Holm-adjusted p value is below ``alpha``; otherwise ``"unresolved"``. This is
+    the test of the reading (on the mean of the paired differences of the errors).
+
+    ``verdict_log`` is the same family tested on the logarithms of the errors (the mean of the
+    paired log ratios), **descriptive**: a rollout of ARX that diverges in one seed dominates the
+    mean of the raw differences. An N with a missing or non-finite error has no test (unresolved).
     """
+    del candidate_label, reference_label  # the family is named by its key in the artifact
     sizes = sorted(candidate)
-    tests: dict[int, PairedComparison] = {
-        n: paired_comparison(
-            candidate[n],
-            reference[n],
-            candidate_label=candidate_label,
-            reference_label=reference_label,
-            confidence=1.0 - alpha,
-        )
-        for n in sizes
-    }
-    adjusted = holm([tests[n].p_value for n in sizes])
+    raw = [_paired(candidate[n], reference[n], alpha) for n in sizes]
+    logs = [_paired(candidate[n], reference[n], alpha, log=True) for n in sizes]
     out: dict[int, dict[str, Any]] = {}
-    for n, q in zip(sizes, adjusted, strict=True):
-        test = tests[n]
-        resolved = test.is_resolved and float(q) < alpha
-        verdict = "unresolved"
-        if resolved:
-            verdict = "better" if test.mean_difference > 0.0 else "worse"
+    for n, test, (verdict, q), log_test, (verdict_log, q_log) in zip(
+        sizes, raw, _verdicts(raw, alpha), logs, _verdicts(logs, alpha), strict=True
+    ):
+        lower = sum(
+            c is not None and r is not None and c < r
+            for c, r in ((candidate[n][s], reference[n][s]) for s in candidate[n])
+        )
         out[n] = {
-            "n_pairs": test.n_pairs,
-            "mean_candidate": test.mean_candidate,
-            "mean_reference": test.mean_reference,
-            "mean_difference": test.mean_difference,
-            "threshold": _finite(test.threshold),
-            "p_value": _finite(test.p_value),
-            "p_holm": float(q),
-            "degenerate": test.degenerate,
-            "resolved_uncorrected": test.is_resolved,
+            "n_pairs": len(candidate[n]),
+            "tested": test is not None,
+            "mean_candidate": None if test is None else _finite(test.mean_candidate),
+            "mean_reference": None if test is None else _finite(test.mean_reference),
+            "mean_difference": None if test is None else _finite(test.mean_difference),
+            "threshold": None if test is None else _finite(test.threshold),
+            "p_value": None if test is None else _finite(test.p_value),
+            "p_holm": q,
+            "degenerate": test is None or test.degenerate,
+            "resolved_uncorrected": test is not None and test.is_resolved,
             "verdict": verdict,
-            "seeds_candidate_lower": int(
-                sum(candidate[n][s] < reference[n][s] for s in candidate[n])
-            ),
+            "seeds_candidate_lower": int(lower),
+            "mean_log_ratio_reference_over_candidate": None
+            if log_test is None
+            else _finite(log_test.mean_difference),
+            "p_value_log": None if log_test is None else _finite(log_test.p_value),
+            "p_holm_log": q_log,
+            "verdict_log": verdict_log,
         }
     return out
 
