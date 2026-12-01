@@ -28,7 +28,12 @@ startup:
   limit_s: 1800
   excited_seeds: [9001, 9002, 9003, 9004, 9005, 9006, 9007, 9008]
   constant_seeds: [9101, 9102, 9103, 9104]   # drawn like the constant-run test set
+  # Correction after dyssol_dynamic_lc_startup_v1 (decision of the project lead, 2026-12-01): with
+  # the same total bed mass the second state held 1.44 kg more solids, a difference that decays
+  # over hours. The second state now has the solids mass of the first (36 kg x 0.949 / 0.989);
+  # rule and plans are unchanged. Measurement v2.
   second_state:           # the first state is DryerSetup() as in the probe
+    bed_mass_kg: 34.5439838220
     bed_kelvin: 333.15
     bed_liquid_fraction: 0.01
   selected_s: null

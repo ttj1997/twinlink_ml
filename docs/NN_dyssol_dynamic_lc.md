@@ -105,6 +105,19 @@ length is therefore measured, not set:
 Stage `startup`, artifact `artifacts/runs/dyssol_dynamic_lc_startup_v1.json`; the result is
 entered as `startup.selected_s` in the YAML by an own commit before the data stage.
 
+**Correction of the second state (2026-12-01, after the measurement v1 and before any data run;
+decision of the project lead).** The measurement v1 (`dyssol_dynamic_lc_startup_v1`, written at
+12a37fb) gave 7200 s by the rule, above the limit, and the study stopped and reported as fixed
+above. Cause: "same bed mass" was the total mass (36 kg); with 1 % instead of 5 % liquid the
+second state held 35.60 instead of 34.16 kg of solids, and this difference of the solids hold-up
+decays over hours (read from the kept exports of plan 9002: 35.604 -> 33.958 kg against
+34.164 -> 33.734 kg over the run; not in the artifact). The parts the rule is about were gone
+earlier: the constant plans gave 1027 to 1389 s (artifact v1). The project lead decided to
+repeat the measurement with a second state of **the same solids mass** as the first (bed mass
+36 kg x 0.949 / 0.989 = 34.544 kg at 1 % liquid, 333.15 K); rule, tolerance, plans and limit are
+unchanged. Artifact `artifacts/runs/dyssol_dynamic_lc_startup_v2.json`; v1 stays in the
+repository as the disclosed first attempt.
+
 ## 4. Models, arms, seeds
 
 Configuration of Befund 94 (`scripts/run_arch_learning_curve_worker.py`): history 32 steps
