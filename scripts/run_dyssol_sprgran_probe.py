@@ -293,13 +293,26 @@ of a run of 2 h measured directly, and the throughput comparison also to the ste
 # ------------------------------------------------------------------------------------- utilities
 
 
+DEFAULT_WALL_LIMIT_S = 900.0
+MAX_ATTEMPTS = 4
+
+
 def wall_limit(spec: RunSpec) -> float:
-    """Wall time [s] after which a run is stopped: its own limit, else 1.5 s per process second
-    and at least half an hour. A run of this unit can all but stall (overloaded drying, top
-    spray); without a limit it would hold its worker for hours."""
-    if spec.wall_limit_s is not None:
-        return spec.wall_limit_s
-    return max(1800.0, 1.5 * spec.duration_s)
+    """Wall time [s] after which a run is stopped: its own limit, else a quarter of an hour.
+
+    A run of the probe takes seconds to a few minutes of simulation. Two things were seen to hold
+    a process far longer (dry run ``probe_v4_dry``): the solver of the unit not getting past a
+    time point (the same process time printed without end), and the start of ``DyssolC``
+    waiting for minutes before any simulation (the libraries of the unit are licence-protected;
+    the licence is checked at every start).
+    """
+    return DEFAULT_WALL_LIMIT_S if spec.wall_limit_s is None else spec.wall_limit_s
+
+
+def never_started(record: dict[str, Any]) -> bool:
+    """True for a run that was stopped at its wall-time limit before Dyssol simulated anything."""
+    run = record.get("run", {})
+    return bool(run.get("stopped_at_wall_limit")) and run.get("last_logged_process_s") is None
 
 
 def last_logged_time(log: str) -> float | None:
@@ -688,10 +701,16 @@ def stage_inventory(out: Path) -> None:
 def run_one(out: Path, spec: RunSpec, resume: bool, workers: int, env: dict[str, Any]) -> None:
     target = out / f"{spec.name}.json"
     if target.exists():
-        if resume:
+        if not resume:
+            raise SystemExit(f"{target} exists -- use --resume or another --name")
+        earlier = sorted(out.glob(f"{spec.name}.never_started_*.json"))
+        if not never_started(read_json(target)) or len(earlier) + 1 >= MAX_ATTEMPTS:
             print(f"{spec.name}: exists, skipped", flush=True)
             return
-        raise SystemExit(f"{target} exists -- use --resume or another --name")
+        # stopped while DyssolC waited at its start: the record is kept under another name
+        # and the run is repeated
+        target.rename(out / f"{spec.name}.never_started_{len(earlier) + 1}.json")
+        print(f"{spec.name}: never started in attempt {len(earlier) + 1}, repeated", flush=True)
     folder = out / spec.name
     database = database_path(out, spec.database)
     payload: dict[str, Any] = {
@@ -704,6 +723,7 @@ def run_one(out: Path, spec: RunSpec, resume: bool, workers: int, env: dict[str,
         },
         "database_sha256": sha256_of(database),
         "workers": workers,
+        "attempts_that_never_started": len(list(out.glob(f"{spec.name}.never_started_*.json"))),
     }
     try:
         if folder.exists():  # left by an interrupted attempt: no record was written for it
