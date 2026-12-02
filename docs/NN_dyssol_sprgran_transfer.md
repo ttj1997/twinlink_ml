@@ -1,12 +1,13 @@
 # NN -- Calibration and transfer on the stock spray granulator: how many "plant" runs?
 
-Status: **design, revision 2, for approval; no run of the study has taken place.** Revision 1
+Status: **design, revision 2, approved by the project lead on 2026-12-02 with the supplements of
+section 2.3; no run of the study has taken place.** Revision 1
 (a3e576d) was returned by the project lead on 2026-12-02 with the changes of section 2.2; they
 are worked in here. Sections 1 to 13 are the design and the pre-registered reading and are
 committed before any Dyssol run of the study. Numbers the design leaves open by rule (run length,
 class width, test form, thresholds, tuning settings) are fixed by the rules stated here and
-entered by own commits before the stage that uses them. Section 14 lists what is decided and the
-three points still open. Section 15 holds trial runs made in a scratch folder on 2026-12-02
+entered by own commits before the stage that uses them. Section 14 lists what is decided, with
+the three points approved on 2026-12-02. Section 15 holds trial runs made in a scratch folder on 2026-12-02
 (seen in the session, in no artifact). Branch `dyssol-sprgran-transfer`, worktree
 `C:/twinlink_work/sprgran-transfer`, from `master` 417845e, which is `origin/master` since the
 merge of the probe of Befund 137 was pushed (no rebase needed). Document number and finding
@@ -80,6 +81,24 @@ mass flow and volume flow of the gas as a template for the experiment plan. The 
 6. The scratch folder of the pre-probe may be deleted (done; its numbers are in section 15).
 7. Appendix A goes to the managing session (sent on 2026-12-02).
 
+### 2.3 Approval of revision 2 (a563d7a) and its supplements
+
+Revision 2 is approved with the three settings of section 14:
+
+1. The gap closes in squares: approved.
+2. The gate is read per cell, ARX of arm A or arm D: approved. **Supplement of the reading**: if
+   E does not run in a cell in which only D meets the threshold at n <= 2, no rank of D against E
+   is claimed there (section 10, point 1).
+3. The floor of the inline targets with the sensor lag: approved. **In addition the floor with
+   the noise alone is reported** (the lag can be learned, so its floor is no lower bound;
+   sections 8 and 9.2).
+
+The smaller settings of section 14 stand; the nuclei feed that does not follow the drift is named
+as an assumption in section 3.2. Order of the work from here: this supplement by an own commit,
+the code of section 13 with its tests, then the probe of section 12 (10 runs) while the project
+lead is at the machine; the outcome of the probe and the values fixed from it (run length, class
+width, test form, wall-time limits) by an own commit and a report before the data stage starts.
+
 ## 3. Simulation and plant
 
 ### 3.1 Simulation S
@@ -117,7 +136,10 @@ drawn once per plant run in 288 to 303 K (S: 293 K) and acts through the heat lo
 within a run: piecewise linear on time points 600 s apart, a mean-reverting random walk around
 0.30 within 0.26 to 0.34 (S: constant 0.30; docs/02 lists the solid fraction as a disturbance
 with 0.20 to 0.40). The mass flow of the suspension stays the planned one, so the solids sprayed
-drift with the fraction; the nuclei feed follows the planned flow at the nominal fraction.
+drift with the fraction. **Assumption: the nuclei feed does not see the drift.** It stays the
+feed that belongs to the planned suspension flow at the nominal fraction of 0.30, in the plants
+as in S (the nuclei are a feed of their own, not a part of the suspension); under the drift the
+ratio of nuclei to sprayed solids therefore moves with the fraction.
 
 Neither (b) nor (b2) is an input of any model or a parameter of arm E. Both need a time series of
 the composition of a feed; whether Dyssol applies it as written is checked in the probe (section
@@ -278,7 +300,8 @@ On the **test pool of the plant** (test form), always named, in physical units:
   over the rollout steps 1 to 36 against the true value (and against the measured value, in the
   records), median over the runs.
 * Per (arm, cell, n): median and range over the seeds.
-* Floor and persistence of section 9, per target and cell.
+* Floor and persistence of section 9, per target and cell; for exhaust temperature and exhaust
+  humidity in addition the floor with the noise alone (section 9.2).
 * For E: the calibrated parameters against the true ones, per cell.
 
 ## 9. Pre-check, thresholds, n\*
@@ -302,7 +325,12 @@ noise:
 
 * **Floor** `e_floor`: the error of the oracle anchor, i.e. of the last sample (or last measured
   value) plus the **true** change over the horizon. It is what the measurement error of the
-  starting point alone leaves.
+  starting point alone leaves. For exhaust temperature and exhaust humidity the measured value
+  carries the sensor lag and the noise, so this floor contains the lag error of the starting
+  point; it is the floor of the threshold. **The lag can be learned, so this floor is no lower
+  bound**: reported next to it is the **floor with the noise alone** (the true value at the
+  starting point plus its realised noise, plus the true change), and an arm that corrects the lag
+  can lie between the two.
 * **Persistence** `e_pers`: the error of the last sample (or last measured value) held over the
   horizon.
 * **Threshold: the gap closed to a tenth, in squares**:
@@ -350,8 +378,12 @@ cells of section 7.
 1. **Gate, after the arms A to D.** If in every one of the twelve cells the ARX of arm A or arm D
    has an n\* of at most 2 (for a range: its upper end), **arms E and F do not run**, and the
    reading is: **"calibration is cheap, a simple model suffices; E is not needed, because no ML
-   arm has to be defended"**. The table says per cell which of the two met it. Otherwise E and F
-   run as designed, and the reading continues with points 2 to 4 over all arms.
+   arm has to be defended"**. The table says per cell which of the two met it. **In a cell in
+   which only D meets the threshold at n <= 2 (the ARX does not), no rank of D against E is
+   claimed**; the reading of that cell is: **"at n <= 2 a fine-tuned model suffices; whether a
+   physical calibration would be as good is not tested"**, and the cell is marked "E not run" in
+   the table. Otherwise E and F run as designed, and the reading continues with points 2 to 4
+   over all arms.
 2. **Growth.** With n\*(cell) the smallest n\* over the arms that ran (A's ARX, C, D, and E, F if
    they ran):
    * **G0** -- n\* <= 2 in all twelve cells (always the case when the gate closes);
@@ -509,7 +541,7 @@ no n = 16; placeholders, with the sampling error as a factor; the threshold as a
 a horizon of 2 h; staging with the gate; moving training form; the probe decides run length and
 class width.
 
-**Fixed by this revision and to be confirmed with the approval:**
+**Fixed by this revision and approved on 2026-12-02 with the supplements of section 2.3:**
 
 1. **The gap closes in squares** (section 9.2), with the reason given there.
 2. **The gate is read per cell**: it closes if in every cell at least one of the two, the ARX of
