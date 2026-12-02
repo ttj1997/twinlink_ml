@@ -1,0 +1,74 @@
+# Learning curves on dynamic Dyssol data (docs/NN_dyssol_dynamic_lc.md).
+# Chain and flowsheet: twinlink_ml.dyssol_dynamic (Befund 135), unchanged.
+# Two entries are set by stages of the study and committed on their own BEFORE the stage that
+# needs them: startup.selected_s (after --stage startup, before --stage data) and
+# reading.thresholds (after --stage precheck, before any training).
+
+dyssol:
+  duration_s: 7200        # 2 h of process time per run
+  ramp_s: 5               # decision of the project lead, 2026-12-01
+  fine_grid_s: 1          # stored next to the model grid
+
+pools:                    # consecutive seeds, own range per pool
+  train: {first_seed: 1000, runs: 64}
+  validation: {first_seed: 4000, runs: 16}
+  test_excited: {first_seed: 2000, runs: 16}
+  test_constant: {first_seed: 3000, runs: 8, inner_fraction: 0.6}
+
+startup:
+  # Rule (fixed before any run): the same inputs are run from two initial states of the bed
+  # (the state of the probe and second_state; the bed mass is the same in both). The start-up of
+  # a plan ends at the last time at which the two trajectories of a target differ by more than
+  # the tolerance; the tolerance of a target is tolerance_fraction of the smallest range the
+  # target covers in the second hour of the excited reference runs (first state). The start-up of
+  # the study is the largest such time over all targets and all plans, rounded up to a multiple of
+  # round_to_s. Above limit_s the study stops and reports.
+  tolerance_fraction: 0.01
+  round_to_s: 300
+  limit_s: 1800
+  excited_seeds: [9001, 9002, 9003, 9004, 9005, 9006, 9007, 9008]
+  constant_seeds: [9101, 9102, 9103, 9104]   # drawn like the constant-run test set
+  # Correction after dyssol_dynamic_lc_startup_v1 (decision of the project lead, 2026-12-01): with
+  # the same total bed mass the second state held 1.44 kg more solids, a difference that decays
+  # over hours. The second state now has the solids mass of the first (36 kg x 0.949 / 0.989);
+  # rule and plans are unchanged. Measurement v2.
+  second_state:           # the first state is DryerSetup() as in the probe
+    bed_mass_kg: 34.5439838220
+    bed_kelvin: 333.15
+    bed_liquid_fraction: 0.01
+  # Decision of the project lead (2026-12-01) after dyssol_dynamic_lc_startup_v2: by the rule
+  # 5100 s (three of eight excited plans exceed the tolerance of the product moisture late); the
+  # start-up is set to the limit of the rule. Residual after 1800 s: at most 2.9 % of the
+  # within-run standard deviation (dyssol_dynamic_lc_startup_v2_residual).
+  selected_s: 1800
+
+window:                   # Befund 94
+  sample_time_s: 25
+  history_length: 32
+  horizon: 36
+  stride: 8
+
+learning_curve:
+  sizes: [1, 2, 4, 8, 16, 32, 64]
+  seeds: [1, 2, 3, 4, 5]
+
+training:                 # Befund 94; arm F sets the patience to 0
+  max_epochs: 200
+  patience: 20
+
+reading:
+  target: product_moisture_kg_per_kg
+  test_set: excited
+  horizon: 36
+  arm: V
+  early: 16               # L0: N* at or below, L1: above
+  alpha: 0.05
+  # Threshold of a target = threshold_fraction x the median over the runs of the excited test set
+  # of the standard deviation of the target within a run (model grid, start-up discarded).
+  threshold_fraction: 0.10
+  # From dyssol_dynamic_lc_precheck_v1 (rule above), entered before any training.
+  thresholds:
+    product_moisture_kg_per_kg: 0.00013623124432601662
+    product_temperature_kelvin: 1.0235442060036548
+    exhaust_temperature_kelvin: 1.021840984165338
+    exhaust_humidity_kg_per_kg: 0.000398859119529715
