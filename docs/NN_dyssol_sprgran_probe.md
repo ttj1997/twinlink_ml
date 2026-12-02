@@ -6,19 +6,47 @@ unit "Fluidized bed spray granulator" of Dyssol 1.6.0 in a small flowsheet at la
 does it run stably, what does it cost, and which quantities does it deliver for a later training
 (the particle size in particular). Branch `dyssol-sprgran-probe` (from `origin/master` 778bbdc,
 which holds the probe of Befund 135), worktree `C:/twinlink_work/sprgran`; document number and
-finding number open ("Befund NN (number open)" in the lab book); not merged, not pushed. Code
+finding number open ("Befund NN (number open)" in the lab book); not merged, not pushed;
+released for the merge by the project lead on 2026-12-02 (section 17). Code
 `src/twinlink_ml/dyssol_dynamic/` (new module `spray_granulator`, extensions of `export`,
 `installation` and `runner`), driver `scripts/run_dyssol_sprgran_probe.py`, tests
 `tests/test_dyssol_sprgran.py`. Every number below is in
 `artifacts/runs/dyssol_sprgran_probe_v1.json` (written at bb16fa2; its records, the inventory and
 the database record at 78fbf79; `git/dirty` False throughout) unless the sentence says otherwise.
-Task and instructions of the project lead: 2026-12-02 (sections 2 and 15).
+Task, instructions and decisions of the project lead: 2026-12-02 (sections 2, 15 and 17).
 
 Sizes: MB = 2^20 bytes, GB = 2^30 bytes. "Simulation" and "job" are the times Dyssol prints for
 itself; "wall" is the time of the `DyssolC` process as the driver measured it. Three kinds of
 source are kept apart: the **main run** (`runs` of the artifact, runs of 2 h), the **dry run**
 (`dry_run` of the artifact: every run of the programme cut to 150 s of process time, written at
 78fbf79), and what was **seen in the session** (trial runs in a scratch folder, in no artifact).
+
+## Summary
+
+As decided by the project lead on 2026-12-02 (section 17); the numbers are those of the sections
+named.
+
+1. **The chain works for the unit.** Excitation plan, script, run, export with the size
+   distributions, fixed grid and balances carry over from Befund 135. All nine excited runs of
+   2 h (three plans, three discharge modes) finished without an error or a warning line; the
+   balances close to 1.8e-06 (solids), 4.9e-06 (water), 2.1e-08 (dry gas) and 2.6e-05 (heat) of
+   the inflow on Dyssol's time points; an excited run of 2 h costs 76.5 s alone and 122.8 s for
+   four at once (sections 9 and 12).
+2. **The solver of the unit is stable only in a narrow window of its tolerances, and runs with
+   constant inputs partly stick.** With the unit's default it crawls, with a relative tolerance
+   of 1e-4 an excited run did not get past 1593.8 s, and with the 1e-5 of the probe four runs
+   with constant inputs stuck and four more did not finish within a quarter of an hour (sections
+   6 and 7). **Question to the supplier of the unit.**
+3. **Over 2 h the particle size is an integrator of the spray rate.** The median diameter of the
+   bed grows by 52 to 63 um; the spray rate alone explains 90 to 97 % of the variance of its rate
+   of change; gas flow and gas temperature do not move it; at the same solids fed it is the same
+   to 0.6 um for 1.5 and 1.8 kg/h (sections 10 and 11).
+4. **The moisture is unsuitable as a learning target as long as `X_eq` is a constant.** The bed
+   dries to 0.0109 to 0.0118 kg/kg, just above the constant 0.01 kg/kg (section 8). **Question to
+   TUHH-A: is there a sorption isotherm in the granulation model?**
+5. **Long runs and the dependence of the steady state on the throughput are open**, to be checked
+   on the model of TUHH-A. The runs to the steady state and the variants did not run (sections 7
+   and 11; proposed as open items for docs/12 in section 18).
 
 ## 1. Occasion
 
@@ -647,7 +675,7 @@ are tested by no run.
 script, Dyssol log, gzipped export and the 1 s and 25 s grids; sizes and digests are in the
 artifact (`kept_files`). The result files were deleted after the export.
 
-## 16. Open points for the project lead
+## 16. Open points put before the project lead
 
 1. Whether the rest of the programme is to run once Dyssol starts again: the variants (11 runs),
    the runs to the steady state (11 runs of 100000 s; their cost is unknown, constant runs being
@@ -658,3 +686,34 @@ artifact (`kept_files`). The result files were deleted after the export.
    continuous process from the start bed chosen here.
 4. The elutriation constant `a_elu`: the unit's default takes 13 to 26 % of the feed as dust.
 5. Top spray (docs/02) is not usable at this scale with what was tried.
+
+## 17. Decisions of the project lead (2026-12-02)
+
+1. The rest of the programme (variants, runs to the steady state, repetition of the stopped
+   runs) is not run for the time being.
+2. The bottom spray is confirmed as a documented deviation from docs/02.
+3. The overrun of the compute budget is noted openly in this document (section 15); that
+   suffices.
+4. The summary of this document states: the chain works for the unit; the solver is stable only
+   in a narrow window of tolerances and constant runs partly stick (question to the supplier of
+   the unit); over 2 h the particle size is an integrator of the spray rate; the moisture is
+   unsuitable as a learning target as long as `X_eq` is a constant (question to TUHH-A: sorption
+   isotherm in the granulation model?); long runs and the dependence of the steady state on the
+   throughput are open and are to be checked on the model of TUHH-A.
+5. The parts that did not run are proposed as open items for docs/12 (section 18).
+6. After the documentation commit the branch is released for the merge by the managing session.
+   The deselected test that starts `DyssolC` runs in the suite of the managing session.
+
+## 18. Proposed open items for docs/12 (to be entered at the merge; list only, nothing started)
+
+Numbers are assigned by the managing session.
+
+| Proposed item | What is open | Reference |
+|---|---|---|
+| Steady state of the size distribution and its dependence on the throughput | The eleven runs of 100000 s (three spray rates per discharge mode on a wide size grid, two with the nuclei feed held constant) did not run; within 2 h the size does not depend on the throughput at the same solids fed, and the residence time of the solids is 4.4 h. By decision 4 this is to be checked on the model of TUHH-A, not necessarily on the stock unit. | sections 7, 11 |
+| Question to the supplier of the unit "Fluidized bed spray granulator" | Why the unit's solver does not get past single time points (the same process time printed without end) and crawls at its default tolerances; whether there is a setting at which excited and constant runs both finish. | sections 6, 7 |
+| Question to TUHH-A on the moisture | Whether the granulation model has a sorption isotherm. In the stock unit `X_eq` is one constant and the bed moisture sits just above it; as long as that is so, the moisture is no learning target. | section 8 |
+| Variants of the probe over full runs | Eleven variants ran over 150 s in the dry run only: the shipped database against the supplemented vapour viscosity, 10, 15 and 60 size classes, top spray, spraying zone share, drying exponent, default tolerances, initial gas content, inputs beyond the drying capacity, the excited run that stuck at a relative tolerance of 1e-4. | sections 5, 6 |
+| Memory of the initial size distribution; stopped runs | The three runs from the initial state with a start bed of 450 um stuck within 601 s; four runs (1.2 kg/h in two modes, the constant zig-zag runs) were stopped at the wall-time limit while advancing and were not repeated. | sections 7, 8 |
+| Source for the vapour viscosity | The table that replaces the constant of the shipped database is a placeholder without a source. | section 5 |
+| Start-up rule in one place | The rule of docs/55, section 3, is implemented in the driver of this probe and in `dyssol_dynamic/learning_curve.py`; to be unified. | section 15 |
