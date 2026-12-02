@@ -720,7 +720,15 @@ def stage_runs(
             f"no runs in {sorted(missing)}; groups: {sorted({s.group for s in PROGRAMME})}"
         )
     if dry_seconds is not None:
-        specs = [replace(spec, duration_s=min(spec.duration_s, dry_seconds)) for spec in specs]
+        # a dry run is stopped after 2 s of wall time per process second plus two minutes
+        specs = [
+            replace(
+                spec,
+                duration_s=min(spec.duration_s, dry_seconds),
+                wall_limit_s=min(wall_limit(spec), 2.0 * dry_seconds + 120.0),
+            )
+            for spec in specs
+        ]
     group = "+".join(groups)
     if workers > 4:
         raise SystemExit("at most 4 DyssolC processes at once (limit of the probe)")
