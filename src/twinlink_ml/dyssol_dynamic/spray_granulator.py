@@ -122,8 +122,12 @@ class SprayGranulatorSetup:
     """docs/02: cross-section 0.0177 m2 (150 mm) assumed."""
     height_m: float = 0.6
     """Chosen (docs/02 has no chamber height)."""
-    spray_type: str = "top"
-    """docs/02: two-fluid nozzle, top spray."""
+    spray_type: str = "bottom"
+    """Chosen against docs/02 (two-fluid nozzle, top spray). With the unit's top spray no
+    fluidization gas passes the spraying zone, and the run is slow at this scale: 150 s of an
+    excited plan took 23 s of simulation in a trial run against 3 s with the bottom spray, and
+    more with the supplemented materials database (the variant ``var_top_spray`` of the probe
+    records it)."""
     discharge: str = "const_holdup"
     bed_height_set_m: float = 0.25
     """Chosen: the bed height the unit reports for the initial bed at the nominal gas flow

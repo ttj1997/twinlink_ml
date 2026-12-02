@@ -262,7 +262,7 @@ def _programme() -> tuple[RunSpec, ...]:
         variant("10_classes", classes=10),
         variant("15_classes", classes=15),
         variant("60_classes", classes=60),
-        variant("bottom_spray", spray_type="bottom"),
+        variant("top_spray", wall_limit_s=900.0, spray_type="top"),
         variant("psi_020", spray_zone_fraction=0.2),
         variant("nphi_10", drying_exponent=1.0),
         # the unit's default tolerances, from a bed at the equilibrium moisture (state B)

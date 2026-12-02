@@ -150,9 +150,9 @@ def test_script_connects_all_six_ports_and_sets_the_options_by_index() -> None:
         f'UNIT_PARAMETER "Granulator" "Granules output" {DISCHARGE_MODES.index("zigzag")}' in lines
     )
     assert SPRAY_TYPES == ("top", "bottom")
-    assert 'UNIT_PARAMETER "Granulator" "Spray type" 0' in lines
-    bottom = script_of(SprayGranulatorSetup(spray_type="bottom"), constant_plan(600.0))
-    assert 'UNIT_PARAMETER "Granulator" "Spray type" 1' in bottom
+    assert 'UNIT_PARAMETER "Granulator" "Spray type" 1' in lines
+    top = script_of(SprayGranulatorSetup(spray_type="top"), constant_plan(600.0))
+    assert 'UNIT_PARAMETER "Granulator" "Spray type" 0' in top
     assert 'UNIT_PARAMETER "Granulator" "Relative tolerance" 0.0001' in lines
     assert 'UNIT_PARAMETER "Granulator" "Absolute tolerance" 1e-08' in lines
     assert 'UNIT_PARAMETER "Granulator" "cmp_liq" "KEY2"' in lines
