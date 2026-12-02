@@ -15,7 +15,7 @@ the size classes.
 from __future__ import annotations
 
 import math
-from collections.abc import Mapping
+from collections.abc import Collection, Mapping
 from dataclasses import dataclass, replace
 
 import numpy as np
@@ -386,3 +386,119 @@ def projection(
         "by_run_length_s": by_length,
         "run_length_s": chosen,
     }
+
+
+# ----------------------------------------------------------------------------- pools of the study
+
+
+@dataclass(frozen=True)
+class StudySettings:
+    """What the probe fixes for every run of the study (entered in the YAML by an own commit)."""
+
+    duration_s: float
+    class_width_m: float
+    test_form: str
+    wall_limit_s: float
+
+    def __post_init__(self) -> None:
+        if self.duration_s not in RUN_LENGTHS_S:
+            raise ValueError(f"duration_s must be one of {RUN_LENGTHS_S}")
+        if self.class_width_m not in CLASS_WIDTHS_M:
+            raise ValueError(f"class_width_m must be one of {CLASS_WIDTHS_M}")
+        if self.test_form not in ("slow", "fast"):
+            raise ValueError("test_form must be slow or fast")
+        if self.wall_limit_s <= 0.0:
+            raise ValueError("wall_limit_s must be positive")
+
+
+@dataclass(frozen=True)
+class Pool:
+    """A pool of runs: one plant, one role of the excitation, consecutive seeds, reserves."""
+
+    name: str
+    plant: str
+    role: str
+    """``training`` (the training form) or ``test`` (the test form the probe chose)."""
+    first_seed: int
+    runs: int
+    reserves: int = 2
+
+    def seeds(self, reserve: bool = False) -> tuple[int, ...]:
+        """Seeds of the pool, or of its reserve runs (the seeds that follow)."""
+        if reserve:
+            return tuple(
+                range(self.first_seed + self.runs, self.first_seed + self.runs + self.reserves)
+            )
+        return tuple(range(self.first_seed, self.first_seed + self.runs))
+
+
+POOLS: tuple[Pool, ...] = (
+    Pool("s_training", "S", "training", 1000, 32),
+    Pool("s_validation", "S", "training", 4000, 8),
+    Pool("p_small_calibration", "P-small", "training", 5000, 8),
+    Pool("p_large_calibration", "P-large", "training", 5000, 8),
+    Pool("p_small_test", "P-small", "test", 6000, 8),
+    Pool("p_large_test", "P-large", "test", 6000, 8),
+    Pool("pp_tuning", "PP", "training", 7000, 8),
+    Pool("pp_check", "PP", "test", 8000, 4),
+)
+"""The pools of section 5 of the design: 84 runs without the reserves."""
+PAIRED_POOLS: tuple[tuple[str, str], ...] = (
+    ("p_small_calibration", "p_large_calibration"),
+    ("p_small_test", "p_large_test"),
+)
+"""Pools of the two plants that share plans and disturbances seed by seed: a seed that is
+replaced in one of them is replaced in the other as well, so that the pairing holds."""
+
+
+class StudyStopError(RuntimeError):
+    """A stop rule of the design applies: the study stops and reports."""
+
+
+def pool_runs(
+    pool: Pool, settings: StudySettings, seeds: Collection[int] | None = None
+) -> tuple[TransferRun, ...]:
+    """The runs of a pool (or of the given seeds of it) with the settings of the study."""
+    form = "training" if pool.role == "training" else settings.test_form
+    return tuple(
+        TransferRun(
+            f"{pool.name}_{seed}",
+            pool.name,
+            pool.plant,
+            form,
+            seed,
+            settings.duration_s,
+            disturbed=pool.plant != "S",
+            class_width_m=settings.class_width_m,
+            wall_limit_s=settings.wall_limit_s,
+        )
+        for seed in (pool.seeds() if seeds is None else seeds)
+    )
+
+
+def pool_members(pool: Pool, failed: Collection[int]) -> tuple[int, ...]:
+    """Seeds that make the pool once the failed ones are replaced by the reserves, in order.
+
+    Section 4 of the design: a run that stuck or exceeded its wall-time limit is replaced by the
+    next reserve seed of its pool; if more than a quarter of the runs of a pool have to be
+    replaced, or the reserves run out, the study stops.
+    """
+    lost = [seed for seed in (*pool.seeds(), *pool.seeds(reserve=True)) if seed in failed]
+    if len(lost) > pool.runs / 4:
+        raise StudyStopError(f"{pool.name}: {len(lost)} of {pool.runs} runs had to be replaced")
+    usable = [seed for seed in (*pool.seeds(), *pool.seeds(reserve=True)) if seed not in failed]
+    if len(usable) < pool.runs:
+        raise StudyStopError(f"{pool.name}: the reserves do not cover {len(lost)} replaced runs")
+    return tuple(usable[: pool.runs])
+
+
+def study_members(failed: Mapping[str, Collection[int]]) -> dict[str, tuple[int, ...]]:
+    """Seeds of every pool given the failed seeds per pool (paired pools share their failures)."""
+    partner = {a: b for pair in PAIRED_POOLS for a, b in (pair, pair[::-1])}
+    members = {}
+    for pool in POOLS:
+        lost = set(failed.get(pool.name, ()))
+        if pool.name in partner:
+            lost |= set(failed.get(partner[pool.name], ()))
+        members[pool.name] = pool_members(pool, lost)
+    return members

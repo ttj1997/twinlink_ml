@@ -19,6 +19,12 @@ Stages
     has not begun its job after 2 min is stopped and nothing more is started (licence dialog,
     rule of the project lead of 2026-12-02). The result file is deleted after its size is
     recorded; the export is kept gzipped, the 1 s and the 25 s grid as ``.npz``.
+``--stage data [--resume] [--dry-seconds s] [--workers n]``
+    The 84 runs of the pools of section 5 (simulation S, plants P-small, P-large and PP), four
+    at once, with the run length, class width and test form that the probe fixed (YAML). A run
+    that stuck, was stopped at its limit or failed is replaced by the next reserve seed of its
+    pool (in both plants, where two pools are paired); the stop rule of section 4 ends the stage
+    with a record. ``--dry-seconds``: the dry run over all units, nothing is replaced.
 ``--stage probe-pack --artifact <name> [--dry-name <folder>]``
     No Dyssol run. Collects the records into ``artifacts/runs/<artifact>.json`` and reads the
     rules of the design from them: class width, test form, projection against the budget and
@@ -48,6 +54,7 @@ from pathlib import Path
 from typing import Any
 
 import numpy as np
+import yaml
 from numpy.typing import NDArray
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -72,19 +79,25 @@ from twinlink_ml.dyssol_dynamic.spray_granulator import (  # noqa: E402
 from twinlink_ml.dyssol_dynamic.spray_transfer import (  # noqa: E402
     BATCH,
     PLANTS,
+    POOLS,
     STAR_BOX,
     TRANSFER_FORMS,
+    StudySettings,
+    StudyStopError,
     TransferRun,
     alone_run,
     choose_test_form,
     class_width_rule,
+    pool_runs,
     probe_programme,
     projection,
     star_points,
+    study_members,
 )
 from twinlink_ml.dyssol_steady.materials import compound_names, sha256_of  # noqa: E402
 
 chain = base.chain
+CONFIG = ROOT / "conf" / "dyssol_dynamic" / "dyssol_sprgran_transfer.yaml"
 MODEL_GRID_STEP_S = base.MODEL_GRID_STEP_S
 FINE_GRID_STEP_S = base.FINE_GRID_STEP_S
 SAMPLE_STEP_S = 900.0
@@ -384,6 +397,91 @@ def stage_probe(out: Path, workers: int, resume: bool, dry_seconds: float | None
     run_group(out, "alone", alone, 1, resume, env)
 
 
+def load_settings() -> StudySettings:
+    """What the probe fixed, from the YAML; a stage does not run while an entry is null."""
+    probe = yaml.safe_load(CONFIG.read_text(encoding="utf-8"))["probe"]
+    keys = ("duration_s", "class_width_m", "test_form", "wall_limit_s")
+    missing = [key for key in keys if probe.get(key) is None]
+    if missing:
+        raise SystemExit(f"{CONFIG.name}: {missing} not set -- enter the outcome of the probe")
+    return StudySettings(
+        duration_s=float(probe["duration_s"]),
+        class_width_m=float(probe["class_width_m"]),
+        test_form=str(probe["test_form"]),
+        wall_limit_s=float(probe["wall_limit_s"]),
+    )
+
+
+def run_failed(record: dict[str, Any]) -> bool:
+    """A run that has to be replaced: stuck, stopped at its limit, failed or not analysed."""
+    return not finished(record) or bool(record["run"].get("stuck")) or "failure" in record
+
+
+def stage_data(out: Path, workers: int, resume: bool, dry_seconds: float | None) -> None:
+    if workers > BATCH:
+        raise SystemExit(f"at most {BATCH} DyssolC processes at once")
+    if not (out / base.SUPPLEMENTED_DB).exists():
+        raise SystemExit("run --stage database first")
+    settings = load_settings()
+    pools = {pool.name: pool for pool in POOLS}
+    if not resume and list(out.glob("*_[0-9]*.json")):
+        raise SystemExit(f"{out} holds records -- use --resume or another --name")
+    base.require_dyssol_start()
+    env = {**chain.environment(), "memory_total_bytes": total_memory_bytes()}
+    started = time.perf_counter()
+    failed: dict[str, set[int]] = {name: set() for name in pools}
+    while True:
+        try:
+            members = study_members(failed)
+        except StudyStopError as stop:
+            lost = {name: sorted(seeds) for name, seeds in failed.items() if seeds}
+            chain.write_json(
+                out / f"data_stopped_{int(time.time())}.json", {"reason": str(stop), "failed": lost}
+            )
+            raise SystemExit(f"stop rule of the design: {stop}") from None
+        runs = [
+            run
+            for name, seeds in members.items()
+            for run in pool_runs(pools[name], settings, seeds)
+        ]
+        if dry_seconds is not None:
+            runs = [
+                replace(run, duration_s=dry_seconds, wall_limit_s=2.0 * dry_seconds + 120.0)
+                for run in runs
+            ]
+
+        def record_of(run: TransferRun) -> dict[str, Any] | None:
+            path = out / f"{run.name}.json"
+            return base.read_json(path) if path.exists() else None
+
+        todo = [
+            run for run in runs if (record := record_of(run)) is None or base.never_started(record)
+        ]
+        if not todo:
+            break
+        rounds = len(list(out.glob("group_data_round_*.json")))
+        run_group(out, f"data_round_{rounds + 1}", todo, workers, True, env)
+        for run in runs:
+            record = record_of(run)
+            if record is not None and run_failed(record):
+                failed[run.pool].add(run.seed)
+        if dry_seconds is not None:
+            break  # a dry run replaces nothing
+    summary = out / "data_members.json"
+    if not summary.exists():
+        chain.write_json(
+            summary,
+            {
+                "settings": asdict(settings),
+                "dry_seconds": dry_seconds,
+                "members": {name: list(seeds) for name, seeds in members.items()},
+                "replaced": {name: sorted(seeds) for name, seeds in failed.items() if seeds},
+                "wall_s_of_this_call": time.perf_counter() - started,
+                "resumed": resume,
+            },
+        )
+
+
 # ------------------------------------------------------------------------------------------ pack
 
 
@@ -599,7 +697,9 @@ def stage_probe_pack(name: str, artifact: str, dry_name: str | None) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--stage", required=True, choices=("database", "probe", "probe-pack"))
+    parser.add_argument(
+        "--stage", required=True, choices=("database", "probe", "data", "probe-pack")
+    )
     parser.add_argument("--name", required=True, help="output folder below the runs folder")
     parser.add_argument(
         "--dry-seconds",
@@ -621,6 +721,8 @@ def main() -> None:
     out.mkdir(parents=True, exist_ok=True)
     if args.stage == "database":
         base.stage_database(out)
+    elif args.stage == "data":
+        stage_data(out, args.workers, args.resume, args.dry_seconds)
     else:
         stage_probe(out, args.workers, args.resume, args.dry_seconds)
 

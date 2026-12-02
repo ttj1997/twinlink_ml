@@ -1,0 +1,16 @@
+# Calibration and transfer on the stock spray granulator (docs/NN_dyssol_sprgran_transfer.md).
+# Unit, plants, forms of excitation, drifts, pools and rules are fixed in the package
+# (twinlink_ml.dyssol_dynamic.spray_transfer, transfer_plant) and tested there. This file holds
+# only what a stage of the study fixes; each entry is committed on its own BEFORE the stage that
+# needs it. A stage refuses to run while an entry it needs is null.
+
+probe:
+  # Fixed from the artifact of --stage probe-pack by the rules of sections 4 and 12 of the
+  # design (decisions.run_length_s, decisions.class_width.class_width_m,
+  # decisions.test_form.test_form); the wall-time limit of a run from the wall times of the
+  # probe. Needed by --stage data.
+  artifact: null
+  duration_s: null        # 28800 (8 h) or 21600 (6 h)
+  class_width_m: null     # 2.5e-5 or 5.0e-5
+  test_form: null         # slow or fast
+  wall_limit_s: null

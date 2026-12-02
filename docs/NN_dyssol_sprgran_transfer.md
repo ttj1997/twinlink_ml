@@ -602,6 +602,72 @@ The scratch folder was deleted afterwards with the approval of the project lead 
   For d10 the change over 2 h is 44.2 to 54.4 um, for d90 78.3 to 95.5 um. Persistence here is
   the expected value from change and floor, not a realised draw.
 
+## 16. State of the code and settings made while writing it (2026-12-02)
+
+No run of the study has taken place. Written and tested on synthetic exports and records
+(package `dyssol_dynamic`):
+
+* `spray_granulator`: `a_elu`, the heat loss of the gas phase and `T_env` as optional constants
+  of the unit (not written when unset, so the scripts of Befund 137 stay as they are);
+  `FeedDrift`, the compositions of fluidization gas and suspension as time series on the joined
+  time points of their feeds.
+* `spray_transfer`: forms of excitation, plants, star design, drifts, `TransferRun`, the probe
+  programme, the rules read from the probe (class width, test form, projection against the
+  budget), the pools with their reserves and the stop rule.
+* `transfer_plant`: sensor model, sparse samples, floor, persistence, threshold in squares, the
+  rule for targets that are not read, the gate with the reading of each cell.
+* `scripts/run_dyssol_sprgran_transfer.py`: stages `database`, `probe`, `probe-pack`, `data`;
+  `conf/dyssol_dynamic/dyssol_sprgran_transfer.yaml` holds what the probe fixes (null until then;
+  the data stage refuses to run while an entry is null).
+
+**Not yet written** (section 13): the pack of the data stage and the pre-check stage; the ARX with
+the cumulated spray mass; the data source behind the `DataSpec` interface with the loss on sparse
+targets and the long horizon; arms B, C and D with the tuning stage; the analysis script with the
+gate; and, needed only if the gate stays open, the response surface with the calibration of arm E
+and the residual model of arm F.
+
+**Settings made while writing the code** (none is specified by the design; each is a
+PLACEHOLDER or a convention and is listed here so that it can be changed before the probe):
+
+1. **Drifts** (b) and (b2): `x[k+1] = x[k] + 0.1 (mean - x[k]) + sd e[k]` on the time points
+   600 s apart, `sd` a twelfth of the width of the band (0.001 for the vapour fraction, 0.0067
+   for the solid fraction), clipped to the band, the first value drawn from the stationary
+   distribution. The stationary standard deviation is 0.19 of the width of the band, the
+   correlation time about ten steps (100 min).
+2. **The disturbances depend on the seed of the run alone**, so P-small and P-large share them
+   run by run; a seed that has to be replaced in one of the two plants is replaced in the other
+   as well (costs one more run, keeps the pairing).
+3. **Seeds**: S training 1000 to 1031, S validation 4000 to 4007, P calibration 5000 to 5007,
+   P test 6000 to 6007, PP tuning 7000 to 7007, PP check 8000 to 8003, the two reserves of a pool
+   the seeds that follow; the probe 9001.
+4. **A run counts as failed** (and is replaced) if it stuck, was stopped at its wall-time limit,
+   raised an error or left no analysis. The stop rule ("more than a quarter of a pool") is
+   reached at the second failed run in the PP check pool (4 runs) and at the third in the pools
+   of 8; in the S training pool (32 runs) the third failed run stops the study as well, because
+   the two reserves are used up before the quarter is reached.
+5. **Sampling error**: the standard normal draws belong to the 15 min grid of a run; the two
+   error levels scale the same draws, and a sample at 30 or 60 min is the sample of the 15 min
+   grid at that time. The cells of a run are thereby paired in the sampling error.
+6. **Floor and persistence of a cell** are the medians over the five seeds of their values per
+   seed (each the median over the 8 test runs), because the seed draws the sampling errors and
+   the sensor noise of the test runs as well; the threshold of the cell is computed from these
+   two numbers.
+7. **Inline targets**: rollouts start at every step of the model grid from step 36 (900 s) on
+   that leaves 36 steps to the end of the run.
+8. **Probe**: wall-time limit of a run 3600 s; the projection costs the S pools with the S run
+   in the training form, the plant pools in the training form with the P-large run, the pools in
+   the test form with the P-large run scaled by the cost ratio of the chosen test form, and the
+   runs of the star design with the more expensive of the two star runs (scaled alike for the
+   test plans). If classes of 50 um are allowed, the costs are those of the 50 um runs.
+
+**Interruption from outside (licence dialog).** On 2026-12-02 a single short start of `DyssolC`
+with the unit ran through at 17:03 (25 s of process time, 12 s). The next start at 17:07, a trial
+run of 900 s of the P-large probe run in a scratch folder (in no artifact), did not begin its job
+within 280 s: one licence access by `DyssolC.exe` in the licence log and none by the libraries
+of the units, no `cache` folder. It was stopped and nothing more was started, by the rule of the
+project lead. Whether Dyssol applies the drifting compositions as written is therefore still
+unchecked; the dry run of the probe checks it (`feed_compositions` of every record).
+
 ## Appendix A. Proposed note for docs/02 (handed to the managing session on 2026-12-02)
 
 docs/02 records the laboratory as a batch operation in three places: the legend of the status

@@ -1,0 +1,235 @@
+"""Transfer study on the stock spray granulator: pools, reserves and the data stage of the driver.
+
+No test here starts Dyssol; the runs of the data stage are replaced by records.
+"""
+
+from __future__ import annotations
+
+import importlib.util
+import json
+import sys
+from dataclasses import replace
+from pathlib import Path
+
+import pytest
+
+from twinlink_ml.dyssol_dynamic.spray_transfer import (
+    PAIRED_POOLS,
+    POOLS,
+    PROBE_SEED,
+    StudySettings,
+    StudyStopError,
+    pool_members,
+    pool_runs,
+    study_members,
+)
+
+ROOT = Path(__file__).resolve().parents[1]
+SETTINGS = StudySettings(
+    duration_s=28800.0, class_width_m=2.5e-5, test_form="slow", wall_limit_s=3600.0
+)
+BY_NAME = {pool.name: pool for pool in POOLS}
+
+
+def driver():
+    name = "_under_test_run_dyssol_sprgran_transfer"
+    if name not in sys.modules:
+        spec = importlib.util.spec_from_file_location(
+            name, ROOT / "scripts" / "run_dyssol_sprgran_transfer.py"
+        )
+        assert spec is not None and spec.loader is not None
+        module = importlib.util.module_from_spec(spec)
+        sys.modules[name] = module
+        spec.loader.exec_module(module)
+    return sys.modules[name]
+
+
+# ------------------------------------------------------------------------------------------ pools
+
+
+def test_the_pools_are_those_of_the_design() -> None:
+    runs = [run for pool in POOLS for run in pool_runs(pool, SETTINGS)]
+    assert len(runs) == 84 and len({run.name for run in runs}) == 84
+    assert {pool.name: pool.runs for pool in POOLS} == {
+        "s_training": 32,
+        "s_validation": 8,
+        "p_small_calibration": 8,
+        "p_large_calibration": 8,
+        "p_small_test": 8,
+        "p_large_test": 8,
+        "pp_tuning": 8,
+        "pp_check": 4,
+    }
+    # the simulation is not disturbed, every plant run is
+    assert {run.disturbed for run in runs if run.plant == "S"} == {False}
+    assert {run.disturbed for run in runs if run.plant != "S"} == {True}
+    # test pools run in the test form the probe chose, all others in the training form
+    assert {run.form for run in runs if BY_NAME[run.pool].role == "test"} == {"slow"}
+    assert {run.form for run in runs if BY_NAME[run.pool].role == "training"} == {"training"}
+    fast = pool_runs(BY_NAME["pp_check"], replace(SETTINGS, test_form="fast"))
+    assert {run.form for run in fast} == {"fast"}
+    # no seed is shared between pools, their reserves and the probe, except by the paired pools
+    paired = {name for pair in PAIRED_POOLS for name in pair[1:]}
+    seeds = [
+        seed
+        for pool in POOLS
+        if pool.name not in paired
+        for seed in (*pool.seeds(), *pool.seeds(reserve=True))
+    ]
+    assert len(seeds) == len(set(seeds)) and PROBE_SEED not in seeds
+
+
+def test_the_two_plants_are_paired_run_by_run() -> None:
+    for small, large in PAIRED_POOLS:
+        a, b = pool_runs(BY_NAME[small], SETTINGS), pool_runs(BY_NAME[large], SETTINGS)
+        assert [run.seed for run in a] == [run.seed for run in b]
+        for one, other in zip(a, b, strict=True):
+            assert one.plan() == other.plan()
+            assert one.disturbance() == other.disturbance()
+            assert one.setup().overspray != other.setup().overspray
+
+
+def test_settings_accept_only_what_the_probe_can_decide() -> None:
+    for wrong in (
+        {"duration_s": 7200.0},
+        {"class_width_m": 1e-4},
+        {"test_form": "training"},
+        {"wall_limit_s": 0.0},
+    ):
+        with pytest.raises(ValueError):
+            replace(SETTINGS, **wrong)
+
+
+def test_failed_runs_are_replaced_by_the_reserves_in_order() -> None:
+    pool = BY_NAME["p_large_test"]
+    assert pool_members(pool, ()) == tuple(range(6000, 6008))
+    assert pool_members(pool, {6003}) == (6000, 6001, 6002, 6004, 6005, 6006, 6007, 6008)
+    # a reserve that fails as well is passed over
+    assert pool_members(pool, {6003, 6008})[-1] == 6009
+    with pytest.raises(StudyStopError, match="3 of 8"):
+        pool_members(pool, {6001, 6003, 6008})
+    # a pool of four may lose one run, not two
+    assert pool_members(BY_NAME["pp_check"], {8002}) == (8000, 8001, 8003, 8004)
+    with pytest.raises(StudyStopError, match="2 of 4"):
+        pool_members(BY_NAME["pp_check"], {8001, 8002})
+    # the large pool has two reserves only
+    with pytest.raises(StudyStopError, match="reserves do not cover"):
+        pool_members(BY_NAME["s_training"], {1000, 1001, 1002})
+
+
+def test_a_seed_replaced_in_one_plant_is_replaced_in_the_other() -> None:
+    members = study_members({"p_large_calibration": {5002}})
+    assert members["p_small_calibration"] == members["p_large_calibration"]
+    assert 5002 not in members["p_small_calibration"] and 5008 in members["p_small_calibration"]
+    assert members["p_small_test"] == tuple(range(6000, 6008))
+    assert members["s_training"] == tuple(range(1000, 1032))
+    with pytest.raises(StudyStopError):
+        study_members({"p_large_test": {6000, 6001}, "p_small_test": {6002}})
+
+
+# ------------------------------------------------------------------------------------- data stage
+
+
+def test_the_settings_of_the_probe_must_be_entered_before_the_data_stage(
+    tmp_path, monkeypatch
+) -> None:
+    module = driver()
+    empty = tmp_path / "empty.yaml"
+    empty.write_text(
+        "probe: {duration_s: null, class_width_m: 2.5e-5, test_form: null, wall_limit_s: 3600}\n",
+        encoding="utf-8",
+    )
+    monkeypatch.setattr(module, "CONFIG", empty)
+    with pytest.raises(SystemExit, match="duration_s.*test_form"):
+        module.load_settings()
+    filled = tmp_path / "filled.yaml"
+    filled.write_text(
+        "probe: {duration_s: 21600, class_width_m: 5.0e-5, test_form: fast, wall_limit_s: 2400}\n",
+        encoding="utf-8",
+    )
+    monkeypatch.setattr(module, "CONFIG", filled)
+    assert module.load_settings() == StudySettings(21600.0, 5.0e-5, "fast", 2400.0)
+    # the committed file is read without an error about its form
+    monkeypatch.undo()
+    try:
+        module.load_settings()
+    except SystemExit as stop:
+        assert "not set" in str(stop)
+
+
+def fake_group(stuck: set[str], calls: list[list[str]]):
+    """A stand-in for ``run_group`` that writes a record per run and no Dyssol output."""
+
+    def run_group(out, group, runs, workers, resume, env) -> None:
+        calls.append([run.name for run in runs])
+        for run in runs:
+            record = {
+                "spec": {"duration_s": run.duration_s},
+                "run": {"returncode": 0, "wall_s": 1.0, "stuck": run.name in stuck},
+                "samples": {"bed_d50_m": [4e-4]},
+            }
+            (out / f"{run.name}.json").write_text(json.dumps(record), encoding="utf-8")
+        (out / f"group_{group}.json").write_text(json.dumps({"group": group}), encoding="utf-8")
+
+    return run_group
+
+
+def prepare(module, monkeypatch, tmp_path, stuck: set[str]) -> list[list[str]]:
+    calls: list[list[str]] = []
+    (tmp_path / module.base.SUPPLEMENTED_DB).write_text("", encoding="utf-8")
+    monkeypatch.setattr(module, "load_settings", lambda: SETTINGS)
+    monkeypatch.setattr(module, "run_group", fake_group(stuck, calls))
+    monkeypatch.setattr(module.base, "require_dyssol_start", lambda: None)
+    monkeypatch.setattr(module.chain, "environment", lambda: {"provenance": {}})
+    return calls
+
+
+def test_the_data_stage_replaces_a_stuck_run_in_both_plants(tmp_path, monkeypatch) -> None:
+    module = driver()
+    calls = prepare(module, monkeypatch, tmp_path, {"p_large_test_6003"})
+    module.stage_data(tmp_path, 4, False, None)
+    assert len(calls[0]) == 84
+    assert sorted(calls[1]) == ["p_large_test_6008", "p_small_test_6008"]
+    assert len(calls) == 2
+    summary = json.loads((tmp_path / "data_members.json").read_text(encoding="utf-8"))
+    assert summary["replaced"] == {"p_large_test": [6003]}
+    assert summary["members"]["p_small_test"] == summary["members"]["p_large_test"]
+    assert 6003 not in summary["members"]["p_small_test"]
+    # a second call without --resume refuses; with it nothing is left to run
+    with pytest.raises(SystemExit, match="--resume"):
+        module.stage_data(tmp_path, 4, False, None)
+    module.stage_data(tmp_path, 4, True, None)
+    assert len(calls) == 2
+
+
+def test_the_data_stage_stops_by_the_rule_of_the_design(tmp_path, monkeypatch) -> None:
+    module = driver()
+    stuck = {"pp_check_8001", "pp_check_8002"}
+    prepare(module, monkeypatch, tmp_path, stuck)
+    with pytest.raises(SystemExit, match="stop rule of the design: pp_check: 2 of 4"):
+        module.stage_data(tmp_path, 4, False, None)
+    (stopped,) = tmp_path.glob("data_stopped_*.json")
+    assert json.loads(stopped.read_text(encoding="utf-8"))["failed"] == {"pp_check": [8001, 8002]}
+    assert not (tmp_path / "data_members.json").exists()
+
+
+def test_a_dry_run_of_the_data_stage_covers_all_units_and_replaces_nothing(
+    tmp_path, monkeypatch
+) -> None:
+    module = driver()
+    calls = prepare(module, monkeypatch, tmp_path, {"s_training_1000"})
+    module.stage_data(tmp_path, 4, False, 150.0)
+    assert len(calls) == 1 and len(calls[0]) == 84
+    record = json.loads((tmp_path / "s_validation_4000.json").read_text(encoding="utf-8"))
+    assert record["spec"]["duration_s"] == 150.0
+    summary = json.loads((tmp_path / "data_members.json").read_text(encoding="utf-8"))
+    assert summary["dry_seconds"] == 150.0 and summary["replaced"] == {"s_training": [1000]}
+    assert with_workers_refused(module, tmp_path)
+
+
+def with_workers_refused(module, out: Path) -> bool:
+    try:
+        module.stage_data(out, 5, True, None)
+    except SystemExit as stop:
+        return "at most 4" in str(stop)
+    return False
