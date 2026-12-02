@@ -22,7 +22,7 @@ Stages
     the 25 s grid are kept. A finished run is written at once, ``--resume`` skips it, a failing
     run is recorded and does not stop the others. The result file (``.dflw``) is deleted after
     its size is recorded; the export is kept gzipped.
-``--stage pack``
+``--stage pack [--dry-name <folder>]``
     No Dyssol run. Collects the records of all groups found in the output folder into
     ``artifacts/runs/<artifact>.json`` and adds what needs several runs: start-up from pairs of
     initial states, response of the size distribution to the inputs, the throughput table, the
@@ -1214,7 +1214,75 @@ def projection(
     return out
 
 
-def stage_pack(name: str, artifact: str) -> None:
+def stopped_runs(out: Path, records: dict[str, dict[str, Any]]) -> dict[str, Any]:
+    """The runs that were stopped at a limit, and how: never started, stuck or still advancing.
+
+    From the kept log of Dyssol: a run whose last logged process time is printed many times did
+    not get past that time point; one whose logged times are all different was still advancing.
+    """
+    result = {}
+    for name, record in records.items():
+        run = record.get("run", {})
+        if not run.get("stopped_at_wall_limit"):
+            continue
+        log = out / name / "dyssol.log"
+        times = (
+            re.findall(r"^\s*([0-9.]+) \[s\]\s*$", log.read_text(encoding="utf-8"), flags=re.M)
+            if log.exists()
+            else []
+        )
+        result[name] = {
+            "wall_s": run["wall_s"],
+            "wall_limit_s": run["wall_limit_s"],
+            "peak_bytes": run["peak_bytes"],
+            "never_started": never_started(record),
+            "last_logged_process_s": run["last_logged_process_s"],
+            "logged_times": len(times),
+            "times_the_last_one_was_logged": times.count(times[-1]) if times else 0,
+            "process_seconds": record["spec"]["duration_s"],
+        }
+    return result
+
+
+def load_records(out: Path) -> dict[str, dict[str, Any]]:
+    return {
+        spec.name: read_json(out / f"{spec.name}.json")
+        for spec in PROGRAMME
+        if (out / f"{spec.name}.json").exists()
+    }
+
+
+def dry_run_block(out: Path) -> dict[str, Any]:
+    """Short form of the records of a dry run (every run cut to the same process time).
+
+    Per run the specification as run, the times, the messages, the number of saved points and
+    the residuals of the balances; and the comparison of the variants with the constant run of
+    the dry run.
+    """
+    records = load_records(out)
+    short = {}
+    for name, record in records.items():
+        short[name] = {
+            "duration_s": record["spec"]["duration_s"],
+            "commit": record["provenance"].get("git/commit"),
+            "dirty": record["provenance"].get("git/dirty"),
+            "run": record.get("run"),
+            "messages": record.get("messages"),
+            "saved_points": record.get("native_grid", {}).get("points"),
+            "balance_residuals_native": {
+                k: v["residual_relative_to_in"]
+                for k, v in record.get("balances_native", {}).items()
+            },
+        }
+    return {
+        "runs_folder": str(out),
+        "runs": short,
+        "variants": variants(out, records),
+        "stopped_runs": stopped_runs(out, records),
+    }
+
+
+def stage_pack(name: str, artifact: str, dry_name: str | None = None) -> None:
     out = output_dir(name)
     payload: dict[str, Any] = {
         "_provenance": provenance(NO_HEAT_NETWORK, ignore_paths=[RUNS_DIR / f"{artifact}.json"]),
@@ -1265,6 +1333,10 @@ def stage_pack(name: str, artifact: str) -> None:
     payload["projection"] = projection(payload["runs"], payload["groups"])
     payload["variants"] = variants(out, payload["runs"])
     payload["steady"] = steady(out, payload["runs"])
+    payload["stopped_runs"] = stopped_runs(out, payload["runs"])
+    payload["not_run"] = [spec.name for spec in PROGRAMME if spec.name not in payload["runs"]]
+    if dry_name is not None:
+        payload["dry_run"] = dry_run_block(output_dir(dry_name))
     write_artifact(artifact, payload)
 
 
@@ -1289,12 +1361,13 @@ def main() -> None:
     )
     parser.add_argument("--wall-limit", type=float, help="runs: wall-time limit [s] of every run")
     parser.add_argument("--artifact", help="pack: name of the artifact")
+    parser.add_argument("--dry-name", help="pack: output folder of the dry run to include")
     args = parser.parse_args()
     require_clean_tree()
     if args.stage == "pack":
         if not args.artifact:
             raise SystemExit("--artifact is required for --stage pack")
-        stage_pack(args.name, args.artifact)
+        stage_pack(args.name, args.artifact, args.dry_name)
         return
     out = output_dir(args.name)
     out.mkdir(parents=True, exist_ok=True)
