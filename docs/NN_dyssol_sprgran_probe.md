@@ -592,9 +592,14 @@ interim report; that reading was wrong. After the click a single `--version` ans
 after 2 min is stopped, nothing more is started, and the stage ends with an error
 (`START_LIMIT_S`, `runner.run_script(start_timeout_s=...)`). At 13:50:32 that rule applied: the
 start of `thr_zz_18` did not begin its job within 120 s (27 MB, empty log), the third stage ended,
-and nothing was started after it -- neither the variants nor the runs to the steady state, nor the
-full suite of this branch, which starts `DyssolC` in one test. Whether the warning had appeared
-again was not established from the session.
+and no `DyssolC` process was started after it: neither the variants nor the runs to the steady
+state. Whether the warning had appeared again was not established from the session.
+
+**Full suite.** Run on 9669786 (the commit of the artifact, this document and the lab-book
+entry) while no other suite was running: 1905 passed, 6 skipped, 1 deselected. The deselected
+test is `test_dyssol_run_at_the_stored_inputs_reproduces_the_stored_results`
+(`tests/test_dyssol_steady.py`), the only one that starts `DyssolC`; it was left out because of
+the rule above and is to be run once Dyssol starts again.
 
 **Order of events.** The base setup changed five times before the main run, each time after a
 dry run or a trial run showed the previous one to be too slow or stuck: 15 size classes at the
