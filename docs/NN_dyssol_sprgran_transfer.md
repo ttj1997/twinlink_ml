@@ -1,15 +1,16 @@
 # NN -- Calibration and transfer on the stock spray granulator: how many "plant" runs?
 
-Status: **design for approval; nothing has run.** Sections 1 to 13 are the design and the
-pre-registered reading; they are committed before any Dyssol run of this study. Section 14 lists
-what the design leaves open and has to be decided by the project lead before the first stage;
-two of these points change the design as ordered (targets, deviations that reach the size). The
-numbers the design leaves open by rule (cost, grid, thresholds, tuning settings) are fixed by the
-rules stated here and entered by own commits before the stage that uses them. Branch
-`dyssol-sprgran-transfer`, worktree `C:/twinlink_work/sprgran-transfer`, from `master` 417845e
-(the merge of the probe of Befund 137; `origin/master` f73fc04 does not hold the spray
-granulator yet). Document number and finding number open. Task and specifications of the project
-lead: 2026-12-02 (section 2).
+Status: **design, revision 2, for approval; no run of the study has taken place.** Revision 1
+(a3e576d) was returned by the project lead on 2026-12-02 with the changes of section 2.2; they
+are worked in here. Sections 1 to 13 are the design and the pre-registered reading and are
+committed before any Dyssol run of the study. Numbers the design leaves open by rule (run length,
+class width, test form, thresholds, tuning settings) are fixed by the rules stated here and
+entered by own commits before the stage that uses them. Section 14 lists what is decided and the
+three points still open. Section 15 holds trial runs made in a scratch folder on 2026-12-02
+(seen in the session, in no artifact). Branch `dyssol-sprgran-transfer`, worktree
+`C:/twinlink_work/sprgran-transfer`, from `master` 417845e, which is `origin/master` since the
+merge of the probe of Befund 137 was pushed (no rebase needed). Document number and finding
+number open.
 
 Everything below is a rehearsal on a placeholder: the stock unit "Fluidized bed spray
 granulator" of Dyssol with the design of Befund 137 (docs/56) stands in for the simulation, the
@@ -34,35 +35,50 @@ against refit and pure network (Befunde 122, 124, 125; docs/39, 41, 42), pretrai
 fine-tuning on a static balance (Befund 120, docs/37). The learning-curve method on Dyssol data
 is that of Befund 136 (docs/55).
 
-## 2. Specifications of the project lead (2026-12-02)
+## 2. Specifications and decisions of the project lead (2026-12-02)
+
+### 2.1 Specifications for revision 1
 
 Spray granulator, continuous ("const holdup"): the laboratory runs of AP 2 are continuous, not
-batches (appendix A proposes a note for docs/02). Design for approval, no runs.
+batches (appendix A). Targets d10, d50, d90 and the bed mass, exhaust temperature and humidity
+as secondary targets, the moisture excluded. "Plant" = parameter deviation plus deviation outside
+the model class: (a) overspray, elutriation share and heat loss in two strengths; (b) an
+unmeasured, drifting disturbance; (c) a sensor model on exhaust temperature and humidity; (d)
+sizes as sparse samples with a sampling error, the interval as a factor. Arms A (persistence and
+ARX with the cumulated spray mass), B (ML on the simulation), C (ML on the plant), D (simulation
+plus fine-tuning), E (Dyssol with calibrated parameters; obligatory), F (E plus a learned
+residual). Learning curve over 1, 2, 4, 8 plant runs, 3 to 5 seeds, run-level splits, a test
+with another form of excitation. Runs of 1 to 2 residence times, a probe with the full batch size
+first, no constant runs. Reading: the number of plant runs is a lower bound for the laboratory;
+measured is how it grows with the strength and the sampling interval. The conversion between
+mass flow and volume flow of the gas as a template for the experiment plan. The dryer of Befund
+136 as the fallback; long-run rules; a check for the licence dialog before every start.
 
-1. Targets: d10, d50, d90 and the bed mass; exhaust temperature and exhaust humidity as secondary
-   targets; the moisture is excluded.
-2. "Plant" = parameter deviation plus deviation outside the model class: (a) overspray,
-   elutriation share and heat loss in two strengths (small, large); (b) an unmeasured disturbance
-   (inlet air humidity or ambient temperature, drifting, not given to the model as an input);
-   (c) a sensor model: noise and lag on exhaust temperature and humidity; (d) sizes only as
-   sparse samples (fixed interval, sampling error), the interval as a factor (e.g. 15, 30,
-   60 min).
-3. Arms: A persistence and ARX with the cumulated spray mass (plant only); B ML on the
-   simulation, uncalibrated; C ML on the plant only; D ML on the simulation plus fine-tuning;
-   E Dyssol with calibrated parameters (calibrated on the same plant runs); F E plus a learned
-   residual model. E is obligatory.
-4. Learning curve over 1, 2, 4, 8 plant runs (16 if affordable), 3 to 5 seeds, median and range,
-   run-level splits. Test: plant runs with another form of excitation than in the training.
-5. Run length at least 1 to 2 residence times (6 to 8 h); before it a probe with the full batch
-   size on cost and solver stability at the changed parameters. Constant runs stay out.
-6. Reading fixed beforehand: the number of plant runs needed is a lower bound for the laboratory
-   (placeholder unit, sand, synthetic deviation). Measured is how it grows with the strength of
-   the deviation and with the sampling interval.
-7. The conversion between mass flow and volume flow of the gas is documented with its
-   temperature dependence, as a template for the experiment plan.
+### 2.2 Decisions on revision 1 (worked in below)
 
-The dryer of Befund 136 is the fallback. Long-run rules of `CLAUDE.md`; before every start a
-check for the licence dialog.
+1. **Threshold of d50.** The rule of revision 1 (10 % of the spread of the change between two
+   samples) is not readable and is replaced: (a) the size target is predicted over a **fixed
+   horizon of 2 h from the last sample**, the planned inputs known; the prediction of the next
+   sample is reported without a reading; (b) the threshold is a **closed gap**: the error of an
+   arm may exceed the floor by a tenth of what persistence exceeds it, per target, sampling
+   interval and sampling error; whether the errors add linearly or in squares is to be fixed
+   with a reason and committed before the data (section 9).
+2. **Staged, arm E only after a gate**: probe -> data -> pre-check -> tuning -> arms A to D ->
+   gate -> only if needed E (star design of 7 points, check of the response surface on P-large
+   only) and F -> analysis. The gate is part of the reading (section 10).
+3. On the open points of revision 1: the **solids mass flow of the product** replaces the bed
+   mass; a **drift of the solid fraction of the suspension (b2)** is added, the growth moment
+   `k` = 3 is not; arm E on a response surface with the star design; **budget of the Dyssol part
+   24 h of wall time in total, calibration pools of 8, no n = 16**; the placeholders are approved,
+   and the **sampling error becomes a factor, 1 % and 2 %**, on the same runs; the branch is
+   rebased onto `origin/master` once the merge of the probe is pushed (done by the push).
+4. **Excitation**: the training pools move as well; hold and ramp lengths of training and test
+   differ by at least a factor of 3.
+5. **The probe decides**: runs of 8 h if the projection lies within the budget, else 6 h; size
+   classes of 50 um only if a pair of runs with 25 and 50 um differs in d50 by at most a third of
+   the sampling error.
+6. The scratch folder of the pre-probe may be deleted (done; its numbers are in section 15).
+7. Appendix A goes to the managing session (sent on 2026-12-02).
 
 ## 3. Simulation and plant
 
@@ -71,17 +87,16 @@ check for the licence dialog.
 `SprayGranulatorSetup()` of Befund 137, unchanged: chamber 0.15 m, 2.0 kg bed, start bed 400 um,
 nuclei 150 um at a share of 0.008 following the suspension, suspension with 30 % solids, const
 holdup, bottom spray (confirmed deviation from docs/02), tolerances of the unit's solver 1e-5 and
-1e-8, the supplemented copy of the materials database. Changed for runs of 8 h: the size grid
+1e-8, the supplemented copy of the materials database. Changed for long runs: the size grid
 (section 4).
 
 ### 3.2 Plant P
 
-The same flowsheet with four kinds of deviation. Two plants, **P-small** and **P-large**, differ
-in (a) only; (b), (c) and (d) are the same in both. A third plant **PP** (pilot, its own values
-between the two) serves to fix tuning settings and is not part of the reading (as the pilot
-plants of docs/17).
+The same flowsheet with deviations of five kinds. Two plants, **P-small** and **P-large**,
+differ in (a) only; (b), (b2), (c) and (d) are the same in both. A third plant **PP** (pilot,
+values between the two) serves to fix tuning settings and is not part of the reading.
 
-**(a) Parameters of the unit** (all three are constants of the unit; E calibrates exactly these):
+**(a) Parameters of the unit** (constants of the unit; arm E calibrates exactly these three):
 
 | Parameter | S | P-small | PP | P-large | Remark |
 |---|---|---|---|---|---|
@@ -89,137 +104,164 @@ plants of docs/17).
 | `a_elu`, share of the bed considered for elutriation [1/s] | 1e-05 | 1.5e-05 | 2e-05 | 3e-05 | Befund 137: all of it leaves as dust |
 | `alpha_conv_loss_gasph`, heat loss of the gas phase [W/(m2 K)] | 0 | 3 | 5 | 9 | wall area 0.318 m2: 1.0, 1.6 and 2.9 W/K; docs/02 has 2.0 W/K as a placeholder |
 
-All values are **PLACEHOLDERS** chosen for the study. `alpha_conv_loss_solph` stays 0 (the unit
-multiplies it with the surface of the particles, not of the wall).
+**PLACEHOLDERS**, approved for the study. `alpha_conv_loss_solph` stays 0 (the unit multiplies it
+with the surface of the particles, not of the wall).
 
-**(b) Unmeasured disturbance.** The vapour mass fraction of the fluidization gas drifts within a
-run: a piecewise linear course on time points 600 s apart, drawn per run as a mean-reverting
-random walk around 0.010 within 0.004 to 0.016 (S: constant 0.010). It is not an input of any
-model and not a parameter of E. The ambient temperature `T_env` is a constant parameter of the
-unit and cannot drift within a run; it is drawn once per plant run in 288 to 303 K (S: 293 K) and
-acts through the heat loss only. Both are placeholders. Whether Dyssol takes a time series of the
-compound fractions of a feed without trouble is checked in the probe (section 11).
+**(b) Unmeasured disturbance of the gas.** The vapour mass fraction of the fluidization gas
+drifts within a run: piecewise linear on time points 600 s apart, drawn per run as a
+mean-reverting random walk around 0.010 within 0.004 to 0.016 (S: constant 0.010). The ambient
+temperature `T_env` is a constant parameter of the unit and cannot drift within a run; it is
+drawn once per plant run in 288 to 303 K (S: 293 K) and acts through the heat loss only.
+
+**(b2) Unmeasured disturbance of the suspension.** The solid fraction of the suspension drifts
+within a run: piecewise linear on time points 600 s apart, a mean-reverting random walk around
+0.30 within 0.26 to 0.34 (S: constant 0.30; docs/02 lists the solid fraction as a disturbance
+with 0.20 to 0.40). The mass flow of the suspension stays the planned one, so the solids sprayed
+drift with the fraction; the nuclei feed follows the planned flow at the nominal fraction.
+
+Neither (b) nor (b2) is an input of any model or a parameter of arm E. Both need a time series of
+the composition of a feed; whether Dyssol applies it as written is checked in the probe (section
+12), and every property of a feed is written on all time points of that feed (Befund 135).
 
 **(c) Sensor model**, applied to the exported exhaust temperature and exhaust humidity on the 1 s
 grid before the model grid is taken, in the order of the sensor path of docs/17: first-order lag,
-then noise. Placeholders: lag 30 s (temperature) and 60 s (humidity); Gaussian noise with a
-standard deviation of 0.2 K and 2e-04 kg/kg. Models see the measured values; the errors are
-reported against the true values (section 8).
+then noise. Lag 30 s (temperature) and 60 s (humidity); Gaussian noise with a standard deviation
+of 0.2 K and 2e-04 kg/kg. Models see the measured values; errors are reported against the true
+values (section 8). The solids mass flow of the product is taken as weighed without error.
 
 **(d) Sparse size samples.** d10, d50 and d90 of the bed are available at fixed intervals only:
-**15, 30 and 60 min** (a factor of the study, applied to the same Dyssol runs). A sample carries a
-relative sampling error, independent per quantile and sample, Gaussian with a standard deviation
-of 2 % (placeholder). The first sample is taken at the start of the run (the start bed is known
-with the same error).
+**15, 30 and 60 min**. A sample carries a relative sampling error, independent per quantile and
+sample, Gaussian, with a standard deviation of **1 % or 2 %**. Interval and sampling error are
+factors of the study applied to the same Dyssol runs. The first sample is taken at the start of
+the run.
 
 **What the deviations reach.** In this unit the growth does not depend on moisture or
-temperature. (b), (c) and the heat loss therefore act on the secondary targets only; the size is
-reached by the overspray (a factor on the growth), marginally by the elutriation share, and by
-the sampling (d). As specified, the size task differs from the simulation by little more than a
-slope. Section 14, point 2, proposes a deviation outside the model class that reaches the size.
+temperature. (b), (c) and the heat loss act on the secondary targets only. The size is reached
+by the overspray (a factor on the growth, inside the model class of E), marginally by the
+elutriation share, by the drift of the solid fraction (outside the model class) and by the
+sampling.
 
 ## 4. Runs, excitation, grids
 
-* **Run length 28800 s (8 h)**, 1.8 residence times of the solids at the nominal point (2 kg over
-  1.26e-04 kg/s = 4.4 h; from the design). Start from state A of Befund 137 in every run.
+* **Run length**: 28800 s (8 h; 1.8 residence times of the solids at the nominal point, 2 kg
+  over 1.26e-04 kg/s = 4.4 h, from the design) if the projection of the probe lies within the
+  budget, else 21600 s (6 h; 1.4 residence times). Rule in section 12. Start from state A of
+  Befund 137 in every run.
 * **Inputs**: gas temperature 343.15 to 373.15 K, gas mass flow 0.026 to 0.040 kg/s, spray rate
-  0.9 to 1.8 kg/h (bounds of Befund 137, unchanged).
-* **Training form**: holds of 120 to 600 s per channel, levels uniform, ramps of 5 s (the form of
-  Befund 137, the only one whose runs all finished). **Test form**: holds of 300 to 900 s with
-  ramps of 240 s, i.e. the inputs move most of the time. No run has constant inputs: in Befund
-  137 runs with constant inputs were several times as slow and partly stuck.
-* **Size grid**: classes of 25 um from 100 um to an upper end fixed by the probe (start value
-  1600 um, 60 classes). Rule: the smallest upper end, in steps of 250 um, for which the top class
-  holds less than 0.1 % of the bed mass at the end of every probe run. Reason for the start
-  value: in Befund 137 the median grew by 31 to 33 um/h with const holdup; whether that rate
-  holds over 8 h is not known.
+  0.9 to 1.8 kg/h (bounds of Befund 137, unchanged). No run has constant inputs.
+* **Training form**: holds of 300 to 900 s per channel, every level changed into the next by a
+  ramp of 240 s; the inputs move most of the time. (In the pre-probe this form cost a fifth of
+  the form of Befund 137 or less, section 15.)
+* **Test form**: hold and ramp lengths differ from the training form by a factor of 3. Two
+  candidates: **slow** (holds of 900 to 2700 s, ramps of 720 s) and **fast** (holds of 100 to
+  300 s, ramps of 80 s). Rule: the slow form if its probe run does not stick and costs at most
+  twice the probe run of the training form on the same plant; else the fast form under the same
+  condition; if neither qualifies, the choice goes to the project lead. Reason for the order:
+  slow changes of a set point are what a laboratory run would rather do, but long plateaus are
+  what made the unit's solver slow in Befund 137.
+* **Size grid**: 100 um to 1600 um (in the pre-probe the top class held less than 1e-10 of the
+  bed mass after 8 h). Classes of 25 um (60 classes); **classes of 50 um (30 classes) only if**,
+  in the pair of probe runs that differ in the class width alone, d50 differs at every sample
+  time (15 min) by at most a third of the sampling error of 2 %, i.e. by at most 0.02 x d50 / 3.
+  The largest difference is reported, also against the 1 % level.
 * **Grids in time**: 1 s grid kept, model grid 25 s (Befund 94). The first 900 s of a run are not
   evaluated for the secondary targets (thermal start-up in Befund 137: at most 431 s).
 * **Stuck runs.** A run that does not get past a time point (rule of Befund 137: the last process
   time printed more than 20 times) or exceeds its wall-time limit is recorded and replaced by the
-  next reserve seed of its pool; the number of replacements is reported per pool. If more than a
-  quarter of the runs of a pool have to be replaced, the study stops and reports (section 12).
+  next reserve seed of its pool; the replacements are reported per pool. If more than a quarter
+  of the runs of a pool have to be replaced, the study stops and reports.
 
 ## 5. Pools
 
 Seeds are those of the excitation plans. P-small and P-large use the **same plans and the same
-draws of (b)**, so that the two strengths are paired run by run and the design runs of arm E
-serve both.
+draws of (b) and (b2)**, so that the two strengths are paired run by run and the design runs of
+arm E serve both.
 
 | Pool | Runs | Form | Use |
 |---|---|---|---|
 | S training | 32 | training | B, pretraining of D |
 | S validation | 8 | training | early stopping of B |
-| P calibration (per plant) | 16 (8 if 16 is not affordable, section 12) | training | the n runs of the learning curve, nested |
+| P calibration (per plant) | 8 | training | the n runs of the learning curve, nested |
 | **P test (per plant)** | 8 | **test** | **the test set of the reading: plant runs with the other form of excitation** |
 | PP tuning | 8 | training | tuning settings of C, D and F |
 | PP check | 4 | test | tuning settings |
-| reserve | 4 per pool | as the pool | replacement of stuck runs |
+| reserve | 2 per pool, run only if needed | as the pool | replacement of stuck runs |
 
-A run belongs to exactly one pool; windows and samples never cross runs. There is no validation
-pool on the plant: every plant run used for stopping would be a plant run that the count of
-section 7 has to include. C, D and F therefore train with fixed budgets (section 6).
+84 runs without reserves. A run belongs to exactly one pool; windows and samples never cross
+runs. There is no validation pool on the plant: every plant run used for stopping would be a
+plant run that the count of section 7 has to include. C, D and F train with fixed budgets
+(section 6).
 
 ## 6. Models and arms
 
 **What a model sees.** On the model grid: the three inputs (applied in the history, planned in
-the future, as in docs/55), the measured exhaust temperature and humidity, and the last size
-sample held, with its age in seconds as a channel. **What it predicts**: exhaust temperature and
-humidity over the next 36 steps (900 s, the horizon of Befund 94), and d10, d50, d90 at the next
-sample time (36, 72 or 144 steps ahead, by the sampling interval). The loss of the sizes is taken
-at the sample times only. The pipeline of Befund 94 has no loss on sparse targets; it is added
-behind a switch, with a regression test that the switch off reproduces the numbers of Befund 136.
+the future, as in docs/55), the measured exhaust temperature and humidity, the solids mass flow
+of the product, and the last size sample held, with its age in seconds as a channel.
 
-The simulation data pass through the same sampling path (same interval, no sampling error, no
-sensor model), so that B and D are trained per sampling interval for the task they are tested on.
+**What it predicts.**
+
+* d10, d50 and d90 over a **fixed horizon of 2 h (288 steps) from every sample**, with the
+  planned inputs of those 2 h known. The loss is taken at the samples that fall into the horizon
+  (8, 4 or 2 of them by the interval). **The number of the reading is the prediction at 2 h**;
+  the prediction of the next sample is reported without a reading.
+* Exhaust temperature, exhaust humidity and the solids mass flow of the product over the next 36
+  steps (900 s, the horizon of Befund 94).
+
+The pipeline of Befund 94 has no loss on sparse targets and no horizon of 288 steps for a part of
+the targets; both are added behind switches, with a regression test that the switches off
+reproduce the numbers of Befund 136. The simulation data pass through the same sampling path
+(same interval, no sampling error, no sensor model), so that B and D are trained per sampling
+interval for the task they are tested on.
 
 | Arm | Built from | Plant runs used |
 |---|---|---|
-| **A** | persistence (sizes: the last sample; exhaust: the last value) and **ARX with the cumulated spray mass** (sizes: change since the last sample regressed on the suspension mass sprayed since then; exhaust: ARX(4, 2) of Befund 94) | n |
+| **A** | persistence (sizes: the last sample; inline targets: the last value) and **ARX with the cumulated spray mass** (sizes: change over the horizon regressed on the suspension mass planned over the horizon; inline targets: ARX(4, 2) of Befund 94) | n |
 | **B** | composite GRU and LSTM of Befund 94, trained on S, early stopping on S validation | 0 |
 | **C** | the same networks trained on the plant runs only, fixed number of epochs | n |
 | **D** | B, then fine-tuning on the plant runs, fixed number of epochs and learning rate | n |
-| **E** | Dyssol with `K_os`, `a_elu` and the heat loss calibrated on the plant runs | n |
-| **F** | E plus a GRU or LSTM on the residual (plant minus E), trained on the plant runs | n |
-
-Reference lines without plant runs: B, and **E0**, the uncalibrated simulation S run on the test
-plans.
+| **E** (only after the gate) | Dyssol with `K_os`, `a_elu` and the heat loss calibrated on the plant runs | n |
+| **F** (only after the gate) | E plus a GRU or LSTM on the residual (plant minus E), trained on the plant runs | n |
 
 **Tuning settings** (epochs of C, D and F; learning rate of D; which layers D adapts) are chosen
 on the pilot plant PP by the error on the PP check runs at n = 4, from a small grid stated in
-the YAML before the PP runs, and entered by an own commit before any run of the main plants.
+the YAML before the PP runs, and entered by an own commit before any fit on the main plants.
 
-**Arm E in detail.** Calibrating by a direct search would need of the order of 40 Dyssol runs of
-8 h per parameter set tried and per cell; that is not affordable. E is therefore calibrated on a
-response surface:
+**Arm E in detail** (runs only if the gate of section 10 stays open). E is calibrated on a
+response surface, not by a direct search:
 
-1. For every calibration plan and every test plan, S is run at the 15 points of a central
-   composite design in the three parameters (box: `K_os` 0 to 0.25, `a_elu` 5e-06 to 4e-05, heat
-   loss 0 to 12 W/(m2 K)). These runs carry neither (b) nor (c).
-2. Per plan, output and time point a quadratic surface in the parameters is fitted to the 15
-   runs.
+1. For every calibration plan and every test plan, S is run at the **7 points of a star design**
+   in the three parameters: the centre of the box (`K_os` 0 to 0.25, `a_elu` 5e-06 to 4e-05, heat
+   loss 0 to 12 W/(m2 K)) and, per parameter, its lower and upper bound with the other two at
+   the centre. These runs carry neither (b) nor (b2) nor (c). 7 x 16 = 112 runs, shared by both
+   plants.
+2. Per plan, output and time point a quadratic surface **without interaction terms** is fitted
+   to the 7 runs (7 coefficients, an exact fit).
 3. Calibration of a cell: least squares of the surface against the plant observations of its n
-   runs (size samples and measured exhaust temperature and humidity, each scaled with its
-   placeholder error), over the three parameters within the box.
-4. Prediction on a test plan: the surface at the calibrated parameters.
-5. **Check of the surface**: for the cells of the reading at the largest n (2 plants, 3
-   intervals, seed 1) Dyssol is run directly at the calibrated parameters on the 8 test plans;
-   the difference between surface and direct run is reported per target. Where it exceeds a third
-   of the threshold of section 9, E of that plant and interval is recomputed with direct runs for
-   all its cells, or reported as not evaluated if that exceeds the budget.
+   runs (size samples, measured exhaust temperature and humidity, product flow, each scaled with
+   its error), over the three parameters within the box.
+4. Prediction on a test plan: the surface at the calibrated parameters. E predicts a whole run
+   from its start; for the comparison its size prediction is **anchored** like that of the other
+   arms (the last sample plus the change E predicts over the horizon). Both are reported; the
+   reading uses the anchored one.
+5. **Check of the surface, on P-large only**: for n = 8, seed 1, sampling error 2 % and the three
+   intervals, Dyssol is run directly at the calibrated parameters on the 8 test plans (24 runs).
+   The difference between surface and direct run is reported per target. Where it exceeds a third
+   of the threshold of d50, E is reported as not evaluated for that interval (direct runs for all
+   cells do not fit the budget), and the reading says so.
 
-E predicts a whole run from its start. For the comparison with the other arms its size prediction
-is **anchored** like theirs: the last sample plus the change E predicts since then. Both variants
-are reported; the reading uses the anchored one.
+The uncalibrated simulation on the test plans (**E0**) is read from the surface at the parameters
+of S, which lie on the edge of the box; it is reported as approximate and only if E runs.
 
-## 7. Learning curve and seeds
+## 7. Learning curve, factors, seeds
 
-n = 1, 2, 4, 8 plant runs, and 16 if the rule of section 12 allows. **Seeds 1 to 5**: a seed
-permutes the calibration pool once; the n runs of a cell are the first n of that permutation
-(nested over n, different between seeds, the same for both plants); the same seed initialises the
-networks and draws the sampling errors and the sensor noise. Median and range over the seeds.
-Scalers come from the training data of the cell (S for B and D, the plant runs for C). Cells:
-2 plants x 3 intervals x 4 (or 5) n x 5 seeds for each of the arms with plant runs.
+n = 1, 2, 4, 8 plant runs. **Seeds 1 to 5**: a seed permutes the calibration pool once; the n
+runs of a cell are the first n of that permutation (nested over n, different between seeds, the
+same for both plants); the same seed initialises the networks and draws the sampling errors and
+the sensor noise. Median and range over the seeds. Scalers come from the training data of the
+cell (S for B and D, the plant runs for C).
+
+A **cell** of the study is one plant (small, large), one sampling interval (15, 30, 60 min) and
+one sampling error (1 %, 2 %): twelve cells, each with the four n and five seeds per arm.
 
 Arm D is repeated once with every target multiplied by `1 + 1e-12 u` (arm R of docs/55) to
 measure the reproduction noise of its medians.
@@ -228,65 +270,102 @@ measure the reproduction noise of its medians.
 
 On the **test pool of the plant** (test form), always named, in physical units:
 
-* **Sizes**: per run the root mean square, over the sample times of the run, of prediction minus
-  **true** size (um), median over the 8 runs. The same against the noisy samples is in the
-  records. The prediction is made from the noisy last sample.
-* **Exhaust temperature and humidity**: per run the root mean square error over the rollout
-  steps 1 to 36 against the true value (and against the measured value, in the records), median
-  over the runs.
-* Per (arm, plant, interval, n): median and range over the seeds.
-* The floor: the error of the anchoring alone, i.e. what the sampling error of the last sample
-  leaves (per quantile and interval); the loss of the 25 s grid for the secondary targets.
+* **Sizes**: per run the root mean square, over the samples of the run that have a sample 2 h
+  later, of the prediction for 2 h ahead minus the **true** size then (um); median over the 8
+  runs. The prediction starts from the noisy last sample. The same for the next sample and
+  against the noisy samples is in the records.
+* **Exhaust temperature, exhaust humidity, product flow**: per run the root mean square error
+  over the rollout steps 1 to 36 against the true value (and against the measured value, in the
+  records), median over the runs.
+* Per (arm, cell, n): median and range over the seeds.
+* Floor and persistence of section 9, per target and cell.
 * For E: the calibrated parameters against the true ones, per cell.
-* Bed mass: see section 14, point 1.
 
 ## 9. Pre-check, thresholds, n\*
 
-**Pre-check** (after the data stage, before any fit; own artifact):
+### 9.1 Why the rule of revision 1 could not be read
 
-1. spread of the targets over the runs per pool; the change of each size quantile between two
-   samples per interval;
-2. the error of E0 and of persistence on the test pool of each plant;
-3. the floor of section 8;
-4. the thresholds by the rule below.
+Revision 1 set the threshold of a size quantile to 10 % of the standard deviation of its change
+from one sample to the next. On the two finished runs of the pre-probe (section 15; trial runs,
+no artifact) the median grows by 7.8 to 9.5 um per 15 min, 15.5 to 19.0 um per 30 min and 31.0 to
+37.9 um per 60 min, with a standard deviation of the change of 1.3 to 5.2 um. The threshold
+would have been **0.13 to 0.52 um**. The floor that a sampling error of 2 % leaves on a
+prediction that starts from a sample is 0.02 x d50, i.e. **8.0 to 14.1 um** over a run (root mean
+square 10.1 to 10.8 um). The threshold lies a factor of 20 to 80 below the floor; by the rule of
+revision 1 itself ("a target whose threshold lies below its floor is not read") d50 would not
+have been read in any cell.
 
-**Threshold of a size quantile, per sampling interval: 10 % of the median, over the 8 test runs
-of P-large, of the standard deviation of the change of the quantile from one sample to the
-next** (true values). Reason: with an integrating target the spread within a run is the growth
-itself and would make a threshold that any straight line meets; the change between samples is
-what a model has to predict. The 10 % are a setting, as in docs/55. Thresholds of the secondary
-targets by the rule of docs/55, section 7 (10 % of the median within-run standard deviation, test
-pool of P-large). A target whose threshold lies below its floor is not read.
+### 9.2 Floor, persistence, threshold
 
-**Stop rules of the pre-check.** If E0 meets the threshold of d50 on P-large at all three
-intervals, the plant does not differ from the simulation in what is measured: the study stops
-and reports (no training). If persistence does, the task is trivial: the same.
+Per target and cell, on the test pool of the plant, with the realised sampling errors and sensor
+noise:
+
+* **Floor** `e_floor`: the error of the oracle anchor, i.e. of the last sample (or last measured
+  value) plus the **true** change over the horizon. It is what the measurement error of the
+  starting point alone leaves.
+* **Persistence** `e_pers`: the error of the last sample (or last measured value) held over the
+  horizon.
+* **Threshold: the gap closed to a tenth, in squares**:
+
+      threshold^2 = e_floor^2 + 0.1^2 * (e_pers^2 - e_floor^2)
+
+**Why in squares and not linearly** (`e_floor + 0.1 (e_pers - e_floor)`). The error of the
+starting point and the error an arm makes in the change over the horizon are independent, so
+their squares add: `e_arm^2 = e_floor^2 + e_change^2`, and for persistence `e_change` is the
+change itself. In squares the rule says one thing in every cell: the error an arm adds in the
+change is at most a tenth of the change that persistence misses. The linear form admits a
+different share of the change depending on the size of the floor, and the sampling error is a
+factor of this study: on the pre-probe runs (d50, 2 h; change 61.6 to 75.9 um root mean square)
+the linear form would admit an error in the change of 11.4 to 13.4 um at a sampling error of 2 %
+and of 9.4 to 11.1 um at 1 %, the form in squares 6.2 to 7.6 um at both. Cells with different
+sampling errors would not be comparable under the linear form. An arm that averages several
+samples can come below the floor; that is allowed and meets the threshold.
+
+For orientation, from the pre-probe (expected values, not the thresholds of the study): at 2 %
+the floor of d50 is 9.7 to 10.1 um, persistence 62.4 to 76.6 um, the threshold 11.5 to 12.7 um;
+at 1 % 4.9 to 5.1 um, 61.8 to 76.1 um and 7.9 to 9.1 um.
+
+**Not read**: a target in a cell in which `e_pers^2 - e_floor^2 < e_floor^2` (the change over the
+horizon is smaller than the measurement error of the starting point).
+
+### 9.3 Pre-check and n\*
+
+**Pre-check** (after the data stage, before any fit; own artifact): spread of the targets per
+pool; change of each size quantile over 2 h and between samples; floor, persistence and threshold
+of every target and cell by 9.2; which targets and cells are not read. The thresholds are entered
+by an own commit before the tuning stage. **If d50 is not read in any cell, the study stops and
+reports.**
 
 An arm **meets the threshold at n** if the median over the seeds is at or below it. **n\*** of an
-arm in a cell (plant, interval): the smallest n of the grid from which on it meets the threshold
-at every larger n as well; 0 for B and E0 if they meet it. A median within the reproduction noise
-of the threshold makes n\* a range of the adjacent grid steps (`CLAUDE.md`, Befund 131).
+arm in a cell: the smallest n of the grid from which on it meets the threshold at every larger n
+as well; 0 for B if it meets it. A median within the reproduction noise of the threshold makes
+n\* a range of the adjacent grid steps (`CLAUDE.md`, Befund 131).
 
 ## 10. Pre-registered reading
 
-On **d50, test pool of the plant, anchored prediction against the true size**.
+On **d50 predicted 2 h ahead, test pool of the plant, against the true size**, in the twelve
+cells of section 7.
 
-0. **Feasibility first**: per arm, plant, interval and n the number of seeds at or below the
-   threshold.
-1. **The table of n\***: arms A (ARX), C, D, E, F by plant (small, large) and interval (15, 30,
-   60 min), with B and E0 as the lines without plant runs.
-2. **Growth.** With n\*(s, i) the smallest n\* over the arms C, D, E and F in the cell:
-   * **G0** -- n\* <= 2 in all six cells: at this distance a calibration is cheap, whatever the
-     strength and the interval;
-   * **G1** -- n\* exists in all six cells and is larger at P-large than at P-small or at 60 min
-     than at 15 min in at least one comparison: the number grows, and the table says by how much;
-   * **G2** -- in at least one cell no arm reaches the threshold up to the largest n;
+0. **Feasibility first**: per arm, cell and n the number of seeds at or below the threshold.
+1. **Gate, after the arms A to D.** If in every one of the twelve cells the ARX of arm A or arm D
+   has an n\* of at most 2 (for a range: its upper end), **arms E and F do not run**, and the
+   reading is: **"calibration is cheap, a simple model suffices; E is not needed, because no ML
+   arm has to be defended"**. The table says per cell which of the two met it. Otherwise E and F
+   run as designed, and the reading continues with points 2 to 4 over all arms.
+2. **Growth.** With n\*(cell) the smallest n\* over the arms that ran (A's ARX, C, D, and E, F if
+   they ran):
+   * **G0** -- n\* <= 2 in all twelve cells (always the case when the gate closes);
+   * **G1** -- an n\* exists in all cells and is larger at P-large than at P-small, at 60 min
+     than at 15 min, or at 2 % than at 1 % in at least one comparison: the number grows, and the
+     table says by how much;
+   * **G2** -- in at least one cell no arm reaches the threshold up to n = 8;
    * **undecided** -- the outcome hangs on medians within the reproduction noise.
 3. **Which arm.** Paired tests over the seeds (`evaluation/paired_resolution.py`; a seed shares
-   the permutation of the pool), Holm per family; a family is one pair of arms, one target, one
-   plant and one interval over the grid of n. A rank is claimed only where the uncorrected test
-   is resolved and the Holm-adjusted p value is below 0.05. Families of the reading: D against C
-   (does the simulation help?), D against E, F against E, F against D. Per cell:
+   the permutation of the pool), Holm per family; a family is one pair of arms, one target and
+   one cell over the grid of n. A rank is claimed only where the uncorrected test is resolved
+   and the Holm-adjusted p value is below 0.05. Families if the gate closed: D against C, D
+   against A, C against A. Families if E and F ran: in addition D against E, F against E, F
+   against D; then per cell:
    * **M-phys** -- E has the smallest n\* and no ML arm (C, D, F) is resolved better than E at
      E's n\*;
    * **M-ml** -- D or C has an n\* and is resolved better than E there, or has one where E has
@@ -296,11 +375,12 @@ On **d50, test pool of the plant, anchored prediction against the true size**.
 4. **Wording fixed beforehand**: whatever the outcome, the number of plant runs is reported as a
    **lower bound for the laboratory**: the plant is the simulation's own unit with changed
    constants, sand, synthetic disturbance and noise, and the start bed is known. What is carried
-   to the experiment plan is how the number grows with the strength and with the sampling
-   interval, not the number itself.
+   to the experiment plan is how the number grows with the strength, the sampling interval and
+   the sampling error, not the number itself.
 
-**Reported without a reading**: d10 and d90, the secondary targets, E not anchored, the errors
-against the measured values, the calibrated parameters of E, C against A, training times.
+**Reported without a reading**: d10 and d90, the prediction of the next sample, the secondary
+targets (thresholds and n\* by the same rules), E not anchored, the errors against the measured
+values, the calibrated parameters of E, training times.
 
 ## 11. Conversion between mass flow and volume flow of the gas (template for the experiment plan)
 
@@ -339,52 +419,67 @@ manipulated variables are coupled unless the controller is on the mass flow; (3)
 content changes the density by 0.6 % per 0.01 of mass fraction; (4) in this study the models get
 the mass flow as applied by Dyssol.
 
-## 12. Stages, cost, compute rules
+## 12. Stages, budget, compute rules
 
-`probe` -> commit of grid, wall limits and pool sizes -> `data --dry-run` -> `data` (S, P-small,
-P-large, PP) -> `design` (runs of arm E) -> `precheck` -> commit of the thresholds ->
-`tuning` (PP) -> commit of the tuning settings -> `training --dry-run` -> `training --probe` ->
-full suite -> `training` -> `analyze`.
+`probe` -> commit of run length, class width, test form and wall limits -> `data --dry-run` ->
+`data` (S, P-small, P-large, PP) -> `precheck` -> commit of the thresholds -> `tuning` (PP) ->
+commit of the tuning settings -> `training --dry-run` -> `training --probe` -> full suite ->
+`training` (arms A to D) -> `gate` -> **only if the gate stays open:** `design` (star design of
+arm E) -> `surface-check` -> `training` (arms E, F) -> `analyze`. The analysis script with the
+gate and the reading in its docstring is committed before the training stage.
 
-**Probe (before anything else; decides whether the study runs on this unit).** Four runs of 8 h
-at once, with the full size grid: S, P-small and P-large in the training form and P-large in the
-test form, each with (b). Then the same four alone, one after another, for the two that took
-longest. Reported: simulation and wall time, saved time points, peak memory per process, size of
-result file and export, the top-class share, whether a run stuck, whether Dyssol took the time
-series of the gas humidity. A second batch of four at the corners of the box of arm E.
+**Dyssol runs**
 
-**Estimate, to be replaced by the probe** (from Befund 137: 47 s of simulation for an excited run
-of 2 h alone with 30 classes; about twice that with 60 classes in the dry run): an 8 h run of the
-order of 5 to 10 min in a batch of four.
+| Block | Runs | When |
+|---|---|---|
+| probe | 10 | always |
+| S training and validation | 40 | always |
+| P-small and P-large, calibration and test | 2 x 16 | always |
+| PP | 12 | always |
+| arm E, star design: 7 points x (8 calibration + 8 test plans) | 112 | only after the gate |
+| arm E, check of the surface on P-large | 24 | only after the gate |
+| **Sum without the probe** | **84 up to the gate, 220 with E** | |
 
-| Block | Dyssol runs of 8 h |
-|---|---|
-| S training and validation | 40 |
-| P-small and P-large, calibration and test | 2 x 24 |
-| PP | 12 |
-| arm E: 15 design points x (16 calibration + 8 test plans) | 360 |
-| arm E: check of the surface | 48 |
-| **Sum** | **508** (372 with calibration pools of 8) |
+Every run is one start of `DyssolC` and one licence check; several jobs in one script save none
+(section 15). Dry runs add one short start per run of a stage.
 
-That is 127 batches of four, i.e. of the order of 10 to 20 h of wall time for the Dyssol part,
-and about 500 starts of `DyssolC`. The training is small beside it (networks of Befund 94 on at
-most 32 runs).
+**Probe (decides run length, class width and test form, and whether the study runs on this
+unit).** Runs of 8 h, classes of 25 um unless said otherwise, each plant run with (b) and (b2):
 
-**Budget rule (cuts decided before the main run, in this order)**, against a wall-time budget of
-the Dyssol part to be set by the project lead (section 14, point 4): calibration pools of 8
-instead of 16 (n up to 8); seeds 3 instead of 5 for E and F; test pools of 6 instead of 8. If the
-projection still exceeds the budget, the study is put before the project lead again.
+1. batch of four: S training form; P-large training form; P-large slow test form; P-large fast
+   test form;
+2. batch of four: S training form with classes of 50 um and P-large training form with classes of
+   50 um (the pairs for the class rule); two points of the star design on a training plan
+   (`K_os` at its upper bound, `a_elu` at its upper bound);
+3. alone, one after the other: the two runs of batch 1 that took longest.
+
+Reported per run: simulation and wall time, saved time points, peak memory, size of result file
+and export, top-class share, whether it stuck, and whether the exported gas humidity and solid
+fraction equal the plan. Peak memory x 4 must stay below 80 % of the memory.
+
+**Budget: 24 h of wall time for all Dyssol work of the study** (probe, dry runs, data, design,
+check; decision of the project lead). Projection after the probe: the number of batches of four
+of every block times the wall time of the probe batch of its kind, for 220 runs, plus the time
+the probe took. **Runs of 8 h if the projection lies within 24 h, else the same projection for
+6 h, scaled with the run length**; if that does not fit either, the study goes back to the
+project lead before the data stage. If the gate closes, the part of E is not spent.
+
+For orientation from the pre-probe (section 15): an 8 h run in the moving form took 289 s of
+simulation for S and 1147 s with an overspray of 0.15 in a batch of four, i.e. 6 to 20 min per
+batch; 55 batches would be 5.5 to 18 h.
 
 **Compute rules.** Long-run rules of `CLAUDE.md`: a dry run over all units (every run cut to
 150 s) before each main stage; the probe with full-size batches is the basis of the worker
 count; at most four `DyssolC` processes; units are the runs (data) and the cells (training),
 written at once, resumable, a failing unit recorded without stopping the others; main runs
-started detached; stage outputs as `.json.gz`; result files deleted after the export. Scripts
-are committed before they run; clean tree for every run that writes an artifact. **Licence
-dialog**: before every stage one `DyssolC --version`; a start that has not begun its job after
-2 min is stopped, nothing more is started, and it is reported (rule of the project lead of
-2026-12-02, `runner.run_script(start_timeout_s=...)`). No Python file in a run folder. The full
-suite of the branch only while no other suite runs.
+started detached; stage outputs as `.json.gz`; result files deleted after the export (769 to
+1273 MB per 8 h run in the pre-probe). Scripts are committed before they run; clean tree for
+every run that writes an artifact. **Licence dialog**: before every stage one `DyssolC
+--version`; a start that has not begun its job after 2 min is stopped, nothing more is started,
+and it is reported (rule of the project lead of 2026-12-02,
+`runner.run_script(start_timeout_s=...)`); a stage that stopped this way resumes when the project
+lead has confirmed the dialog. No Python file in a run folder. The full suite of the branch only
+while no other suite runs.
 
 ## 13. What is reused and what has to be written
 
@@ -393,94 +488,89 @@ Reused unchanged: `dyssol_dynamic.spray_granulator` (flowsheet, setup, plans), `
 `learning_curve` (n\*, Holm, paired tests); `evaluation/paired_resolution.py`.
 
 To be written, in the package `dyssol_dynamic` with frozen dataclasses and tests on synthetic
-exports: the unit parameters of (a) and a time series of the gas humidity in the script; the
-plant path (sensor model, sparse samples with error); a data source for the spray granulator
-behind the `DataSpec` interface (as `datasource.py` for the dryer; `DataSpec.new_study(...)`,
-exceptions listed as in docs/55, section 2.1); the loss on sparse targets; the response surface
-and the calibration of arm E; the residual model of arm F; the ARX with the cumulated spray mass;
-driver, analysis script with the reading in its docstring, YAML.
+exports: the unit parameters of (a) and the time series of gas humidity and solid fraction in
+the script; the plant path (sensor model, sparse samples with error); a data source for the spray
+granulator behind the `DataSpec` interface (as `datasource.py` for the dryer;
+`DataSpec.new_study(...)`, exceptions listed as in docs/55, section 2.1); the loss on sparse
+targets and the long horizon for the sizes; floor, persistence and threshold of section 9; the
+gate; the response surface and the calibration of arm E; the residual model of arm F; the ARX
+with the cumulated spray mass; driver, analysis script, YAML.
 
-**Fallback: the dryer of Befund 136.** If the probe shows that runs of 8 h on the spray
-granulator are not obtainable (stop rule of section 4, or a cost beyond the budget after all
-cuts), the study is not carried out on this unit. A version on the dryer (models and chain exist;
-no size, liquid with the solids feed) would be a different design and is put before the project
-lead as such; it is not started without approval.
+**Fallback: the dryer of Befund 136.** If the probe shows that long runs on the spray granulator
+are not obtainable (stop rule of section 4, or a projection beyond the budget at 6 h), the study
+is not carried out on this unit. A version on the dryer (models and chain exist; no size, liquid
+with the solids feed) would be a different design and is put before the project lead as such.
 
-## 14. Open for the project lead before the first stage
+## 14. Decided, and still open
 
-1. **The bed mass is not a target in the mode specified.** With "const holdup" the unit holds
-   the solids mass at 2.000 kg to 4e-08 kg (Befund 137), also with overspray and another
-   elutriation share. Proposal: replace it by the **solids mass flow of the product** (what a
-   laboratory would weigh at the discharge), as a secondary target on the model grid. The dust
-   flow is `a_elu` times a constant mass and would be a constant per plant.
-2. **None of the deviations outside the model class reaches the size** (section 3.2). As
-   specified, the size of the plant differs from the simulation by the overspray, which E
-   calibrates exactly, and by the sampling error. The expected outcome is then n\* = 1 for E on
-   the size at every strength, which answers little. Proposal: add **(b2), an unmeasured drift of
-   the solid fraction of the suspension** (docs/02 lists it as a disturbance: 0.20 to 0.40 around
-   0.30; here a slow drift within 0.26 to 0.34), which changes the growth within a run and is
-   neither an input of the models nor a parameter of E. Optionally, as a structural deviation,
-   the growth moment `k` = 3 on the plant (size-dependent growth; changes the width of the
-   distribution).
-3. **Arm E on a response surface** instead of a direct search (section 6), with the check by
-   direct runs. The alternative, a direct search, multiplies the Dyssol runs by an order of
-   magnitude.
-4. **Budget of the Dyssol part** in wall time, and with it whether n = 16 is run (section 12).
-   Proposal: 16 h, n = 16 only if the probe projects the full programme within it.
-5. **The placeholders of section 3.2**: the two strengths of (a), the range of the drift, lag
-   and noise of the sensors, the sampling error of 2 %. If the laboratory has numbers for its
-   sampling and its sensors, they belong here.
-6. **The threshold rule for the sizes** (section 9) is new: 10 % of the spread of the change
-   between two samples.
-7. **Base of the branch**: `master` 417845e, which is ahead of `origin/master`. If the merge of
-   the probe changes before it is pushed, the branch is rebased before the first code commit.
+Decided by the project lead on 2026-12-02 (section 2.2) and worked in: product solids flow
+instead of the bed mass; (b2); response surface with the star design; budget of 24 h, pools of 8,
+no n = 16; placeholders, with the sampling error as a factor; the threshold as a closed gap over
+a horizon of 2 h; staging with the gate; moving training form; the probe decides run length and
+class width.
+
+**Fixed by this revision and to be confirmed with the approval:**
+
+1. **The gap closes in squares** (section 9.2), with the reason given there.
+2. **The gate is read per cell**: it closes if in every cell at least one of the two, the ARX of
+   arm A or arm D, has n\* <= 2 (not necessarily the same arm in all cells). The other reading,
+   one of the two arms in all twelve cells, is stricter and would let E run more often.
+3. **Floor of the inline targets** (exhaust temperature, exhaust humidity, product flow): the
+   same construction as for the sizes (the last measured value plus the true change), so that one
+   rule serves all targets. With the sensor lag this floor contains the lag error of the starting
+   point.
+
+Smaller settings made here without a specification: the nuclei feed does not follow the drift of
+the solid fraction; the test form is chosen by the rule of section 4 (slow before fast); the
+check of the surface uses the sampling error of 2 % only; reserves of 2 per pool.
 
 ## 15. Pre-probe of 2026-12-02 (trial runs in a scratch folder; seen in the session, in no artifact)
 
 Run while the project lead was at the machine, because every start of `DyssolC` can wait for the
 licence dialog: one process with three jobs, then four runs of 8 h at once (60 size classes to
 1.6 mm, the supplemented database, wall-time limit 25 min). They are not the probe of section 12
-and replace nothing of it; the plant here is the simulation with an overspray of 0.15 only.
+and replace nothing of it; the plant here was the simulation with an overspray of 0.15 only. The
+"test form" of that day (holds of 300 to 900 s, ramps of 240 s) is the training form of this
+revision; its "training form" was the form of Befund 137 (holds of 120 to 600 s, ramps of 5 s).
+The scratch folder was deleted afterwards with the approval of the project lead (2.4 GB).
 
 | Run of 8 h | Outcome | Simulation / wall | Saved points | Export, result file |
 |---|---|---|---|---|
-| S, test form | finished | 289 s / 344 s | 6650 | 62 MB, 769 MB |
-| overspray 0.15, test form | finished | job 1236 s | 11342 | 106 MB, 1273 MB |
-| S, training form | stopped at the limit at 28348 s of 28800 s | more than 1500 s | - | - |
-| overspray 0.15, training form | stopped at the limit at 21163 s | more than 1500 s | - | - |
+| S, holds 300 to 900 s with ramps of 240 s | finished | 289 s / 344 s | 6650 | 62 MB, 769 MB |
+| overspray 0.15, the same form | finished | 1147 s / 1236 s (job) | 11342 | 106 MB, 1273 MB |
+| S, form of Befund 137 | stopped at the limit at 28348 s of 28800 s | more than 1500 s | - | - |
+| overspray 0.15, form of Befund 137 | stopped at the limit at 21163 s | more than 1500 s | - | - |
 
 * No run stuck (all logged times differ); the two that were stopped were advancing in small
   steps. The working set of a process reached about 1.1 GB.
-* **The estimate of section 12 is too low.** An 8 h run cost between 6 min and more than 25 min in
-  a batch of four, not 5 to 10 min. The training form (holds with ramps of 5 s) is the expensive
-  one, the test form (inputs moving most of the time) the cheap one. With 508 runs the Dyssol
-  part would be of the order of 25 to 50 h, not 10 to 20 h.
+* The estimate of revision 1 (5 to 10 min per run) was too low for the form of Befund 137, which
+  is why the training form now moves.
 * The size grid to 1.6 mm suffices: the median went from 400 to 703 um in 8 h in S (648 um with
   the overspray), d90 to 850 um, and the top class held less than 1e-10 of the bed mass. The
   balances of the two finished runs close to 1.1e-06 (mass) and 1.5e-05 (heat).
 * The overspray acts as expected: the growth of the median over 8 h is 248 um against 303 um, and
-  the solids in the exhaust rise from 0.020 to about 0.04 g/s.
+  the solids in the exhaust rise from 0.020 to about 0.04 g/s. The solids mass flow of the
+  product varies between 0.05 and 0.13 g/s within a run, so it is a target that moves.
 * **Several jobs in one script do not save licence checks.** One process ran three jobs without
   trouble, but the CodeMeter log showed 43 licence accesses for the three jobs against 17 for a
-  single start: the licence is checked per job. Fewer starts are to be had only through fewer
-  runs.
+  single start: the licence is checked per job.
+* **Numbers behind section 9** (both finished runs, samples every 15, 30 and 60 min):
 
-**Ways to fewer and cheaper Dyssol runs, for the decision of section 14** (each run is one licence
-check; none of this is decided):
+| Quantity, d50 | S | overspray 0.15 |
+|---|---|---|
+| change between two samples, mean [um] (15 / 30 / 60 min) | 9.5 / 19.0 / 37.9 | 7.8 / 15.5 / 31.0 |
+| its standard deviation [um] | 1.7 / 3.1 / 5.2 | 1.3 / 2.3 / 3.7 |
+| threshold by the rule of revision 1 [um] | 0.17 / 0.31 / 0.52 | 0.13 / 0.23 / 0.37 |
+| 0.02 x d50 over the run [um] | 8.0 to 14.1 | 8.0 to 13.0 |
+| change over 2 h, root mean square [um] | 75.4 to 75.9 | 61.6 to 62.0 |
+| floor at 2 % / 1 %, 2 h [um] | 10.1 / 5.1 | 9.7 to 9.8 / 4.9 |
+| threshold in squares at 2 % / 1 % [um] | 12.6 to 12.7 / 9.1 | 11.5 to 11.6 / 7.9 |
+| threshold by the linear form at 2 % / 1 % [um] | 16.7 to 16.8 / 12.1 to 12.2 | 15.0 to 15.1 / 10.6 |
 
-| Variant | Dyssol runs |
-|---|---|
-| as designed (calibration pools of 16, 15 design points for arm E) | 508 |
-| calibration pools of 8 | 372 |
-| in addition a star design of 7 points for arm E (centre and two points per parameter; no interaction terms in the surface) | 244 |
-| in addition the check of the surface for one plant only | 220 |
+  For d10 the change over 2 h is 44.2 to 54.4 um, for d90 78.3 to 95.5 um. Persistence here is
+  the expected value from change and floor, not a realised draw.
 
-Cheaper runs, each to be confirmed by the probe of section 12: an excitation that keeps the
-inputs moving in the training pools as well (the training and the test form would then differ in
-hold and ramp lengths, not in kind); 30 size classes of 50 um instead of 60 of 25 um; runs of 6 h
-instead of 8 h (1.4 residence times).
-
-## Appendix A. Proposed note for docs/02 (not entered; for the managing session)
+## Appendix A. Proposed note for docs/02 (handed to the managing session on 2026-12-02)
 
 docs/02 records the laboratory as a batch operation in three places: the legend of the status
 `LAB` (measured "on the dryer and with MCC pellets, not on the granulation"), the table "Plant
