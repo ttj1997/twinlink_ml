@@ -25,6 +25,7 @@ from __future__ import annotations
 import math
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
+from itertools import pairwise
 from pathlib import Path
 
 import numpy as np
@@ -147,6 +148,15 @@ class SprayGranulatorSetup:
     """Unit default (``k``; 2 is size-independent growth)."""
     overspray: float = 0.0
     """Unit default (``K_os``)."""
+    elutriation_share_per_s: float | None = None
+    """``a_elu`` [1/s], the share of the bed the unit considers for elutriation (unit default
+    1e-05; Befund 137: all of it leaves as dust). ``None``: not written, the default acts."""
+    heat_loss_gas_w_per_m2_k: float | None = None
+    """``alpha_conv_loss_gasph`` [W/(m2 K)], heat loss of the gas phase through the wall (unit
+    default 0). ``None``: not written."""
+    ambient_kelvin: float | None = None
+    """``T_env`` [K], the temperature the heat loss goes to (unit default 293 K). A constant of
+    the unit: it cannot change within a run. ``None``: not written."""
     equilibrium_moisture: float = 0.01
     """Unit default ``X_eq`` [kg/kg dry]; a constant, PLACEHOLDER for a sorption isotherm."""
     critical_moisture: float = 0.2
@@ -270,6 +280,44 @@ class SprayGranulatorSetup:
         )
 
 
+@dataclass(frozen=True)
+class FeedDrift:
+    """Compositions of two feeds that change within a run.
+
+    Each series is a tuple of (time [s], value) points, the first at 0; Dyssol interpolates
+    linearly between the time points of a feed, and the value of the last point is held after
+    it. An empty series leaves the constant of :class:`SprayGranulatorSetup` in place.
+    """
+
+    gas_vapour_fraction: tuple[tuple[float, float], ...] = ()
+    """Vapour mass fraction of the fluidization gas."""
+    suspension_solid_fraction: tuple[tuple[float, float], ...] = ()
+    """Solid mass fraction of the suspension (its mass flow stays the planned one)."""
+
+    def __post_init__(self) -> None:
+        for name in ("gas_vapour_fraction", "suspension_solid_fraction"):
+            series = getattr(self, name)
+            if not series:
+                continue
+            times = [t for t, _ in series]
+            if times[0] != 0.0 or any(b <= a for a, b in pairwise(times)):
+                raise ValueError(f"{name}: times must start at 0 and increase")
+            if not all(0.0 < v < 1.0 for _, v in series):
+                raise ValueError(f"{name}: a mass fraction must lie between 0 and 1")
+
+    def at(self, name: str, times: Sequence[float]) -> list[float]:
+        """Value of a series at the given times as Dyssol interpolates its points."""
+        at, values = zip(*getattr(self, name), strict=True)
+        return [float(v) for v in np.interp(np.asarray(times, dtype=float), at, values)]
+
+
+def _with_drift_times(
+    times: Sequence[float], series: Sequence[tuple[float, float]], duration_s: float
+) -> list[float]:
+    """Time points of a feed with those of a drifting composition, up to the end of the run."""
+    return sorted({*times, *(t for t, _ in series if t < duration_s), float(duration_s)})
+
+
 SPRAY_BOUNDS = {
     GAS_TEMPERATURE: (343.15, 373.15),
     GAS_FLOW: (0.026, 0.040),
@@ -330,18 +378,23 @@ def spray_granulator_script(
     models_dir: Path,
     result: Path,
     export: Path,
+    drift: FeedDrift | None = None,
 ) -> str:
     """Script of the spray granulator flowsheet with the plan written as time-dependent feeds.
 
     ``compound_keys``: name -> unique key of the materials database (the compound parameters of
     the unit take keys, not names). Every property of a feed is written on all time points of that
-    feed (Dyssol wants it so, Befund 135).
+    feed (Dyssol wants it so, Befund 135). ``drift``: compositions of the fluidization gas and of
+    the suspension that change within the run; their time points join those of the feed, and the
+    nuclei feed keeps following the planned suspension flow at the nominal solid fraction.
     """
     _gas, solid, liquid, vapour = SPRAY_COMPOUNDS
     y = setup.gas_vapour_fraction
     fractions = {"SOLID": [0.0, 1.0, 0.0, 0.0], "LIQUID": [0.0, 0.0, 1.0, 0.0]}
     fractions["GAS"] = [1.0 - y, 0.0, 0.0, y]
     spray_points = plan.points(SPRAY_RATE)
+    vapour_drift = drift.gas_vapour_fraction if drift is not None else ()
+    solid_drift = drift.suspension_solid_fraction if drift is not None else ()
     times = {
         "FeedSpray": [t for t, _ in spray_points],
         "FeedNuclei": [t for t, _ in spray_points],
@@ -349,6 +402,10 @@ def spray_granulator_script(
         "FeedClassGas": [0.0],
         UNIT: [0.0],
     }
+    if solid_drift:
+        times["FeedSpray"] = _with_drift_times(times["FeedSpray"], solid_drift, plan.duration_s)
+    if vapour_drift:
+        times["FeedGas"] = _with_drift_times(times["FeedGas"], vapour_drift, plan.duration_s)
     feeds = {
         "FeedSpray": "Spray",
         "FeedNuclei": "Nuclei",
@@ -363,6 +420,28 @@ def spray_granulator_script(
         values = plan.applied(name, np.array(times["FeedGas"]))
         return _series([(t, [float(v)]) for t, v in zip(times["FeedGas"], values, strict=True)])
 
+    def phase_series(unit: str) -> str:
+        if unit == "FeedSpray" and drift is not None and solid_drift:
+            values = drift.at("suspension_solid_fraction", times[unit])
+            return _series(
+                [(t, [v, 1.0 - v, 0.0]) for t, v in zip(times[unit], values, strict=True)]
+            )
+        return held(unit, phases[unit])
+
+    def compound_series(unit: str, phase: str, constant: Sequence[float]) -> str:
+        if unit == "FeedGas" and phase == "GAS" and drift is not None and vapour_drift:
+            values = drift.at("gas_vapour_fraction", times[unit])
+            return _series(
+                [(t, [1.0 - v, 0.0, 0.0, v]) for t, v in zip(times[unit], values, strict=True)]
+            )
+        return held(unit, constant)
+
+    if solid_drift:
+        # the planned mass flow on the joined time points (the same piecewise linear function)
+        applied = plan.applied(SPRAY_RATE, np.array(times["FeedSpray"]))
+        spray_flow = [(t, float(v)) for t, v in zip(times["FeedSpray"], applied, strict=True)]
+    else:
+        spray_flow = spray_points
     w = setup.suspension_solid_fraction
     side = math.sqrt(math.pi * setup.diameter_m**2 / 4.0)
     bed_solid = 1.0 - setup.bed_liquid_fraction - setup.bed_gas_fraction
@@ -392,6 +471,13 @@ def spray_granulator_script(
         ("Relative tolerance", _fmt(setup.relative_tolerance)),
         ("Absolute tolerance", _fmt(setup.absolute_tolerance)),
     ]
+    for name, value in (
+        ("a_elu", setup.elutriation_share_per_s),
+        ("alpha_conv_loss_gasph", setup.heat_loss_gas_w_per_m2_k),
+        ("T_env", setup.ambient_kelvin),
+    ):
+        if value is not None:
+            parameters.append((name, _fmt(value)))
     rows = [
         "JOB",
         f'RESULT_FILE "{result}"',
@@ -420,7 +506,7 @@ def spray_granulator_script(
         *[f'UNIT_PARAMETER "{UNIT}" "{name}" {value}' for name, value in parameters],
         "KEEP_EXISTING_HOLDUPS_VALUES NO",
         'HOLDUP_OVERALL "FeedSpray" "InputMaterial" MASS_FLOW '
-        + _series([(t, [v]) for t, v in spray_points]),
+        + _series([(t, [v]) for t, v in spray_flow]),
         'HOLDUP_OVERALL "FeedNuclei" "InputMaterial" MASS_FLOW '
         + _series([(t, [setup.nuclei_flow(v)]) for t, v in spray_points]),
         f'HOLDUP_OVERALL "FeedGas" "InputMaterial" MASS_FLOW {gas_channel(GAS_FLOW)}',
@@ -452,9 +538,9 @@ def spray_granulator_script(
         rows.append(
             f'HOLDUP_OVERALL "{unit}" "{holdup}" PRESSURE ' + held(unit, [setup.pressure_pa])
         )
-        rows.append(f'HOLDUP_PHASES "{unit}" "{holdup}" ' + held(unit, phases[unit]))
+        rows.append(f'HOLDUP_PHASES "{unit}" "{holdup}" ' + phase_series(unit))
         rows += [
-            f'HOLDUP_COMPOUNDS "{unit}" "{holdup}" {phase} {held(unit, values)}'
+            f'HOLDUP_COMPOUNDS "{unit}" "{holdup}" {phase} {compound_series(unit, phase, values)}'
             for phase, values in fractions.items()
         ]
         if unit in sizes:

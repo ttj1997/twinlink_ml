@@ -1,0 +1,629 @@
+"""Transfer study on the stock spray granulator of Dyssol: the Dyssol stages.
+
+Design and pre-registered reading: ``docs/NN_dyssol_sprgran_transfer.md``. The runs are
+:class:`twinlink_ml.dyssol_dynamic.spray_transfer.TransferRun`; the chain of the probe of Befund
+137 (``run_dyssol_sprgran_probe.py``: start check, signals, balances, database supplement) is
+imported, not copied. Nothing here comes from a plant or a partner model.
+
+Stages
+------
+``--stage database``
+    Writes the supplemented copy of the materials database into the output folder (as the probe
+    of Befund 137 does; the installed file is never written).
+``--stage probe [--resume] [--dry-seconds s] [--workers n]``
+    The probe of section 12 of the design: batch 1 and batch 2 (four ``DyssolC`` processes at
+    once each), then the two runs of batch 1 that took longest, each alone. The runs are the
+    units: a finished run is written at once, ``--resume`` skips it, a failing run is recorded
+    and does not stop the others. ``--dry-seconds`` cuts every run to that process time (the dry
+    run over all units; own ``--name``). Before the stage one ``DyssolC --version``; a start that
+    has not begun its job after 2 min is stopped and nothing more is started (licence dialog,
+    rule of the project lead of 2026-12-02). The result file is deleted after its size is
+    recorded; the export is kept gzipped, the 1 s and the 25 s grid as ``.npz``.
+``--stage probe-pack --artifact <name> [--dry-name <folder>]``
+    No Dyssol run. Collects the records into ``artifacts/runs/<artifact>.json`` and reads the
+    rules of the design from them: class width, test form, projection against the budget and
+    run length, memory, runs that stuck, whether the drifting feed compositions were applied.
+
+Output of the stages before ``probe-pack``: ``$TWINLINK_RUNS_DIR/<name>/`` (default
+``C:/twinlink_runs/<branch>/<name>/``), never overwritten. Clean tree required; start with
+``tools/run_here.sh scripts/run_dyssol_sprgran_transfer.py ...``. No Python file may lie in a run
+folder: DyssolC imports every ``.py`` it finds next to the script it runs.
+"""
+
+from __future__ import annotations
+
+import argparse
+import ctypes
+import gzip
+import hashlib
+import math
+import re
+import shutil
+import sys
+import time
+import traceback
+from concurrent.futures import ThreadPoolExecutor
+from dataclasses import asdict, replace
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+from numpy.typing import NDArray
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts" / "verify"))
+sys.path.insert(0, str(ROOT / "scripts"))
+
+import run_dyssol_sprgran_probe as base  # noqa: E402
+from _common import (  # noqa: E402
+    NO_HEAT_NETWORK,
+    RUNS_DIR,
+    provenance,
+    require_clean_tree,
+    write_artifact,
+)
+
+from twinlink_ml.dyssol_dynamic.export import Series, parse_export, uniform_grid  # noqa: E402
+from twinlink_ml.dyssol_dynamic.runner import TIMEOUT_RETURNCODE, run_script  # noqa: E402
+from twinlink_ml.dyssol_dynamic.spray_granulator import (  # noqa: E402
+    SprayGranulatorSetup,
+    spray_granulator_script,
+)
+from twinlink_ml.dyssol_dynamic.spray_transfer import (  # noqa: E402
+    BATCH,
+    PLANTS,
+    STAR_BOX,
+    TRANSFER_FORMS,
+    TransferRun,
+    alone_run,
+    choose_test_form,
+    class_width_rule,
+    probe_programme,
+    projection,
+    star_points,
+)
+from twinlink_ml.dyssol_steady.materials import compound_names, sha256_of  # noqa: E402
+
+chain = base.chain
+MODEL_GRID_STEP_S = base.MODEL_GRID_STEP_S
+FINE_GRID_STEP_S = base.FINE_GRID_STEP_S
+SAMPLE_STEP_S = 900.0
+"""Shortest sampling interval of the study (15 min)."""
+STUCK_REPEATS = 20
+"""A run whose last logged process time was printed more often than this did not get past it
+(rule of Befund 137)."""
+MEMORY_SHARE = 0.8
+VAPOUR, SOLID = 3, 1
+"""Columns of the compounds (gas, solid, liquid, vapour) in a stream's composition."""
+SIZE_NAMES = ("bed_d10_m", "bed_d50_m", "bed_d90_m")
+KEPT_FILES = base.KEPT_FILES
+
+
+# ------------------------------------------------------------------------------------- utilities
+
+
+def total_memory_bytes() -> int | None:
+    """Physical memory of the machine (Windows only)."""
+    if sys.platform != "win32":
+        return None
+
+    class Status(ctypes.Structure):
+        _fields_ = [  # noqa: RUF012
+            ("dwLength", ctypes.c_ulong),
+            ("dwMemoryLoad", ctypes.c_ulong),
+            ("ullTotalPhys", ctypes.c_ulonglong),
+            ("ullAvailPhys", ctypes.c_ulonglong),
+            ("ullTotalPageFile", ctypes.c_ulonglong),
+            ("ullAvailPageFile", ctypes.c_ulonglong),
+            ("ullTotalVirtual", ctypes.c_ulonglong),
+            ("ullAvailVirtual", ctypes.c_ulonglong),
+            ("sullAvailExtendedVirtual", ctypes.c_ulonglong),
+        ]
+
+    status = Status()
+    status.dwLength = ctypes.sizeof(Status)
+    kernel32 = ctypes.WinDLL("kernel32")  # type: ignore[attr-defined,unused-ignore]
+    if not kernel32.GlobalMemoryStatusEx(ctypes.byref(status)):
+        return None
+    return int(status.ullTotalPhys)
+
+
+def write_script(folder: Path, run: TransferRun, database: Path) -> Path:
+    if list(folder.glob("*.py")):
+        raise SystemExit(f"{folder} holds a Python file -- DyssolC would import it")
+    keys = {name: key for key, name in compound_names(database).items()}
+    script = folder / "script.txt"
+    script.write_text(
+        spray_granulator_script(
+            run.setup(),
+            run.plan(),
+            compound_keys=keys,
+            materials_db=chain.windows(database),
+            models_dir=chain.windows(chain.UNITS_DIR),
+            result=chain.windows(folder / "result.dflw"),
+            export=chain.windows(folder / "export.txt"),
+            drift=run.disturbance()[0],
+        ),
+        encoding="utf-8",
+    )
+    return script
+
+
+def logged_times(log: str) -> dict[str, Any]:
+    """How often Dyssol printed a process time, and how often the last one (a stuck run)."""
+    times = re.findall(r"^\s*([0-9.]+) \[s\]\s*$", log, flags=re.MULTILINE)
+    repeats = times.count(times[-1]) if times else 0
+    return {
+        "logged_times": len(times),
+        "last_logged_process_s": float(times[-1]) if times else None,
+        "times_the_last_one_was_logged": repeats,
+        "stuck": repeats > STUCK_REPEATS,
+    }
+
+
+# --------------------------------------------------------------------------------------- signals
+
+
+def transfer_signals(
+    data: dict[str, Series], t: NDArray[np.float64], setup: SprayGranulatorSetup
+) -> dict[str, NDArray[np.float64]]:
+    """The signals of the probe of Befund 137 and the two feed compositions that can drift."""
+    out = base.granulator_signals(data, t, setup)
+    out["gas_vapour_fraction_in"] = chain.on(data["STREAM_COMPOUNDS:Gas"], t)[:, VAPOUR]
+    out["suspension_solid_fraction_in"] = chain.on(data["STREAM_COMPOUNDS:Spray"], t)[:, SOLID]
+    return out
+
+
+def planned_compositions(
+    run: TransferRun, t: NDArray[np.float64]
+) -> dict[str, NDArray[np.float64]]:
+    """Feed compositions as the script of the run writes them, at the times ``t``."""
+    setup = run.setup()
+    drift = run.disturbance()[0]
+    if drift is None:
+        return {
+            "gas_vapour_fraction_in": np.full(t.size, setup.gas_vapour_fraction),
+            "suspension_solid_fraction_in": np.full(t.size, setup.suspension_solid_fraction),
+        }
+    return {
+        "gas_vapour_fraction_in": np.array(drift.at("gas_vapour_fraction", list(t))),
+        "suspension_solid_fraction_in": np.array(drift.at("suspension_solid_fraction", list(t))),
+    }
+
+
+def analyse(
+    data: dict[str, Series], run: TransferRun, thermal: dict[str, float], folder: Path
+) -> dict[str, Any]:
+    """What the probe reports of a finished run; the 1 s and the 25 s grid are written."""
+    setup, plan = run.setup(), run.plan()
+    reference = data["STREAM_OVERALLS:Product"].time
+    native = transfer_signals(data, reference, setup)
+    grids = {
+        "1s": uniform_grid(plan.duration_s, FINE_GRID_STEP_S),
+        "25s": uniform_grid(plan.duration_s, MODEL_GRID_STEP_S),
+    }
+    fixed = {key: transfer_signals(data, grid, setup) for key, grid in grids.items()}
+    for key, grid in grids.items():
+        arrays = {n: v for n, v in fixed[key].items() if not n.startswith("_")}
+        np.savez_compressed(folder / f"grid_{key}.npz", time_s=grid, **arrays)
+    fine = fixed["1s"]
+    planned = planned_compositions(run, grids["1s"])
+    samples = np.arange(0.0, plan.duration_s + 1e-9, SAMPLE_STEP_S)
+    finite = {n: bool(np.all(np.isfinite(native[n]))) for n in base.OUTPUTS}
+    return {
+        "native_grid": chain.describe_grid(reference),
+        "plan_applied_max_abs_deviation_on_1s_grid": {
+            c.name: float(np.max(np.abs(fine[c.name] - plan.applied(c.name, grids["1s"]))))
+            for c in plan.channels
+        },
+        "feed_compositions": {
+            name: {
+                "planned_min_max": [float(series.min()), float(series.max())],
+                "exported_min_max": [float(fine[name].min()), float(fine[name].max())],
+                "max_abs_deviation_on_1s_grid": float(np.max(np.abs(fine[name] - series))),
+            }
+            for name, series in planned.items()
+        },
+        "all_values_finite": all(finite.values()),
+        "not_finite": [n for n, ok in finite.items() if not ok],
+        "balances_native": base.balances(native, reference, thermal),
+        "first_last": {n: [float(native[n][0]), float(native[n][-1])] for n in base.OUTPUTS},
+        "min_max_after_900_s": {
+            n: [
+                float(np.nanmin(fine[n][grids["1s"] >= min(900.0, 0.5 * plan.duration_s)])),
+                float(np.nanmax(fine[n][grids["1s"] >= min(900.0, 0.5 * plan.duration_s)])),
+            ]
+            for n in base.OUTPUTS
+        },
+        "top_class_share_at_end": float(base.bed_distribution(data, reference[-1:], setup)[0, -1]),
+        "samples": {
+            "time_s": [float(v) for v in samples],
+            **{n: [float(v) for v in np.interp(samples, grids["1s"], fine[n])] for n in SIZE_NAMES},
+        },
+    }
+
+
+# ---------------------------------------------------------------------------------------- stages
+
+
+def run_one(out: Path, run: TransferRun, resume: bool, workers: int, env: dict[str, Any]) -> None:
+    """One run: script, ``DyssolC``, record. Nothing of another run is touched."""
+    target = out / f"{run.name}.json"
+    if base.HALT.is_set():
+        print(f"{run.name}: not started, an earlier start hung", flush=True)
+        return
+    if target.exists():
+        if not resume:
+            raise SystemExit(f"{target} exists -- use --resume or another --name")
+        earlier = sorted(out.glob(f"{run.name}.never_started_*.json"))
+        if base.never_started(base.read_json(target)) and len(earlier) + 1 < base.MAX_ATTEMPTS:
+            target.rename(out / f"{run.name}.never_started_{len(earlier) + 1}.json")
+            print(f"{run.name}: never started in attempt {len(earlier) + 1}, repeated", flush=True)
+        else:
+            print(f"{run.name}: exists, skipped", flush=True)
+            return
+    folder = out / run.name
+    database = base.database_path(out, "supplemented")
+    drift, ambient = run.disturbance()
+    payload: dict[str, Any] = {
+        **env,
+        "spec": asdict(run),
+        "constants": asdict(run.constants()),
+        "setup": asdict(run.setup()),
+        "plan": asdict(run.plan()),
+        "plan_holds": {
+            c.name: int(run.plan().schedule(c.name)[0].size) for c in run.plan().channels
+        },
+        "ambient_kelvin": ambient,
+        "drift": None if drift is None else asdict(drift),
+        "database_sha256": sha256_of(database),
+        "workers": workers,
+        "attempts_that_never_started": len(list(out.glob(f"{run.name}.never_started_*.json"))),
+    }
+    try:
+        if folder.exists():  # left by an interrupted attempt: no record was written for it
+            shutil.rmtree(folder)
+        folder.mkdir(parents=True)
+        limit = base.DEFAULT_WALL_LIMIT_S if run.wall_limit_s is None else run.wall_limit_s
+        done = run_script(
+            chain.EXECUTABLE,
+            write_script(folder, run, database),
+            timeout_s=limit,
+            start_timeout_s=base.START_LIMIT_S,
+        )
+        payload["run"] = chain.run_record(done, run.duration_s, folder)
+        payload["run"]["wall_limit_s"] = limit
+        payload["run"]["stopped_at_wall_limit"] = done.returncode == TIMEOUT_RETURNCODE
+        payload["run"].update(logged_times((folder / "dyssol.log").read_text(encoding="utf-8")))
+        payload["messages"] = base.message_summary(done.messages)
+        if base.never_started(payload):
+            base.HALT.set()
+        (folder / "result.dflw").unlink(missing_ok=True)
+        shutil.rmtree(folder / "cache", ignore_errors=True)
+        export = folder / "export.txt"
+        on_grid = math.isclose(run.duration_s % MODEL_GRID_STEP_S, 0.0, abs_tol=1e-9)
+        if done.returncode == 0 and export.exists() and on_grid:
+            started = time.perf_counter()
+            text = export.read_text(encoding="utf-8")
+            data = parse_export(text, phases=3, compounds=4, classes=run.setup().classes)
+            payload.update(analyse(data, run, base.thermal_constants(database), folder))
+            with gzip.open(folder / "export.txt.gz", "wt", encoding="utf-8") as packed:
+                packed.write(text)
+            export.unlink()
+            payload["export_sha256"] = hashlib.sha256(text.encode("utf-8")).hexdigest()
+            payload["export_gz_bytes"] = (folder / "export.txt.gz").stat().st_size
+            payload["analysis_wall_s"] = time.perf_counter() - started
+    except Exception:  # one failing run must not discard the others
+        payload["failure"] = traceback.format_exc()
+        print(f"{run.name}: FAILED\n{payload['failure']}", flush=True)
+    chain.write_json(target, payload)
+    record = payload.get("run", {})
+    print(
+        f"{run.name}: done, return code {record.get('returncode')}, "
+        f"wall {record.get('wall_s', math.nan):.1f} s, simulation {record.get('simulation_s')} s, "
+        f"messages {payload.get('messages', {}).get('lines')}",
+        flush=True,
+    )
+
+
+def run_group(
+    out: Path, group: str, runs: list[TransferRun], workers: int, resume: bool, env: dict[str, Any]
+) -> None:
+    """The runs of one group in a pool of ``workers`` processes, and the wall time of the group."""
+    started = time.perf_counter()
+    with ThreadPoolExecutor(max_workers=workers) as pool:
+        list(pool.map(lambda run: run_one(out, run, resume, workers, env), runs))
+    if base.HALT.is_set():
+        raise SystemExit(
+            f"a start of DyssolC hung for {base.START_LIMIT_S:g} s -- "
+            f"the rest of the stage was not started (group {group})"
+        )
+    summary = out / f"group_{group}.json"
+    if not summary.exists():
+        chain.write_json(
+            summary,
+            {
+                "group": group,
+                "workers": workers,
+                "runs": [run.name for run in runs],
+                "wall_s": time.perf_counter() - started,
+                "resumed": resume,
+            },
+        )
+
+
+def longest_of(out: Path, runs: list[TransferRun], count: int = 2) -> list[TransferRun]:
+    """The ``count`` runs that took longest among those that finished (by their records)."""
+    walls = {}
+    for run in runs:
+        record = base.read_json(out / f"{run.name}.json").get("run", {})
+        if record.get("returncode") == 0:
+            walls[run.name] = record["wall_s"]
+    chosen = sorted(walls, key=lambda name: -walls[name])[:count]
+    return [run for run in runs if run.name in chosen]
+
+
+def stage_probe(out: Path, workers: int, resume: bool, dry_seconds: float | None) -> None:
+    if workers > BATCH:
+        raise SystemExit(f"at most {BATCH} DyssolC processes at once")
+    if not (out / base.SUPPLEMENTED_DB).exists():
+        raise SystemExit("run --stage database first")
+    runs = list(probe_programme())
+    if dry_seconds is not None:
+        # a dry run is stopped after 2 s of wall time per process second plus two minutes
+        runs = [
+            replace(run, duration_s=dry_seconds, wall_limit_s=2.0 * dry_seconds + 120.0)
+            for run in runs
+        ]
+    base.require_dyssol_start()
+    env = {**chain.environment(), "memory_total_bytes": total_memory_bytes()}
+    for batch in ("batch1", "batch2"):
+        run_group(out, batch, [run for run in runs if run.pool == batch], workers, resume, env)
+    first = [run for run in runs if run.pool == "batch1"]
+    alone = [alone_run(run) for run in longest_of(out, first)]
+    run_group(out, "alone", alone, 1, resume, env)
+
+
+# ------------------------------------------------------------------------------------------ pack
+
+
+def load_records(out: Path) -> dict[str, dict[str, Any]]:
+    """All run records of a probe folder (the alone runs are named after their batch-1 run)."""
+    names = [run.name for run in probe_programme()]
+    names += [f"{name}_alone" for name in names]
+    return {n: base.read_json(out / f"{n}.json") for n in names if (out / f"{n}.json").exists()}
+
+
+def finished(record: dict[str, Any] | None) -> bool:
+    return bool(record) and record.get("run", {}).get("returncode") == 0 and "samples" in record
+
+
+def short_record(record: dict[str, Any]) -> dict[str, Any]:
+    """The part of a record that the table of the probe needs."""
+    run = record.get("run", {})
+    keys = (
+        "returncode",
+        "wall_s",
+        "simulation_s",
+        "job_s",
+        "peak_bytes",
+        "result_bytes",
+        "export_bytes",
+        "wall_limit_s",
+        "stopped_at_wall_limit",
+        "logged_times",
+        "last_logged_process_s",
+        "times_the_last_one_was_logged",
+        "stuck",
+    )
+    return {
+        "duration_s": record["spec"]["duration_s"],
+        "commit": record["provenance"].get("git/commit"),
+        "dirty": record["provenance"].get("git/dirty"),
+        **{key: run.get(key) for key in keys},
+        "saved_points": record.get("native_grid", {}).get("points"),
+        "messages": record.get("messages", {}).get("lines"),
+        "failure": record.get("failure"),
+        "top_class_share_at_end": record.get("top_class_share_at_end"),
+        "feed_compositions": record.get("feed_compositions"),
+        "plan_applied_max_abs_deviation_on_1s_grid": record.get(
+            "plan_applied_max_abs_deviation_on_1s_grid"
+        ),
+        "balance_residuals_native": {
+            k: v["residual_relative_to_in"] for k, v in record.get("balances_native", {}).items()
+        },
+    }
+
+
+def decisions(
+    records: dict[str, dict[str, Any]], groups: dict[str, dict[str, Any]], dry_batch_s: float
+) -> dict[str, Any]:
+    """The rules of sections 4 and 12 of the design, read from the records of the probe."""
+
+    def wall(name: str) -> float | None:
+        record = records.get(name)
+        return record["run"]["wall_s"] if finished(record) else None
+
+    out: dict[str, Any] = {}
+    # class width: both pairs must allow the coarse classes
+    pairs = {}
+    for fine, coarse in (
+        ("probe_s_train", "probe_s_train_50um"),
+        ("probe_pl_train", "probe_pl_train_50um"),
+    ):
+        if finished(records.get(fine)) and finished(records.get(coarse)):
+            pairs[fine] = {
+                **class_width_rule(
+                    records[fine]["samples"]["bed_d50_m"], records[coarse]["samples"]["bed_d50_m"]
+                ),
+                "wall_s_fine": wall(fine),
+                "wall_s_coarse": wall(coarse),
+            }
+    coarse_allowed = len(pairs) == 2 and all(pair["allowed"] for pair in pairs.values())
+    out["class_width"] = {
+        "pairs": pairs,
+        "class_width_m": 5.0e-5 if coarse_allowed else 2.5e-5,
+        "both_pairs_finished": len(pairs) == 2,
+    }
+    # test form: slow before fast, at most twice the cost of the training form on the same plant
+    training = wall("probe_pl_train")
+    candidates = {}
+    for form in ("slow", "fast"):
+        record = records.get(f"probe_pl_{form}")
+        ok = finished(record) and not record["run"]["stuck"]  # type: ignore[index]
+        candidates[form] = (ok, wall(f"probe_pl_{form}") if ok else math.inf)
+    form = choose_test_form(training, candidates) if training is not None else None
+    out["test_form"] = {
+        "training_wall_s": training,
+        "candidates": {
+            name: {"finished_without_sticking": ok, "wall_s": None if math.isinf(w) else w}
+            for name, (ok, w) in candidates.items()
+        },
+        "test_form": form,
+        "holds_and_ramp_s": TRANSFER_FORMS.get(form) if form else None,
+    }
+    # cost alone against cost in a batch of four
+    out["alone"] = {
+        name: {
+            "wall_s_in_batch": wall(name),
+            "wall_s_alone": wall(f"{name}_alone"),
+            "simulation_s_in_batch": records[name]["run"].get("simulation_s"),
+            "simulation_s_alone": records[f"{name}_alone"]["run"].get("simulation_s"),
+        }
+        for name in records
+        if f"{name}_alone" in records
+    }
+    # memory: four processes at the largest peak must stay below 80 % of the memory
+    peaks = [r["run"].get("peak_bytes") or 0 for r in records.values() if "run" in r]
+    total = next((r.get("memory_total_bytes") for r in records.values()), None)
+    out["memory"] = {
+        "peak_bytes_max": max(peaks, default=0),
+        "memory_total_bytes": total,
+        "four_at_the_peak_within_80_percent": (
+            None if not total else BATCH * max(peaks, default=0) <= MEMORY_SHARE * total
+        ),
+    }
+    out["stuck_or_stopped"] = {
+        name: {
+            key: record["run"].get(key)
+            for key in ("stuck", "stopped_at_wall_limit", "last_logged_process_s", "wall_s")
+        }
+        for name, record in records.items()
+        if "run" in record and (record["run"].get("stuck") or record["run"].get("returncode") != 0)
+    }
+    # projection against the budget, for the chosen class width and test form
+    suffix = "_50um" if coarse_allowed else ""
+    s_wall = wall(f"probe_s_train{suffix}")
+    plant_wall = wall(f"probe_pl_train{suffix}")
+    star = [wall("probe_star_overspray_high"), wall("probe_star_elutriation_high")]
+    needed = [s_wall, plant_wall, training, *star]
+    if form is None or any(value is None for value in needed):
+        out["projection"] = None
+        out["run_length_s"] = None
+        return out
+    width_factor = plant_wall / training  # type: ignore[operator]
+    form_factor = candidates[form][1] / training  # type: ignore[operator]
+    star_wall = max(star) * width_factor  # type: ignore[type-var,operator]
+    kinds = {
+        "s_training": s_wall,
+        "plant_training": plant_wall,
+        "plant_test": plant_wall * form_factor,  # type: ignore[operator]
+        "star_training": star_wall,
+        "star_test": star_wall * form_factor,
+    }
+    spent = sum(group["wall_s"] for group in groups.values())
+    out["projection"] = {
+        "kind_wall_s_in_a_batch_of_four": kinds,
+        "dry_batch_s": dry_batch_s,
+        **projection(kinds, spent + dry_batch_s * len(groups), dry_batch_s),  # type: ignore[arg-type]
+    }
+    out["run_length_s"] = out["projection"]["run_length_s"]
+    return out
+
+
+def group_records(out: Path) -> dict[str, dict[str, Any]]:
+    return {
+        record["group"]: record
+        for record in (base.read_json(path) for path in sorted(out.glob("group_*.json")))
+    }
+
+
+def stage_probe_pack(name: str, artifact: str, dry_name: str | None) -> None:
+    out = base.output_dir(name)
+    records = load_records(out)
+    groups = group_records(out)
+    dry: dict[str, Any] | None = None
+    dry_batch_s = 0.0
+    if dry_name is not None:
+        dry_out = base.output_dir(dry_name)
+        dry_groups = group_records(dry_out)
+        batches = [g["wall_s"] for key, g in dry_groups.items() if key != "alone"]
+        dry_batch_s = max(batches, default=0.0)
+        dry = {
+            "runs_folder": str(dry_out),
+            "groups": dry_groups,
+            "runs": {n: short_record(r) for n, r in load_records(dry_out).items()},
+        }
+    payload: dict[str, Any] = {
+        "_provenance": provenance(NO_HEAT_NETWORK, ignore_paths=[RUNS_DIR / f"{artifact}.json"]),
+        "runs_folder": str(out),
+        "model_grid_step_s": MODEL_GRID_STEP_S,
+        "sample_step_s": SAMPLE_STEP_S,
+        "plants": {key: asdict(value) for key, value in PLANTS.items()},
+        "star_box": {key: list(value) for key, value in STAR_BOX.items()},
+        "star_points": {key: asdict(value) for key, value in star_points().items()},
+        "forms": {key: list(value) for key, value in TRANSFER_FORMS.items()},
+        "programme": [asdict(run) for run in probe_programme()],
+        "database": base.read_json(out / "database.json"),
+        "groups": groups,
+        "runs": records,
+        "table": {n: short_record(r) for n, r in records.items()},
+        "decisions": decisions(records, groups, dry_batch_s),
+        "kept_files": {
+            n: {
+                file: {
+                    "bytes": (out / n / file).stat().st_size,
+                    "sha256": sha256_of(out / n / file),
+                }
+                for file in KEPT_FILES
+                if (out / n / file).exists()
+            }
+            for n in records
+        },
+        "not_run": [run.name for run in probe_programme() if run.name not in records],
+    }
+    if dry is not None:
+        payload["dry_run"] = dry
+    write_artifact(artifact, payload)
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--stage", required=True, choices=("database", "probe", "probe-pack"))
+    parser.add_argument("--name", required=True, help="output folder below the runs folder")
+    parser.add_argument(
+        "--dry-seconds",
+        type=float,
+        help="probe: dry run, every run cut to this process time (own --name)",
+    )
+    parser.add_argument("--workers", type=int, default=BATCH)
+    parser.add_argument("--resume", action="store_true")
+    parser.add_argument("--artifact", help="probe-pack: name of the artifact")
+    parser.add_argument("--dry-name", help="probe-pack: output folder of the dry run to include")
+    args = parser.parse_args()
+    require_clean_tree()
+    if args.stage == "probe-pack":
+        if not args.artifact:
+            raise SystemExit("--artifact is required for --stage probe-pack")
+        stage_probe_pack(args.name, args.artifact, args.dry_name)
+        return
+    out = base.output_dir(args.name)
+    out.mkdir(parents=True, exist_ok=True)
+    if args.stage == "database":
+        base.stage_database(out)
+    else:
+        stage_probe(out, args.workers, args.resume, args.dry_seconds)
+
+
+if __name__ == "__main__":
+    main()
