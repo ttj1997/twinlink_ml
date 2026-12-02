@@ -21,7 +21,7 @@ here works on arrays that are already on a time grid; nothing starts Dyssol.
 from __future__ import annotations
 
 import math
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 
 import numpy as np
@@ -272,6 +272,161 @@ def cell_yardsticks(per_seed_run: ArrayLike) -> float:
     if values.ndim != 2:
         raise ValueError("values per seed (rows) and run (columns) are needed")
     return float(np.median(np.median(values, axis=1)))
+
+
+# ------------------------------------------------------------------- a plant run as a seed sees it
+
+SIZE_TARGETS = ("bed_d10_m", "bed_d50_m", "bed_d90_m")
+INLINE_TARGETS = (
+    "exhaust_temperature_kelvin",
+    "exhaust_humidity_kg_per_kg",
+    "product_solids_kg_per_s",
+)
+SAMPLING_ERRORS = (0.01, 0.02)
+STUDY_SEEDS = (1, 2, 3, 4, 5)
+NOISE_STREAMS = {
+    "sampling": 201,
+    "exhaust_temperature_kelvin": 202,
+    "exhaust_humidity_kg_per_kg": 203,
+}
+"""Sub-streams of (seed of the study, seed of the run) for the draws of the plant path."""
+
+
+def noise_rng(seed: int, run_seed: int, stream: str) -> np.random.Generator:
+    """Generator of one kind of noise of one run under one seed of the study."""
+    return np.random.default_rng([seed, run_seed, NOISE_STREAMS[stream]])
+
+
+@dataclass(frozen=True)
+class PlantView:
+    """One plant run as one seed of the study sees it: the model grid, sensors, sampling draws."""
+
+    time_s: NDArray[np.float64]
+    sizes: NDArray[np.float64]
+    """True size quantiles on the model grid, columns as :data:`SIZE_TARGETS`."""
+    inline: Mapping[str, Measured]
+    draws: NDArray[np.float64]
+
+    def samples(self, interval_s: float, error: float) -> SizeSamples:
+        return size_samples(self.time_s, self.sizes, interval_s, error, self.draws)
+
+
+def plant_view(
+    grid_1s: Mapping[str, NDArray[np.float64]], seed: int, run_seed: int, every: int = 25
+) -> PlantView:
+    """The plant path on the 1 s grid of a run (``time_s`` and the signals of the driver).
+
+    The exhaust sensors lag and add noise; the product flow is taken as weighed. The sampling
+    draws and the sensor noise depend on the seed of the study and on the seed of the run.
+    """
+    time = np.asarray(grid_1s["time_s"], dtype=np.float64)
+    inline: dict[str, Measured] = {}
+    for name in INLINE_TARGETS:
+        true = np.asarray(grid_1s[name], dtype=np.float64)
+        if name in EXHAUST_SENSORS:
+            inline[name] = measure(
+                true, EXHAUST_SENSORS[name], noise_rng(seed, run_seed, name), every
+            )
+        else:
+            inline[name] = Measured(true[::every], true[::every].copy(), true[::every].copy())
+    return PlantView(
+        time_s=time[::every],
+        sizes=np.column_stack(
+            [np.asarray(grid_1s[n], dtype=np.float64)[::every] for n in SIZE_TARGETS]
+        ),
+        inline=inline,
+        draws=sampling_draws(noise_rng(seed, run_seed, "sampling"), float(time[-1])),
+    )
+
+
+def run_yardsticks(view: PlantView, interval_s: float, error: float) -> dict[str, dict[str, float]]:
+    """Floor, persistence and change of every target of one run in one cell."""
+    sizes = size_yardsticks(view.samples(interval_s, error))
+    out = {
+        name: {key: float(values[column]) for key, values in sizes.items()}
+        for column, name in enumerate(SIZE_TARGETS)
+    }
+    for name in INLINE_TARGETS:
+        out[name] = inline_yardsticks(view.inline[name])
+    return out
+
+
+def cell_thresholds(
+    per_seed_run: Sequence[Sequence[Mapping[str, Mapping[str, float]]]],
+) -> dict[str, dict[str, float | bool]]:
+    """Floor, persistence and threshold of every target of a cell (section 9.2).
+
+    ``per_seed_run[seed][run]``: :func:`run_yardsticks`. Floor and persistence of the cell are
+    the medians over the seeds of the medians over the runs.
+    """
+    out: dict[str, dict[str, float | bool]] = {}
+    for name in (*SIZE_TARGETS, *INLINE_TARGETS):
+        entry: dict[str, float | bool] = {
+            key: cell_yardsticks([[run[name][key] for run in runs] for runs in per_seed_run])
+            for key in per_seed_run[0][0][name]
+        }
+        floor, persistence = float(entry["floor"]), float(entry["persistence"])
+        entry["threshold"] = closed_gap_threshold(floor, persistence)
+        entry["read"] = is_read(floor, persistence)
+        out[name] = entry
+    return out
+
+
+# --------------------------------------------------------- arm A: ARX with the cumulated spray mass
+
+
+def planned_spray_mass(
+    time_s: ArrayLike,
+    planned_rate: ArrayLike,
+    start_s: ArrayLike,
+    horizon_s: float = SIZE_HORIZON_S,
+) -> NDArray[np.float64]:
+    """Suspension mass [kg] planned over the horizon from each start time (trapezoid rule)."""
+    time = np.asarray(time_s, dtype=np.float64)
+    rate = np.asarray(planned_rate, dtype=np.float64)
+    cumulated = np.concatenate([[0.0], np.cumsum(0.5 * (rate[1:] + rate[:-1]) * np.diff(time))])
+    start = np.asarray(start_s, dtype=np.float64)
+    return np.interp(start + horizon_s, time, cumulated) - np.interp(start, time, cumulated)
+
+
+@dataclass(frozen=True)
+class SizeArx:
+    """Change of a size quantile over 2 h as ``intercept + slope * planned spray mass``."""
+
+    intercept: NDArray[np.float64]
+    slope: NDArray[np.float64]
+
+    @classmethod
+    def fit(cls, change: ArrayLike, spray_mass: ArrayLike) -> SizeArx:
+        """Least squares per quantile on the changes between samples 2 h apart of plant runs.
+
+        ``change``: (anchors, quantiles), sample 2 h later minus sample (both as sampled).
+        Without a spread of the spray mass the slope is 0 and the intercept the mean change.
+        """
+        y = np.asarray(change, dtype=np.float64)
+        mass = np.asarray(spray_mass, dtype=np.float64)
+        if y.ndim != 2 or y.shape[0] != mass.size or mass.size == 0:
+            raise ValueError("one spray mass per anchor is needed")
+        spread = float(np.ptp(mass))
+        if mass.size < 2 or spread <= 1e-12 * max(float(np.abs(mass).max()), 1.0):
+            return cls(y.mean(axis=0), np.zeros(y.shape[1]))
+        design = np.column_stack([np.ones(mass.size), mass])
+        coefficients, *_ = np.linalg.lstsq(design, y, rcond=None)
+        return cls(coefficients[0], coefficients[1])
+
+    def predict(self, sampled: ArrayLike, spray_mass: ArrayLike) -> NDArray[np.float64]:
+        """The sample plus the predicted change over the horizon, shape (anchors, quantiles)."""
+        mass = np.asarray(spray_mass, dtype=np.float64)
+        return np.asarray(sampled, dtype=np.float64) + self.intercept + mass[:, None] * self.slope
+
+
+def arx_training_set(
+    samples: SizeSamples, time_s: ArrayLike, planned_rate: ArrayLike
+) -> tuple[NDArray[np.float64], NDArray[np.float64]]:
+    """Changes between samples 2 h apart and the spray mass planned in between, of one run."""
+    anchors = samples.anchors()
+    change = samples.sampled[anchors + samples.horizon_samples] - samples.sampled[anchors]
+    return change, planned_spray_mass(time_s, planned_rate, samples.time_s[anchors])
 
 
 # ------------------------------------------------------------------------------------------ gate
