@@ -48,18 +48,26 @@ lab book (`04_stand_ap1.md`), process setup, and synthesis documents.
   artifacts (`git/dirty` is logged).
 - Never overwrite existing artifacts; use a new name.
 - The config-fingerprint regression tests must stay green.
-- Environment: one `.venv` in the main checkout with every extra of `pyproject.toml`
+- Environment: one venv, local on the machine at `C:/twinlink_venv` (Python 3.14.2; moved off the
+  team drive on 2026-12-02, decision of the project lead, stage 1: imports ~10x faster, tests ~1.6x;
+  the checkout stays on the team drive) with every extra of `pyproject.toml`
   (`pip install -e ".[torch,sklearn,plant-data,train,rl,optimal-control,surrogate,sensitivity,api,dev]"`, includes gymnasium and,
   with `optimal-control`, CasADi 3.8.1 for `src/twinlink_ml/headroom/`; `sensitivity` carries SALib for
   `src/twinlink_ml/sensitivity/`; `api` carries pydantic for `src/twinlink_ml/api/`;
   `plant-data` carries openpyxl and h5py,
-  the latter for the Dyssol file of the partner model). Use it, not
-  the system interpreter (its editable install points at an old, unrelated checkout).
+  the latter for the Dyssol file of the partner model). Package versions are pinned to those of the
+  former `.venv` (CasADi 3.8.1 etc.); the full suite on it gave the same result (1903 passed, 3 skipped).
+  Use it, not the system interpreter (its editable install points at an old, unrelated checkout).
+  The user environment variable `TWINLINK_PYTHON` points at `C:/twinlink_venv/Scripts/python.exe`;
+  `tools/run_here.sh` uses it first (then `<root>/.venv`, then `<main>/.venv`). Sessions started
+  before the variable was set: call `C:/twinlink_venv/Scripts/python` directly. The old `.venv` in
+  the checkout stays until the project lead releases it; do not use it for new runs.
   Check: `python -c "import twinlink_ml; print(twinlink_ml.__file__)"` shows this repo's `src/`.
 - Code location: every new artifact records `code/package_dir`, `code/interpreter` and
   `code/root_checked` (`twinlink_ml.utils.code_location`, via `environment_fingerprint()` and
   `scripts/verify/_common.provenance()`). If the loaded `twinlink_ml` is not
   `<root>/src/twinlink_ml` of the repository or worktree the run belongs to, the run aborts.
+  The interpreter outside the checkout is recorded as `twinlink_venv/Scripts/python.exe`.
   Artifact scripts that write their own provenance call `require_code_location(ROOT)`.
 - Exception for model bundles (`twinlink_ml.api.bundle`; decision of the project lead, 2026-11-18):
   a bundle leaves the machine, so its manifest holds no absolute path and no user name
@@ -69,8 +77,8 @@ lab book (`04_stand_ap1.md`), process setup, and synthesis documents.
   `docs/47_module_api.md`, section 5.
 - Worktrees: an editable install points at one directory only, so a worktree must load its own
   code. Start every run there with `tools/run_here.sh <python args>` (changes into the worktree
-  root, sets `PYTHONPATH=<worktree>/src`, uses the main checkout's `.venv`); detached drivers do
-  the same (`cd <worktree>; PYTHONPATH=<worktree>/src <venv python> ...`). Never re-run
+  root, sets `PYTHONPATH=<worktree>/src`, uses `TWINLINK_PYTHON`, i.e. `C:/twinlink_venv`); detached
+  drivers do the same (`cd <worktree>; PYTHONPATH=<worktree>/src C:/twinlink_venv/Scripts/python ...`). Never re-run
   `pip install -e .` from a worktree (it would redirect every other run on the machine).
 
 ## Methodology
