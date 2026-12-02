@@ -344,6 +344,15 @@ runs a continuous level control with τ = 600 s, the lab runs batches. For
 AP 2 the level control is to be switched off or parametrized as batch operation —
 otherwise the model contains a time constant that does not exist in the validation experiment.
 
+> **Note (2026-12-02, statement of the project lead).** The laboratory runs of the next work
+> package (TUHH-B-AP 2) are **continuous** spray granulation runs, not batches. The batch
+> operation recorded in this document with the status `LAB` comes from the previous project
+> TwinGuide (dryer, inert material) and does not describe those runs. The sentence above, that
+> the level control is to be switched off or parametrized as batch operation for AP 2, no longer
+> holds: a continuous discharge belongs to the validation experiment. The `LAB` ranges of this
+> document (temperatures, volume flow, spray rate, moisture) remain what they are: values of the
+> dryer runs with inert material, without growth.
+
 ---
 
 ## Physical relations for the grey-box model
