@@ -180,8 +180,12 @@ cut size of 8.4 m; the unit's cut size goes with the third power of the gas velo
 channel, which gives about 750 um at this flow."""
 MODES = {"ch": ("const_holdup", ()), "bh": ("bed_height", ()), "zz": ("zigzag", ZIGZAG)}
 """Short name -> discharge mode and the setup fields that go with it."""
-WIDE_GRID = (("classes", 80), ("size_max_m", 4.1e-3))
-"""Size grid of the runs to the steady state: 80 classes of 50 um from 100 um to 4.1 mm."""
+WIDE_GRID = (("classes", 80), ("size_max_m", 4.1e-3), ("relative_tolerance", 1e-4))
+"""Runs to the steady state: 80 size classes of 50 um from 100 um to 4.1 mm, and a relative
+tolerance of 1e-4. With the base tolerance of 1e-5 the constant run of 2 h of the main run took
+289 s of simulation (the excited ones 47 to 112 s), which puts 100000 s out of reach; trial runs
+at constant inputs with 1e-4 ended with steps of 20 s."""
+STEADY_WALL_LIMIT_S = 1800.0
 STEADY_SECONDS = 100000.0
 """About six times the residence time of the solids at the nominal point (2 kg over 1.26e-4
 kg/s = 4.4 h)."""
@@ -226,6 +230,7 @@ def _programme() -> tuple[RunSpec, ...]:
                 "A",
                 spray(rate),
                 (*extra, *WIDE_GRID),
+                wall_limit_s=STEADY_WALL_LIMIT_S,
             )
             for rate in (1.2, 1.5, 1.8)
         ]
@@ -241,6 +246,7 @@ def _programme() -> tuple[RunSpec, ...]:
             "A",
             spray(rate),
             (*fixed, *WIDE_GRID),
+            wall_limit_s=STEADY_WALL_LIMIT_S,
         )
         for rate in (1.2, 1.8)
     ]
