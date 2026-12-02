@@ -435,6 +435,51 @@ lead as such; it is not started without approval.
 7. **Base of the branch**: `master` 417845e, which is ahead of `origin/master`. If the merge of
    the probe changes before it is pushed, the branch is rebased before the first code commit.
 
+## 15. Pre-probe of 2026-12-02 (trial runs in a scratch folder; seen in the session, in no artifact)
+
+Run while the project lead was at the machine, because every start of `DyssolC` can wait for the
+licence dialog: one process with three jobs, then four runs of 8 h at once (60 size classes to
+1.6 mm, the supplemented database, wall-time limit 25 min). They are not the probe of section 12
+and replace nothing of it; the plant here is the simulation with an overspray of 0.15 only.
+
+| Run of 8 h | Outcome | Simulation / wall | Saved points | Export, result file |
+|---|---|---|---|---|
+| S, test form | finished | 289 s / 344 s | 6650 | 62 MB, 769 MB |
+| overspray 0.15, test form | finished | job 1236 s | 11342 | 106 MB, 1273 MB |
+| S, training form | stopped at the limit at 28348 s of 28800 s | more than 1500 s | - | - |
+| overspray 0.15, training form | stopped at the limit at 21163 s | more than 1500 s | - | - |
+
+* No run stuck (all logged times differ); the two that were stopped were advancing in small
+  steps. The working set of a process reached about 1.1 GB.
+* **The estimate of section 12 is too low.** An 8 h run cost between 6 min and more than 25 min in
+  a batch of four, not 5 to 10 min. The training form (holds with ramps of 5 s) is the expensive
+  one, the test form (inputs moving most of the time) the cheap one. With 508 runs the Dyssol
+  part would be of the order of 25 to 50 h, not 10 to 20 h.
+* The size grid to 1.6 mm suffices: the median went from 400 to 703 um in 8 h in S (648 um with
+  the overspray), d90 to 850 um, and the top class held less than 1e-10 of the bed mass. The
+  balances of the two finished runs close to 1.1e-06 (mass) and 1.5e-05 (heat).
+* The overspray acts as expected: the growth of the median over 8 h is 248 um against 303 um, and
+  the solids in the exhaust rise from 0.020 to about 0.04 g/s.
+* **Several jobs in one script do not save licence checks.** One process ran three jobs without
+  trouble, but the CodeMeter log showed 43 licence accesses for the three jobs against 17 for a
+  single start: the licence is checked per job. Fewer starts are to be had only through fewer
+  runs.
+
+**Ways to fewer and cheaper Dyssol runs, for the decision of section 14** (each run is one licence
+check; none of this is decided):
+
+| Variant | Dyssol runs |
+|---|---|
+| as designed (calibration pools of 16, 15 design points for arm E) | 508 |
+| calibration pools of 8 | 372 |
+| in addition a star design of 7 points for arm E (centre and two points per parameter; no interaction terms in the surface) | 244 |
+| in addition the check of the surface for one plant only | 220 |
+
+Cheaper runs, each to be confirmed by the probe of section 12: an excitation that keeps the
+inputs moving in the training pools as well (the training and the test form would then differ in
+hold and ramp lengths, not in kind); 30 size classes of 50 um instead of 60 of 25 um; runs of 6 h
+instead of 8 h (1.4 residence times).
+
 ## Appendix A. Proposed note for docs/02 (not entered; for the managing session)
 
 docs/02 records the laboratory as a batch operation in three places: the legend of the status
