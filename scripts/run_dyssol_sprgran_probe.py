@@ -313,12 +313,15 @@ of a run of 2 h measured directly, and the throughput comparison also to the ste
 # ------------------------------------------------------------------------------------- utilities
 
 
-DEFAULT_WALL_LIMIT_S = 900.0
+DEFAULT_WALL_LIMIT_S = 1800.0
 MAX_ATTEMPTS = 4
 START_LIMIT_S = 120.0
 """A start of ``DyssolC`` that has not begun its job after this wall time is stopped, and the
 stage starts nothing more (instruction of the project lead of 2026-12-02: the licence warning of
 Dyssol can wait for a click in a dialog window, and every start waits with it)."""
+RETRY_STOPPED: set[str] = set()
+"""Names of runs whose record says "stopped at the wall-time limit" and that are to be run again
+(``--retry-stopped``); the earlier record is kept as ``<name>.stopped_<k>.json``."""
 HALT = threading.Event()
 """Set when a start hung: the runs still waiting in the pool are not started."""
 
@@ -339,9 +342,11 @@ def require_dyssol_start() -> None:
 
 
 def wall_limit(spec: RunSpec) -> float:
-    """Wall time [s] after which a run is stopped: its own limit, else a quarter of an hour.
+    """Wall time [s] after which a run is stopped: its own limit, else half an hour.
 
-    A run of the probe takes seconds to a few minutes of simulation. Two things were seen to hold
+    (A quarter of an hour up to the third stage of the main run, where a constant run of 2 h
+    that was still advancing was stopped 181 s of process time before its end.) A run of the
+    probe takes seconds to some minutes of simulation. Two things were seen to hold
     a process far longer (dry run ``probe_v4_dry``): the solver of the unit not getting past a
     time point (the same process time printed without end), and the start of ``DyssolC``
     waiting for minutes before any simulation (the libraries of the unit are licence-protected;
@@ -748,13 +753,19 @@ def run_one(out: Path, spec: RunSpec, resume: bool, workers: int, env: dict[str,
         if not resume:
             raise SystemExit(f"{target} exists -- use --resume or another --name")
         earlier = sorted(out.glob(f"{spec.name}.never_started_*.json"))
-        if not never_started(read_json(target)) or len(earlier) + 1 >= MAX_ATTEMPTS:
+        record = read_json(target)
+        if spec.name in RETRY_STOPPED and record.get("run", {}).get("stopped_at_wall_limit"):
+            stopped = len(list(out.glob(f"{spec.name}.stopped_*.json")))
+            target.rename(out / f"{spec.name}.stopped_{stopped + 1}.json")
+            print(f"{spec.name}: stopped at its wall-time limit before, repeated", flush=True)
+        elif never_started(record) and len(earlier) + 1 < MAX_ATTEMPTS:
+            # stopped while DyssolC waited at its start: the record is kept under another name
+            # and the run is repeated
+            target.rename(out / f"{spec.name}.never_started_{len(earlier) + 1}.json")
+            print(f"{spec.name}: never started in attempt {len(earlier) + 1}, repeated", flush=True)
+        else:
             print(f"{spec.name}: exists, skipped", flush=True)
             return
-        # stopped while DyssolC waited at its start: the record is kept under another name
-        # and the run is repeated
-        target.rename(out / f"{spec.name}.never_started_{len(earlier) + 1}.json")
-        print(f"{spec.name}: never started in attempt {len(earlier) + 1}, repeated", flush=True)
     folder = out / spec.name
     database = database_path(out, spec.database)
     payload: dict[str, Any] = {
@@ -818,7 +829,12 @@ def run_one(out: Path, spec: RunSpec, resume: bool, workers: int, env: dict[str,
 
 
 def stage_runs(
-    out: Path, groups: list[str], workers: int, resume: bool, dry_seconds: float | None
+    out: Path,
+    groups: list[str],
+    workers: int,
+    resume: bool,
+    dry_seconds: float | None,
+    wall_limit_s: float | None = None,
 ) -> None:
     specs = [spec for spec in PROGRAMME if spec.group in groups]
     missing = set(groups) - {spec.group for spec in specs}
@@ -836,6 +852,10 @@ def stage_runs(
             )
             for spec in specs
         ]
+    if RETRY_STOPPED:
+        specs = [spec for spec in specs if spec.name in RETRY_STOPPED]
+    if wall_limit_s is not None:
+        specs = [replace(spec, wall_limit_s=wall_limit_s) for spec in specs]
     group = "+".join(groups)
     if workers > 4:
         raise SystemExit("at most 4 DyssolC processes at once (limit of the probe)")
@@ -1211,6 +1231,7 @@ def stage_pack(name: str, artifact: str) -> None:
         "groups": {},
         "runs": {},
         "kept_files": {},
+        "earlier_attempts": {},
     }
     for path in sorted(out.glob("group_*.json")):
         record = read_json(path)
@@ -1221,6 +1242,17 @@ def stage_pack(name: str, artifact: str) -> None:
             print(f"pack: {spec.name} has no record", flush=True)
             continue
         payload["runs"][spec.name] = read_json(path)
+        for earlier in sorted(out.glob(f"{spec.name}.*_[0-9].json")):
+            run = read_json(earlier).get("run", {})
+            payload["earlier_attempts"].setdefault(spec.name, []).append(
+                {
+                    "record": earlier.name,
+                    **{
+                        k: run.get(k)
+                        for k in ("wall_s", "wall_limit_s", "last_logged_process_s", "peak_bytes")
+                    },
+                }
+            )
         folder = out / spec.name
         payload["kept_files"][spec.name] = {
             file: {"bytes": (folder / file).stat().st_size, "sha256": sha256_of(folder / file)}
@@ -1248,6 +1280,14 @@ def main() -> None:
     )
     parser.add_argument("--workers", type=int, default=1)
     parser.add_argument("--resume", action="store_true")
+    parser.add_argument(
+        "--retry-stopped",
+        nargs="+",
+        default=[],
+        help="runs (with --resume): only these runs, and run them again if their record says "
+        "that they were stopped at the wall-time limit (the record is kept under another name)",
+    )
+    parser.add_argument("--wall-limit", type=float, help="runs: wall-time limit [s] of every run")
     parser.add_argument("--artifact", help="pack: name of the artifact")
     args = parser.parse_args()
     require_clean_tree()
@@ -1265,7 +1305,8 @@ def main() -> None:
     else:
         if not args.group:
             raise SystemExit("--group is required for --stage runs")
-        stage_runs(out, args.group, args.workers, args.resume, args.dry_seconds)
+        RETRY_STOPPED.update(args.retry_stopped)
+        stage_runs(out, args.group, args.workers, args.resume, args.dry_seconds, args.wall_limit)
 
 
 if __name__ == "__main__":
