@@ -1,4 +1,4 @@
-# NN -- Stock unit "Fluidized bed spray granulator" of Dyssol as a data source: probe
+# 56 -- Stock unit "Fluidized bed spray granulator" of Dyssol as a data source: probe
 
 Status: **descriptive; no pre-registered reading, no training, no study. The programme of runs
 is not complete** (29 of 51 runs were started, 20 are analysed; section 7). A probe of the stock
@@ -6,7 +6,7 @@ unit "Fluidized bed spray granulator" of Dyssol 1.6.0 in a small flowsheet at la
 does it run stably, what does it cost, and which quantities does it deliver for a later training
 (the particle size in particular). Branch `dyssol-sprgran-probe` (from `origin/master` 778bbdc,
 which holds the probe of Befund 135), worktree `C:/twinlink_work/sprgran`; document number and
-finding number open ("Befund NN (number open)" in the lab book); not merged, not pushed;
+finding number 137 ("Befund 137" in the lab book); merged into `master` on 2026-12-02;
 released for the merge by the project lead on 2026-12-02 (section 17). Code
 `src/twinlink_ml/dyssol_dynamic/` (new module `spray_granulator`, extensions of `export`,
 `installation` and `runner`), driver `scripts/run_dyssol_sprgran_probe.py`, tests

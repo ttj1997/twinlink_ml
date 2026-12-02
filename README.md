@@ -218,6 +218,8 @@ replace a product-moisture measurement.
 
 **Learning curves on dynamic Dyssol data (Befund 136; stock unit, no process statement).** On the product moisture over 900 s the LSTM meets the threshold from 16 training runs (the GRU from 8, without a resolved advantage over ARX there), about 15 times better than ARX, which and persistence never meet it; the data need is 16 training plus 16 validation runs, with the threshold as a setting and the networks not trained out.
 
+**Spray granulator unit of Dyssol as a data source (Befund 137; probe on the stock unit, descriptive, programme not complete).** The chain works for the unit, but its solver is stable only in a narrow window of its tolerances, over 2 h the particle size is an integrator of the spray rate, and the moisture is no learning target while the equilibrium moisture is a constant; long runs and the steady state against the throughput are open.
+
 **One-step bandit (Befund 93, follow-up of Befund 68).** A residual action and a separated
 moisture cost lift SAC from a negative to a clearly positive closed-regret fraction, but no cell
 meets the feasibility gate; RL stays a diagnostic finding. **Citation rule:** the median 0.91 of
