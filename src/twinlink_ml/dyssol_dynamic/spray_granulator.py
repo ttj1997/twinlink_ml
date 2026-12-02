@@ -151,14 +151,17 @@ class SprayGranulatorSetup:
     """Unit default ``X_eq`` [kg/kg dry]; a constant, PLACEHOLDER for a sorption isotherm."""
     critical_moisture: float = 0.2
     drying_exponent: float = 1.2
-    relative_tolerance: float = 1e-4
+    relative_tolerance: float = 1e-5
     absolute_tolerance: float = 1e-8
     """Chosen: tolerances of the unit's solver (``Relative tolerance``, ``Absolute tolerance``;
     the unit's default is 0 for both, which a trial run showed to act like 1e-3 and 1e-6). With
     the default a bed at the equilibrium moisture ``X_eq`` -- the normal state at this scale --
     is solved in steps of about 0.1 s: 150 s of process time took 122 s of simulation in a trial
-    run, 1.3 s with the tolerances set here (the variant ``var_default_tolerance`` of the probe
-    repeats that comparison)."""
+    run, 1.3 s with 1e-4 and 1e-8 (the variant ``var_default_tolerance`` of the probe repeats
+    that comparison). The window is narrow: with 1e-4 and 1e-8 an excited run of 2 h did not get
+    past 1593.8 s of process time (the same time point printed without end; variant
+    ``var_exc_s1_rel_1e4``), with 1e-6 and 1e-9 trial runs crawled again; with the values set
+    here two excited runs of 2 h took 46 and 109 s of simulation."""
     min_liquid_mass_kg: float = 1e-4
     """Unit default (``Min liquid mass``): below this liquid mass in a size class of a zone the
     unit scales the evaporation of that class down ("for stability reasons", help)."""

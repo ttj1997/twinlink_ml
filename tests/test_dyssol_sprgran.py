@@ -155,7 +155,7 @@ def test_script_connects_all_six_ports_and_sets_the_options_by_index() -> None:
     assert 'UNIT_PARAMETER "Granulator" "Spray type" 1' in lines
     top = script_of(SprayGranulatorSetup(spray_type="top"), constant_plan(600.0))
     assert 'UNIT_PARAMETER "Granulator" "Spray type" 0' in top
-    assert 'UNIT_PARAMETER "Granulator" "Relative tolerance" 0.0001' in lines
+    assert 'UNIT_PARAMETER "Granulator" "Relative tolerance" 1e-05' in lines
     assert 'UNIT_PARAMETER "Granulator" "Absolute tolerance" 1e-08' in lines
     assert 'UNIT_PARAMETER "Granulator" "cmp_liq" "KEY2"' in lines
     assert 'UNIT_PARAMETER "Granulator" "cmp_vap" "KEY3"' in lines

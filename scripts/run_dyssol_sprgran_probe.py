@@ -279,6 +279,18 @@ def _programme() -> tuple[RunSpec, ...]:
             levels=((GAS_TEMPERATURE, 333.15), (SPRAY_RATE, 2.4 * KG_PER_H)),
         ),
     ]
+    # the excited run that did not get past 1593.8 s with a relative tolerance of 1e-4
+    runs.append(
+        RunSpec(
+            "var_exc_s1_rel_1e4",
+            "variants",
+            "const_holdup",
+            1,
+            TWO_HOURS,
+            overrides=(("relative_tolerance", 1e-4),),
+            wall_limit_s=300.0,
+        )
+    )
     return tuple(runs)
 
 
@@ -1072,7 +1084,8 @@ def variants(out: Path, records: dict[str, dict[str, Any]]) -> dict[str, Any]:
             ),
             None,
         )
-        if reference is not None and "native_grid" in record and not record["spec"]["levels"]:
+        same_inputs = not record["spec"]["levels"] and record["spec"]["seed"] is None
+        if reference is not None and "native_grid" in record and same_inputs:
             own, base = load_grid(out, name, "1s"), load_grid(out, reference, "1s")
             at = float(own["time_s"][-1])
             index = int(np.searchsorted(base["time_s"], at))
