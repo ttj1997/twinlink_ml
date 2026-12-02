@@ -1,6 +1,6 @@
 """Dynamic Dyssol runs behind the data interface of the sequence models.
 
-Study ``docs/NN_dyssol_dynamic_lc.md``. Chain and flowsheet are those of the probe (Befund 135,
+Study ``docs/55_dyssol_dynamic_lc.md``. Chain and flowsheet are those of the probe (Befund 135,
 ``docs/54``), unchanged: :func:`~twinlink_ml.dyssol_dynamic.flowsheets.dryer_script` with a
 :class:`~twinlink_ml.dyssol_dynamic.excitation.ExcitationPlan` per run. This module adds
 

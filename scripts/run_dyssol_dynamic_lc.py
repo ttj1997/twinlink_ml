@@ -1,6 +1,6 @@
 """Learning curves on dynamic Dyssol data: start-up measurement, data, pre-check, training, timing.
 
-Design and pre-registered reading: ``docs/NN_dyssol_dynamic_lc.md``; settings:
+Design and pre-registered reading: ``docs/55_dyssol_dynamic_lc.md``; settings:
 ``conf/dyssol_dynamic/dyssol_dynamic_lc.yaml``; package ``twinlink_ml.dyssol_dynamic``
 (``datasource``, ``learning_curve``). Chain and flowsheet are those of the probe (Befund 135).
 

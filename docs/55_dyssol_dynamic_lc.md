@@ -1,4 +1,4 @@
-# NN -- Learning curves on dynamic Dyssol data (stock unit "Fluidized bed dryer")
+# 55 -- Learning curves on dynamic Dyssol data (stock unit "Fluidized bed dryer")
 
 Status: **complete; pre-registered reading L0, accepted by the project lead on 2026-12-02
 (section 22)** -- on the product moisture (excited test set,
@@ -14,8 +14,8 @@ dated additions to section 3 are marked as such); the two numbers
 the design leaves open (length of the start-up, thresholds) are fixed by rules stated here and
 entered by own commits before the stage that uses them (section 9). Results follow below
 section 9 and take their numbers only from the artifacts named there. Branch `dyssol-dynamic-lc`
-(from `master` 778bbdc), worktree `C:/twinlink_work/dynlc`. Document number and finding number
-are assigned at the merge (lab book: "Befund NN (number open)"). Code
+(from `master` 778bbdc), worktree `C:/twinlink_work/dynlc`. Document number 55 and finding number
+136 (lab book: "Befund 136"); merged into `master` on 2026-12-02. Code
 `src/twinlink_ml/dyssol_dynamic/` (`datasource.py`, `learning_curve.py`; chain and flowsheet of
 Befund 135 unchanged), settings `conf/dyssol_dynamic/dyssol_dynamic_lc.yaml`, drivers
 `scripts/run_dyssol_dynamic_lc.py` and `scripts/analyze_dyssol_dynamic_lc.py`, tests

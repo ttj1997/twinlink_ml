@@ -1,6 +1,6 @@
 """Learning curves on dynamic Dyssol data: cells, metrics, N*, pre-registered reading.
 
-Study ``docs/NN_dyssol_dynamic_lc.md``. The models and their configuration are those of Befund 94
+Study ``docs/55_dyssol_dynamic_lc.md``. The models and their configuration are those of Befund 94
 (``scripts/run_arch_learning_curve_worker.py``): persistence, ARX(4, 2), and the composite GRU and
 LSTM with the defaults of ``TorchSequenceConfig`` (one network per target, rollout loss over the
 horizon, at most 200 epochs).

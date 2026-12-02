@@ -1,4 +1,4 @@
-r"""Evaluation of the learning curves on dynamic Dyssol data (``docs/NN_dyssol_dynamic_lc.md``).
+r"""Evaluation of the learning curves on dynamic Dyssol data (``docs/55_dyssol_dynamic_lc.md``).
 
 Reads the training artifact and the pre-check of ``scripts/run_dyssol_dynamic_lc.py`` and writes
 ``artifacts/runs/<name>.json``. No training, no Dyssol run.

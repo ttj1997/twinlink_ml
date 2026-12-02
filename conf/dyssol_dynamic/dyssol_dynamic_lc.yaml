@@ -1,4 +1,4 @@
-# Learning curves on dynamic Dyssol data (docs/NN_dyssol_dynamic_lc.md).
+# Learning curves on dynamic Dyssol data (docs/55_dyssol_dynamic_lc.md).
 # Chain and flowsheet: twinlink_ml.dyssol_dynamic (Befund 135), unchanged.
 # Two entries are set by stages of the study and committed on their own BEFORE the stage that
 # needs them: startup.selected_s (after --stage startup, before --stage data) and

@@ -216,6 +216,8 @@ replace a product-moisture measurement.
 
 **Dynamic Dyssol runs as a data source (Befund 135; probe on the stock units, descriptive, placeholders).** The chain from excitation plan to fixed grid runs (2 h of process time in about 1.5 min, 64 runs in about 31 min with eight processes); steps of the gas flow need ramps, and the grid error of 25 s is to be named as a lower bound next to the model errors.
 
+**Learning curves on dynamic Dyssol data (Befund 136; stock unit, no process statement).** On the product moisture over 900 s the LSTM meets the threshold from 16 training runs (the GRU from 8, without a resolved advantage over ARX there), about 15 times better than ARX, which and persistence never meet it; the data need is 16 training plus 16 validation runs, with the threshold as a setting and the networks not trained out.
+
 **One-step bandit (Befund 93, follow-up of Befund 68).** A residual action and a separated
 moisture cost lift SAC from a negative to a clearly positive closed-regret fraction, but no cell
 meets the feasibility gate; RL stays a diagnostic finding. **Citation rule:** the median 0.91 of
