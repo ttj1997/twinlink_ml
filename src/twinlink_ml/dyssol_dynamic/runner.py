@@ -46,8 +46,16 @@ def parse_log(log: str) -> tuple[float | None, float | None, tuple[str, ...]]:
     )
 
 
-def run_script(executable: Path, script: Path) -> DyssolRun:
-    """Run ``DyssolC --script=<script>`` in the script's folder; the log is written next to it."""
+TIMEOUT_RETURNCODE = -9
+"""Return code of a run that was stopped at its wall-time limit."""
+
+
+def run_script(executable: Path, script: Path, timeout_s: float | None = None) -> DyssolRun:
+    """Run ``DyssolC --script=<script>`` in the script's folder; the log is written next to it.
+
+    With ``timeout_s`` the process is stopped after that wall time; the outcome then has the
+    return code :data:`TIMEOUT_RETURNCODE` and a message that says so.
+    """
     t0 = time.perf_counter()
     process = subprocess.Popen(
         [str(executable), f"--script={script}"],
@@ -58,9 +66,18 @@ def run_script(executable: Path, script: Path) -> DyssolRun:
         encoding="utf-8",
         errors="replace",
     )
-    log, _ = process.communicate()
+    stopped = False
+    try:
+        log, _ = process.communicate(timeout=timeout_s)
+    except subprocess.TimeoutExpired:
+        stopped = True
+        process.kill()
+        log, _ = process.communicate()
     wall = time.perf_counter() - t0
     peak = peak_working_set(int(getattr(process, "_handle", 0)))
     (script.parent / "dyssol.log").write_text(log, encoding="utf-8")
     simulation, job, messages = parse_log(log)
+    if stopped:
+        limit = f"Error: stopped at the wall-time limit of {timeout_s:g} s"
+        return DyssolRun(TIMEOUT_RETURNCODE, wall, simulation, job, peak, (*messages, limit))
     return DyssolRun(process.returncode, wall, simulation, job, peak, messages)

@@ -5,6 +5,10 @@ or state variable) and then, per saved time point, the time followed by the valu
 Dyssol saves on the time points of its solvers, so the grid is neither uniform nor shared between
 runs; a sequence model needs a fixed grid (:func:`resample`), and :func:`grid_error` says what the
 fixed grid loses.
+
+A size distribution is exported as the mass fraction per size class (``*_PSD``);
+:func:`psd_quantiles` and :func:`sauter_diameter` reduce it to diameters. A plot curve of a unit
+(``UNIT_PLOT``, named by plot and curve) is a scalar series like a state variable.
 """
 
 from __future__ import annotations
@@ -34,7 +38,7 @@ class Series:
 
 
 def _width(key: str, phases: int, compounds: int, classes: int) -> int:
-    if key == "UNIT_STATE_VAR" or key.endswith(_SCALAR_SUFFIXES):
+    if key in ("UNIT_STATE_VAR", "UNIT_PLOT") or key.endswith(_SCALAR_SUFFIXES):
         return 1
     if key.endswith("_OVERALLS"):
         return 3
@@ -136,3 +140,45 @@ def grid_error(
         rms=float(np.sqrt((weights * difference**2).sum() / total)) if total > 0.0 else 0.0,
         value_range=float(np.max(values) - np.min(values)),
     )
+
+
+def psd_quantiles(
+    edges: NDArray[np.float64],
+    fractions: NDArray[np.float64],
+    quantiles: tuple[float, ...] = (0.1, 0.5, 0.9),
+) -> NDArray[np.float64]:
+    """Diameters below which the given shares of the mass lie, per time point: shape (n, q).
+
+    ``fractions`` (n, k) are the mass fractions of the k size classes between the k + 1
+    ``edges``; within a class the mass is taken as uniform over the diameter. A row without mass
+    gives ``nan``.
+    """
+    rows = np.clip(np.atleast_2d(np.asarray(fractions, dtype=np.float64)), 0.0, None)
+    edges = np.asarray(edges, dtype=np.float64)
+    if rows.shape[1] != edges.size - 1:
+        raise ValueError(f"{rows.shape[1]} classes do not fit {edges.size} edges")
+    out = np.full((rows.shape[0], len(quantiles)), np.nan)
+    for n, row in enumerate(rows):
+        total = float(row.sum())
+        if total <= 0.0:
+            continue
+        cumulative = np.concatenate([[0.0], np.cumsum(row) / total])
+        # only the edges of classes that hold mass: the cumulative share rises between them
+        keep = np.concatenate([[False], row > 0.0])
+        keep[:-1] |= row > 0.0
+        out[n] = np.interp(quantiles, cumulative[keep], edges[keep])
+    return out
+
+
+def sauter_diameter(
+    edges: NDArray[np.float64], fractions: NDArray[np.float64]
+) -> NDArray[np.float64]:
+    """Sauter mean diameter per time point from the class means: ``1 / sum(w_i / d_i)``."""
+    rows = np.clip(np.atleast_2d(np.asarray(fractions, dtype=np.float64)), 0.0, None)
+    edges = np.asarray(edges, dtype=np.float64)
+    if rows.shape[1] != edges.size - 1:
+        raise ValueError(f"{rows.shape[1]} classes do not fit {edges.size} edges")
+    means = 0.5 * (edges[:-1] + edges[1:])
+    total = rows.sum(axis=1)
+    weighted = (rows / means).sum(axis=1)
+    return np.divide(total, weighted, out=np.full(total.shape, np.nan), where=weighted > 0.0)
