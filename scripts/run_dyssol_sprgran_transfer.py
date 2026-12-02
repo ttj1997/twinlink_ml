@@ -25,6 +25,13 @@ Stages
     that stuck, was stopped at its limit or failed is replaced by the next reserve seed of its
     pool (in both plants, where two pools are paired); the stop rule of section 4 ends the stage
     with a record. ``--dry-seconds``: the dry run over all units, nothing is replaced.
+``--stage precheck --artifact <name>``
+    No Dyssol run, no fit. From the test pools of the two plants in the folder of the data
+    stage: floor, persistence and threshold of every target in the twelve cells (section 9.2 of
+    the design; sampling errors and sensor noise of the five seeds), which targets are not read,
+    the spread of the targets per pool and the change of the sizes between samples. The
+    thresholds are entered by an own commit before the tuning stage; if the median of the bed is
+    not read in any cell the study stops.
 ``--stage probe-pack --artifact <name> [--dry-name <folder>]``
     No Dyssol run. Collects the records into ``artifacts/runs/<artifact>.json`` and reads the
     rules of the design from them: class width, test form, projection against the budget and
@@ -93,6 +100,17 @@ from twinlink_ml.dyssol_dynamic.spray_transfer import (  # noqa: E402
     projection,
     star_points,
     study_members,
+)
+from twinlink_ml.dyssol_dynamic.transfer_plant import (  # noqa: E402
+    INLINE_TARGETS,
+    SAMPLE_INTERVALS_S,
+    SAMPLING_ERRORS,
+    SIZE_HORIZON_S,
+    SIZE_TARGETS,
+    STUDY_SEEDS,
+    cell_thresholds,
+    plant_view,
+    run_yardsticks,
 )
 from twinlink_ml.dyssol_steady.materials import compound_names, sha256_of  # noqa: E402
 
@@ -639,6 +657,96 @@ def decisions(
     return out
 
 
+TEST_POOLS = {"P-small": "p_small_test", "P-large": "p_large_test"}
+READ_TARGET = "bed_d50_m"
+
+
+def cell_key(plant: str, interval_s: float, error: float) -> str:
+    return f"{plant}/{round(interval_s / 60)}min/{round(100 * error)}%"
+
+
+def load_grid(out: Path, name: str, key: str) -> dict[str, NDArray[np.float64]]:
+    with np.load(out / name / f"grid_{key}.npz") as file:
+        return {n: file[n] for n in file.files}
+
+
+def precheck(out: Path, members: dict[str, list[int]]) -> dict[str, Any]:
+    """Thresholds of the twelve cells and the descriptive numbers of the pre-check."""
+    thresholds: dict[str, Any] = {}
+    size_change: dict[str, Any] = {}
+    for plant, pool in TEST_POOLS.items():
+        grids = {seed: load_grid(out, f"{pool}_{seed}", "1s") for seed in members[pool]}
+        views = {
+            seed: [plant_view(grids[run], seed, run) for run in members[pool]]
+            for seed in STUDY_SEEDS
+        }
+        for interval in SAMPLE_INTERVALS_S:
+            for error in SAMPLING_ERRORS:
+                sticks = [
+                    [run_yardsticks(view, interval, error) for view in views[seed]]
+                    for seed in STUDY_SEEDS
+                ]
+                thresholds[cell_key(plant, interval, error)] = cell_thresholds(sticks)
+            steps = round(SIZE_HORIZON_S / interval)
+            exact = [view.samples(interval, 0.0).true for view in views[STUDY_SEEDS[0]]]
+            between = np.concatenate([np.diff(true, axis=0) for true in exact])
+            horizon = np.concatenate([true[steps:] - true[:-steps] for true in exact])
+            size_change[f"{plant}/{round(interval / 60)}min"] = {
+                name: {
+                    "between_samples_mean_m": float(between[:, column].mean()),
+                    "between_samples_sd_m": float(between[:, column].std()),
+                    "over_2_h_mean_m": float(horizon[:, column].mean()),
+                    "over_2_h_sd_m": float(horizon[:, column].std()),
+                }
+                for column, name in enumerate(SIZE_TARGETS)
+            }
+    spread: dict[str, Any] = {}
+    for pool, seeds in members.items():
+        grids25 = [load_grid(out, f"{pool}_{seed}", "25s") for seed in seeds]
+        spread[pool] = {}
+        for name in (*SIZE_TARGETS, *INLINE_TARGETS):
+            values = np.concatenate([grid[name][grid["time_s"] >= 900.0] for grid in grids25])
+            spread[pool][name] = {
+                "min": float(values.min()),
+                "max": float(values.max()),
+                "sd": float(values.std()),
+            }
+    not_read = [
+        [cell, name]
+        for cell, targets in thresholds.items()
+        for name in targets
+        if not targets[name]["read"]
+    ]
+    read_cells = [cell for cell, targets in thresholds.items() if targets[READ_TARGET]["read"]]
+    return {
+        "thresholds": thresholds,
+        "not_read": not_read,
+        "cells_in_which_the_median_is_read": read_cells,
+        "study_stops": not read_cells,
+        "size_change": size_change,
+        "pool_spread": spread,
+    }
+
+
+def stage_precheck(name: str, artifact: str) -> None:
+    out = base.output_dir(name)
+    summary = base.read_json(out / "data_members.json")
+    if summary.get("dry_seconds") is not None:
+        raise SystemExit(f"{out} is the folder of a dry run")
+    payload = {
+        "_provenance": provenance(NO_HEAT_NETWORK, ignore_paths=[RUNS_DIR / f"{artifact}.json"]),
+        "runs_folder": str(out),
+        "settings": summary["settings"],
+        "members": summary["members"],
+        "replaced": summary["replaced"],
+        "seeds": list(STUDY_SEEDS),
+        **precheck(out, summary["members"]),
+    }
+    write_artifact(artifact, payload)
+    if payload["study_stops"]:
+        raise SystemExit("the median of the bed is not read in any cell -- the study stops")
+
+
 def group_records(out: Path) -> dict[str, dict[str, Any]]:
     return {
         record["group"]: record
@@ -698,7 +806,7 @@ def stage_probe_pack(name: str, artifact: str, dry_name: str | None) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument(
-        "--stage", required=True, choices=("database", "probe", "data", "probe-pack")
+        "--stage", required=True, choices=("database", "probe", "data", "precheck", "probe-pack")
     )
     parser.add_argument("--name", required=True, help="output folder below the runs folder")
     parser.add_argument(
@@ -708,14 +816,17 @@ def main() -> None:
     )
     parser.add_argument("--workers", type=int, default=BATCH)
     parser.add_argument("--resume", action="store_true")
-    parser.add_argument("--artifact", help="probe-pack: name of the artifact")
+    parser.add_argument("--artifact", help="probe-pack, precheck: name of the artifact")
     parser.add_argument("--dry-name", help="probe-pack: output folder of the dry run to include")
     args = parser.parse_args()
     require_clean_tree()
-    if args.stage == "probe-pack":
+    if args.stage in ("probe-pack", "precheck"):
         if not args.artifact:
-            raise SystemExit("--artifact is required for --stage probe-pack")
-        stage_probe_pack(args.name, args.artifact, args.dry_name)
+            raise SystemExit(f"--artifact is required for --stage {args.stage}")
+        if args.stage == "precheck":
+            stage_precheck(args.name, args.artifact)
+        else:
+            stage_probe_pack(args.name, args.artifact, args.dry_name)
         return
     out = base.output_dir(args.name)
     out.mkdir(parents=True, exist_ok=True)

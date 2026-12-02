@@ -615,16 +615,18 @@ No run of the study has taken place. Written and tested on synthetic exports and
   programme, the rules read from the probe (class width, test form, projection against the
   budget), the pools with their reserves and the stop rule.
 * `transfer_plant`: sensor model, sparse samples, floor, persistence, threshold in squares, the
-  rule for targets that are not read, the gate with the reading of each cell.
-* `scripts/run_dyssol_sprgran_transfer.py`: stages `database`, `probe`, `probe-pack`, `data`;
-  `conf/dyssol_dynamic/dyssol_sprgran_transfer.yaml` holds what the probe fixes (null until then;
-  the data stage refuses to run while an entry is null).
+  rule for targets that are not read, the gate with the reading of each cell; a plant run as a
+  seed of the study sees it (noise streams per seed and run), the thresholds of a cell, and the
+  regression of the change of a size quantile over 2 h on the planned spray mass (arm A).
+* `scripts/run_dyssol_sprgran_transfer.py`: stages `database`, `probe`, `probe-pack`, `data`,
+  `precheck`; `conf/dyssol_dynamic/dyssol_sprgran_transfer.yaml` holds what the probe fixes (null
+  until then; the data stage refuses to run while an entry is null).
 
-**Not yet written** (section 13): the pack of the data stage and the pre-check stage; the ARX with
-the cumulated spray mass; the data source behind the `DataSpec` interface with the loss on sparse
-targets and the long horizon; arms B, C and D with the tuning stage; the analysis script with the
-gate; and, needed only if the gate stays open, the response surface with the calibration of arm E
-and the residual model of arm F.
+**Not yet written** (section 13): the data source behind the `DataSpec` interface with the loss
+on sparse targets and the long horizon; the ARX(4, 2) of the inline targets and the persistence
+arm on the plant view; arms B, C and D with the tuning stage; the analysis script with the gate;
+and, needed only if the gate stays open, the response surface with the calibration of arm E and
+the residual model of arm F.
 
 **Settings made while writing the code** (none is specified by the design; each is a
 PLACEHOLDER or a convention and is listed here so that it can be changed before the probe):
