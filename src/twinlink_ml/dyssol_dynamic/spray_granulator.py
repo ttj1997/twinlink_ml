@@ -122,9 +122,8 @@ class SprayGranulatorSetup:
     """docs/02: cross-section 0.0177 m2 (150 mm) assumed."""
     height_m: float = 0.6
     """Chosen (docs/02 has no chamber height)."""
-    spray_type: str = "bottom"
-    """Chosen against docs/02 (two-fluid nozzle, top spray): with the unit's top spray half a
-    second of process time took 97 s of simulation at this scale (trial run of the probe)."""
+    spray_type: str = "top"
+    """docs/02: two-fluid nozzle, top spray."""
     discharge: str = "const_holdup"
     bed_height_set_m: float = 0.25
     """Chosen: the bed height the unit reports for the initial bed at the nominal gas flow
@@ -136,10 +135,8 @@ class SprayGranulatorSetup:
     zigzag_width_m: float = 0.03
     zigzag_depth_m: float = 0.03
     """Chosen (unit defaults 0.4 m belong to the default granulator of 2 m)."""
-    spray_zone_fraction: float = 0.2
-    """Chosen (``psi_hld``; unit default 0.05). The share of the bed in the spraying zone of the
-    laboratory plant is not known; with the default a trial run at constant inputs took more
-    than twice the time (the variant ``var_psi_005`` of the probe repeats that comparison)."""
+    spray_zone_fraction: float = 0.05
+    """Unit default (``psi_hld``)."""
     spray_zone_residence_s: float = 10.0
     """Unit default (``tau_spz``)."""
     growth_moment: int = 2
@@ -150,6 +147,14 @@ class SprayGranulatorSetup:
     """Unit default ``X_eq`` [kg/kg dry]; a constant, PLACEHOLDER for a sorption isotherm."""
     critical_moisture: float = 0.2
     drying_exponent: float = 1.2
+    relative_tolerance: float = 1e-4
+    absolute_tolerance: float = 1e-8
+    """Chosen: tolerances of the unit's solver (``Relative tolerance``, ``Absolute tolerance``;
+    the unit's default is 0 for both, which a trial run showed to act like 1e-3 and 1e-6). With
+    the default a bed at the equilibrium moisture ``X_eq`` -- the normal state at this scale --
+    is solved in steps of about 0.1 s: 150 s of process time took 122 s of simulation in a trial
+    run, 1.3 s with the tolerances set here (the variant ``var_default_tolerance`` of the probe
+    repeats that comparison)."""
     min_liquid_mass_kg: float = 1e-4
     """Unit default (``Min liquid mass``): below this liquid mass in a size class of a zone the
     unit scales the evaporation of that class down ("for stability reasons", help)."""
@@ -181,13 +186,11 @@ class SprayGranulatorSetup:
     """docs/02: start bed 400 um."""
     bed_diameter_sd_m: float = 5.0e-5
     """Chosen."""
-    classes: int = 10
+    classes: int = 30
     size_min_m: float = 1.0e-4
     size_max_m: float = 8.5e-4
-    """Chosen: 10 classes of 75 um from 100 to 850 um. The cost of a run grows steeply with the
-    number of classes (dry run of the probe over 150 s: 30 classes about five times 15), so the
-    grid is coarse and covers only the sizes a run of two hours reaches from the start bed; the
-    probe has short variants with 15 and 30 classes."""
+    """Chosen: 30 classes of 25 um from 100 to 850 um, the sizes a run of two hours reaches from
+    the start bed (a run to the steady state needs a wider grid)."""
 
     def __post_init__(self) -> None:
         if self.discharge not in DISCHARGE_MODES:
@@ -379,6 +382,8 @@ def spray_granulator_script(
         ("X_crit", _fmt(setup.critical_moisture)),
         ("n_phi", _fmt(setup.drying_exponent)),
         ("Min liquid mass", _fmt(setup.min_liquid_mass_kg)),
+        ("Relative tolerance", _fmt(setup.relative_tolerance)),
+        ("Absolute tolerance", _fmt(setup.absolute_tolerance)),
     ]
     rows = [
         "JOB",

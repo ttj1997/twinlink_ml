@@ -172,96 +172,122 @@ BASE_SETUP = SprayGranulatorSetup()
 TWO_HOURS = 7200.0
 KG_PER_H = 1.0 / 3600.0
 
-TIMING_SECONDS = 600.0
 ZIGZAG = (("class_gas_kg_per_s", 1.34e-4),)
-"""Classification gas of the zig-zag variant: in a trial run with 0.003 kg/s the unit reported a
+"""Classification gas of the zig-zag mode: in a trial run with 0.003 kg/s the unit reported a
 cut size of 8.4 m; the unit's cut size goes with the third power of the gas velocity in the
 channel, which gives about 750 um at this flow."""
+MODES = {"ch": ("const_holdup", ()), "bh": ("bed_height", ()), "zz": ("zigzag", ZIGZAG)}
+"""Short name -> discharge mode and the setup fields that go with it."""
+WIDE_GRID = (("classes", 80), ("size_max_m", 4.1e-3))
+"""Size grid of the runs to the steady state: 80 classes of 50 um from 100 um to 4.1 mm."""
+STEADY_SECONDS = 100000.0
+"""About six times the residence time of the solids at the nominal point (2 kg over 1.26e-4
+kg/s = 4.4 h)."""
+SLOW = {"relative_tolerance": 0.0, "absolute_tolerance": 0.0}
 
-PROGRAMME: tuple[RunSpec, ...] = (
-    # cost: one short excited run by itself, then the same run four times at once
-    RunSpec("alone_s1", "alone", "const_holdup", 1, TIMING_SECONDS),
-    *(RunSpec(f"four_s1_{c}", "timing4", "const_holdup", 1, TIMING_SECONDS) for c in "abcd"),
-    # three excited plans of 2 h (const holdup); the first plan also with the bed-height mode
-    RunSpec("exc_ch_s1", "excited", "const_holdup", 1, TWO_HOURS),
-    RunSpec("exc_ch_s2", "excited", "const_holdup", 2, TWO_HOURS),
-    RunSpec("exc_ch_s3", "excited", "const_holdup", 3, TWO_HOURS),
-    RunSpec("exc_bh_s1", "excited", "bed_height", 1, TWO_HOURS),
-    # constant inputs from two initial states of the same solids mass (start-up, docs/55)
-    RunSpec("con_ch_A", "constant", "const_holdup", None, TWO_HOURS),
-    RunSpec("con_ch_B", "constant", "const_holdup", None, TWO_HOURS, initial="B"),
-    # throughput: other spray rates, each run long enough for the same solids fed as
-    # 1.2 kg/h over 7200 s (con_ch_A, 1.5 kg/h, is read at 5760 s)
-    RunSpec(
-        "thr_ch_12",
-        "throughput",
-        "const_holdup",
-        None,
-        7200.0,
-        levels=((SPRAY_RATE, 1.2 * KG_PER_H),),
-    ),
-    RunSpec(
-        "thr_ch_18",
-        "throughput",
-        "const_holdup",
-        None,
-        4800.0,
-        levels=((SPRAY_RATE, 1.8 * KG_PER_H),),
-    ),
-    # short variants at constant nominal inputs, one change each
-    RunSpec("var_stock_db", "variants", "const_holdup", None, 600.0, database="stock"),
-    RunSpec(
-        "var_15_classes", "variants", "const_holdup", None, 300.0, overrides=(("classes", 15),)
-    ),
-    RunSpec(
-        "var_30_classes", "variants", "const_holdup", None, 300.0, overrides=(("classes", 30),)
-    ),
-    RunSpec(
-        "var_psi_005",
-        "variants",
-        "const_holdup",
-        None,
-        600.0,
-        overrides=(("spray_zone_fraction", 0.05),),
-    ),
-    RunSpec("var_bed_height", "variants", "bed_height", None, 600.0),
-    RunSpec("var_zigzag", "variants", "zigzag", None, 600.0, overrides=ZIGZAG),
-    RunSpec(
-        "var_top_spray",
-        "variants",
-        "const_holdup",
-        None,
-        600.0,
-        overrides=(("spray_type", "top"),),
-        wall_limit_s=900.0,
-    ),
-    RunSpec(
-        "var_gas_start",
-        "variants",
-        "const_holdup",
-        None,
-        25.0,
-        overrides=(("bed_gas_fraction", 0.001),),
-        wall_limit_s=300.0,
-    ),
-    RunSpec(
-        "var_overload",
-        "variants",
-        "const_holdup",
-        None,
-        600.0,
-        levels=((GAS_TEMPERATURE, 333.15), (SPRAY_RATE, 2.4 * KG_PER_H)),
-        wall_limit_s=300.0,
-    ),
-)
-"""The runs of the probe. Cuts decided before the main run (budget about 3 h of wall time, at
-most four processes): ten size classes instead of fifteen (dry run ``probe_v1_dry`` over 150 s
-with fifteen: a bed that starts at the equilibrium moisture took 122 s of simulation, so a run
-of 2 h would take more than an hour and a half); the cost of a run alone is
-measured on 600 s, not on 2 h; the bed-height mode has one excited run and a short constant one,
-the zig-zag mode a short constant one; the throughput comparison is run in the const-holdup mode
-only and at equal solids fed, not to a steady state (the residence time of the solids is 4.4 h);
-no third initial state with another size distribution."""
+
+def _programme() -> tuple[RunSpec, ...]:
+    def spray(kg_per_h: float) -> tuple[tuple[str, float], ...]:
+        return ((SPRAY_RATE, kg_per_h * KG_PER_H),)
+
+    runs = [
+        # cost: one excited run of 2 h by itself, then the same run four times at once
+        RunSpec("alone_s1", "alone", "const_holdup", 1, TWO_HOURS),
+        *(RunSpec(f"four_s1_{c}", "timing4", "const_holdup", 1, TWO_HOURS) for c in "abcd"),
+    ]
+    for short, (mode, extra) in MODES.items():
+        # three excited plans of 2 h per discharge mode
+        runs += [
+            RunSpec(f"exc_{short}_s{seed}", "excited", mode, seed, TWO_HOURS, overrides=extra)
+            for seed in (1, 2, 3)
+        ]
+        # constant inputs from initial states of the same solids mass (start-up, docs/55)
+        runs += [
+            RunSpec(
+                f"con_{short}_{state}", "constant", mode, None, TWO_HOURS, state, overrides=extra
+            )
+            for state in ("A", "B", "C")
+        ]
+        # throughput at the same solids fed as 1.2 kg/h over 7200 s (1.5 kg/h: con_*_A at 5760 s)
+        runs += [
+            RunSpec(f"thr_{short}_12", "throughput", mode, None, 7200.0, "A", spray(1.2), extra),
+            RunSpec(f"thr_{short}_18", "throughput", mode, None, 4800.0, "A", spray(1.8), extra),
+        ]
+        # throughput to the steady state on the wide grid
+        runs += [
+            RunSpec(
+                f"std_{short}_{round(10 * rate)}",
+                "steady",
+                mode,
+                None,
+                STEADY_SECONDS,
+                "A",
+                spray(rate),
+                (*extra, *WIDE_GRID),
+            )
+            for rate in (1.2, 1.5, 1.8)
+        ]
+    # the nuclei feed held at its nominal value instead of following the suspension
+    fixed = (("nuclei_fixed_kg_per_s", BASE_SETUP.nuclei_flow(SPRAY_NOMINAL[SPRAY_RATE])),)
+    runs += [
+        RunSpec(
+            f"std_ch_{round(10 * rate)}_nuclei_fixed",
+            "steady",
+            "const_holdup",
+            None,
+            STEADY_SECONDS,
+            "A",
+            spray(rate),
+            (*fixed, *WIDE_GRID),
+        )
+        for rate in (1.2, 1.8)
+    ]
+
+    def variant(name: str, seconds: float = TWO_HOURS, **fields: Any) -> RunSpec:
+        own = ("initial", "levels", "database", "wall_limit_s")
+        known = {k: fields.pop(k) for k in own if k in fields}
+        return RunSpec(
+            f"var_{name}",
+            "variants",
+            "const_holdup",
+            None,
+            seconds,
+            **known,
+            overrides=tuple(fields.items()),
+        )
+
+    # variants at constant nominal inputs (const holdup), one change each
+    runs += [
+        variant("stock_db", database="stock"),
+        variant("10_classes", classes=10),
+        variant("15_classes", classes=15),
+        variant("60_classes", classes=60),
+        variant("bottom_spray", spray_type="bottom"),
+        variant("psi_020", spray_zone_fraction=0.2),
+        variant("nphi_10", drying_exponent=1.0),
+        # the unit's default tolerances, from a bed at the equilibrium moisture (state B)
+        variant("default_tolerance", 150.0, wall_limit_s=600.0, initial="B", **SLOW),
+        # the initial gas content of the dryer probe (0.001)
+        variant("gas_start", 25.0, wall_limit_s=600.0, bed_gas_fraction=0.001),
+        # more water than the gas can take up
+        variant(
+            "overload",
+            600.0,
+            wall_limit_s=600.0,
+            levels=((GAS_TEMPERATURE, 333.15), (SPRAY_RATE, 2.4 * KG_PER_H)),
+        ),
+    ]
+    return tuple(runs)
+
+
+PROGRAMME: tuple[RunSpec, ...] = _programme()
+"""The runs of the probe.
+
+The first version of the programme was cut hard before any main run, because a run of 2 h took
+more than an hour (dry runs ``probe_v1_dry`` and ``probe_v2_dry`` at the unit's default
+tolerances). With the tolerances of ``SprayGranulatorSetup`` a run of 2 h is a matter of
+seconds, and the cuts were taken back: all three discharge modes, three initial states, the cost
+of a run of 2 h measured directly, and the throughput comparison also to the steady state."""
 
 
 # ------------------------------------------------------------------------------------- utilities
@@ -592,6 +618,10 @@ def analyse(
             for n in OUTPUTS
         },
         "mean_last_hour": {n: float(np.nanmean(fixed["25s"][n][-145:])) for n in OUTPUTS},
+        "top_class_share_at_end": {
+            "bed": float(bed_distribution(data, reference[-1:], setup)[0, -1]),
+            "product": float(data["STREAM_PSD:Product"].values[-1, -1]),
+        },
         "change_over_last_hour": {n: float(native[n][-1] - native[n][last][0]) for n in OUTPUTS},
         "time_to_within_1_percent_of_final_s": {
             n: settled_after(reference, native[n]) for n in OUTPUTS if finite[n]
@@ -781,11 +811,7 @@ def start_up(out: Path, records: dict[str, dict[str, Any]]) -> dict[str, Any]:
         excited = [
             n
             for n, r in ok.items()
-            if r["spec"]["discharge"] == mode
-            and r["spec"]["seed"] is not None
-            and r["spec"]["initial"] == "A"
-            and not r["spec"]["overrides"]
-            and r["spec"]["duration_s"] == TWO_HOURS
+            if r["spec"]["discharge"] == mode and r["spec"]["group"] == "excited"
         ]
         constant = {
             r["spec"]["initial"]: n
@@ -802,7 +828,9 @@ def start_up(out: Path, records: dict[str, dict[str, Any]]) -> dict[str, Any]:
             for name in dict.fromkeys(excited):
                 grid = load_grid(out, name, "1s")
                 second = grid["time_s"] >= 3600.0
-                ranges.append(float(np.ptp(grid[target][second])))
+                ranges.append(
+                    float(np.nanmax(grid[target][second]) - np.nanmin(grid[target][second]))
+                )
             tolerance[target] = 0.01 * min(ranges)
         first = load_grid(out, constant["A"], "1s")
         pairs = {}
@@ -811,6 +839,10 @@ def start_up(out: Path, records: dict[str, dict[str, Any]]) -> dict[str, Any]:
             entry = {}
             for target in START_UP_TARGETS:
                 difference = np.abs(first[target] - second[target])
+                if not np.all(np.isfinite(difference)) or not np.isfinite(tolerance[target]):
+                    # e.g. the moisture of a product stream without a flow
+                    entry[target] = {"start_up_s": None, "not_finite": True}
+                    continue
                 above = np.nonzero(difference > tolerance[target])[0]
                 end = (
                     None
@@ -893,10 +925,7 @@ def throughput(out: Path, records: dict[str, dict[str, Any]]) -> dict[str, Any]:
         n: r
         for n, r in records.items()
         if "native_grid" in r
-        and r["spec"]["seed"] is None
         and r["spec"]["initial"] == "A"
-        and r["spec"]["database"] == "supplemented"
-        and not r["spec"]["overrides"]
         and r["spec"]["group"] in ("constant", "throughput")
     }
     for mode in sorted({r["spec"]["discharge"] for r in ok.values()}):
@@ -979,7 +1008,7 @@ def variants(out: Path, records: dict[str, dict[str, Any]]) -> dict[str, Any]:
                 n
                 for n, r in records.items()
                 if r["spec"]["group"] == "constant"
-                and r["spec"]["initial"] == "A"
+                and r["spec"]["initial"] == record["spec"]["initial"]
                 and r["spec"]["discharge"] == record["spec"]["discharge"]
                 and "native_grid" in r
             ),
@@ -998,58 +1027,92 @@ def variants(out: Path, records: dict[str, dict[str, Any]]) -> dict[str, Any]:
     return result
 
 
+def steady(out: Path, records: dict[str, dict[str, Any]]) -> dict[str, Any]:
+    """The long constant runs on the wide grid, per discharge mode one row per spray rate.
+
+    Values at the end of the run, their change over the last tenth of the run (how far from
+    steady the run still is), the share of the mass in the top size class (whether the grid
+    reaches far enough) and the residence time of the solids at the end.
+    """
+    names = (*SIZE_OUTPUTS, "bed_solids_kg", "bed_moisture_kg_per_kg", "product_solids_kg_per_s")
+    result: dict[str, Any] = {}
+    for name, record in records.items():
+        if record["spec"]["group"] != "steady" or "native_grid" not in record:
+            continue
+        grid = load_grid(out, name, "25s")
+        tenth = int(0.9 * (grid["time_s"].size - 1))
+        setup = record["setup"]
+        spray = dict(record["spec"]["levels"])[SPRAY_RATE]
+        fixed = setup["nuclei_fixed_kg_per_s"]
+        nuclei = (
+            fixed
+            if fixed is not None
+            else setup["nuclei_per_spray_solids"] * setup["suspension_solid_fraction"] * spray
+        )
+        solids_in = spray * setup["suspension_solid_fraction"] + nuclei
+        leaving = grid["product_solids_kg_per_s"][-1] + grid["dust_solids_kg_per_s"][-1]
+        key = record["spec"]["discharge"] + ("_nuclei_fixed" if fixed is not None else "")
+        result.setdefault(key, []).append(
+            {
+                "run": name,
+                "spray_kg_per_h": spray / KG_PER_H,
+                "process_seconds": record["spec"]["duration_s"],
+                "solids_fed_per_initial_bed": solids_in
+                * record["spec"]["duration_s"]
+                / setup["bed_solids_kg"],
+                "at_end": {n: float(grid[n][-1]) for n in names},
+                "change_over_last_tenth": {n: float(grid[n][-1] - grid[n][tenth]) for n in names},
+                "dust_solids_kg_per_s_at_end": float(grid["dust_solids_kg_per_s"][-1]),
+                "solids_residence_time_at_end_s": float(grid["bed_solids_kg"][-1] / leaving),
+                "top_class_share_at_end": record["top_class_share_at_end"],
+                "wall_s": record["run"]["wall_s"],
+                "simulation_s": record["run"]["simulation_s"],
+                "saved_points": record["native_grid"]["points"],
+            }
+        )
+    for rows in result.values():
+        rows.sort(key=lambda row: row["spray_kg_per_h"])
+    return result
+
+
 def projection(
     records: dict[str, dict[str, Any]], groups: dict[str, dict[str, Any]]
 ) -> dict[str, Any]:
     """Cost of 32 and 64 excited runs of 2 h.
 
-    ``alone``: one short excited run by itself. ``timing4``: the same run four times at once; the
-    ratio of the two is the slowdown of a run by three neighbours. ``excited``: four runs of 2 h
-    at once, whose wall time times the number of batches is the projection "four at once"; "one
-    after another" is estimated from the mean wall time of these runs over the slowdown.
+    ``alone``: one excited run of 2 h by itself. ``timing4``: the same run four times at once.
+    "One after another" is the number of runs times the wall time of the run alone, "four at
+    once" the number of batches times the wall time of the batch of four.
     """
 
     def of(group: str) -> list[dict[str, Any]]:
         return [r for r in records.values() if r["spec"]["group"] == group and "run" in r]
 
-    alone, together, excited = of("alone"), of("timing4"), of("excited")
-    if not alone or not together or not excited or "excited" not in groups:
+    alone, together = of("alone"), of("timing4")
+    if not alone or not together or "timing4" not in groups:
         return {}
-    slowdown = float(np.median([r["run"]["wall_s"] for r in together]) / alone[0]["run"]["wall_s"])
-    walls = [r["run"]["wall_s"] for r in excited]
+    both = alone + together
     out: dict[str, Any] = {
-        "alone_process_seconds": alone[0]["spec"]["duration_s"],
-        "alone_wall_s": alone[0]["run"]["wall_s"],
-        "alone_simulation_s": alone[0]["run"]["simulation_s"],
+        "process_seconds_per_run": alone[0]["spec"]["duration_s"],
+        "alone": {k: alone[0]["run"][k] for k in ("wall_s", "simulation_s", "job_s")},
+        "four_at_once_batch_wall_s": groups["timing4"]["wall_s"],
         "four_at_once_wall_s_per_run": sorted(r["run"]["wall_s"] for r in together),
         "four_at_once_simulation_s_per_run": sorted(r["run"]["simulation_s"] for r in together),
-        "four_at_once_batch_wall_s": groups["timing4"]["wall_s"],
-        "slowdown_of_a_run_with_four_at_once": slowdown,
-        "identical_exports_among_the_five": len({r["export_sha256"] for r in alone + together})
-        == 1,
-        "excited_workers": groups["excited"]["workers"],
-        "excited_batch_wall_s": groups["excited"]["wall_s"],
-        "excited_wall_s_per_run": {r["spec"]["name"]: r["run"]["wall_s"] for r in excited},
-        "excited_simulation_s_per_run": {
-            r["spec"]["name"]: r["run"]["simulation_s"] for r in excited
-        },
-        "export_bytes_per_run": {r["spec"]["name"]: r["run"]["export_bytes"] for r in excited},
-        "export_gz_bytes_per_run": {r["spec"]["name"]: r.get("export_gz_bytes") for r in excited},
-        "result_bytes_per_run": {r["spec"]["name"]: r["run"]["result_bytes"] for r in excited},
-        "peak_bytes_max": max(r["run"]["peak_bytes"] or 0 for r in alone + together + excited),
+        "analysis_wall_s_per_run": sorted(r.get("analysis_wall_s", math.nan) for r in both),
+        "identical_exports_among_the_five": len({r.get("export_sha256") for r in both}) == 1,
+        "export_bytes": alone[0]["run"]["export_bytes"],
+        "export_gz_bytes": alone[0].get("export_gz_bytes"),
+        "result_bytes": alone[0]["run"]["result_bytes"],
+        "peak_bytes_max": max(r["run"]["peak_bytes"] or 0 for r in both),
         "runs": {},
-    }
-    sizes = {
-        key: float(np.mean([v for v in out[f"{key}_per_run"].values() if v]))
-        for key in ("export_bytes", "export_gz_bytes", "result_bytes")
     }
     for n in PROJECTED_RUNS:
         out["runs"][str(n)] = {
-            "four_at_once_s": math.ceil(n / out["excited_workers"]) * out["excited_batch_wall_s"],
-            "one_after_another_s_estimated": n * float(np.mean(walls)) / slowdown,
-            "export_bytes": n * sizes["export_bytes"],
-            "export_gz_bytes": n * sizes["export_gz_bytes"],
-            "result_files_bytes_if_kept": n * sizes["result_bytes"],
+            "one_after_another_s": n * out["alone"]["wall_s"],
+            "four_at_once_s": math.ceil(n / 4) * out["four_at_once_batch_wall_s"],
+            "export_bytes": n * out["export_bytes"],
+            "export_gz_bytes": n * (out["export_gz_bytes"] or 0),
+            "result_files_bytes_if_kept": n * (out["result_bytes"] or 0),
         }
     return out
 
@@ -1092,6 +1155,7 @@ def stage_pack(name: str, artifact: str) -> None:
     payload["throughput"] = throughput(out, payload["runs"])
     payload["projection"] = projection(payload["runs"], payload["groups"])
     payload["variants"] = variants(out, payload["runs"])
+    payload["steady"] = steady(out, payload["runs"])
     write_artifact(artifact, payload)
 
 
