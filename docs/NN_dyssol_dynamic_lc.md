@@ -1,6 +1,7 @@
 # NN -- Learning curves on dynamic Dyssol data (stock unit "Fluidized bed dryer")
 
-Status: **complete; pre-registered reading L0** -- on the product moisture (excited test set,
+Status: **complete; pre-registered reading L0, accepted by the project lead on 2026-12-02
+(section 22)** -- on the product moisture (excited test set,
 rollout over 900 s, early stopping on 16 validation runs) the LSTM meets the threshold from 16
 training runs on and is better than ARX there; the GRU meets it from 8 runs on, where the test
 as fixed does not resolve its advantage over ARX (section 14). ARX and persistence never meet the
@@ -154,6 +155,11 @@ from the rule as fixed above. 5400 s of every run remain (217 steps of 25 s; 19 
 Befund 94 per run; rollout over the whole run 185 steps). The residual influence of the initial
 state from 1800 s on, at most 2.9 % of the within-run spread of the product moisture, is below a
 third of the threshold rule of section 7 (10 %). `startup.selected_s: 1800`.
+
+**Confirmation and recommendation (2026-12-02; decision of the project lead).** The start-up of
+1800 s is confirmed; the deviation from the rule stands as a decision of the project lead.
+Recommendation for later data runs: a start close to operation, from the final state of a
+preliminary run at nominal conditions, instead of longer runs.
 
 ## 4. Models, arms, seeds
 
@@ -460,6 +466,11 @@ LA, LSTM L0).
   runs; that it is better than ARX there is shown by the count of the seeds and by the
   descriptive test only.
 * GRU against LSTM: not resolved at any N.
+* **Addition by decision of the project lead (2026-12-02; the reading is accepted, section 22):**
+  L0 at the boundary (LSTM at exactly N = 16); the threshold of 10 % of the within-run spread is
+  a setting -- with 5 % the LSTM would have no N\* up to 64 runs, with 20 % N\* would be 2 for
+  both networks (read from the tables of section 13, see caveat 4 of section 20; not computed as
+  a reading).
 
 ## 15. The other targets, excited test set, h = 36 (without a reading)
 
@@ -577,6 +588,9 @@ persistence is given.
   (GRU 8, LSTM 16); no cell of the families F against V on the moisture is resolved. At
   64 runs arm F is at 6.33e-05 (GRU) and 5.78e-05 kg/kg (LSTM). The validation pool buys nothing
   that these data resolve; the data need read on arm F counts every Dyssol run.
+  **Citation of the data need (decision of the project lead, 2026-12-02):** on arm V with the
+  total, "16 training plus 16 validation runs (32 Dyssol runs of 2 h)"; next to it: without a
+  validation pool (arm F) the same N\*.
 * **Epochs run in arm V** (median over seeds and targets, range in brackets; cap 200):
 
 | Method | N = 1 | N = 2 | N = 4 | N = 8 | N = 16 | N = 32 | N = 64 |
@@ -637,7 +651,8 @@ than real time by five orders of magnitude.
    target and diverges in rollouts at 1 to 4 runs in single seeds. A smaller stride was not
    examined.
 7. **The fits are not trained out** (the median fit ends at the cap of 200 epochs from 8 to 32
-   runs, section 18).
+   runs, section 18). The errors of the networks are therefore rather upper bounds of what these
+   data allow (addition of 2026-12-02, decision of the project lead).
 8. **Five seeds; at 64 runs the seeds share all training runs** and differ only in the network.
    The test sets are fixed (16 excited runs, 8 constant runs); no spread over test sets.
 9. **The constant-run test set is at rest** after the start-up; persistence is all but exact
@@ -650,6 +665,8 @@ than real time by five orders of magnitude.
 
 ## 21. Open for the project lead
 
+Answered by the project lead on 2026-12-02 (section 22); the list is kept as written.
+
 1. Acceptance of the reading L0 as worded in section 14 (LSTM at the boundary; GRU earlier but
    not resolved against ARX by the test as fixed).
 2. Whether the data need is to be cited on arm V ("16 training runs plus 16 validation runs") or
@@ -658,3 +675,21 @@ than real time by five orders of magnitude.
    record), and whether later data runs get a longer run or an initial bed closer to operation.
 4. Whether a follow-up with stride 1 (more windows per run, a fairer ARX) is wanted.
 5. Document and finding number, the row of docs/12 and a README sentence are left to the merge.
+
+## 22. Decisions of the project lead (2026-12-02)
+
+1. **L0 is accepted**, with the addition entered in section 14: L0 at the boundary (LSTM at
+   exactly N = 16); the threshold of 10 % of the within-run spread is a setting.
+2. **The data need is cited on arm V with the total:** "16 training plus 16 validation runs (32
+   Dyssol runs of 2 h)"; next to it: without a validation pool (arm F) the same N\*
+   (section 18).
+3. **The start-up of 1800 s is confirmed** (the deviation from the rule as a decision of the
+   project lead). Recommendation for later data runs: a start close to operation, from the final
+   state of a preliminary run at nominal conditions, instead of longer runs (section 3).
+4. **No follow-up study with stride 1.**
+5. Into the caveats: the networks are not trained out (cap of 200 epochs at N = 8 to 32), their
+   errors are therefore rather upper bounds (section 20, caveat 7). The two artifact commits made
+   without a preceding denylist test are noted openly in the lab book (addendum of 2026-12-02 to
+   the entry; without consequence).
+
+Document and finding number, the row of docs/12 and the README sentence remain left to the merge.
