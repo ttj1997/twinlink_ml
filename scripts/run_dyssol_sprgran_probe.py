@@ -211,7 +211,10 @@ PROGRAMME: tuple[RunSpec, ...] = (
     # short variants at constant nominal inputs, one change each
     RunSpec("var_stock_db", "variants", "const_holdup", None, 600.0, database="stock"),
     RunSpec(
-        "var_30_classes", "variants", "const_holdup", None, 600.0, overrides=(("classes", 30),)
+        "var_15_classes", "variants", "const_holdup", None, 300.0, overrides=(("classes", 15),)
+    ),
+    RunSpec(
+        "var_30_classes", "variants", "const_holdup", None, 300.0, overrides=(("classes", 30),)
     ),
     RunSpec(
         "var_psi_005",
@@ -228,9 +231,9 @@ PROGRAMME: tuple[RunSpec, ...] = (
         "variants",
         "const_holdup",
         None,
-        25.0,
+        600.0,
         overrides=(("spray_type", "top"),),
-        wall_limit_s=180.0,
+        wall_limit_s=900.0,
     ),
     RunSpec(
         "var_gas_start",
@@ -252,7 +255,9 @@ PROGRAMME: tuple[RunSpec, ...] = (
     ),
 )
 """The runs of the probe. Cuts decided before the main run (budget about 3 h of wall time, at
-most four processes; a run of 2 h takes of the order of an hour): the cost of a run alone is
+most four processes): ten size classes instead of fifteen (dry run ``probe_v1_dry`` over 150 s
+with fifteen: a bed that starts at the equilibrium moisture took 122 s of simulation, so a run
+of 2 h would take more than an hour and a half); the cost of a run alone is
 measured on 600 s, not on 2 h; the bed-height mode has one excited run and a short constant one,
 the zig-zag mode a short constant one; the throughput comparison is run in the const-holdup mode
 only and at equal solids fed, not to a steady state (the residence time of the solids is 4.4 h);
@@ -545,6 +550,8 @@ def analyse(
         arrays = {n: v for n, v in fixed[key].items() if not n.startswith("_")}
         np.savez_compressed(folder / f"grid_{key}.npz", time_s=grid, **arrays)
     half = reference >= 0.5 * plan.duration_s
+    start = min(60.0, 0.5 * plan.duration_s)
+    late = reference > start
     quiet = away_from_ramps(reference, plan, 0.25 * plan.duration_s)
     finite = {n: bool(np.all(np.isfinite(native[n]))) for n in OUTPUTS}
     applied = {
@@ -556,9 +563,8 @@ def analyse(
     last = reference >= plan.duration_s - hour
     return {
         "native_grid": chain.describe_grid(reference),
-        "points_per_process_second_after_first_minute": float(
-            (reference > 60.0).sum() / max(plan.duration_s - 60.0, 1.0)
-        ),
+        "after_start_s": start,
+        "points_per_process_second_after_start": float(late.sum() / (plan.duration_s - start)),
         "plan_applied_max_abs_deviation_on_1s_grid": applied,
         "ramps": int(steps.size),
         "stability": {
@@ -568,9 +574,9 @@ def analyse(
                 float(np.nanmin(native["bed_moisture_kg_per_kg"])),
                 float(np.nanmax(native["bed_moisture_kg_per_kg"])),
             ],
-            "bed_height_min_max_after_first_minute_m": [
-                float(native["bed_height_m"][reference > 60.0].min()),
-                float(native["bed_height_m"][reference > 60.0].max()),
+            "bed_height_min_max_after_start_m": [
+                float(native["bed_height_m"][late].min()),
+                float(native["bed_height_m"][late].max()),
             ],
             "excursion_at_ramps_by_channel": {
                 name: chain.step_excursions(reference, native[name], plan)

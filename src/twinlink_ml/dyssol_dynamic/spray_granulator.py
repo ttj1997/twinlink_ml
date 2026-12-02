@@ -181,12 +181,13 @@ class SprayGranulatorSetup:
     """docs/02: start bed 400 um."""
     bed_diameter_sd_m: float = 5.0e-5
     """Chosen."""
-    classes: int = 15
+    classes: int = 10
     size_min_m: float = 1.0e-4
     size_max_m: float = 8.5e-4
-    """Chosen: 15 classes of 50 um from 100 to 850 um. The cost of a run grows steeply with the
-    number of classes (trial runs: 30 classes about four times 15), so the grid covers only the
-    sizes a run of two hours reaches from the start bed."""
+    """Chosen: 10 classes of 75 um from 100 to 850 um. The cost of a run grows steeply with the
+    number of classes (dry run of the probe over 150 s: 30 classes about five times 15), so the
+    grid is coarse and covers only the sizes a run of two hours reaches from the start bed; the
+    probe has short variants with 15 and 30 classes."""
 
     def __post_init__(self) -> None:
         if self.discharge not in DISCHARGE_MODES:

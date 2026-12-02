@@ -73,9 +73,11 @@ def test_setup_distributions_sum_to_one_and_sit_where_they_should() -> None:
     assert psd_quantiles(edges, bed)[0, 1] == pytest.approx(setup.bed_mean_diameter_m, rel=1e-3)
     nuclei = np.array(setup.nuclei_size_fractions)
     assert nuclei.sum() == pytest.approx(1.0)
-    # 150 um is a class edge of the default grid: the nuclei are split between its two classes
-    assert np.nonzero(nuclei)[0].tolist() == [0, 1]
-    inside = replace(setup, nuclei_diameter_m=1.6e-4)
+    assert np.nonzero(nuclei)[0].tolist() == [0]
+    # with 15 classes 150 um is a class edge: the nuclei are split between its two classes
+    finer = replace(setup, classes=15)
+    assert np.nonzero(finer.nuclei_size_fractions)[0].tolist() == [0, 1]
+    inside = replace(finer, nuclei_diameter_m=1.6e-4)
     assert np.nonzero(inside.nuclei_size_fractions)[0].tolist() == [1]
     assert setup.suspension_size_fractions[0] == 1.0
 
@@ -203,7 +205,7 @@ def test_script_gives_the_bed_its_mass_and_distribution_and_exports_distribution
     lines = script_of(setup, constant_plan(600.0))
     assert f'HOLDUP_OVERALL "Granulator" "Holdup" MASS {setup.bed_mass_kg:.12g}' in lines
     grid = next(line for line in lines if line.startswith("DISTRIBUTION_GRID"))
-    assert f"DIAMETER {setup.classes} 0.0001 0.00015 " in grid
+    assert f"DIAMETER {setup.classes} 0.0001 0.000175 " in grid
     bed = next(line for line in lines if line.startswith('HOLDUP_DISTRIBUTION "Granulator"'))
     values = numbers(bed, "MANUAL")
     assert values[0] == 0.0 and sum(values[1:]) == pytest.approx(1.0)
@@ -214,7 +216,7 @@ def test_script_gives_the_bed_its_mass_and_distribution_and_exports_distribution
         assert f'EXPORT_STREAM_OVERALLS "{stream}"' in lines
     exported = [line for line in lines if line.startswith("EXPORT_UNIT_STATE_VARIABLE")]
     assert len(exported) == len(state_variables(setup.classes))
-    assert 'EXPORT_UNIT_STATE_VARIABLE "Granulator" "m_liq_drz14"' in exported
+    assert 'EXPORT_UNIT_STATE_VARIABLE "Granulator" "m_liq_drz9"' in exported
     assert 'EXPORT_UNIT_STATE_VARIABLE "Granulator" "i_q3_spz_i0"' in exported
     assert 'UNIT_PARAMETER "Granulator" "Min liquid mass" 0.0001' in lines
     plots = [line for line in lines if line.startswith("EXPORT_UNIT_PLOT")]
@@ -487,8 +489,9 @@ def test_signals_of_a_synthetic_export_give_moisture_humidity_and_the_bed_distri
     assert signals["bed_height_m"].tolist() == [0.25] * 3
     # product: a quarter of the mass in class 3, the rest in class 4
     edges = np.array(setup.size_edges_m)
-    assert signals["product_d10_m"] == pytest.approx(edges[3] + 0.4 * 5e-5)
-    assert signals["product_d50_m"] == pytest.approx(edges[4] + (0.25 / 0.75) * 5e-5)
+    width = edges[1] - edges[0]
+    assert signals["product_d10_m"] == pytest.approx(edges[3] + 0.4 * width)
+    assert signals["product_d50_m"] == pytest.approx(edges[4] + (0.25 / 0.75) * width)
     # bed: the drying zone (1.9 kg) has the product's distribution, the spraying zone (0.1 kg)
     # sits in class 4 alone
     bed = module.bed_distribution(data, t, setup)
