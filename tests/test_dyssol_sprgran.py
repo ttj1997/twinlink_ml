@@ -5,6 +5,7 @@ No test here needs the Dyssol installation; exports and databases are synthetic.
 
 from __future__ import annotations
 
+import json
 import sys
 from dataclasses import replace
 from pathlib import Path
@@ -609,3 +610,137 @@ def test_a_start_that_does_not_begin_its_job_is_stopped(tmp_path) -> None:
     assert slow.messages == ("Error: stopped at the wall-time limit of 0.5 s",)
     plain = run_script(waiting, script("plain", False))
     assert plain.returncode == 0 and (tmp_path / "plain" / "dyssol.log").exists()
+
+
+# --------------------------------------------------------------------------------------- artifact
+
+RUNS = ROOT / "artifacts" / "runs"
+
+
+def test_artifact_holds_the_numbers_of_the_document_and_of_the_lab_book_entry() -> None:
+    art = json.loads((RUNS / "dyssol_sprgran_probe_v1.json").read_text(encoding="utf-8"))
+    runs = art["runs"]
+    records = [art, art["inventory"], art["database"], *runs.values()]
+    assert all(r["provenance"]["git/dirty"] is False for r in records)
+    assert all(r["provenance"]["code/root_checked"] is True for r in records)
+    assert len(art["programme"]) == 51 and len(runs) == 29 and len(art["not_run"]) == 22
+    assert {n.split("_")[0] for n in art["not_run"]} == {"std", "var"}
+    done = {n: r for n, r in runs.items() if "native_grid" in r}
+    assert len(done) == 20
+    assert all(r["run"]["returncode"] == 0 and r["messages"]["lines"] == 0 for r in done.values())
+
+    unit = art["inventory"]["unit"]
+    assert unit["ports"] == [
+        "Suspension",
+        "External nuclei",
+        "Fluidization gas",
+        "Classification gas",
+        "Dust",
+        "Product",
+    ]
+    counts = [len(unit[k]) for k in ("parameters", "holdups", "state_variables", "plots")]
+    assert counts == [37, 5, 193, 52]
+    parameters = unit["parameters"]
+    assert (parameters["Spray type"], parameters["Granules output"]) == (1, 1)
+    assert (parameters["Relative tolerance"], parameters["Absolute tolerance"]) == (1e-5, 1e-8)
+    assert "d_cut " in parameters and parameters["X_eq"] == 0.01 and parameters["a_elu"] == 1e-5
+    supplements = art["database"]["supplements"]
+    assert [(s["compound"], s["property"]) for s in supplements] == [("H2O_gas", 226)]
+    assert " 9.6e-08 " in supplements[0]["removed"][0]
+
+    projection = art["projection"]
+    alone = projection["alone"]
+    assert (round(alone["wall_s"], 1), round(alone["simulation_s"], 1)) == (76.5, 47.3)
+    assert round(projection["four_at_once_batch_wall_s"], 1) == 122.8
+    assert projection["identical_exports_among_the_five"]
+    assert {
+        n: (round(p["one_after_another_s"]), round(p["four_at_once_s"]))
+        for n, p in projection["runs"].items()
+    } == {"32": (2448, 983), "64": (4896, 1966)}
+    excited = {n: r for n, r in done.items() if r["spec"]["group"] == "excited"}
+    assert len(excited) == 9
+    simulation = [r["run"]["simulation_s"] for r in excited.values()]
+    assert (round(min(simulation), 1), round(max(simulation), 1)) == (68.9, 144.2)
+    constant = [r for r in done.values() if r["spec"]["group"] == "constant"]
+    assert sorted(round(r["run"]["simulation_s"], 1) for r in constant) == [
+        288.9,
+        554.5,
+        572.4,
+        826.7,
+    ]
+
+    stopped = art["stopped_runs"]
+    assert len(stopped) == 9
+    stuck = {n for n, s in stopped.items() if s["times_the_last_one_was_logged"] > 20}
+    assert stuck == {"con_ch_C", "con_bh_C", "con_zz_C", "thr_zz_12"}
+    assert [n for n, s in stopped.items() if s["never_started"]] == ["thr_zz_18"]
+    assert round(stopped["con_ch_C"]["last_logged_process_s"], 1) == 277.5
+
+    def worst(which: str, part: str) -> float:
+        return max(abs(r[which][part]["residual_relative_to_in"]) for r in excited.values())
+
+    native = [worst("balances_native", p) for p in ("solids", "water", "dry_gas", "heat")]
+    assert all(
+        value < limit for value, limit in zip(native, (1.9e-6, 5e-6, 2.2e-8, 2.7e-5), strict=False)
+    )
+    grid = [worst("balances_25s_grid", p) for p in ("solids", "water", "dry_gas", "heat")]
+    assert 0.0027 < max(grid) < 0.0029
+
+    driest = min(r["stability"]["bed_moisture_min_max"][0] for r in excited.values())
+    assert round(driest, 4) == 0.0102
+    median = sorted(round(1e6 * r["first_last"]["bed_d50_m"][1], 1) for r in excited.values())
+    assert (median[0], median[-1]) == (452.4, 463.4)
+    assert all(r["first_last"]["bed_d50_m"][0] == pytest.approx(4.0e-4) for r in excited.values())
+    holdup = [r["first_last"]["bed_solids_kg"][1] for n, r in excited.items() if "_ch_" in n]
+    assert holdup == pytest.approx([2.0, 2.0, 2.0], abs=1e-6)
+    filled = [r["first_last"]["bed_solids_kg"][1] for n, r in excited.items() if "_ch_" not in n]
+    assert min(filled) > 2.62 and max(filled) < 2.66
+    dust = [r["first_last"]["dust_solids_kg_per_s"][0] for r in done.values()]
+    assert dust == pytest.approx([2.0e-5] * 20, rel=1e-3)
+
+    response = art["size_response"]
+    spray_only = [response[n]["bed_d50_m"]["spray_rate_only"]["r2"] for n in excited]
+    assert min(spray_only) > 0.90 and max(spray_only) < 0.98
+    gain = [
+        response[n]["bed_d50_m"]["all_inputs"]["r2"]
+        - response[n]["bed_d50_m"]["spray_rate_only"]["r2"]
+        for n in excited
+    ]
+    assert max(gain) < 0.021
+
+    throughput = art["throughput"]
+    assert set(throughput) == {"const_holdup", "bed_height"}
+    assert round(throughput["const_holdup"]["solids_fed_kg"], 4) == 0.7258
+    spread = throughput["const_holdup"]["spread_between_rows"]
+    assert spread["bed_d50_m"] < 1e-7 and spread["bed_d10_m"] < 2e-7 and spread["bed_d90_m"] < 7e-7
+    assert throughput["bed_height"]["spread_between_rows"]["bed_d10_m"] < 5e-7
+    grown = throughput["const_holdup"]["change_from_start_first_row"]
+    assert 4.1e-5 < grown["bed_d10_m"] < grown["bed_d90_m"] < 7.7e-5
+
+    start = {
+        mode: art["start_up"][mode]["pairs"]["A_vs_B"] for mode in ("const_holdup", "bed_height")
+    }
+    thermal = (
+        "product_temperature_kelvin",
+        "exhaust_temperature_kelvin",
+        "exhaust_humidity_kg_per_kg",
+    )
+    assert [start["const_holdup"][t]["start_up_s"] for t in thermal] == [424.0, 424.0, 323.0]
+    assert [start["bed_height"][t]["start_up_s"] for t in thermal] == [431.0, 431.0, 325.0]
+    assert start["const_holdup"]["bed_d50_m"]["start_up_s"] == 0.0
+
+    assert art["steady"] == {} and art["variants"] == {}
+    dry = art["dry_run"]
+    assert len(dry["runs"]) == 51
+    assert set(dry["stopped_runs"]) == {"var_top_spray", "var_default_tolerance"}
+    assert dry["stopped_runs"]["var_default_tolerance"]["times_the_last_one_was_logged"] == 60
+    assert dry["variants"]["var_stock_db"]["difference"]["bed_d50_m"] == pytest.approx(
+        0.0, abs=1e-9
+    )
+    assert set(art["kept_files"]["exc_ch_s1"]) == {
+        "script.txt",
+        "dyssol.log",
+        "export.txt.gz",
+        "grid_1s.npz",
+        "grid_25s.npz",
+    }
