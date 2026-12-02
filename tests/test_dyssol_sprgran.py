@@ -5,6 +5,7 @@ No test here needs the Dyssol installation; exports and databases are synthetic.
 
 from __future__ import annotations
 
+import sys
 from dataclasses import replace
 from pathlib import Path
 
@@ -14,6 +15,7 @@ import pytest
 from twinlink_ml.dyssol_dynamic.export import parse_export, psd_quantiles, sauter_diameter
 from twinlink_ml.dyssol_dynamic.flowsheets import GAS_FLOW, GAS_TEMPERATURE
 from twinlink_ml.dyssol_dynamic.installation import replace_dependent_property, unit_inventory
+from twinlink_ml.dyssol_dynamic.runner import TIMEOUT_RETURNCODE, run_script
 from twinlink_ml.dyssol_dynamic.spray_granulator import (
     DISCHARGE_MODES,
     PLOT_CURVES,
@@ -577,3 +579,33 @@ def test_ramps_are_left_out_and_settling_is_the_last_time_outside_the_band() -> 
     assert module.away_from_ramps(np.array([1.0]), constant_plan(600.0), 0.0).tolist() == [True]
     assert module.settled_after(np.arange(5.0), np.array([0.0, 5.0, 9.0, 9.95, 10.0])) == 3.0
     assert module.settled_after(np.arange(3.0), np.array([1.0, 1.0, 1.0])) is None
+
+
+# ----------------------------------------------------------------------------------------- runner
+
+
+@pytest.mark.skipif(sys.platform != "win32", reason="a .cmd file stands in for DyssolC")
+def test_a_start_that_does_not_begin_its_job_is_stopped(tmp_path) -> None:
+    waiting = tmp_path / "bin" / "wait.cmd"
+    waiting.parent.mkdir()
+    waiting.write_text("@echo off\r\nping -n 4 127.0.0.1 > nul\r\n", encoding="ascii")
+
+    def script(name: str, begun: bool) -> Path:
+        folder = tmp_path / name
+        folder.mkdir()
+        if begun:  # Dyssol creates this folder when it begins its job
+            (folder / "cache").mkdir()
+        (folder / "script.txt").write_text("JOB\n", encoding="utf-8")
+        return folder / "script.txt"
+
+    hung = run_script(waiting, script("hung", False), 60.0, start_timeout_s=0.5, poll_s=0.1)
+    assert hung.returncode == TIMEOUT_RETURNCODE
+    assert hung.messages == ("Error: no start of the job within 0.5 s, stopped",)
+    assert not hung.ok
+    begun = run_script(waiting, script("begun", True), 60.0, start_timeout_s=0.5, poll_s=0.1)
+    assert begun.returncode == 0 and begun.messages == ()
+    slow = run_script(waiting, script("slow", True), 0.5, start_timeout_s=0.2, poll_s=0.1)
+    assert slow.returncode == TIMEOUT_RETURNCODE
+    assert slow.messages == ("Error: stopped at the wall-time limit of 0.5 s",)
+    plain = run_script(waiting, script("plain", False))
+    assert plain.returncode == 0 and (tmp_path / "plain" / "dyssol.log").exists()

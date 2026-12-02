@@ -43,7 +43,9 @@ import json
 import math
 import re
 import shutil
+import subprocess
 import sys
+import threading
 import time
 import traceback
 from collections import Counter
@@ -295,6 +297,27 @@ of a run of 2 h measured directly, and the throughput comparison also to the ste
 
 DEFAULT_WALL_LIMIT_S = 900.0
 MAX_ATTEMPTS = 4
+START_LIMIT_S = 120.0
+"""A start of ``DyssolC`` that has not begun its job after this wall time is stopped, and the
+stage starts nothing more (instruction of the project lead of 2026-12-02: the licence warning of
+Dyssol can wait for a click in a dialog window, and every start waits with it)."""
+HALT = threading.Event()
+"""Set when a start hung: the runs still waiting in the pool are not started."""
+
+
+def require_dyssol_start() -> None:
+    """One ``DyssolC --version`` before a stage; the stage does not begin if it hangs."""
+    try:
+        subprocess.run(
+            [str(chain.EXECUTABLE), "--version"],
+            capture_output=True,
+            check=False,
+            timeout=START_LIMIT_S,
+        )
+    except subprocess.TimeoutExpired:
+        raise SystemExit(
+            f"DyssolC --version did not answer within {START_LIMIT_S:g} s -- nothing started"
+        ) from None
 
 
 def wall_limit(spec: RunSpec) -> float:
@@ -700,6 +723,9 @@ def stage_inventory(out: Path) -> None:
 
 def run_one(out: Path, spec: RunSpec, resume: bool, workers: int, env: dict[str, Any]) -> None:
     target = out / f"{spec.name}.json"
+    if HALT.is_set():
+        print(f"{spec.name}: not started, an earlier start hung", flush=True)
+        return
     if target.exists():
         if not resume:
             raise SystemExit(f"{target} exists -- use --resume or another --name")
@@ -730,7 +756,12 @@ def run_one(out: Path, spec: RunSpec, resume: bool, workers: int, env: dict[str,
             shutil.rmtree(folder)
         folder.mkdir(parents=True)
         limit = wall_limit(spec)
-        run = run_script(chain.EXECUTABLE, write_script(folder, spec, database), timeout_s=limit)
+        run = run_script(
+            chain.EXECUTABLE,
+            write_script(folder, spec, database),
+            timeout_s=limit,
+            start_timeout_s=START_LIMIT_S,
+        )
         payload["run"] = chain.run_record(run, spec.duration_s, folder)
         payload["run"]["wall_limit_s"] = limit
         payload["run"]["stopped_at_wall_limit"] = run.returncode == TIMEOUT_RETURNCODE
@@ -738,6 +769,8 @@ def run_one(out: Path, spec: RunSpec, resume: bool, workers: int, env: dict[str,
             (folder / "dyssol.log").read_text(encoding="utf-8")
         )
         payload["messages"] = message_summary(run.messages)
+        if never_started(payload):
+            HALT.set()
         (folder / "result.dflw").unlink(missing_ok=True)
         shutil.rmtree(folder / "cache", ignore_errors=True)
         export = folder / "export.txt"
@@ -790,10 +823,15 @@ def stage_runs(
         raise SystemExit("at most 4 DyssolC processes at once (limit of the probe)")
     if not (out / SUPPLEMENTED_DB).exists():
         raise SystemExit("run --stage database first")
+    require_dyssol_start()
     env = chain.environment()
     started = time.perf_counter()
     with ThreadPoolExecutor(max_workers=workers) as pool:
         list(pool.map(lambda spec: run_one(out, spec, resume, workers, env), specs))
+    if HALT.is_set():
+        raise SystemExit(
+            f"a start of DyssolC hung for {START_LIMIT_S:g} s -- the rest of {group} was not started"
+        )
     summary = out / f"group_{group}.json"
     if not summary.exists():
         chain.write_json(
