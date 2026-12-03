@@ -32,6 +32,7 @@ def test_records_are_compared_leaf_by_leaf() -> None:
     same = module.compare(old, {"digest": "ab", "metrics": old["metrics"]})
     assert same == {
         "leaves": 4,
+        "not_compared": 0,
         "differing": 0,
         "first_differing": [],
         "largest_relative_deviation": 0.0,
@@ -48,6 +49,19 @@ def test_records_are_compared_leaf_by_leaf() -> None:
     # a leaf that is missing or not a number has no relative deviation
     gone = module.compare({"digest": "cd", "metrics": old["metrics"]}, old)
     assert gone["differing"] == 1 and gone["largest_relative_deviation"] is None
+
+
+def test_stopwatch_readings_are_left_out_and_counted() -> None:
+    module = script()
+    old = {"metrics": {"excited": {"h1": 0.5, "inference_us_per_window": 3.4}}, "digest": "ab"}
+    new = {"metrics": {"excited": {"h1": 0.5, "inference_us_per_window": 2.1}}, "digest": "ab"}
+    assert not module.compare(new, old)["identical"]
+    result = module.compare(new, old, skip=module.TIMINGS)
+    assert result["identical"] and result["leaves"] == 2 and result["not_compared"] == 1
+    # only the stopwatch reading is left out, not a number next to it
+    new["metrics"]["excited"]["h1"] = 0.6
+    result = module.compare(new, old, skip=module.TIMINGS)
+    assert not result["identical"] and result["first_differing"] == ["metrics/excited/h1"]
 
 
 def test_the_cells_of_the_check_exist_in_the_study() -> None:

@@ -8,6 +8,11 @@ stage of Befund 136 once more with the code of this checkout, from the packed gr
 stage, and compares every number of their records (metrics on both test sets, scaler digest,
 fingerprints, number of training windows) with the training artifact of Befund 136.
 
+Not compared: the measured inference time per window (``inference_us_per_window``), a stopwatch
+reading that differs from run to run. In the first run of this check
+(``dyssol_sprgran_transfer_befund136_check_v1``, which compared it too) these four leaves were the
+only ones that differed, in every cell. They are counted per cell as ``not_compared``.
+
 No Dyssol run. One thread. The cells are small ones (a few plant runs) and those next to the N\*
 of the reading; all with the full settings of the artifact.
 
@@ -46,6 +51,8 @@ from twinlink_ml.dyssol_dynamic import learning_curve as lc  # noqa: E402
 TRAINING_ARTIFACT = "dyssol_dynamic_lc_v1_training"
 DATA_ARTIFACT = "dyssol_dynamic_lc_data_v1"
 COMPARED = ("metrics", "scaler/digest", "fingerprints", "n_train_windows", "train_runs", "n_val")
+TIMINGS = ("inference_us_per_window",)
+"""Leaves (last part of the path) that are stopwatch readings and are not compared."""
 DEFAULT_CELLS = (
     *(f"arx_none_n{n:02d}_s1" for n in (1, 2, 4, 8, 16)),
     *(f"{core}_V_n{n:02d}_s1" for core in ("gru", "lstm") for n in (1, 2, 4, 8, 16)),
@@ -69,9 +76,16 @@ def flatten(value: Any, prefix: str = "") -> dict[str, Any]:
     return {prefix: value}
 
 
-def compare(new: Any, old: Any) -> dict[str, Any]:
-    """Leaves that differ between two records, and the largest relative deviation of a number."""
+def compare(new: Any, old: Any, skip: tuple[str, ...] = ()) -> dict[str, Any]:
+    """Leaves that differ between two records, and the largest relative deviation of a number.
+
+    Leaves whose last part of the path is in ``skip`` are left out and counted.
+    """
     a, b = flatten(new), flatten(old)
+    every = set(a) | set(b)
+    skipped = {key for key in every if key.rsplit("/", 1)[-1] in skip}
+    a = {key: value for key, value in a.items() if key not in skipped}
+    b = {key: value for key, value in b.items() if key not in skipped}
     differing = sorted(
         key for key in set(a) | set(b) if a.get(key, "<missing>") != b.get(key, "<missing>")
     )
@@ -86,6 +100,7 @@ def compare(new: Any, old: Any) -> dict[str, Any]:
             largest = math.inf
     return {
         "leaves": len(set(a) | set(b)),
+        "not_compared": len(skipped),
         "differing": len(differing),
         "first_differing": differing[:5],
         "largest_relative_deviation": largest if math.isfinite(largest) else None,
@@ -136,6 +151,7 @@ def main() -> None:
         result = compare(
             {name: record.get(name) for name in COMPARED},
             {name: old.get(name) for name in COMPARED},
+            skip=TIMINGS,
         )
         cells[key] = {**result, "wall_s": time.perf_counter() - start, "wall_s_then": old["wall_s"]}
         print(
@@ -152,6 +168,7 @@ def main() -> None:
         "max_epochs": reference["max_epochs"],
         "patience": reference["patience"],
         "compared": list(COMPARED),
+        "not_compared": list(TIMINGS),
         "threads": 1,
         "cells": cells,
         "all_identical": all(cell["identical"] for cell in cells.values()),
