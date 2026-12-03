@@ -114,7 +114,7 @@ def test_the_arx_recovers_growth_that_is_linear_in_the_spray_mass() -> None:
     view = plant_view(grid, seed=1, run_seed=5000)
     exact = view.samples(900.0, 0.0)
     change, mass = arx_training_set(exact, time, rate)
-    assert change.shape == (25, 3) and mass.shape == (25,)
+    assert change.shape == (24, 3) and mass.shape == (24,)
     model = SizeArx.fit(change, mass)
     assert model.slope == pytest.approx(slopes, rel=1e-6)
     assert model.intercept == pytest.approx(0.0, abs=1e-9)

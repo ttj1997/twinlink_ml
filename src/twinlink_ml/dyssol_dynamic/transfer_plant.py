@@ -124,8 +124,12 @@ class SizeSamples:
         return round(SIZE_HORIZON_S / self.interval_s)
 
     def anchors(self) -> NDArray[np.int64]:
-        """Indices of the samples that have a sample 2 h later."""
-        return np.arange(max(self.time_s.size - self.horizon_samples, 0), dtype=np.int64)
+        """Indices of the samples a prediction starts from: all that have a sample 2 h later.
+
+        The sample at the start of the run is no anchor: a model has no history of the inputs
+        there, and all arms and the yardsticks are compared on the same anchors.
+        """
+        return np.arange(1, max(self.time_s.size - self.horizon_samples, 1), dtype=np.int64)
 
 
 def sampling_draws(
@@ -336,6 +340,27 @@ def plant_view(
         ),
         inline=inline,
         draws=sampling_draws(noise_rng(seed, run_seed, "sampling"), float(time[-1])),
+    )
+
+
+def exact_view(grid_1s: Mapping[str, NDArray[np.float64]], every: int = 25) -> PlantView:
+    """A run of the simulation on the same path: no sensor model, no sampling error.
+
+    The draws are zero, so :meth:`PlantView.samples` returns the true sizes at any error level.
+    """
+    time = np.asarray(grid_1s["time_s"], dtype=np.float64)
+    inline = {}
+    for name in INLINE_TARGETS:
+        true = np.asarray(grid_1s[name], dtype=np.float64)[::every]
+        inline[name] = Measured(true, true.copy(), true.copy())
+    draws = np.zeros((int(float(time[-1]) // SAMPLE_BASE_S) + 1, len(SIZE_TARGETS)))
+    return PlantView(
+        time_s=time[::every],
+        sizes=np.column_stack(
+            [np.asarray(grid_1s[n], dtype=np.float64)[::every] for n in SIZE_TARGETS]
+        ),
+        inline=inline,
+        draws=draws,
     )
 
 

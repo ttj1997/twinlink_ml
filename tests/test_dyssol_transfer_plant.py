@@ -93,7 +93,8 @@ def test_samples_share_their_draws_between_intervals_and_error_levels() -> None:
         quarter.sampled / quarter.true - 1.0
     )
     assert (quarter.horizon_samples, hour.horizon_samples) == (8, 2)
-    assert (quarter.anchors().size, hour.anchors().size) == (25, 7)
+    assert (quarter.anchors().size, hour.anchors().size) == (24, 6)
+    assert quarter.anchors()[0] == 1
     with pytest.raises(ValueError, match="interval_s"):
         size_samples(time, sizes, 600.0, 0.02, draws)
     with pytest.raises(ValueError, match="sample times"):
