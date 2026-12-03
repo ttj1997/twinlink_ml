@@ -847,6 +847,88 @@ former `.venv` of the checkout, the check with `C:/twinlink_venv`; the move of t
 (2026-12-02) changed none of the compared numbers in these cells. Not covered: the other seeds
 and the larger cells of Befund 136 (the check is a sample of 21 of its cells).
 
+## 18. Outcome of the probe and the values fixed from it (2026-12-03)
+
+Artifact `dyssol_sprgran_transfer_probe_v1` (stage `probe-pack` at commit c0a9b8d, clean tree; all
+run records at c0a9b8d, clean). Runs of 8 h of process time, wall-time limit 3600 s, four `DyssolC`
+processes at once.
+
+| Run | Plant, form, classes | Wall [s] | Simulation [s] | Peak memory [GB] | Outcome |
+|---|---|---|---|---|---|
+| `probe_s_train` | S, training, 25 um | 1645.0 | 1567.1 | 0.89 | finished |
+| `probe_pl_train` | P-large, training, 25 um | 3175.2 | 3052.9 | 1.17 | finished |
+| `probe_pl_fast` | P-large, fast test form, 25 um | 411.1 | 314.6 | 0.95 | finished |
+| `probe_pl_slow` | P-large, slow test form, 25 um | 3600.1 | -- | 1.21 | stopped at the wall-time limit at 17107 s of 28800 s of process time, advancing (not stuck) |
+| `probe_s_train_50um` | S, training, 50 um | 3600.0 | -- | 0.31 | stuck: process time 3075.3 s printed 691 times; stopped at the wall-time limit |
+| `probe_pl_train_50um` | P-large, training, 50 um | 3600.1 | 3496.5 | 1.03 | simulation finished, stopped at the wall-time limit before the export was written |
+| `probe_star_overspray_high` | star point, training, 25 um | 2154.8 | 2053.6 | 1.07 | finished |
+| `probe_star_elutriation_high` | star point, training, 25 um | 2129.4 | 2025.5 | 1.05 | finished |
+| `probe_s_train_alone` | S, training, 25 um, one process | 120.3 | -- | 0.02 | never started (start of `DyssolC` hung, see below) |
+
+**Values by the rules of sections 4 and 12** (`decisions` of the artifact):
+
+* **Class width 25 um.** Neither pair of runs that differ in the class width alone is complete
+  (`both_pairs_finished` false): the S run with classes of 50 um stuck, the P-large run with
+  classes of 50 um was stopped at the limit before its export. The largest difference of d50
+  between 25 um and 50 um is therefore not known. The P-large run with 50 um needed more
+  simulation time (3496.5 s) than the one with 25 um (3052.9 s).
+* **Test form fast** (holds of 100 to 300 s, ramp 80 s). The slow form did not finish within the
+  limit; the fast form cost 411.1 s against 3175.2 s of the training form on the same plant.
+* **Run length 8 h.** Projection of the artifact (wall time of a batch of four per kind of run:
+  S 1645.0 s, plant in the training form 3175.2 s, plant in the test form 411.1 s, star run
+  2154.8 s, star run on a test plan 279.0 s; one dry-run batch of 25.5 s per batch; 7251.3 s
+  spent on the probe):
+
+  | Run length | Up to the gate (84 runs) | With the runs after the gate (220 runs) | Budget 24 h |
+  |---|---|---|---|
+  | 8 h | 45344 s (12.60 h) | 82752 s (22.99 h) | within |
+  | 6 h | 35954 s (9.99 h) | 64227 s (17.84 h) | within |
+
+  Blocks at 8 h: S 10 batches, 16450 s; plants in the training form 6 batches, 19051 s; plants in
+  the test form 5 batches, 2056 s; after the gate the star design on the calibration plans 14
+  batches, 30168 s, on the test plans 14 batches, 3906 s, and the check of the response surface
+  6 batches, 2467 s.
+* **Memory.** Largest peak 1.21 GB; four processes at that peak stay below 80 % of 33.46 GB.
+
+**Not in the projection of the artifact** (arithmetic of the session on its numbers):
+
+* The reserves. The eight pools hold 2 reserve runs each, 16 at most: 4 S runs (one batch,
+  1645 s), 6 plant runs in the training form (two batches, 6350 s), 6 in the test form (two
+  batches, 822 s), together 8818 s (2.45 h) if every reserve is used. Up to the gate that gives
+  at most 54162 s (15.04 h). With the runs after the gate and every reserve used, 8 h gives
+  91570 s (25.44 h), above the budget; without any reserve the margin at 8 h is 3648 s. The
+  choice between 8 h and 6 h therefore matters only if the gate stays open.
+* A run that is stopped at its wall-time limit holds its batch until the limit.
+* The plants are costed with the one P-large run; no run on P-small or PP is in the probe.
+* The time lost to the two halts below (two times 120 s of waiting, and the waiting for the
+  check by the project lead).
+
+**Wall-time limit of the data stage: 5400 s** (set by the session; the design has no rule for
+it). The limit of the probe, 3600 s, is 13 % above the one P-large run in the training form
+(3175.2 s) and cut a run whose simulation had finished (`probe_pl_train_50um`). 5400 s is 1.7
+times the longest run that finished.
+
+**The runs alone were not made.** The probe of section 12 ends with the two longest runs of batch
+1 once more, one process each (cost alone against cost in a batch of four). The start of
+`probe_s_train_alone` hung, `probe_pl_train_alone` was not started. No value above depends on
+them. The field `not_run` of the artifact is empty although these two runs are missing (it lists
+the runs of the programme only).
+
+**Halts.** The rule of the project lead (a start that has not begun its job after 2 min is
+stopped, nothing more is started) applied twice:
+
+| Chain started | Halt | What hung |
+|---|---|---|
+| 08:39 | 09:41 | all four starts of batch 2 (first attempt; records `*.never_started_1.json` in the run folder) |
+| 10:55 (`--resume`, after a single `DyssolC --version` that answered in 3 s) | 11:57 | the start of `probe_s_train_alone` (peak memory 0.02 GB) |
+
+Both halts came one hour after the starts of the chain, at the first start after a batch that
+ended at the wall-time limit of 3600 s with at least one process stopped by the driver. Whether
+the licence warning reappears after a time, or whether stopping a process plays a part, is not
+established from the session (the window is not visible from it). For the data stage (21 batches
+up to the gate, 12.60 h by the projection) this is the open operational point: every batch
+begins with four starts.
+
 ## Appendix A. Proposed note for docs/02 (handed to the managing session on 2026-12-02)
 
 docs/02 records the laboratory as a batch operation in three places: the legend of the status

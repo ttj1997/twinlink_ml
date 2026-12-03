@@ -9,11 +9,14 @@ probe:
   # design (decisions.run_length_s, decisions.class_width.class_width_m,
   # decisions.test_form.test_form); the wall-time limit of a run from the wall times of the
   # probe. Needed by --stage data.
-  artifact: null
-  duration_s: null        # 28800 (8 h) or 21600 (6 h)
-  class_width_m: null     # 2.5e-5 or 5.0e-5
-  test_form: null         # slow or fast
-  wall_limit_s: null
+  # Entered on 2026-12-03 (design, section 18). The wall-time limit has no rule in the design:
+  # 5400 s is 1.7 times the longest run of the probe that finished (3175 s, P-large in the
+  # training form); set by the session, reported to the project lead before the data stage.
+  artifact: dyssol_sprgran_transfer_probe_v1
+  duration_s: 28800       # 28800 (8 h) or 21600 (6 h)
+  class_width_m: 2.5e-5   # 2.5e-5 or 5.0e-5
+  test_form: fast         # slow or fast
+  wall_limit_s: 5400
 
 precheck:
   # From the artifact of --stage precheck (floor, persistence and threshold of every target in
