@@ -14,3 +14,32 @@ probe:
   class_width_m: null     # 2.5e-5 or 5.0e-5
   test_form: null         # slow or fast
   wall_limit_s: null
+
+precheck:
+  # From the artifact of --stage precheck (floor, persistence and threshold of every target in
+  # the twelve cells, section 9.2 of the design). Entered before the tuning stage; the tuning
+  # and training stages refuse to run while it is null.
+  artifact: null
+  thresholds: null
+
+training:                 # arm B: the defaults of Befund 94
+  max_epochs: 200
+  patience: 20
+
+tuning:
+  # Arms C and D on the pilot plant PP at n plant runs, scored on the PP check runs; the grid
+  # is stated here BEFORE the PP runs exist (section 6 of the design). Grid approved by the
+  # project lead on 2026-12-03 (section 2.4): selection on the median over 3 seeds, the cheaper
+  # setting among candidates equal within the reproduction noise. Rule of the selection:
+  # run_dyssol_sprgran_transfer_training.select. Arm F is not in this grid.
+  n: 4
+  seeds: [1, 2, 3]
+  grid:
+    epochs_c: [50, 200]             # arm C: epochs on the plant runs alone
+    epochs_d: [20, 100]             # arm D: epochs of the fine-tuning
+    learning_rate_d: [1.0e-3, 1.0e-4]
+    adapt_d: [all, head]            # arm D adapts every parameter, or the output heads only
+  # From the artifact of --stage tuning, entered before --stage training:
+  # {sizes/gru: {epochs_c, epochs_d, learning_rate_d, adapt_d}, sizes/lstm, inline/gru, inline/lstm}
+  artifact: null
+  selected: null

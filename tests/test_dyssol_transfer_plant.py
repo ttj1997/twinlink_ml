@@ -15,11 +15,14 @@ from twinlink_ml.dyssol_dynamic.transfer_plant import (
     READING_SIMPLE,
     Measured,
     SensorModel,
+    SizeArx2,
+    arx2_regressors,
     cell_yardsticks,
     closed_gap_threshold,
     first_order_lag,
     gate,
     held_samples,
+    history_means,
     inline_error,
     inline_origins,
     inline_yardsticks,
@@ -93,7 +96,8 @@ def test_samples_share_their_draws_between_intervals_and_error_levels() -> None:
         quarter.sampled / quarter.true - 1.0
     )
     assert (quarter.horizon_samples, hour.horizon_samples) == (8, 2)
-    assert (quarter.anchors().size, hour.anchors().size) == (25, 7)
+    assert (quarter.anchors().size, hour.anchors().size) == (24, 6)
+    assert quarter.anchors()[0] == 1
     with pytest.raises(ValueError, match="interval_s"):
         size_samples(time, sizes, 600.0, 0.02, draws)
     with pytest.raises(ValueError, match="sample times"):
@@ -187,9 +191,9 @@ def test_the_number_of_a_cell_is_the_median_over_runs_then_seeds() -> None:
 
 def test_the_gate_closes_only_if_every_cell_is_met_at_two_runs() -> None:
     cells = {
-        "P-small/15min/1%": {"arx": 1, "D": 4},
-        "P-large/60min/2%": {"arx": None, "D": 2},
-        "P-large/15min/2%": {"arx": 2, "D": 0},
+        "P-small/15min/1%": {"arx": 1, "arx2": None, "D": 4},
+        "P-large/60min/2%": {"arx": None, "arx2": 4, "D": 2},
+        "P-large/15min/2%": {"arx": 2, "arx2": 8, "D": 0},
     }
     closed = gate(cells)
     assert closed["closed"] is True and closed["arms_e_and_f_run"] is False
@@ -205,11 +209,84 @@ def test_the_gate_closes_only_if_every_cell_is_met_at_two_runs() -> None:
     }
     assert closed["cells"]["P-large/15min/2%"]["met_by"] == ["arx", "D"]
     assert closed["cells"]["P-large/15min/2%"]["reading"] == READING_SIMPLE
+    # the ARX with the measured channels (arm A2) counts like the ARX of arm A
+    with_a2 = gate({**cells, "P-large/30min/1%": {"arx": None, "arx2": 2, "D": None}})
+    assert with_a2["closed"] is True
+    assert with_a2["cells"]["P-large/30min/1%"] == {
+        "met_by": ["arx2"],
+        "reading": READING_SIMPLE,
+        "mark": None,
+    }
     # one cell that needs four runs opens the gate for all
-    opened = gate({**cells, "P-large/30min/2%": {"arx": 4, "D": None}})
+    opened = gate({**cells, "P-large/30min/2%": {"arx": 4, "arx2": 4, "D": None}})
     assert opened["closed"] is False and opened["arms_e_and_f_run"] is True
     assert all(entry["reading"] is None for entry in opened["cells"].values())
     assert gate({})["closed"] is False
     with pytest.raises(ValueError, match="missing"):
-        gate({"x": {"arx": 1}})
+        gate({"x": {"arx": 1, "D": 1}})
     assert "E is not needed" in READING_SIMPLE and "is not tested" in READING_FINE_TUNED
+
+
+# ---------------------------------------------------------------------------------------- arm A2
+
+
+def test_the_history_means_of_arm_a2_end_at_the_anchor() -> None:
+    time = 25.0 * np.arange(200)
+    measured = np.column_stack([np.arange(200.0), 2.0 * np.arange(200.0)])
+    means = history_means(time, measured, [25.0 * 31, 25.0 * 100], steps=32)
+    # steps 0 to 31 and 69 to 100: nothing after the time enters
+    assert means[:, 0] == pytest.approx([15.5, 84.5]) and means[:, 1] == pytest.approx(
+        [31.0, 169.0]
+    )
+    later = measured.copy()
+    later[101:] += 1000.0
+    assert np.array_equal(history_means(time, later, [25.0 * 100]), means[1:])
+    with pytest.raises(ValueError, match="fewer than 32"):
+        history_means(time, measured, [25.0 * 30])
+    with pytest.raises(ValueError, match="not lie on the grid"):
+        history_means(time, measured, [25.0 * 100 + 5.0])
+
+
+def test_arm_a2_recovers_a_change_that_depends_on_a_measured_signal() -> None:
+    rng = np.random.default_rng(3)
+    regressors = np.column_stack(
+        [rng.uniform(50.0, 150.0, 40), rng.normal(330.0, 5.0, 40), rng.normal(0.03, 0.004, 40)]
+    )
+    change = np.column_stack(
+        [
+            1e-6 + 2e-8 * regressors[:, 0] - 1e-4 * (regressors[:, 2] - 0.03),
+            3e-8 * regressors[:, 0] + 1e-8 * (regressors[:, 1] - 330.0),
+        ]
+    )
+    model = SizeArx2.fit(change, regressors)
+    assert model.determined and model.rank == 4 and model.anchors == 40
+    sampled = np.full((5, 2), 4e-4)
+    assert model.predict(sampled, regressors[:5]) == pytest.approx(sampled + change[:5], rel=1e-9)
+    # a regressor without spread drops out; fewer anchors than coefficients: minimum norm
+    flat = regressors.copy()
+    flat[:, 1] = 330.0
+    assert np.all(SizeArx2.fit(change, flat).coefficients[1] == 0.0)
+    few = SizeArx2.fit(change[:3], regressors[:3])
+    assert not few.determined and few.rank == 3
+    assert few.predict(sampled[:3], regressors[:3]) == pytest.approx(
+        sampled[:3] + change[:3], rel=1e-9
+    )
+    with pytest.raises(ValueError, match="per anchor"):
+        SizeArx2.fit(change, regressors[:-1])
+
+
+def test_the_regressors_of_arm_a2_at_the_anchors_of_a_run() -> None:
+    time = 25.0 * np.arange(1153)
+    sizes = 4e-4 + 1e-9 * time[:, None] * np.ones((1, 3))
+    samples = size_samples(
+        time, sizes, 3600.0, 0.02, sampling_draws(np.random.default_rng(1), 28800.0)
+    )
+    rate = np.full(time.size, 0.01)
+    measured = np.column_stack([time, np.ones_like(time), np.zeros_like(time)])
+    rows = arx2_regressors(samples, time, rate, measured)
+    anchors = samples.anchors()
+    assert rows.shape == (anchors.size, 4)
+    assert rows[:, 0] == pytest.approx(0.01 * 7200.0)
+    # mean of the time over the 32 steps that end at the anchor
+    assert rows[:, 1] == pytest.approx(samples.time_s[anchors] - 25.0 * 15.5)
+    assert np.all(rows[:, 2] == 1.0) and np.all(rows[:, 3] == 0.0)

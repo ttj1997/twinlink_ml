@@ -99,6 +99,28 @@ the code of section 13 with its tests, then the probe of section 12 (10 runs) wh
 lead is at the machine; the outcome of the probe and the values fixed from it (run length, class
 width, test form, wall-time limits) by an own commit and a report before the data stage starts.
 
+### 2.4 Decisions of 2026-12-03 on the settings of section 17
+
+1. **What a network sees: as section 6 says; setting 11 of section 17 is withdrawn.** The
+   networks see the other measured signals in the history. Reason: the drift of the solid
+   fraction (b2) shows only indirectly, in the exhaust humidity; this is the information
+   advantage a learned model can have over the calibration of arm E. Implemented by a switch in
+   `data/windows.py` for channels that are known in the history and masked in the future.
+   Mandatory tests: (a) a leak test: the future of the measured channels is changed and the
+   prediction stays bit-identical; (b) with the switch off the numbers of Befund 136 are
+   reproduced. **For fairness an arm A2 is added**: the ARX with the cumulated spray mass plus
+   the same measured channels; **A2 counts in the gate** (sections 6 and 10).
+2. **The tuning grid is approved as proposed** (setting 15 of section 17). The selection is made
+   on the median over **3 seeds**; among candidates that are equal within the reproduction noise
+   the cheaper setting is taken. **Arm F is not in this grid**: if the gate opens, F is tuned on
+   PP before its stage, and its grid is committed before that.
+3. **Settings 9 to 20 of section 17 stand** (11 as in point 1, 15 as in point 2). Supplement to
+   setting 17: the reading names the number of cells that drop out of the gate and the growth
+   reading because d50 is not read there; if all drop out, the study stops.
+4. The probe keeps running; the full suite follows after it. With the commit of the probe the
+   projection of the data stage (84 runs plus reserves) in wall time is reported against the
+   budget of 24 h.
+
 ## 3. Simulation and plant
 
 ### 3.1 Simulation S
@@ -220,6 +242,18 @@ plant run that the count of section 7 has to include. C, D and F train with fixe
 the future, as in docs/55), the measured exhaust temperature and humidity, the solids mass flow
 of the product, and the last size sample held, with its age in seconds as a channel.
 
+**Known in the history only** (decision of 2026-12-03, section 2.4). The measured signals and the
+held sample are known up to the origin of a prediction and unknown after it. They enter through
+a switch of the windowing (`WindowConfig.history_input_names` in `data/windows.py`): such a
+channel carries its measurement in the history and the standardised training mean (zero) at every
+step of the future, so a network has the same channels in both blocks and no path to a
+measurement after the origin. The model stays the composite of Befund 94 (one network per
+target). Every network of a task has the same inputs: the three inputs and the age of the sample
+(known in the future as well) and, in the history, the three measured inline signals, the three
+quantiles of the held sample and its own target. Two tests are mandatory: (a) **leak test**: the
+measurements after the origin are changed and the prediction stays bit-identical; (b) with the
+switch off the pipeline reproduces Befund 136.
+
 **What it predicts.**
 
 * d10, d50 and d90 over a **fixed horizon of 2 h (288 steps) from every sample**, with the
@@ -238,15 +272,21 @@ interval for the task they are tested on.
 | Arm | Built from | Plant runs used |
 |---|---|---|
 | **A** | persistence (sizes: the last sample; inline targets: the last value) and **ARX with the cumulated spray mass** (sizes: change over the horizon regressed on the suspension mass planned over the horizon; inline targets: ARX(4, 2) of Befund 94) | n |
+| **A2** (added 2026-12-03, counts in the gate) | the ARX of the sizes of arm A with the measured channels the networks see as further regressors (per measured inline signal its mean over the history of a window before the anchor) | n |
 | **B** | composite GRU and LSTM of Befund 94, trained on S, early stopping on S validation | 0 |
 | **C** | the same networks trained on the plant runs only, fixed number of epochs | n |
 | **D** | B, then fine-tuning on the plant runs, fixed number of epochs and learning rate | n |
 | **E** (only after the gate) | Dyssol with `K_os`, `a_elu` and the heat loss calibrated on the plant runs | n |
 | **F** (only after the gate) | E plus a GRU or LSTM on the residual (plant minus E), trained on the plant runs | n |
 
-**Tuning settings** (epochs of C, D and F; learning rate of D; which layers D adapts) are chosen
+**Tuning settings** (epochs of C and D; learning rate of D; which layers D adapts) are chosen
 on the pilot plant PP by the error on the PP check runs at n = 4, from a small grid stated in
 the YAML before the PP runs, and entered by an own commit before any fit on the main plants.
+The grid was approved on 2026-12-03 (section 2.4): epochs of C 50 or 200; epochs of D 20 or 100;
+learning rate of D 1e-3 or 1e-4; D adapts all layers or the head only. **Selection: on the
+median over 3 seeds (seeds 1 to 3); among candidates whose scores are equal within the
+reproduction noise the cheaper setting.** Arm F is not in this grid: if the gate opens, F is
+tuned on PP before its stage, and its grid is committed before that.
 
 **Arm E in detail** (runs only if the gate of section 10 stays open). E is calibrated on a
 response surface, not by a direct search:
@@ -372,20 +412,24 @@ n\* a range of the adjacent grid steps (`CLAUDE.md`, Befund 131).
 ## 10. Pre-registered reading
 
 On **d50 predicted 2 h ahead, test pool of the plant, against the true size**, in the twelve
-cells of section 7.
+cells of section 7. **Cells in which d50 is not read** (section 9.2) take no part in the gate and
+the growth reading; the reading names their number, and "all cells" below means the cells in
+which d50 is read. If d50 is read in no cell, the study stops (section 9.3; decision of
+2026-12-03, section 2.4).
 
 0. **Feasibility first**: per arm, cell and n the number of seeds at or below the threshold.
-1. **Gate, after the arms A to D.** If in every one of the twelve cells the ARX of arm A or arm D
+1. **Gate, after the arms A to D.** If in every one of the twelve cells the ARX of arm A, the
+   ARX of arm A2 (added on 2026-12-03, section 2.4) or arm D
    has an n\* of at most 2 (for a range: its upper end), **arms E and F do not run**, and the
    reading is: **"calibration is cheap, a simple model suffices; E is not needed, because no ML
-   arm has to be defended"**. The table says per cell which of the two met it. **In a cell in
-   which only D meets the threshold at n <= 2 (the ARX does not), no rank of D against E is
+   arm has to be defended"**. The table says per cell which of them met it. **In a cell in
+   which only D meets the threshold at n <= 2 (neither ARX does), no rank of D against E is
    claimed**; the reading of that cell is: **"at n <= 2 a fine-tuned model suffices; whether a
    physical calibration would be as good is not tested"**, and the cell is marked "E not run" in
    the table. Otherwise E and F run as designed, and the reading continues with points 2 to 4
    over all arms.
-2. **Growth.** With n\*(cell) the smallest n\* over the arms that ran (A's ARX, C, D, and E, F if
-   they ran):
+2. **Growth.** With n\*(cell) the smallest n\* over the arms that ran (A's ARX, A2, C, D, and
+   E, F if they ran):
    * **G0** -- n\* <= 2 in all twelve cells (always the case when the gate closes);
    * **G1** -- an n\* exists in all cells and is larger at P-large than at P-small, at 60 min
      than at 15 min, or at 2 % than at 1 % in at least one comparison: the number grows, and the
@@ -396,7 +440,8 @@ cells of section 7.
    the permutation of the pool), Holm per family; a family is one pair of arms, one target and
    one cell over the grid of n. A rank is claimed only where the uncorrected test is resolved
    and the Holm-adjusted p value is below 0.05. Families if the gate closed: D against C, D
-   against A, C against A. Families if E and F ran: in addition D against E, F against E, F
+   against A, C against A, and with the arm A2 also D against A2 and C against A2. Families if E
+   and F ran: in addition D against E, F against E, F
    against D; then per cell:
    * **M-phys** -- E has the smallest n\* and no ML arm (C, D, F) is resolved better than E at
      E's n\*;
@@ -669,6 +714,138 @@ within 280 s: one licence access by `DyssolC.exe` in the licence log and none by
 of the units, no `cache` folder. It was stopped and nothing more was started, by the rule of the
 project lead. Whether Dyssol applies the drifting compositions as written is therefore still
 unchecked; the dry run of the probe checks it (`feed_compositions` of every record).
+
+## 17. State of the code and settings made while writing arms A to D (2026-12-03)
+
+Written and tested on synthetic runs (no Dyssol run, no fit on data of the study) while the probe
+of section 12 ran; what section 16 lists as not yet written, without arms E and F:
+
+* `transfer_data`: the runs of a seed and a cell behind the `DataSpec` interface
+  (`DataSpec.new_study`, preset version 2, with the exceptions recorded in every unit): a size
+  trajectory per sampling interval and error (targets: the true sizes; measured: the last sample
+  held; known: the three inputs and the age of the sample) and an inline trajectory (targets:
+  the true signals; measured: the sensor model). The simulation passes through the same path
+  with an exact view (no sampling error, no sensor model).
+* `transfer_models`: the composite of Befund 94 with a loss that is taken at the samples of the
+  horizon only, fine-tuning per network of the composite with the scalers of the pretraining
+  kept, saving and loading. With the loss switched off the fit is bit-identical to
+  `CompositeSequenceModel` (regression test on synthetic data).
+* `transfer_arms`: arm A (persistence and floor as yardsticks, ARX of the sizes on the planned
+  spray mass, ARX(4, 2) of the inline targets), B, C, D and the repetition R; the record of a
+  cell and seed.
+* `scripts/run_dyssol_sprgran_transfer_training.py`: stages `pretrain` (80 units), `tuning`
+  (30 units on PP) and `training` (60 units: plant, interval, error, seed), resumable per unit,
+  with `--dry-run` over all units and `--probe`; `tuning` and `training` refuse to run while
+  `precheck.thresholds` of the YAML is null, `training` also while `tuning.selected` is null.
+* `transfer_reading` and `scripts/analyze_dyssol_sprgran_transfer.py`: feasibility, n\* ranges
+  with the reproduction noise, the gate, the growth reading and the families of paired tests;
+  the reading of section 10 stands in the docstring of the script.
+
+**Not written**: the response surface, the calibration of arm E and the residual model of arm F
+(needed only if the gate stays open).
+
+**Settings made while writing this code** (none is specified by the design; listed so that they
+can be changed before the data stage or, where marked, before the first fit):
+
+9. **The sample at the start of a run is no anchor**: there is no input history before it. All
+   arms and yardsticks use the same anchors (the samples from the second on that leave 2 h to the
+   end of the run).
+10. **"Planned" future inputs** are the plan as it is written into the Dyssol script, ramps
+    included; the applied inputs of the history are read from the export of the run. Steps at
+    which the two differ by more than the tolerance are counted in every unit (guard).
+11. **OPEN, deviates from section 6: what a network sees.** As in Befund 94 the model is a
+    composite with one network per target, and each network sees the three inputs and the
+    history of **its own target only** (the size networks: the last sample of their quantile and
+    its age; the inline networks: their own measured signal). Section 6 says a model sees the
+    other measured signals as well. Giving the size networks the measured exhaust temperature,
+    humidity and product flow of the history needs channels that are known in the history and
+    masked in the future, a new switch in `data/windows.py`. To be decided by the project lead
+    before the pretraining. **Withdrawn on 2026-12-03** (section 2.4, point 1): the networks see
+    the other measured signals; settings 21 to 23 below.
+12. **Age of the sample** as a known channel: it is a function of the time alone (a sawtooth),
+    so it is given in the future part of a window as well.
+13. **Arm R repeats the pretraining too** (the targets of S and of the plant runs are multiplied
+    by `1 + 1e-12 u`), so the reproduction noise covers the whole chain of arm D.
+14. **Gate with two networks**: arm D meets the gate in a cell if its GRU or its LSTM does (the
+    smaller upper end of n\*); the table names the network.
+15. **Tuning grid** (YAML, block `tuning`): epochs of C 50 or 200; epochs of D 20 or 100;
+    learning rate of D 1e-3 or 1e-4; D adapts all layers or the head only; at n = 4. Selected
+    per task (sizes, inline) and network: the lowest mean over the cells of PP of the median
+    over the seeds of the error relative to persistence on the PP check runs; on equal scores the
+    first of the grid. The sizes are tuned in the six cells of PP, the inline targets in the
+    cell 15 min / 1 % (they do not depend on the size samples). **The grid must stand before the
+    PP runs** (section 6), i.e. before the data stage. **Grid approved on 2026-12-03, selection
+    changed** (section 2.4, point 2): median over 3 seeds, the cheaper setting among candidates
+    equal within the reproduction noise; settings 22 and 25 below.
+16. **Growth code `flat`**: an n\* exists in every cell and is above 2 somewhere, but no
+    comparison shows growth. Section 10 does not name this outcome.
+17. **Cells in which d50 is not read** take no part in the gate and the growth reading; they are
+    listed in the artifact. Supplement of 2026-12-03 (section 2.4, point 3): the reading names
+    their number; if all cells drop out, the study stops.
+18. **A median with a seed without a finite value** (a fit that diverged) counts as not at the
+    threshold.
+19. **The regression "switches off reproduce Befund 136"** is a test of bit-identity with the
+    composite of Befund 94 on synthetic data, not a re-run of a cell of Befund 136 (which would
+    need a Dyssol data set of that study in the test suite).
+20. **ARX of the sizes** predicts the value 2 h ahead only; its error at the next sample is not
+    given.
+
+**Settings made while working in the decisions of 2026-12-03** (section 2.4; none is specified
+there):
+
+21. **Every network of a task sees all six measured channels in the history** (the three inline
+    signals and the three quantiles of the held sample); its own target is among them and is
+    there a second time as the autoregressive channel of the composite. This keeps one window
+    per task instead of one per network.
+22. **The inline networks see the held sample and its age as well** (section 6 names them for "a
+    model"). They are therefore trained per sampling interval and tested per cell like the size
+    networks: the pretraining has 120 units instead of 80 (2 variants, 6 tasks, 2 networks,
+    5 seeds), and the inline targets are tuned in all six cells of PP.
+23. **A2 is defined for the sizes** (the gate is read on d50). Regressors: the planned spray mass
+    and, per measured inline signal, its mean over the 32 steps of history before the anchor (the
+    history of a window of the networks); regressors standardised on the training anchors, least
+    squares, the minimum-norm solution where the anchors do not determine the coefficients (5
+    coefficients per quantile; n = 1 at 60 min has 6 anchors). The samples of the other two
+    quantiles, which the networks see, are no regressors of A2 (8 coefficients against 6
+    anchors). The ARX(4, 2) of the inline targets stays that of arm A: its one-step fit would see
+    the measured channels in training and their masked values in the rollout.
+24. **In the gate A2 reads like A**: a cell in which A or A2 meets the threshold at n <= 2 gets
+    the simple reading, and the table says which. The families D against A2 and C against A2 are
+    added (section 10, point 3).
+25. **Reproduction noise in the tuning stage**: every candidate is fitted a second time with the
+    targets multiplied by `1 + 1e-12 u` (as arm R; for D the pretraining included). The noise of
+    a score is the absolute difference between the score and that of the repetition. Selected is
+    the cheapest candidate whose score lies within the larger of the two noises of the lowest
+    score. **Cheaper** means fewer epochs; for D at equal epochs the head only before all layers;
+    the learning rate costs nothing, there the first of the grid is taken. The tuning stage has
+    18 units (6 cells of PP, seeds 1 to 3), each with the repetition.
+26. **Arm R perturbs the targets of the task only**, not the measured channels that enter a
+    network as inputs.
+27. **Mandatory test (b)** is run in two ways: in the test suite, the windows and the fits with
+    the switch off are bit-identical to those before the change (as setting 19); and after the
+    probe, cells of Befund 136 are fitted again from its stored data and compared with the
+    numbers of its training artifact. The outcome is reported with the code.
+
+**Outcome of mandatory test (b), second way (2026-12-03).** Script
+`scripts/verify/check_dyssol_dynamic_lc_reproduction.py`, 21 cells of the training stage of
+Befund 136 with seed 1 (ARX with n = 1, 2, 4, 8, 16; GRU and LSTM of arm V with the same n, of
+arm F with n = 1, 2, of arm R with n = 1), fitted with one thread from the stored grid of its data
+stage and compared leaf by leaf with `dyssol_dynamic_lc_v1_training` (metrics on both test sets,
+scaler digest, fingerprints, number of training windows, training runs, validation windows).
+
+* First run, artifact `dyssol_sprgran_transfer_befund136_check_v1` (commit e9ace54): of 5036
+  leaves, 84 differed, 4 in each of the 21 cells, and in every cell these were the four leaves
+  `inference_us_per_window` (the measured inference time per window on the four test sets, a
+  stopwatch reading). No other leaf differed.
+* Second run, artifact `dyssol_sprgran_transfer_befund136_check_v2` (commit 08be4c5), with these
+  stopwatch readings left out and counted (84 leaves not compared): 21 of 21 cells identical,
+  0 of 4952 leaves differ.
+
+The numbers of Befund 136 are reproduced bit for bit by the code with the switch
+`WindowConfig.history_input_names` off. The reference was computed at commit eef7934 with the
+former `.venv` of the checkout, the check with `C:/twinlink_venv`; the move of the environment
+(2026-12-02) changed none of the compared numbers in these cells. Not covered: the other seeds
+and the larger cells of Befund 136 (the check is a sample of 21 of its cells).
 
 ## Appendix A. Proposed note for docs/02 (handed to the managing session on 2026-12-02)
 

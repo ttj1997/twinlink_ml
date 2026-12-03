@@ -39,7 +39,13 @@ INLINE_FIRST_ORIGIN = 36
 GAP_SHARE = 0.1
 """Share of the gap between persistence and floor that an arm may leave open."""
 GATE_N = 2
-GATE_ARMS = ("arx", "D")
+GATE_ARMS = ("arx", "arx2", "D")
+"""The ARX of arm A, the ARX of arm A2 (with the measured channels) and arm D."""
+SIMPLE_ARMS = ("arx", "arx2")
+"""Arms of the gate whose meeting gives the simple reading."""
+ARX2_HISTORY_STEPS = 32
+"""Model-grid steps before an anchor over which arm A2 averages a measured signal (the history
+of a window of the networks)."""
 READING_SIMPLE = (
     "calibration is cheap, a simple model suffices; E is not needed, because no ML arm has to "
     "be defended"
@@ -124,8 +130,12 @@ class SizeSamples:
         return round(SIZE_HORIZON_S / self.interval_s)
 
     def anchors(self) -> NDArray[np.int64]:
-        """Indices of the samples that have a sample 2 h later."""
-        return np.arange(max(self.time_s.size - self.horizon_samples, 0), dtype=np.int64)
+        """Indices of the samples a prediction starts from: all that have a sample 2 h later.
+
+        The sample at the start of the run is no anchor: a model has no history of the inputs
+        there, and all arms and the yardsticks are compared on the same anchors.
+        """
+        return np.arange(1, max(self.time_s.size - self.horizon_samples, 1), dtype=np.int64)
 
 
 def sampling_draws(
@@ -339,6 +349,27 @@ def plant_view(
     )
 
 
+def exact_view(grid_1s: Mapping[str, NDArray[np.float64]], every: int = 25) -> PlantView:
+    """A run of the simulation on the same path: no sensor model, no sampling error.
+
+    The draws are zero, so :meth:`PlantView.samples` returns the true sizes at any error level.
+    """
+    time = np.asarray(grid_1s["time_s"], dtype=np.float64)
+    inline = {}
+    for name in INLINE_TARGETS:
+        true = np.asarray(grid_1s[name], dtype=np.float64)[::every]
+        inline[name] = Measured(true, true.copy(), true.copy())
+    draws = np.zeros((int(float(time[-1]) // SAMPLE_BASE_S) + 1, len(SIZE_TARGETS)))
+    return PlantView(
+        time_s=time[::every],
+        sizes=np.column_stack(
+            [np.asarray(grid_1s[n], dtype=np.float64)[::every] for n in SIZE_TARGETS]
+        ),
+        inline=inline,
+        draws=draws,
+    )
+
+
 def run_yardsticks(view: PlantView, interval_s: float, error: float) -> dict[str, dict[str, float]]:
     """Floor, persistence and change of every target of one run in one cell."""
     sizes = size_yardsticks(view.samples(interval_s, error))
@@ -429,16 +460,91 @@ def arx_training_set(
     return change, planned_spray_mass(time_s, planned_rate, samples.time_s[anchors])
 
 
+# ------------------------------------------ arm A2: the same ARX with the measured inline signals
+
+
+def history_means(
+    time_s: ArrayLike, measured: ArrayLike, at_s: ArrayLike, steps: int = ARX2_HISTORY_STEPS
+) -> NDArray[np.float64]:
+    """Mean of every measured signal over the ``steps`` grid steps that end at each time.
+
+    ``measured``: (grid steps, signals); the step at the time itself is the last of the mean, as
+    the history of a window ends at its origin. Nothing after the time enters.
+    """
+    time = np.asarray(time_s, dtype=np.float64)
+    values = np.asarray(measured, dtype=np.float64)
+    if values.ndim != 2 or values.shape[0] != time.size:
+        raise ValueError("one row of measured signals per grid step is needed")
+    last = np.searchsorted(time, np.asarray(at_s, dtype=np.float64))
+    if np.any(last >= time.size) or not np.allclose(time[last], at_s):
+        raise ValueError("a time does not lie on the grid")
+    if np.any(last + 1 < steps):
+        raise ValueError(f"fewer than {steps} grid steps before a time")
+    return np.stack([values[index + 1 - steps : index + 1].mean(axis=0) for index in last])
+
+
+def arx2_regressors(
+    samples: SizeSamples, time_s: ArrayLike, planned_rate: ArrayLike, measured: ArrayLike
+) -> NDArray[np.float64]:
+    """Regressors of arm A2 at the anchors of a run: planned spray mass, then the history means."""
+    at = samples.time_s[samples.anchors()]
+    return np.column_stack(
+        [planned_spray_mass(time_s, planned_rate, at), history_means(time_s, measured, at)]
+    )
+
+
+@dataclass(frozen=True)
+class SizeArx2:
+    """Change of a size quantile over 2 h, linear in the regressors of :func:`arx2_regressors`.
+
+    The regressors are standardised on the training anchors (a constant one drops out); least
+    squares per quantile, the minimum-norm solution where the anchors do not determine the
+    coefficients (``rank`` below ``coefficients + 1``).
+    """
+
+    intercept: NDArray[np.float64]
+    coefficients: NDArray[np.float64]
+    """(regressors, quantiles), for the standardised regressors."""
+    mean: NDArray[np.float64]
+    scale: NDArray[np.float64]
+    rank: int
+    anchors: int
+
+    @classmethod
+    def fit(cls, change: ArrayLike, regressors: ArrayLike) -> SizeArx2:
+        y = np.asarray(change, dtype=np.float64)
+        x = np.asarray(regressors, dtype=np.float64)
+        if y.ndim != 2 or x.ndim != 2 or y.shape[0] != x.shape[0] or x.shape[0] == 0:
+            raise ValueError("one row of regressors per anchor is needed")
+        mean, spread = x.mean(axis=0), x.std(axis=0)
+        constant = spread <= 1e-12 * np.maximum(np.abs(mean), 1.0)
+        scale = np.where(constant, 1.0, spread)
+        design = np.column_stack([np.ones(x.shape[0]), np.where(constant, 0.0, (x - mean) / scale)])
+        solution, _, rank, _ = np.linalg.lstsq(design, y, rcond=None)
+        return cls(solution[0], solution[1:], mean, scale, int(rank), int(x.shape[0]))
+
+    @property
+    def determined(self) -> bool:
+        """Whether the anchors determine every coefficient."""
+        return self.rank == self.coefficients.shape[0] + 1
+
+    def predict(self, sampled: ArrayLike, regressors: ArrayLike) -> NDArray[np.float64]:
+        """The sample plus the predicted change over the horizon, shape (anchors, quantiles)."""
+        z = (np.asarray(regressors, dtype=np.float64) - self.mean) / self.scale
+        return np.asarray(sampled, dtype=np.float64) + self.intercept + z @ self.coefficients
+
+
 # ------------------------------------------------------------------------------------------ gate
 
 
 def gate(n_star_upper: Mapping[str, Mapping[str, int | None]]) -> dict[str, object]:
     """Section 10, point 1: the gate after the arms A to D.
 
-    ``n_star_upper``: cell -> arm (``"arx"``, ``"D"``) -> n* (for a range its upper end; ``None``
-    if the arm has none). The gate closes if in every cell at least one of the two arms has an
-    n* of at most 2; then arms E and F do not run, and every cell gets its reading: the simple
-    one where the ARX meets it, the fine-tuned one, marked "E not run", where only D does.
+    ``n_star_upper``: cell -> arm (``"arx"``, ``"arx2"``, ``"D"``) -> n* (for a range its upper
+    end; ``None`` if the arm has none). The gate closes if in every cell at least one of the arms
+    has an n* of at most 2; then arms E and F do not run, and every cell gets its reading: the
+    simple one where an ARX (arm A or A2) meets it, the fine-tuned one, marked "E not run", where
+    only D does.
     """
     cells: dict[str, dict[str, object]] = {}
     for cell, arms in n_star_upper.items():
@@ -452,7 +558,7 @@ def gate(n_star_upper: Mapping[str, Mapping[str, int | None]]) -> dict[str, obje
         if not closed:
             entry["reading"] = None
             entry["mark"] = None
-        elif "arx" in entry["met_by"]:  # type: ignore[operator]
+        elif set(SIMPLE_ARMS) & set(entry["met_by"]):  # type: ignore[call-overload]
             entry["reading"] = READING_SIMPLE
             entry["mark"] = None
         else:
