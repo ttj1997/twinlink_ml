@@ -957,6 +957,20 @@ when it finds their records. Settings of the session:
   (1.21 GB) are 9.7 GB. The probe has no measurement with eight processes: the wall times per
   run may rise, and the wall-time limit of 5400 s was set from runs in a batch of four.
 
+**Halts of the data stage on 2026-12-03** (from the logs and the times of the records in
+`data_v1`; each time the rule of the project lead applied and nothing more was started by the
+call concerned, the runs that were running finished):
+
+| Start that hung | Call | What followed |
+|---|---|---|
+| 14:51, `p_small_test_6004` | second | the main call had no start between 14:53 and 14:58 and went on; second call started again at 15:01 after the check by the project lead |
+| 15:48, `pp_tuning_7004` | second | the main call started runs at 15:54 and 16:01, both began; whether the dialog was clicked in between is not known (project lead: not remembered); second call started again at 16:22 |
+| 17:10, `p_small_calibration_5002` | main | the main call ended at 17:33 when its last run had finished |
+
+The three runs have records of a start that never began (peak memory below 0.03 GB) and are
+repeated by the main call on `--resume`. After the halt of the main call the stage may be
+resumed with up to eight processes in one call (`DATA_WORKERS_MAX`; the default stays four).
+
 ## Appendix A. Proposed note for docs/02 (handed to the managing session on 2026-12-02)
 
 docs/02 records the laboratory as a batch operation in three places: the legend of the status

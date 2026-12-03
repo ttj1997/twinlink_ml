@@ -443,9 +443,14 @@ def run_failed(record: dict[str, Any]) -> bool:
     return not finished(record) or bool(record["run"].get("stuck")) or "failure" in record
 
 
+DATA_WORKERS_MAX = 8
+"""``data``: processes at once at most. Four by default; eight (the physical cores of the
+machine) by decision of the project lead of 2026-12-03 for the data stage."""
+
+
 def stage_data(out: Path, workers: int, resume: bool, dry_seconds: float | None) -> None:
-    if workers > BATCH:
-        raise SystemExit(f"at most {BATCH} DyssolC processes at once")
+    if workers > DATA_WORKERS_MAX:
+        raise SystemExit(f"at most {DATA_WORKERS_MAX} DyssolC processes at once")
     if not (out / base.SUPPLEMENTED_DB).exists():
         raise SystemExit("run --stage database first")
     settings = load_settings()

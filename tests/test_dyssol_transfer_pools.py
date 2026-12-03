@@ -229,9 +229,9 @@ def test_a_dry_run_of_the_data_stage_covers_all_units_and_replaces_nothing(
 
 def with_workers_refused(module, out: Path) -> bool:
     try:
-        module.stage_data(out, 5, True, None)
+        module.stage_data(out, 9, True, None)
     except SystemExit as stop:
-        return "at most 4" in str(stop)
+        return "at most 8" in str(stop)
     return False
 
 
