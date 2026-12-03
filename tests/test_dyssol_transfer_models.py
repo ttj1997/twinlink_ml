@@ -150,3 +150,29 @@ def test_fine_tuning_starts_from_the_pretraining_and_keeps_its_scalers() -> None
         pretrained.copy().fine_tune(own, seed=3, learning_rate=1e-3, max_epochs=1)
     with pytest.raises(RuntimeError, match="fit"):
         TransferComposite(CONFIG).fine_tune(plant, seed=3, learning_rate=1e-3, max_epochs=1)
+
+
+def test_a_saved_composite_predicts_the_same_and_keeps_its_scalers(tmp_path) -> None:
+    data = cell(3600.0)
+    steps = size_loss_steps(3600.0)
+    train, test = size_sets(data, data.roles["s_training"])
+    model = TransferComposite(CONFIG, loss_steps=steps)
+    with pytest.raises(RuntimeError, match="fit"):
+        model.save(tmp_path / "empty.pt")
+    model.fit(train, seed=3)
+    model.save(tmp_path / "sizes_gru.pt")
+    loaded = TransferComposite.load(tmp_path / "sizes_gru.pt")
+    batch = test.full_batch()
+    assert np.array_equal(loaded.predict(batch), model.predict(batch))
+    assert loaded.loss_steps == steps and loaded.config == CONFIG
+    plant = TrajectoryWindowDataset.from_trajectory(
+        data.sizes,
+        data.split(data.plant_runs(1)),
+        SplitName.TRAIN,
+        data.size_spec.window,
+        scalers=train.scalers,
+    )
+    first, second = model.copy(), loaded.copy()
+    first.fine_tune(plant, seed=3, learning_rate=1e-3, max_epochs=1)
+    second.fine_tune(plant, seed=3, learning_rate=1e-3, max_epochs=1)
+    assert np.array_equal(first.predict(batch), second.predict(batch))

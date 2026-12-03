@@ -17,12 +17,14 @@ The long horizon of the sizes (288 steps) needs no switch: it is the horizon of 
 
 from __future__ import annotations
 
+import dataclasses
 from collections.abc import Sequence
+from pathlib import Path
 from typing import Any
 
 import numpy as np
 
-from twinlink_ml.data.windows import SequenceDataset
+from twinlink_ml.data.windows import SequenceDataset, Standardizer
 from twinlink_ml.models.composite import (
     CompositeSequenceModel,
     _SingleTargetView,
@@ -162,3 +164,51 @@ class TransferComposite(CompositeSequenceModel):
 
     def describe(self) -> dict[str, Any]:
         return {**super().describe(), "loss_steps": self._loss_steps}
+
+    def save(self, path: Path) -> None:
+        """Weights, configuration and the scalers of the training data in one file."""
+        import torch
+
+        if not self._submodels:
+            raise RuntimeError("no networks: fit() first")
+        scalers = {}
+        for target, submodel in self._submodels.items():
+            assert isinstance(submodel, SparseLossModel) and submodel.pretrained_scalers
+            scalers[target] = [
+                (scaler.mean.copy(), scaler.scale.copy()) for scaler in submodel.pretrained_scalers
+            ]
+        torch.save(
+            {
+                "config": dataclasses.asdict(self._config),
+                "loss_steps": self._loss_steps,
+                "target_names": self._target_names,
+                "n_exogenous": self._n_exogenous,
+                "states": self.state_dict(),
+                "scalers": scalers,
+            },
+            path,
+        )
+
+    @classmethod
+    def load(cls, path: Path) -> TransferComposite:
+        """The composite :meth:`save` wrote."""
+        import torch
+
+        payload = torch.load(path, weights_only=False)
+        model = cls(TorchSequenceConfig(**payload["config"]), payload["loss_steps"])
+        model._target_names = tuple(payload["target_names"])
+        model._n_exogenous = int(payload["n_exogenous"])
+        for target in model._target_names:
+            submodel = SparseLossModel(model._config, model._loss_steps)
+            submodel.load_checkpoint(
+                state_dict=payload["states"][target],
+                target_names=(target,),
+                n_exogenous=model._n_exogenous,
+            )
+            (in_mean, in_scale), (out_mean, out_scale) = payload["scalers"][target]
+            submodel.pretrained_scalers = (
+                Standardizer(in_mean, in_scale),
+                Standardizer(out_mean, out_scale),
+            )
+            model._submodels[target] = submodel
+        return model
