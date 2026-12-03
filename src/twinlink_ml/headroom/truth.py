@@ -172,6 +172,11 @@ class TruthPlant:
         return self._moisture[:, : self.k * self._spi]
 
     @property
+    def energy_kwh_so_far(self) -> np.ndarray:
+        """Energy of the simulated control intervals, kWh, ``(n, k)``."""
+        return self._energy[:, : self.k]
+
+    @property
     def bed_temperature_so_far(self) -> np.ndarray:
         """Bed temperature of the simulated samples, degC, same shape as ``moisture_so_far``."""
         return self._bed_t[:, : self.k * self._spi]
