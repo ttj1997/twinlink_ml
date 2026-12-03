@@ -7,18 +7,20 @@ folder of ``run_dyssol_sprgran_transfer.py --stage data``; the arms are those of
 Stages
 ------
 ``--stage pretrain --data-name <folder>``
-    Arm B: composite GRU and LSTM trained on the simulation pools, per task (the sizes at each
-    of the three sampling intervals, the inline targets) and seed, once on the data as they are
-    and once on the data of arm R (targets times ``1 + 1e-12 u``). 80 units; every unit writes
-    its networks (``.pt``) and a record.
+    Arm B: composite GRU and LSTM trained on the simulation pools, per task (the sizes and the
+    inline targets, each at the three sampling intervals: the networks see the held sample in
+    the history) and seed, once on the data as they are and once on the data of arm R (targets
+    times ``1 + 1e-12 u``). 120 units; every unit writes its networks (``.pt``) and a record.
 ``--stage tuning --data-name <folder> --pretrain-name <folder> --artifact <name>``
     On the pilot plant PP: arms C and D at n = 4 for every entry of the grid of the YAML, scored
-    on the PP check runs. Units are the cells of PP (interval x sampling error) per seed. The
-    artifact holds every score and the settings selected per task and network (rule in
-    :func:`select`); they are entered in the YAML by an own commit before ``training``.
+    on the PP check runs, each fitted a second time on the data of arm R (the reproduction
+    noise of its score). Units are the cells of PP (interval x sampling error) per seed of
+    ``tuning.seeds`` (18 units). The artifact holds every score and the settings selected per
+    task and network (rule in :func:`select`); they are entered in the YAML by an own commit
+    before ``training``.
 ``--stage training --data-name <folder> --pretrain-name <folder> --artifact <name>``
-    Arms A to D and the repetition R in the twelve cells of the two plants, five seeds: 60
-    units, one record each, collected into ``artifacts/runs/<artifact>.json.gz``.
+    Arms A, A2, B, C, D and the repetition R in the twelve cells of the two plants, five seeds:
+    60 units, one record each, collected into ``artifacts/runs/<artifact>.json.gz``.
 
 ``--dry-run`` runs every unit of a stage with one epoch (own ``--name``; the dry run of
 ``tuning`` and ``training`` needs the folder of a dry ``pretrain``). ``--probe`` runs the one
@@ -143,6 +145,10 @@ def file_key(text: str) -> str:
 
 def size_task(interval_s: float) -> str:
     return f"sizes{round(interval_s)}"
+
+
+def inline_task(interval_s: float) -> str:
+    return f"inline{round(interval_s)}"
 
 
 # ------------------------------------------------------------------------------------------ data
@@ -297,27 +303,27 @@ def pretrain_key(variant: str, task: str, core: str, seed: int) -> str:
 
 
 def pretrain_units(seeds: Sequence[int] = STUDY_SEEDS) -> dict[str, tuple[Any, ...]]:
-    tasks = [(size_task(i), i) for i in SAMPLE_INTERVALS_S] + [(arms.INLINE, None)]
+    tasks = [(size_task(i), arms.SIZES, i) for i in SAMPLE_INTERVALS_S] + [
+        (inline_task(i), arms.INLINE, i) for i in SAMPLE_INTERVALS_S
+    ]
     return {
-        pretrain_key(variant, task, core, seed): (variant, interval, core, seed)
+        pretrain_key(variant, name, core, seed): (variant, task, interval, core, seed)
         for variant in VARIANTS
-        for task, interval in tasks
+        for name, task, interval in tasks
         for core in arms.NETWORKS
         for seed in seeds
     }
 
 
 def _pretrain(
-    key: str, folder: Path, variant: str, interval_s: float | None, core: str, seed: int
+    key: str, folder: Path, variant: str, task: str, interval_s: float, core: str, seed: int
 ) -> dict[str, Any]:
     out, summary = _WORKER["data"]
-    # the pretraining uses the simulation pools only; the plant pools of the cell are not read
-    data = build_cell(
-        out, summary, "P-large", interval_s or SAMPLE_INTERVALS_S[0], SAMPLING_ERRORS[0], seed
-    )
+    # the pretraining uses the simulation pools only (exact view, so no sampling error); the
+    # plant pools of the cell are not read
+    data = build_cell(out, summary, "P-large", interval_s, SAMPLING_ERRORS[0], seed)
     if variant == "R":
         data = arms.perturbed(data)
-    task = arms.INLINE if interval_s is None else arms.SIZES
     start = time.perf_counter()
     model = arms.pretrain(data, core, task, _WORKER["settings"])
     elapsed = time.perf_counter() - start
@@ -345,7 +351,10 @@ def load_pretrained(
     """The pretrained networks of a cell: ``(task, core)`` -> composite."""
     out = {}
     for core in arms.NETWORKS:
-        for task, name in ((arms.SIZES, size_task(interval_s)), (arms.INLINE, arms.INLINE)):
+        for task, name in (
+            (arms.SIZES, size_task(interval_s)),
+            (arms.INLINE, inline_task(interval_s)),
+        ):
             out[(task, core)] = TransferComposite.load(
                 folder / f"{pretrain_key(variant, name, core, seed)}.pt"
             )
@@ -372,7 +381,24 @@ def candidates(grid: dict[str, list[Any]]) -> dict[str, dict[str, arms.TuningSet
     return {"C": c, "D": d}
 
 
-def tuning_units(seeds: Sequence[int] = STUDY_SEEDS) -> dict[str, tuple[Any, ...]]:
+ADAPT_COST = {"head": 0, "all": 1}
+"""Arm D: adapting the output heads alone is cheaper than adapting every parameter."""
+
+
+def by_cost(arm: str, entries: dict[str, arms.TuningSettings]) -> list[str]:
+    """The candidates of an arm, the cheapest first.
+
+    Cheaper: fewer epochs; for arm D at equal epochs the head only before all layers. The
+    learning rate costs nothing: there the order of the grid stays.
+    """
+    if arm == "C":
+        return sorted(entries, key=lambda label: entries[label].epochs_c)
+    return sorted(
+        entries, key=lambda label: (entries[label].epochs_d, ADAPT_COST[entries[label].adapt_d])
+    )
+
+
+def tuning_units(seeds: Sequence[int]) -> dict[str, tuple[Any, ...]]:
     return {
         file_key(f"{cell_key('PP', interval, error)}_s{seed}"): (interval, error, seed)
         for interval in SAMPLE_INTERVALS_S
@@ -389,26 +415,29 @@ def _tuning(
     config = _WORKER["config"]["tuning"]
     dry = _WORKER["dry"]
     data = build_cell(out, summary, "PP", interval_s, error, seed)
+    noisy = arms.perturbed(data)
     pretrained = load_pretrained(Path(pretrain_folder), "plain", interval_s, seed)
-    # the inline targets do not depend on the sampling: tuned in one cell of PP per seed
-    tasks = (
-        arms.TASKS
-        if (interval_s, error) == (SAMPLE_INTERVALS_S[0], SAMPLING_ERRORS[0])
-        else (arms.SIZES,)
-    )
+    pretrained_r = load_pretrained(Path(pretrain_folder), "R", interval_s, seed)
     n = int(config["n"])
     results: dict[str, Any] = {}
+    repeated: dict[str, Any] = {}
     for arm, entries in candidates(config["grid"]).items():
         for label, entry in entries.items():
             if dry:
                 entry = arms.TuningSettings(1, 1, entry.learning_rate_d, entry.adapt_d)
-            for task in tasks:
+            for task in arms.TASKS:
                 for core in arms.NETWORKS:
-                    results[f"{task}/{arm}_{core}/{label}"] = (
-                        arms.arm_c(data, task, core, n, entry.epochs_c, _WORKER["settings"])
-                        if arm == "C"
-                        else arms.arm_d(data, task, pretrained[(task, core)], n, entry)
-                    )
+                    name = f"{task}/{arm}_{core}/{label}"
+                    # the fit, and the same fit on the data of arm R (reproduction noise)
+                    for cell, networks, target in (
+                        (data, pretrained, results),
+                        (noisy, pretrained_r, repeated),
+                    ):
+                        target[name] = (
+                            arms.arm_c(cell, task, core, n, entry.epochs_c, _WORKER["settings"])
+                            if arm == "C"
+                            else arms.arm_d(cell, task, networks[(task, core)], n, entry)
+                        )
     return {
         "cell": cell_key("PP", interval_s, error),
         "interval_s": interval_s,
@@ -419,6 +448,7 @@ def _tuning(
         "check_runs": list(data.roles["test"]),
         "yardsticks": arms.yardsticks(data),
         "results": results,
+        "repeated": repeated,
     }
 
 
@@ -447,35 +477,56 @@ def select(records: dict[str, dict[str, Any]], grid: dict[str, list[Any]]) -> di
     """Scores of every candidate and the settings selected per task and network.
 
     Score of a candidate: per cell of PP the median over the seeds of :func:`score`, then the
-    mean over the cells. The candidate with the lowest score is selected; among equal scores the
-    first of the grid (fewer epochs first).
+    mean over the cells. Its reproduction noise: the absolute difference to the same score of
+    the repetition (the fits on the data of arm R). Selected is the **cheapest** candidate
+    (:func:`by_cost`) whose score lies within the larger of the two noises of the lowest score
+    (decision of the project lead of 2026-12-03; design, section 17, setting 25).
     """
     entries = candidates(grid)
     table: dict[str, dict[str, float]] = {}
+    noise: dict[str, dict[str, float]] = {}
+    choice: dict[str, dict[str, Any]] = {}
     selected: dict[str, dict[str, Any]] = {}
+
+    def aggregate(name: str, which: str, task: str) -> float:
+        per_cell: dict[str, list[float]] = {}
+        for record in records.values():
+            if name in record.get(which, {}):
+                per_cell.setdefault(record["cell"], []).append(
+                    score(record, record[which][name], task)
+                )
+        return float(np.mean([np.median(v) for v in per_cell.values()]))
+
     for task in arms.TASKS:
         for core in arms.NETWORKS:
             chosen: dict[str, arms.TuningSettings] = {}
             for arm in ("C", "D"):
-                scores: dict[str, float] = {}
+                scores, noises = {}, {}
                 for label in entries[arm]:
                     name = f"{task}/{arm}_{core}/{label}"
-                    per_cell: dict[str, list[float]] = {}
-                    for record in records.values():
-                        if name in record.get("results", {}):
-                            per_cell.setdefault(record["cell"], []).append(
-                                score(record, record["results"][name], task)
-                            )
-                    scores[label] = float(np.mean([np.median(v) for v in per_cell.values()]))
+                    scores[label] = aggregate(name, "results", task)
+                    noises[label] = abs(aggregate(name, "repeated", task) - scores[label])
+                lowest = min(scores, key=lambda label: scores[label])
+                within = [
+                    label
+                    for label in by_cost(arm, entries[arm])
+                    if scores[label] - scores[lowest] <= max(noises[label], noises[lowest])
+                ]
                 table[f"{task}/{arm}_{core}"] = scores
-                chosen[arm] = entries[arm][min(scores, key=lambda label: scores[label])]
+                noise[f"{task}/{arm}_{core}"] = noises
+                choice[f"{task}/{arm}_{core}"] = {
+                    "lowest": lowest,
+                    "within_noise_of_lowest": within,
+                    "selected": within[0],
+                }
+                chosen[arm] = entries[arm][within[0]]
             selected[f"{task}/{core}"] = {
                 "epochs_c": chosen["C"].epochs_c,
                 "epochs_d": chosen["D"].epochs_d,
                 "learning_rate_d": chosen["D"].learning_rate_d,
                 "adapt_d": chosen["D"].adapt_d,
             }
-    return {"scores": table, "selected": selected}
+    return {"scores": table, "score_noise": noise, "choice": choice, "selected": selected}
 
 
 # --------------------------------------------------------------------------------------- training
@@ -574,7 +625,8 @@ def main() -> None:
             units = {key: units[key]}
         work: Callable[..., dict[str, Any]] = _pretrain
     elif args.stage == "tuning":
-        units = {k: (pretrain_folder, *v) for k, v in tuning_units().items()}
+        tuning_seeds = [int(seed) for seed in config["tuning"]["seeds"]]
+        units = {k: (pretrain_folder, *v) for k, v in tuning_units(tuning_seeds).items()}
         if args.probe:
             key = file_key(f"{cell_key('PP', SAMPLE_INTERVALS_S[0], SAMPLING_ERRORS[0])}_s1")
             units = {key: units[key]}
@@ -609,7 +661,7 @@ def main() -> None:
         "pretrain_folder": None if args.stage == "pretrain" else pretrain_folder,
         "training": config["training"],
         "tuning": config["tuning"],
-        "seeds": list(STUDY_SEEDS),
+        "seeds": config["tuning"]["seeds"] if args.stage == "tuning" else list(STUDY_SEEDS),
         "preset_exceptions": PRESET_EXCEPTIONS,
         "wall_s_this_invocation": time.perf_counter() - started,
         **stage_summary(records),

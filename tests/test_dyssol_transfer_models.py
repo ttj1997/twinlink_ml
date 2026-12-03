@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import dataclasses
+
 import numpy as np
 import pytest
 
@@ -10,7 +12,7 @@ pytest.importorskip("torch")
 from test_dyssol_transfer_data import cell
 from twinlink_ml.data.splits import SplitName
 from twinlink_ml.data.windows import TrajectoryWindowDataset
-from twinlink_ml.dyssol_dynamic.transfer_data import size_loss_steps
+from twinlink_ml.dyssol_dynamic.transfer_data import HISTORY_INPUTS, size_loss_steps
 from twinlink_ml.dyssol_dynamic.transfer_models import (
     SparseLossModel,
     TransferComposite,
@@ -176,3 +178,84 @@ def test_a_saved_composite_predicts_the_same_and_keeps_its_scalers(tmp_path) -> 
     first.fine_tune(plant, seed=3, learning_rate=1e-3, max_epochs=1)
     second.fine_tune(plant, seed=3, learning_rate=1e-3, max_epochs=1)
     assert np.array_equal(first.predict(batch), second.predict(batch))
+
+
+# --------------------------------------------------- measured signals in the history only
+
+
+@pytest.mark.parametrize("task", ["sizes", "inline"])
+def test_leak_a_network_does_not_see_what_is_measured_after_the_origin(task: str) -> None:
+    """Mandatory test (a) of the decision of 2026-12-03.
+
+    The future of the measured channels is changed; the prediction stays bit-identical.
+    """
+    data = cell(3600.0)
+    trajectory, window = (
+        (data.sizes, data.size_window) if task == "sizes" else (data.inline, data.inline_window)
+    )
+    assert window.history_input_names == HISTORY_INPUTS
+    steps = size_loss_steps(3600.0) if task == "sizes" else None
+    split = data.split(data.roles["s_training"])
+
+    def sets(source, config, scalers=None):
+        train = TrajectoryWindowDataset.from_trajectory(
+            source, split, SplitName.TRAIN, config, scalers=scalers
+        )
+        test = TrajectoryWindowDataset.from_trajectory(
+            source, split, SplitName.TEST, config, scalers=train.scalers
+        )
+        return train, test
+
+    train, test = sets(trajectory, window)
+    model = TransferComposite(CONFIG, steps)
+    model.fit(train, seed=3)
+    per_run = test.n_windows // len(data.roles["test"])
+    index = [2, per_run + 2, 2 * per_run + 2]
+    start = int(test.batch(index).window_start[0])
+    origin = start + window.history_length - 1
+
+    # every measured channel after the origin is changed (the labels of the task among them)
+    changed = trajectory.measurements.copy()
+    changed[:, origin + 1 :, :] *= 1.5
+    later = dataclasses.replace(trajectory, measurements=changed)
+    _, test_later = sets(later, window, train.scalers)
+    before, after = test.batch(index), test_later.batch(index)
+    assert not np.array_equal(before.future_targets, after.future_targets)
+    assert np.array_equal(model.predict(before), model.predict(after))
+
+    # control: a change of the other measured signals before the origin reaches the prediction
+    changed = trajectory.measurements.copy()
+    changed[:, origin - 4 : origin + 1, 3:] *= 1.5
+    _, test_earlier = sets(
+        dataclasses.replace(trajectory, measurements=changed), window, train.scalers
+    )
+    assert not np.array_equal(model.predict(before), model.predict(test_earlier.batch(index)))
+
+    # control: as inputs known over the horizon the same signals do carry their future
+    others = tuple(name for name in HISTORY_INPUTS if name not in window.target_names)
+    known = dataclasses.replace(window, history_input_names=(), measured_input_names=others)
+    train_known, test_known = sets(trajectory, known)
+    leaky = TransferComposite(CONFIG, steps)
+    leaky.fit(train_known, seed=3)
+    _, test_known_later = sets(later, known, train_known.scalers)
+    assert not np.array_equal(
+        leaky.predict(test_known.batch(index)), leaky.predict(test_known_later.batch(index))
+    )
+
+
+def test_the_networks_of_a_task_have_the_measured_channels_as_inputs() -> None:
+    data = cell(1800.0)
+    split = data.split(data.plant_runs(2))
+    train = TrajectoryWindowDataset.from_trajectory(
+        data.sizes, split, SplitName.TRAIN, data.size_window
+    )
+    model = TransferComposite(CONFIG, size_loss_steps(1800.0))
+    model.fit(train, seed=5)
+    plain = TrajectoryWindowDataset.from_trajectory(
+        data.sizes, split, SplitName.TRAIN, data.size_spec.window
+    )
+    reference = TransferComposite(CONFIG, size_loss_steps(1800.0))
+    reference.fit(plain, seed=5)
+    # three inputs, the age, six measured channels against three inputs and the age
+    assert len(train.exogenous_names) == 10 and len(plain.exogenous_names) == 4
+    assert model.n_parameters > reference.n_parameters

@@ -13,6 +13,7 @@ from twinlink_ml.dyssol_dynamic.transfer_arms import (
     SIZES,
     TrainingSettings,
     TuningSettings,
+    arx2_sizes,
     arx_inline,
     arx_sizes,
     evaluate_cell,
@@ -92,6 +93,24 @@ def test_the_arx_of_the_sizes_beats_the_sample_held_on_a_growing_bed() -> None:
     assert all(np.isfinite(inline[name]["true"]["median"]) for name in INLINE_TARGETS)
 
 
+def test_arm_a2_is_the_arx_of_the_sizes_with_the_measured_signals() -> None:
+    data = cell(900.0, 0.01)
+    result = arx2_sizes(data, 2)
+    sticks = yardsticks(data)
+    d50 = result["bed_d50_m"]
+    assert d50["2h_true"]["median"] < 0.5 * float(np.median(sticks["bed_d50_m"]["persistence"]))
+    assert d50["next_true"]["median"] is None
+    assert result["coefficients"]["regressors"] == [
+        "planned_spray_mass_kg",
+        *(f"mean_{name}" for name in INLINE_TARGETS),
+    ]
+    assert np.shape(result["coefficients"]["standardised"]) == (4, 3)
+    assert result["anchors"] == 2 * 24 and result["determined"] and result["rank"] <= 5
+    # one run at 60 min: 6 anchors for 5 coefficients
+    sparse = arx2_sizes(cell(3600.0, 0.01), 1)
+    assert sparse["anchors"] == 6 and np.isfinite(sparse["bed_d50_m"]["2h_true"]["median"])
+
+
 def test_the_perturbation_is_tiny_and_the_same_for_a_simulation_run_in_every_cell() -> None:
     data = cell(900.0, 0.02)
     noisy = perturbed(data)
@@ -99,6 +118,11 @@ def test_the_perturbation_is_tiny_and_the_same_for_a_simulation_run_in_every_cel
     assert np.abs(ratio - 1.0).max() <= 1.001e-12 and not np.array_equal(ratio, np.ones_like(ratio))
     measured = noisy.sizes.measurements / data.sizes.measurements
     assert np.allclose(measured, ratio, rtol=0.0, atol=1e-15)
+    # the targets of a task alone: the measured signals that are inputs stay as they are
+    assert np.array_equal(noisy.sizes.measurements[..., 3:], data.sizes.measurements[..., 3:])
+    assert np.array_equal(noisy.inline.measurements[..., 3:], data.inline.measurements[..., 3:])
+    assert not np.array_equal(noisy.inline.measurements[..., :3], data.inline.measurements[..., :3])
+    assert np.array_equal(noisy.inline_arx.outputs, data.inline_arx.outputs)
     assert np.array_equal(noisy.sizes.actions, data.sizes.actions)
     other = perturbed(cell(900.0, 0.01))
     s_runs = [data.sizes.run_id.index(r) for r in data.roles["s_training"]]
@@ -135,8 +159,9 @@ def test_every_arm_of_a_cell_is_scored_on_the_test_pool() -> None:
             ("R_gru", (1, 2)),
         )
         for n in sizes
-    }
+    } | {"sizes/arx2/n1", "sizes/arx2/n2"}
     assert set(record["results"]) == expected
+    assert record["history_input_names"] == [*INLINE_TARGETS, *SIZE_TARGETS]
     for key, entry in record["results"].items():
         targets = SIZE_TARGETS if key.startswith(SIZES) else INLINE_TARGETS
         metric = "2h_true" if key.startswith(SIZES) else "true"

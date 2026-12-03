@@ -13,6 +13,13 @@ one sampling interval, one sampling error) as one seed of the study sees them be
   ``measurements`` carries the sensor model, ``outputs`` the true values; windows of Befund 94
   (history 32, horizon 36).
 
+Both trajectories carry all six signals as output channels (the targets of the task first), so
+that the networks of a task see every measured signal **in the history only**
+(:data:`HISTORY_INPUTS`, ``WindowConfig.history_input_names``; design, section 6, decision of
+2026-12-03): the inline signals as the sensors give them, the size quantiles as the last sample
+held, and the age of that sample as a known channel. The ARX(4, 2) of arm A keeps the inline
+trajectory without these channels (:attr:`CellData.inline_arx`).
+
 Runs of the simulation pass through the same path with an exact view (no sensor model, no
 sampling error), so that a network is trained per sampling interval for the task it is tested on.
 
@@ -26,6 +33,7 @@ the preset version. Not carried over: :data:`PRESET_EXCEPTIONS`.
 
 from __future__ import annotations
 
+import dataclasses
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from typing import Final
@@ -58,6 +66,7 @@ from twinlink_ml.utils.seeding import SeedBundle
 __all__ = [
     "ACTION_NAMES",
     "AGE",
+    "HISTORY_INPUTS",
     "HISTORY_STEPS",
     "MODEL_STEP_S",
     "PRESET_EXCEPTIONS",
@@ -83,6 +92,8 @@ INLINE_TRAIN_STRIDE: Final = 8
 ACTION_NAMES: Final[tuple[str, ...]] = (GAS_TEMPERATURE, GAS_FLOW, SPRAY_RATE)
 AGE: Final = "sample_age_s"
 """Known channel of the size task: seconds since the last sample."""
+HISTORY_INPUTS: Final[tuple[str, ...]] = (*INLINE_TARGETS, *SIZE_TARGETS)
+"""Measured signals a network sees in the history only: the inline signals and the held sample."""
 GUARD_TOLERANCE: Final = 1e-9
 """Relative to the width of a channel's range."""
 
@@ -235,51 +246,85 @@ def _trajectory(
     )
 
 
-def size_trajectory(runs: Sequence[RunData], interval_s: float, error: float) -> Trajectory:
-    """The size task of the runs at one sampling interval and one sampling error.
+def _inline(run: RunData, kind: str) -> NDArray[np.float64]:
+    return np.column_stack([getattr(run.view.inline[name], kind) for name in INLINE_TARGETS])
 
-    The trajectory starts ``interval - (history - 1)`` steps into the run, so that with a stride
-    of one interval the history of every window ends at a sample, the first at the first sample
-    after the start of the run (the anchors of :meth:`SizeSamples.anchors`).
-    """
-    first = interval_steps(interval_s) - (HISTORY_STEPS - 1)
+
+def _held(
+    runs: Sequence[RunData], interval_s: float, error: float
+) -> tuple[list[NDArray[np.float64]], list[NDArray[np.float64]]]:
+    """Per run the last sample held and its age [s] on the model grid."""
     held, age = [], []
     for run in runs:
         value, seconds = held_samples(run.samples(interval_s, error), run.time_s)
         held.append(value)
         age.append(seconds[:, None])
+    return held, age
+
+
+def size_trajectory(runs: Sequence[RunData], interval_s: float, error: float) -> Trajectory:
+    """The size task of the runs at one sampling interval and one sampling error.
+
+    The trajectory starts ``interval - (history - 1)`` steps into the run, so that with a stride
+    of one interval the history of every window ends at a sample, the first at the first sample
+    after the start of the run (the anchors of :meth:`SizeSamples.anchors`). The inline signals
+    follow the sizes as output channels (true and measured), for the history of the networks.
+    """
+    first = interval_steps(interval_s) - (HISTORY_STEPS - 1)
+    held, age = _held(runs, interval_s, error)
     return _trajectory(
         runs,
         first,
-        outputs=[run.view.sizes for run in runs],
-        measurements=held,
+        outputs=[np.column_stack([run.view.sizes, _inline(run, "true")]) for run in runs],
+        measurements=[
+            np.column_stack([sample, _inline(run, "measured")])
+            for run, sample in zip(runs, held, strict=True)
+        ],
         disturbances=age,
-        output_names=SIZE_TARGETS,
+        output_names=(*SIZE_TARGETS, *INLINE_TARGETS),
         disturbance_names=(AGE,),
         source=f"dyssol_sprgran_transfer/sizes/{round(interval_s)}s/{error:g}",
     )
 
 
-def inline_trajectory(runs: Sequence[RunData]) -> Trajectory:
+def inline_trajectory(
+    runs: Sequence[RunData], interval_s: float | None = None, error: float | None = None
+) -> Trajectory:
     """The inline task of the runs: measured and true values of the three inline targets.
 
     The trajectory starts so that the first origin of a rollout is the first evaluated step of
-    the run (:data:`~twinlink_ml.dyssol_dynamic.transfer_plant.INLINE_FIRST_ORIGIN`).
+    the run (:data:`~twinlink_ml.dyssol_dynamic.transfer_plant.INLINE_FIRST_ORIGIN`). With a
+    sampling interval and error the sizes follow as output channels (true, and the last sample
+    held as their measurement) and the age of the sample is a known channel: the trajectory of
+    the networks. Without them: the three inline targets alone (the ARX of arm A).
     """
     first = INLINE_FIRST_ORIGIN - (HISTORY_STEPS - 1)
+    if interval_s is None or error is None:
+        if interval_s is not None or error is not None:
+            raise ValueError("give the sampling interval and the sampling error, or neither")
+        return _trajectory(
+            runs,
+            first,
+            outputs=[_inline(run, "true") for run in runs],
+            measurements=[_inline(run, "measured") for run in runs],
+            disturbances=None,
+            output_names=INLINE_TARGETS,
+            disturbance_names=(),
+            source="dyssol_sprgran_transfer/inline",
+        )
+    held, age = _held(runs, interval_s, error)
     return _trajectory(
         runs,
         first,
-        outputs=[
-            np.column_stack([run.view.inline[n].true for n in INLINE_TARGETS]) for run in runs
-        ],
+        outputs=[np.column_stack([_inline(run, "true"), run.view.sizes]) for run in runs],
         measurements=[
-            np.column_stack([run.view.inline[n].measured for n in INLINE_TARGETS]) for run in runs
+            np.column_stack([_inline(run, "measured"), sample])
+            for run, sample in zip(runs, held, strict=True)
         ],
-        disturbances=None,
-        output_names=INLINE_TARGETS,
-        disturbance_names=(),
-        source="dyssol_sprgran_transfer/inline",
+        disturbances=age,
+        output_names=(*INLINE_TARGETS, *SIZE_TARGETS),
+        disturbance_names=(AGE,),
+        source=f"dyssol_sprgran_transfer/inline/{round(interval_s)}s/{error:g}",
     )
 
 
@@ -299,6 +344,9 @@ class CellData:
     roles: Mapping[str, tuple[str, ...]]
     sizes: Trajectory
     inline: Trajectory
+    """The inline task as the networks see it (with the held sample and its age)."""
+    inline_arx: Trajectory
+    """The inline task of the ARX(4, 2) of arm A: the three targets and the inputs alone."""
     size_spec: DataSpec
     inline_spec: DataSpec
 
@@ -319,16 +367,29 @@ class CellData:
         return pool[:n]
 
     @property
+    def size_window(self) -> WindowConfig:
+        """Windows of the size networks: the measured signals in the history only."""
+        return dataclasses.replace(self.size_spec.window, history_input_names=HISTORY_INPUTS)
+
+    @property
+    def inline_window(self) -> WindowConfig:
+        """Training windows of the inline networks: the measured signals in the history only."""
+        return dataclasses.replace(self.inline_spec.window, history_input_names=HISTORY_INPUTS)
+
+    @property
     def inline_test_window(self) -> WindowConfig:
-        """Windows of the inline test: every origin of the evaluated part of a run."""
-        window = self.inline_spec.window
-        return WindowConfig(
-            history_length=window.history_length,
-            horizon=window.horizon,
-            target_names=window.target_names,
-            stride=1,
-            future_actions=window.future_actions,
-        )
+        """Windows of the inline test of the networks: every origin of the evaluated part."""
+        return dataclasses.replace(self.inline_window, stride=1)
+
+    @property
+    def arx_window(self) -> WindowConfig:
+        """Training windows of the ARX(4, 2) of arm A on :attr:`inline_arx` (Befund 94)."""
+        return self.inline_spec.window
+
+    @property
+    def arx_test_window(self) -> WindowConfig:
+        """Windows of the inline test of the ARX: every origin of the evaluated part."""
+        return dataclasses.replace(self.inline_spec.window, stride=1)
 
     @property
     def guard(self) -> dict[str, dict[str, int]]:
@@ -384,7 +445,8 @@ def cell_data(
         runs={run.run_id: run for run in runs},
         roles={role: tuple(run.run_id for run in ordered[role]) for role in ROLES},
         sizes=size_trajectory(runs, interval_s, error),
-        inline=inline_trajectory(runs),
+        inline=inline_trajectory(runs, interval_s, error),
+        inline_arx=inline_trajectory(runs),
         size_spec=DataSpec.new_study(
             **common, horizon=SIZE_HORIZON_STEPS, stride=steps, target_names=SIZE_TARGETS
         ),

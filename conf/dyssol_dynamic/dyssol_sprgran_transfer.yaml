@@ -28,9 +28,12 @@ training:                 # arm B: the defaults of Befund 94
 
 tuning:
   # Arms C and D on the pilot plant PP at n plant runs, scored on the PP check runs; the grid
-  # is stated here BEFORE the PP runs exist (section 6 of the design). Rule of the selection:
-  # run_dyssol_sprgran_transfer_training.select.
+  # is stated here BEFORE the PP runs exist (section 6 of the design). Grid approved by the
+  # project lead on 2026-12-03 (section 2.4): selection on the median over 3 seeds, the cheaper
+  # setting among candidates equal within the reproduction noise. Rule of the selection:
+  # run_dyssol_sprgran_transfer_training.select. Arm F is not in this grid.
   n: 4
+  seeds: [1, 2, 3]
   grid:
     epochs_c: [50, 200]             # arm C: epochs on the plant runs alone
     epochs_d: [20, 100]             # arm D: epochs of the fine-tuning

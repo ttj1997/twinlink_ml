@@ -5,6 +5,9 @@ Design: ``docs/NN_dyssol_sprgran_transfer.md``, sections 6 to 8.
 ``A``  persistence (in the yardsticks of the record) and ARX: for the sizes the change over 2 h
        regressed on the suspension mass planned over them, for the inline targets ARX(4, 2) of
        Befund 94; fitted on the n plant runs.
+``A2`` the ARX of the sizes with the measured inline signals the networks see as further
+       regressors (their means over the history before the anchor); sizes only, counts in the
+       gate (decision of 2026-12-03).
 ``B``  composite GRU and LSTM trained on the simulation, early stopping on its validation pool;
        no plant run (n = 0).
 ``C``  the same networks trained on the n plant runs only, fixed number of epochs.
@@ -14,8 +17,10 @@ Design: ``docs/NN_dyssol_sprgran_transfer.md``, sections 6 to 8.
        the reproduction noise of its medians.
 
 Per task (sizes, inline targets) every network arm is one
-:class:`~twinlink_ml.dyssol_dynamic.transfer_models.TransferComposite`. Errors are those of
-section 8, per run of the test pool of the plant, in physical units.
+:class:`~twinlink_ml.dyssol_dynamic.transfer_models.TransferComposite`. Its networks see the three
+inputs and the age of the sample over the whole window and every measured signal in the history
+only (``CellData.size_window``, ``CellData.inline_window``). Errors are those of section 8, per
+run of the test pool of the plant, in physical units.
 """
 
 from __future__ import annotations
@@ -47,7 +52,9 @@ from twinlink_ml.dyssol_dynamic.transfer_plant import (
     INLINE_TARGETS,
     SIZE_TARGETS,
     SizeArx,
+    SizeArx2,
     SizeSamples,
+    arx2_regressors,
     arx_training_set,
     inline_error,
     planned_spray_mass,
@@ -82,7 +89,7 @@ N_GRID: Final[tuple[int, ...]] = (1, 2, 4, 8)
 SIZES: Final = "sizes"
 INLINE: Final = "inline"
 TASKS: Final[tuple[str, ...]] = (SIZES, INLINE)
-ARMS: Final[tuple[str, ...]] = ("A", "B", "C", "D", "R")
+ARMS: Final[tuple[str, ...]] = ("A", "A2", "B", "C", "D", "R")
 PERTURBATION: Final = 1e-12
 ADAPT: Final[dict[str, FreezeSpec]] = {"all": FreezeSpec(), "head": FreezeSpec(core=True)}
 """What arm D adapts: every parameter, or the output heads with the recurrent cores frozen."""
@@ -133,11 +140,16 @@ def _model_seed(data: CellData) -> int:
 def _task(data: CellData, task: str) -> tuple[Trajectory, WindowConfig, WindowConfig]:
     """Trajectory, training window and test window of a task."""
     if task == SIZES:
-        window = data.size_spec.window
-        return data.sizes, window, window
+        return data.sizes, data.size_window, data.size_window
     if task == INLINE:
-        return data.inline, data.inline_spec.window, data.inline_test_window
+        return data.inline, data.inline_window, data.inline_test_window
     raise ValueError(f"task must be one of {TASKS}")
+
+
+def _targets(task: str) -> tuple[str, ...]:
+    if task not in TASKS:
+        raise ValueError(f"task must be one of {TASKS}")
+    return SIZE_TARGETS if task == SIZES else INLINE_TARGETS
 
 
 def _loss_steps(data: CellData, task: str) -> tuple[int, ...] | None:
@@ -290,9 +302,67 @@ def arx_sizes(data: CellData, n: int) -> dict[str, Any]:
     }
 
 
+def _measured_inline(data: CellData, run_id: str) -> NDArray[np.float64]:
+    view = data.runs[run_id].view
+    return np.column_stack([view.inline[name].measured for name in INLINE_TARGETS])
+
+
+def arx2_sizes(data: CellData, n: int) -> dict[str, Any]:
+    """Arm A2: the ARX of the sizes with the measured inline signals, fitted on the n plant runs.
+
+    Regressors at an anchor: the spray mass planned over the 2 h ahead and the mean of every
+    measured inline signal over the history of a window before the anchor
+    (:func:`~twinlink_ml.dyssol_dynamic.transfer_plant.arx2_regressors`).
+    """
+    spray = ACTION_NAMES.index(SPRAY_RATE)
+
+    def regressors(run_id: str) -> tuple[SizeSamples, NDArray[np.float64]]:
+        run = data.runs[run_id]
+        samples = run.samples(data.interval_s, data.error)
+        return samples, arx2_regressors(
+            samples, run.time_s, run.planned[:, spray], _measured_inline(data, run_id)
+        )
+
+    changes, rows = [], []
+    for run_id in data.plant_runs(n):
+        samples, row = regressors(run_id)
+        anchors = samples.anchors()
+        changes.append(
+            samples.sampled[anchors + samples.horizon_samples] - samples.sampled[anchors]
+        )
+        rows.append(row)
+    model = SizeArx2.fit(np.concatenate(changes), np.concatenate(rows))
+    metrics = []
+    for run_id in data.roles[TEST]:
+        samples, row = regressors(run_id)
+        anchors = samples.anchors()
+        at = np.full((anchors.size, samples.horizon_samples, len(SIZE_TARGETS)), np.nan)
+        at[:, -1] = model.predict(samples.sampled[anchors], row)
+        metrics.append(size_metrics(samples, at))
+    return {
+        **_by_target(metrics, SIZE_TARGETS),
+        "coefficients": {
+            "regressors": ["planned_spray_mass_kg", *(f"mean_{name}" for name in INLINE_TARGETS)],
+            "intercept": model.intercept.tolist(),
+            "standardised": model.coefficients.tolist(),
+            "mean": model.mean.tolist(),
+            "scale": model.scale.tolist(),
+        },
+        "anchors": model.anchors,
+        "rank": model.rank,
+        "determined": model.determined,
+    }
+
+
 def arx_inline(data: CellData, n: int) -> dict[str, Any]:
-    """ARX(4, 2) of Befund 94 on the inline targets of the n plant runs."""
-    train, _, test = _sets(data, INLINE, data.plant_runs(n))
+    """ARX(4, 2) of Befund 94 on the inline targets of the n plant runs (inputs alone)."""
+    split = data.split(data.plant_runs(n))
+    train = TrajectoryWindowDataset.from_trajectory(
+        data.inline_arx, split, SplitName.TRAIN, data.arx_window
+    )
+    test = TrajectoryWindowDataset.from_trajectory(
+        data.inline_arx, split, SplitName.TEST, data.arx_test_window, scalers=train.scalers
+    )
     model = LinearARXModel()
     model.fit(train, seed=_model_seed(data))
     return inline_errors(data, _predict(model, test))
@@ -386,27 +456,32 @@ def perturbed(data: CellData) -> CellData:
     """The cell with every target multiplied by ``1 + 1e-12 u`` (arm R).
 
     ``u`` is uniform in [-1, 1], drawn per run from the seed of the study and the run's id, so a
-    simulation run carries the same factors in every cell (its pretraining is shared).
+    simulation run carries the same factors in every cell (its pretraining is shared). Only the
+    targets of a task are perturbed (the first channels of its trajectory), not the measured
+    signals that enter its networks as inputs.
     """
 
-    def scaled(trajectory: Trajectory) -> Trajectory:
-        factors = np.stack(
-            [
-                1.0
-                + PERTURBATION
-                * np.random.default_rng([data.seed, 131, zlib.crc32(run_id.encode())]).uniform(
-                    -1.0, 1.0, trajectory.outputs.shape[1:]
-                )
-                for run_id in trajectory.run_id
-            ]
-        )
+    def scaled(trajectory: Trajectory, task: str) -> Trajectory:
+        targets = _targets(task)
+        names = tuple(trajectory.metadata["output_names"])
+        if names[: len(targets)] != targets:
+            raise ValueError(f"the trajectory of {task} does not start with its targets")
+        steps = trajectory.outputs.shape[1]
+        factors = np.ones_like(trajectory.outputs)
+        for row, run_id in enumerate(trajectory.run_id):
+            rng = np.random.default_rng([data.seed, 131, zlib.crc32(run_id.encode())])
+            factors[row, :, : len(targets)] += PERTURBATION * rng.uniform(
+                -1.0, 1.0, (steps, len(targets))
+            )
         return dataclasses.replace(
             trajectory,
             outputs=trajectory.outputs * factors,
             measurements=trajectory.measurements * factors,
         )
 
-    return dataclasses.replace(data, sizes=scaled(data.sizes), inline=scaled(data.inline))
+    return dataclasses.replace(
+        data, sizes=scaled(data.sizes, SIZES), inline=scaled(data.inline, INLINE)
+    )
 
 
 def evaluate_cell(
@@ -426,8 +501,8 @@ def evaluate_cell(
     ``pretrained[(task, core)]``: arm B of the cell's interval and seed (:func:`pretrain`);
     ``pretrained_r``: the same trained on :func:`perturbed` data, needed for arm ``R``.
     ``tuning[(task, core)]``: the settings of arms C and D. The result maps ``<task>/<label>/n<n>``
-    to the errors per target; labels are ``arx``, ``B_<core>``, ``C_<core>``, ``D_<core>`` and
-    ``R_<core>``.
+    to the errors per target; labels are ``arx``, ``arx2`` (sizes only), ``B_<core>``,
+    ``C_<core>``, ``D_<core>`` and ``R_<core>``.
     """
     unknown = set(arms) - set(ARMS)
     if unknown:
@@ -442,6 +517,9 @@ def evaluate_cell(
                 results[f"{task}/arx/n{n}"] = (
                     arx_sizes(data, n) if task == SIZES else arx_inline(data, n)
                 )
+        if "A2" in arms and task == SIZES:
+            for n in sizes:
+                results[f"{task}/arx2/n{n}"] = arx2_sizes(data, n)
         for core in networks:
             key = (task, core)
             if "B" in arms:
@@ -469,6 +547,7 @@ def evaluate_cell(
         "test_runs": list(data.roles[TEST]),
         "guard": data.guard,
         "preset/new_study_version": data.size_spec.new_study_version,
+        "history_input_names": list(data.size_window.history_input_names),
         "tuning": {f"{task}/{core}": dataclasses.asdict(t) for (task, core), t in tuning.items()},
         "yardsticks": yardsticks(data),
         "results": results,

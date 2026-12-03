@@ -97,6 +97,7 @@ def test_the_codes_of_the_growth() -> None:
 CURVES = {
     "arx_small": {1: 0.5, 2: 0.5, 4: 0.5, 8: 0.5},
     "arx_large": {1: 2.0, 2: 2.0, 4: 2.0, 8: 2.0},
+    "arx2": {1: 2.5, 2: 2.5, 4: 2.5, 8: 2.5},
     "C": {1: 1.5, 2: 1.4, 4: 1.2, 8: 0.9},
     "D_gru": {1: 1.5, 2: 0.9, 4: 0.8, 8: 0.7},
     "D_lstm": {1: 3.0, 2: 3.0, 4: 3.0, 8: 3.0},
@@ -126,6 +127,11 @@ def artifact() -> tuple[dict[str, Any], dict[str, Any]]:
                         target: _entry(arx * factor, numbers, only_first=task == "sizes")
                         for target in targets
                     }
+                    if task == "sizes":
+                        results[f"{task}/arx2/n{n}"] = {
+                            target: _entry(CURVES["arx2"][n] * factor, numbers, only_first=True)
+                            for target in targets
+                        }
                     for core in ("gru", "lstm"):
                         for arm, value in (
                             ("C", CURVES["C"][n]),
@@ -178,7 +184,9 @@ def test_the_gate_closes_and_marks_the_cells_only_the_fine_tuned_model_meets() -
     assert small["reading"] == READING_SIMPLE and small["mark"] is None
     assert large["reading"] == READING_FINE_TUNED and large["mark"] == E_NOT_RUN
     assert large["met_by"] == ["D"] and large["network_of_D"] == "gru"
-    assert large["n_star_upper"] == {"arx": None, "D": 2}
+    assert large["n_star_upper"] == {"arx": None, "arx2": None, "D": 2}
+    assert result["cells_not_read"] == []
+    assert result["cells_not_read_statement"].startswith("d50 is not read in 0 of 12 cells")
     assert result["growth"]["reading"] == "G0"
 
     feasible = result["feasibility_seeds_at_or_below_threshold"]["P-large/15min/1%"][D50]
@@ -198,8 +206,23 @@ def test_the_gate_closes_and_marks_the_cells_only_the_fine_tuned_model_meets() -
     assert set(result["families"]) == {
         f"{pair[0]}_vs_{pair[1]}"
         for core in ("gru", "lstm")
-        for pair in ((f"D_{core}", f"C_{core}"), (f"D_{core}", "arx"), (f"C_{core}", "arx"))
+        for pair in (
+            (f"D_{core}", f"C_{core}"),
+            (f"D_{core}", "arx"),
+            (f"C_{core}", "arx"),
+            (f"D_{core}", "arx2"),
+            (f"C_{core}", "arx2"),
+        )
     }
+    # arm A2 exists for the sizes only
+    against_a2 = result["families"]["D_gru_vs_arx2"]["P-large/15min/1%"]
+    assert set(against_a2) == set(SIZE_TARGETS)
+    assert set(result["families"]["D_gru_vs_arx"]["P-large/15min/1%"]) == {
+        *SIZE_TARGETS,
+        *INLINE_TARGETS,
+    }
+    assert "arx2" in result["n_star"]["P-large/15min/1%"][D50]
+    assert "arx2" not in result["n_star"]["P-large/15min/1%"][INLINE_TARGETS[0]]
     test = result["families"]["D_gru_vs_C_gru"]["P-large/15min/1%"][D50]["4"]
     assert test["n_pairs"] == 5 and test["verdict"] in ("better", "worse", "unresolved")
     assert set(result["n_star"]["P-large/15min/1%"]) == {*SIZE_TARGETS, *INLINE_TARGETS}
@@ -219,6 +242,18 @@ def test_one_cell_above_two_opens_the_gate_and_reads_growth() -> None:
     assert result["growth"]["reading"] == "G1"
     # six pairs of the plant (1 against 2 or 4), one of the interval, one of the error
     assert len(result["growth"]["with_upper_ends"]["grown"]) == 8
+
+    # the ARX with the measured signals (arm A2) meets that cell at n = 1: the gate closes
+    for n in (1, 2, 4, 8):
+        _set(training, "P-large/60min/2%", "arx2", n, 0.8)
+    result = module.analyse(training, thresholds)
+    gate = result["gate"]
+    assert gate["closed"]
+    entry = gate["cells"]["P-large/60min/2%"]
+    assert entry["met_by"] == ["arx2"] and entry["reading"] == READING_SIMPLE
+    assert entry["n_star_upper"] == {"arx": None, "arx2": 1, "D": 4}
+    assert result["n_star_of_cell"]["P-large/60min/2%"] == [1, 1]
+    assert result["growth"]["reading"] == "G0"
 
 
 def test_a_median_within_the_reproduction_noise_gives_a_range_and_no_decision() -> None:
@@ -248,6 +283,8 @@ def test_cells_that_are_not_read_and_values_that_are_missing() -> None:
     _set(training, "P-large/15min/1%", "D_gru", 8, None)  # type: ignore[arg-type]
     result = module.analyse(training, thresholds)
     assert "P-large/60min/2%" not in result["cells_in_which_the_median_is_read"]
+    assert result["cells_not_read"] == ["P-large/60min/2%"]
+    assert result["cells_not_read_statement"].startswith("d50 is not read in 1 of 12 cells")
     assert "P-large/60min/2%" not in result["gate"]["cells"]
     assert result["n_star"]["P-large/60min/2%"][D50]["D_gru"] == {
         "read": False,

@@ -2,15 +2,18 @@
 
 from __future__ import annotations
 
+import dataclasses
+
 import numpy as np
 import pytest
 
 from twinlink_ml.data.splits import SplitName
-from twinlink_ml.data.windows import TrajectoryWindowDataset
+from twinlink_ml.data.windows import HISTORY_ONLY_SUFFIX, TrajectoryWindowDataset
 from twinlink_ml.dyssol_dynamic.spray_transfer import transfer_plan
 from twinlink_ml.dyssol_dynamic.transfer_data import (
     ACTION_NAMES,
     AGE,
+    HISTORY_INPUTS,
     HISTORY_STEPS,
     PRESET_EXCEPTIONS,
     ROLES,
@@ -121,20 +124,27 @@ def test_a_seed_permutes_the_calibration_pool_once() -> None:
 @pytest.mark.parametrize("interval_s", [900.0, 1800.0, 3600.0])
 def test_every_size_window_starts_at_a_sample_and_ends_two_hours_later(interval_s: float) -> None:
     data = cell(interval_s)
-    window = data.size_spec.window
+    window = data.size_window
     assert (window.history_length, window.horizon, window.stride) == (
         HISTORY_STEPS,
         288,
         interval_steps(interval_s),
     )
     assert window.future_actions == "planned" and window.target_names == SIZE_TARGETS
+    assert window.history_input_names == HISTORY_INPUTS == (*INLINE_TARGETS, *SIZE_TARGETS)
+    assert data.size_spec.window == dataclasses.replace(window, history_input_names=())
     split = data.split(data.plant_runs(2))
     train = TrajectoryWindowDataset.from_trajectory(data.sizes, split, SplitName.TRAIN, window)
     test = TrajectoryWindowDataset.from_trajectory(
         data.sizes, split, SplitName.TEST, window, scalers=train.scalers
     )
-    assert test.exogenous_names == (*ACTION_NAMES, AGE)
+    history_names = tuple(name + HISTORY_ONLY_SUFFIX for name in HISTORY_INPUTS)
+    assert test.exogenous_names == (*ACTION_NAMES, AGE, *history_names)
     batch = test.full_batch()
+    # the measured signals are in the history and masked over the whole horizon
+    measured = slice(len(ACTION_NAMES) + 1, len(test.exogenous_names))
+    assert np.all(batch.future_exogenous[..., measured] == 0.0)
+    assert np.all(np.abs(batch.history_inputs[..., measured]).sum(axis=(0, 1)) > 0.0)
     runs = data.roles["test"]
     per_run = batch.n_windows // len(runs)
     steps = np.asarray(size_loss_steps(interval_s)) - 1
@@ -149,6 +159,15 @@ def test_every_size_window_starts_at_a_sample_and_ends_two_hours_later(interval_
         # the history ends at the sample the prediction starts from, of age 0
         assert history[:, -1, targets] == pytest.approx(samples.sampled[anchors], rel=1e-12)
         assert history[:, -1, age_column] == pytest.approx(0.0, abs=1e-6)
+        # ... and carries the sensors and, a second time, the sample (all three quantiles)
+        origins = np.searchsorted(data.runs[run_id].time_s, samples.time_s[anchors])
+        view = data.runs[run_id].view
+        for column, name in enumerate(INLINE_TARGETS, start=measured.start):
+            assert history[:, -1, column] == pytest.approx(
+                view.inline[name].measured[origins], rel=1e-12
+            )
+        held = slice(measured.start + len(INLINE_TARGETS), measured.stop)
+        assert history[:, -1, held] == pytest.approx(samples.sampled[anchors], rel=1e-12)
         # before it the model sees the sample before, getting older
         assert history[:, -2, targets] == pytest.approx(samples.sampled[anchors - 1], rel=1e-12)
         assert history[:, -2, age_column] == pytest.approx(interval_s - 25.0)
@@ -172,16 +191,20 @@ def test_every_size_window_starts_at_a_sample_and_ends_two_hours_later(interval_
 
 def test_the_inline_windows_cover_every_origin_of_the_evaluated_part() -> None:
     data = cell()
-    window = data.inline_spec.window
+    window = data.inline_window
     assert (window.history_length, window.horizon, window.stride) == (HISTORY_STEPS, 36, 8)
     assert window.target_names == INLINE_TARGETS and data.inline_test_window.stride == 1
+    assert window.history_input_names == HISTORY_INPUTS
+    assert data.inline_test_window == dataclasses.replace(window, stride=1)
     split = data.split(data.roles["s_training"], data.roles["s_validation"])
     train = TrajectoryWindowDataset.from_trajectory(data.inline, split, SplitName.TRAIN, window)
     test = TrajectoryWindowDataset.from_trajectory(
         data.inline, split, SplitName.TEST, data.inline_test_window, scalers=train.scalers
     )
-    assert test.exogenous_names == ACTION_NAMES
+    history_names = tuple(name + HISTORY_ONLY_SUFFIX for name in HISTORY_INPUTS)
+    assert test.exogenous_names == (*ACTION_NAMES, AGE, *history_names)
     batch = test.full_batch()
+    assert np.all(batch.future_exogenous[..., 4:] == 0.0)
     runs = data.roles["test"]
     origins = inline_origins(1153)
     assert batch.n_windows == len(runs) * origins.size
@@ -190,12 +213,28 @@ def test_the_inline_windows_cover_every_origin_of_the_evaluated_part() -> None:
     history = test.input_scaler.inverse(batch.history_inputs[rows])
     truth = test.target_scaler.inverse(batch.future_targets_truth[rows])
     future = test.target_scaler.inverse(batch.future_targets[rows])
+    offset = len(test.exogenous_names)
     for column, name in enumerate(INLINE_TARGETS):
         series = view.inline[name]
-        assert history[:, -1, 3 + column] == pytest.approx(series.measured[origins], rel=1e-12)
+        assert history[:, -1, offset + column] == pytest.approx(series.measured[origins], rel=1e-12)
+        assert history[:, -1, 4 + column] == pytest.approx(series.measured[origins], rel=1e-12)
         assert truth[:, 0, column] == pytest.approx(series.true[origins + 1], rel=1e-12)
         assert truth[:, -1, column] == pytest.approx(series.true[origins + 36], rel=1e-12)
         assert future[:, -1, column] == pytest.approx(series.measured[origins + 36], rel=1e-12)
+    # the held sample and its age at the origin (15 min between samples, a sample at t = 0)
+    samples = data.runs[runs[1]].samples(900.0, 0.02)
+    last = origins // 36
+    assert history[:, -1, 7:10] == pytest.approx(samples.sampled[last], rel=1e-12)
+    assert history[:, -1, 3] == pytest.approx((origins % 36) * 25.0, abs=1e-6)
+
+    # the ARX of arm A keeps the task of Befund 94: the three inputs, no measured channel
+    arx = TrajectoryWindowDataset.from_trajectory(
+        data.inline_arx, split, SplitName.TEST, data.arx_test_window, scalers=None
+    )
+    assert arx.exogenous_names == ACTION_NAMES and arx.n_windows == test.n_windows
+    assert data.arx_window == data.inline_spec.window
+    assert data.arx_window.history_input_names == ()
+    assert np.array_equal(arx.full_batch().future_targets_truth[..., 0].shape, (test.n_windows, 36))
 
 
 def test_the_spec_is_the_new_study_preset_and_the_guard_counts_nothing() -> None:
