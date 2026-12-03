@@ -929,6 +929,34 @@ established from the session (the window is not visible from it). For the data s
 up to the gate, 12.60 h by the projection) this is the open operational point: every batch
 begins with four starts.
 
+**Data stage, course so far (2026-12-03, written while it runs).** Released by the project lead
+after this report. Dry run `data_v1_dry` (all 84 runs, 150 s of process time each): 83 finished,
+`s_validation_4006` stuck at 149.99 s of process time (the last time printed 75 times) and was
+stopped at the limit of the dry run. Main run `data_v1`, started 12:19 at commit 46ccb8c, four
+processes; the driver does not work in batches of four but refills a place as soon as a run
+ends, so a start happens every few minutes (correction of the sentence above).
+
+**Eight processes (decision of the project lead of 2026-12-03, 14:40: "if it can be done
+without losses").** The running call cannot be told to use more processes, and stopping it
+would lose its four running runs. Instead a second call with four processes of its own works in
+the same folder (stage `data-pools`): it takes the last four pools of the order (`p_small_test`,
+`p_large_test`, `pp_tuning`, `pp_check`, 28 runs), which the running call reaches last and skips
+when it finds their records. Settings of the session:
+
+* A run of the second call is started only while the running call still has 12 runs to start
+  before it reaches these pools (`AHEAD_RUNS`; three rounds of its four processes), so that the
+  run has ended before the running call arrives; what is not started is left to the running
+  call. The short runs (test form) go first.
+* The second call replaces nothing; replacements by reserve seeds are made by the running call
+  from the records, as before.
+* A file `stop_data_pools` in the folder ends the starts of the second call without stopping a
+  run.
+* The records of the second call carry the commit of this change, those of the running call
+  46ccb8c; the driver code of the runs themselves (`run_one`) is unchanged.
+* Eight processes are the number of physical cores (8); eight at the largest peak of the probe
+  (1.21 GB) are 9.7 GB. The probe has no measurement with eight processes: the wall times per
+  run may rise, and the wall-time limit of 5400 s was set from runs in a batch of four.
+
 ## Appendix A. Proposed note for docs/02 (handed to the managing session on 2026-12-02)
 
 docs/02 records the laboratory as a batch operation in three places: the legend of the status

@@ -233,3 +233,79 @@ def with_workers_refused(module, out: Path) -> bool:
     except SystemExit as stop:
         return "at most 4" in str(stop)
     return False
+
+
+# ----------------------------------------------------- second call next to a running data stage
+
+TAIL = ["p_small_test", "p_large_test", "pp_tuning", "pp_check"]
+
+
+def prepare_pools(module, monkeypatch, tmp_path) -> list[str]:
+    """``run_one`` replaced by a stand-in that writes a record; returns the names it was given."""
+    started: list[str] = []
+    (tmp_path / module.base.SUPPLEMENTED_DB).write_text("", encoding="utf-8")
+    monkeypatch.setattr(module, "load_settings", lambda: SETTINGS)
+    monkeypatch.setattr(module.base, "require_dyssol_start", lambda: None)
+    monkeypatch.setattr(module.chain, "environment", lambda: {"provenance": {}})
+
+    def run_one(out, run, resume, workers, env) -> None:
+        assert not resume and (out / run.name).is_dir()  # the folder is the claim of the run
+        started.append(run.name)
+        (out / f"{run.name}.json").write_text("{}", encoding="utf-8")
+
+    monkeypatch.setattr(module, "run_one", run_one)
+    return started
+
+
+def before_the_tail() -> list[str]:
+    names = [pool.name for pool in POOLS if pool.name not in TAIL]
+    return [f"{pool.name}_{seed}" for pool in POOLS if pool.name in names for seed in pool.seeds()]
+
+
+def test_the_second_call_takes_the_last_pools_the_short_runs_first(tmp_path, monkeypatch) -> None:
+    module = driver()
+    started = prepare_pools(module, monkeypatch, tmp_path)
+    for pools in (["pp_tuning"], ["pp_check", "pp_tuning"], ["s_training"], []):
+        with pytest.raises(SystemExit, match="tail of the order"):
+            module.stage_data_pools(tmp_path, pools, 4)
+    with pytest.raises(SystemExit, match="at most 4"):
+        module.stage_data_pools(tmp_path, TAIL, 5)
+    (tmp_path / "pp_check_8001").mkdir()  # begun by somebody else: not touched
+    module.stage_data_pools(tmp_path, TAIL, 1)
+    assert len(started) == 27 and "pp_check_8001" not in started
+    assert [name.rsplit("_", 1)[0] for name in started[:19]] == (
+        ["p_small_test"] * 8 + ["p_large_test"] * 8 + ["pp_check"] * 3
+    )
+    assert all(name.startswith("pp_tuning_") for name in started[19:])
+    (group,) = tmp_path.glob("group_data_pools_*.json")
+    summary = json.loads(group.read_text(encoding="utf-8"))
+    assert summary["runs"] == started and summary["left_to_the_main_call"] == ["pp_check_8001"]
+    # the main call does not count this file among its rounds
+    assert not list(tmp_path.glob("group_data_round_*.json"))
+    assert not (tmp_path / "data_members.json").exists()
+
+
+def test_the_second_call_starts_nothing_once_the_main_call_is_near(tmp_path, monkeypatch) -> None:
+    module = driver()
+    started = prepare_pools(module, monkeypatch, tmp_path)
+    before = before_the_tail()
+    assert len(before) == 56
+    # the main call has begun all but 11 of the runs before these pools: one too few
+    for name in before[: -(module.AHEAD_RUNS - 1)]:
+        (tmp_path / name).mkdir()
+    module.stage_data_pools(tmp_path, TAIL, 4)
+    assert started == []
+    # with 12 left it starts
+    (tmp_path / before[-module.AHEAD_RUNS]).rmdir()
+    module.stage_data_pools(tmp_path, TAIL, 4)
+    assert len(started) == 28
+
+
+def test_the_stop_file_ends_the_starts_of_the_second_call(tmp_path, monkeypatch) -> None:
+    module = driver()
+    started = prepare_pools(module, monkeypatch, tmp_path)
+    (tmp_path / module.STOP_FILE).write_text("", encoding="utf-8")
+    module.stage_data_pools(tmp_path, TAIL, 4)
+    assert started == []
+    (group,) = tmp_path.glob("group_data_pools_*.json")
+    assert len(json.loads(group.read_text(encoding="utf-8"))["left_to_the_main_call"]) == 28

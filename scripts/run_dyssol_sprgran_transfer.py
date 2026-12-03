@@ -25,6 +25,13 @@ Stages
     that stuck, was stopped at its limit or failed is replaced by the next reserve seed of its
     pool (in both plants, where two pools are paired); the stop rule of section 4 ends the stage
     with a record. ``--dry-seconds``: the dry run over all units, nothing is replaced.
+``--stage data-pools --pools <names> [--workers n]``
+    A second call next to a running ``data`` call, into the same folder (decision of the project
+    lead of 2026-12-03: eight processes, without stopping the running call): the runs of the
+    last pools of the order, the short ones first. A run is started only while the main call
+    still has ``AHEAD_RUNS`` runs to start before it reaches these pools; what is not started is
+    left to the main call, which also makes every replacement. A file ``stop_data_pools`` in
+    the folder ends the starts.
 ``--stage precheck --artifact <name>``
     No Dyssol run, no fit. From the test pools of the two plants in the folder of the data
     stage: floor, persistence and threshold of every target in the twelve cells (section 9.2 of
@@ -53,6 +60,7 @@ import math
 import re
 import shutil
 import sys
+import threading
 import time
 import traceback
 from concurrent.futures import ThreadPoolExecutor
@@ -500,6 +508,101 @@ def stage_data(out: Path, workers: int, resume: bool, dry_seconds: float | None)
         )
 
 
+AHEAD_RUNS = 12
+"""``data-pools``: a run is started only while the main call has this many runs left to start
+before it reaches the pools of the second call (three rounds of its four processes)."""
+STOP_FILE = "stop_data_pools"
+"""A file of this name in the output folder: the second call starts nothing more."""
+
+
+def not_started(out: Path, runs: list[TransferRun]) -> list[TransferRun]:
+    """The runs of which the folder holds neither a record nor a run folder."""
+    return [
+        run
+        for run in runs
+        if not (out / f"{run.name}.json").exists() and not (out / run.name).exists()
+    ]
+
+
+def stage_data_pools(out: Path, names: list[str], workers: int) -> None:
+    """Runs of the last pools of a running ``data`` call, by a second call next to it.
+
+    The main call works through the pools in their order with four processes and skips a run
+    whose record it finds. This call takes pools from the end of that order (``names``, a tail of
+    the order) and starts a run of them only while the main call still has ``AHEAD_RUNS`` runs
+    of the pools before them to start, so that the run has ended before the main call arrives.
+    It replaces nothing (the main call does, from the records) and writes no summary of the
+    members. A file ``STOP_FILE`` in the folder ends the starts; running runs finish.
+    """
+    if workers > BATCH:
+        raise SystemExit(f"at most {BATCH} DyssolC processes at once in a call")
+    if not (out / base.SUPPLEMENTED_DB).exists():
+        raise SystemExit("run --stage database first")
+    order = [pool.name for pool in POOLS]
+    if not names or names != order[-len(names) :]:
+        raise SystemExit(f"--pools must be a tail of the order of the pools: {order}")
+    settings = load_settings()
+    pools = {pool.name: pool for pool in POOLS}
+    members = study_members({name: set() for name in pools})
+    # the short runs (test form) first, then the long ones
+    by_cost = sorted(names, key=lambda name: pools[name].role != "test")
+    mine = [run for name in by_cost for run in pool_runs(pools[name], settings, members[name])]
+    before = [
+        run
+        for name in order
+        if name not in names
+        for run in pool_runs(pools[name], settings, members[name])
+    ]
+    base.require_dyssol_start()
+    env = {**chain.environment(), "memory_total_bytes": total_memory_bytes()}
+    started = time.perf_counter()
+    begun: list[str] = []
+    lock = threading.Lock()
+
+    def one(run: TransferRun) -> None:
+        with lock:  # the check and the claim of the run folder by one thread at a time
+            if base.HALT.is_set():
+                print(f"{run.name}: not started, an earlier start hung", flush=True)
+                return
+            if (out / STOP_FILE).exists():
+                print(f"{run.name}: not started, {STOP_FILE} is set", flush=True)
+                return
+            ahead = len(not_started(out, before))
+            if ahead < AHEAD_RUNS:
+                print(
+                    f"{run.name}: left to the main call ({ahead} runs before these pools are "
+                    "not started yet)",
+                    flush=True,
+                )
+                return
+            if not not_started(out, [run]):
+                print(f"{run.name}: record or run folder exists, skipped", flush=True)
+                return
+            (out / run.name).mkdir(parents=True)
+            begun.append(run.name)
+        run_one(out, run, False, workers, env)
+
+    with ThreadPoolExecutor(max_workers=workers) as pool:
+        list(pool.map(one, mine))
+    chain.write_json(
+        out / f"group_data_pools_{len(list(out.glob('group_data_pools_*.json'))) + 1}.json",
+        {
+            "group": "data_pools",
+            "pools": names,
+            "workers": workers,
+            "ahead_runs": AHEAD_RUNS,
+            "runs": begun,
+            "left_to_the_main_call": [run.name for run in mine if run.name not in begun],
+            "wall_s": time.perf_counter() - started,
+        },
+    )
+    if base.HALT.is_set():
+        raise SystemExit(
+            f"a start of DyssolC hung for {base.START_LIMIT_S:g} s -- "
+            "the rest of the pools was not started"
+        )
+
+
 # ------------------------------------------------------------------------------------------ pack
 
 
@@ -806,8 +909,11 @@ def stage_probe_pack(name: str, artifact: str, dry_name: str | None) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument(
-        "--stage", required=True, choices=("database", "probe", "data", "precheck", "probe-pack")
+        "--stage",
+        required=True,
+        choices=("database", "probe", "data", "data-pools", "precheck", "probe-pack"),
     )
+    parser.add_argument("--pools", nargs="+", help="data-pools: the last pools of the order")
     parser.add_argument("--name", required=True, help="output folder below the runs folder")
     parser.add_argument(
         "--dry-seconds",
@@ -834,6 +940,8 @@ def main() -> None:
         base.stage_database(out)
     elif args.stage == "data":
         stage_data(out, args.workers, args.resume, args.dry_seconds)
+    elif args.stage == "data-pools":
+        stage_data_pools(out, args.pools or [], args.workers)
     else:
         stage_probe(out, args.workers, args.resume, args.dry_seconds)
 
