@@ -826,6 +826,27 @@ there):
     probe, cells of Befund 136 are fitted again from its stored data and compared with the
     numbers of its training artifact. The outcome is reported with the code.
 
+**Outcome of mandatory test (b), second way (2026-12-03).** Script
+`scripts/verify/check_dyssol_dynamic_lc_reproduction.py`, 21 cells of the training stage of
+Befund 136 with seed 1 (ARX with n = 1, 2, 4, 8, 16; GRU and LSTM of arm V with the same n, of
+arm F with n = 1, 2, of arm R with n = 1), fitted with one thread from the stored grid of its data
+stage and compared leaf by leaf with `dyssol_dynamic_lc_v1_training` (metrics on both test sets,
+scaler digest, fingerprints, number of training windows, training runs, validation windows).
+
+* First run, artifact `dyssol_sprgran_transfer_befund136_check_v1` (commit e9ace54): of 5036
+  leaves, 84 differed, 4 in each of the 21 cells, and in every cell these were the four leaves
+  `inference_us_per_window` (the measured inference time per window on the four test sets, a
+  stopwatch reading). No other leaf differed.
+* Second run, artifact `dyssol_sprgran_transfer_befund136_check_v2` (commit 08be4c5), with these
+  stopwatch readings left out and counted (84 leaves not compared): 21 of 21 cells identical,
+  0 of 4952 leaves differ.
+
+The numbers of Befund 136 are reproduced bit for bit by the code with the switch
+`WindowConfig.history_input_names` off. The reference was computed at commit eef7934 with the
+former `.venv` of the checkout, the check with `C:/twinlink_venv`; the move of the environment
+(2026-12-02) changed none of the compared numbers in these cells. Not covered: the other seeds
+and the larger cells of Befund 136 (the check is a sample of 21 of its cells).
+
 ## Appendix A. Proposed note for docs/02 (handed to the managing session on 2026-12-02)
 
 docs/02 records the laboratory as a batch operation in three places: the legend of the status
