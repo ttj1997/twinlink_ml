@@ -670,6 +670,77 @@ of the units, no `cache` folder. It was stopped and nothing more was started, by
 project lead. Whether Dyssol applies the drifting compositions as written is therefore still
 unchecked; the dry run of the probe checks it (`feed_compositions` of every record).
 
+## 17. State of the code and settings made while writing arms A to D (2026-12-03)
+
+Written and tested on synthetic runs (no Dyssol run, no fit on data of the study) while the probe
+of section 12 ran; what section 16 lists as not yet written, without arms E and F:
+
+* `transfer_data`: the runs of a seed and a cell behind the `DataSpec` interface
+  (`DataSpec.new_study`, preset version 2, with the exceptions recorded in every unit): a size
+  trajectory per sampling interval and error (targets: the true sizes; measured: the last sample
+  held; known: the three inputs and the age of the sample) and an inline trajectory (targets:
+  the true signals; measured: the sensor model). The simulation passes through the same path
+  with an exact view (no sampling error, no sensor model).
+* `transfer_models`: the composite of Befund 94 with a loss that is taken at the samples of the
+  horizon only, fine-tuning per network of the composite with the scalers of the pretraining
+  kept, saving and loading. With the loss switched off the fit is bit-identical to
+  `CompositeSequenceModel` (regression test on synthetic data).
+* `transfer_arms`: arm A (persistence and floor as yardsticks, ARX of the sizes on the planned
+  spray mass, ARX(4, 2) of the inline targets), B, C, D and the repetition R; the record of a
+  cell and seed.
+* `scripts/run_dyssol_sprgran_transfer_training.py`: stages `pretrain` (80 units), `tuning`
+  (30 units on PP) and `training` (60 units: plant, interval, error, seed), resumable per unit,
+  with `--dry-run` over all units and `--probe`; `tuning` and `training` refuse to run while
+  `precheck.thresholds` of the YAML is null, `training` also while `tuning.selected` is null.
+* `transfer_reading` and `scripts/analyze_dyssol_sprgran_transfer.py`: feasibility, n\* ranges
+  with the reproduction noise, the gate, the growth reading and the families of paired tests;
+  the reading of section 10 stands in the docstring of the script.
+
+**Not written**: the response surface, the calibration of arm E and the residual model of arm F
+(needed only if the gate stays open).
+
+**Settings made while writing this code** (none is specified by the design; listed so that they
+can be changed before the data stage or, where marked, before the first fit):
+
+9. **The sample at the start of a run is no anchor**: there is no input history before it. All
+   arms and yardsticks use the same anchors (the samples from the second on that leave 2 h to the
+   end of the run).
+10. **"Planned" future inputs** are the plan as it is written into the Dyssol script, ramps
+    included; the applied inputs of the history are read from the export of the run. Steps at
+    which the two differ by more than the tolerance are counted in every unit (guard).
+11. **OPEN, deviates from section 6: what a network sees.** As in Befund 94 the model is a
+    composite with one network per target, and each network sees the three inputs and the
+    history of **its own target only** (the size networks: the last sample of their quantile and
+    its age; the inline networks: their own measured signal). Section 6 says a model sees the
+    other measured signals as well. Giving the size networks the measured exhaust temperature,
+    humidity and product flow of the history needs channels that are known in the history and
+    masked in the future, a new switch in `data/windows.py`. To be decided by the project lead
+    before the pretraining.
+12. **Age of the sample** as a known channel: it is a function of the time alone (a sawtooth),
+    so it is given in the future part of a window as well.
+13. **Arm R repeats the pretraining too** (the targets of S and of the plant runs are multiplied
+    by `1 + 1e-12 u`), so the reproduction noise covers the whole chain of arm D.
+14. **Gate with two networks**: arm D meets the gate in a cell if its GRU or its LSTM does (the
+    smaller upper end of n\*); the table names the network.
+15. **Tuning grid** (YAML, block `tuning`): epochs of C 50 or 200; epochs of D 20 or 100;
+    learning rate of D 1e-3 or 1e-4; D adapts all layers or the head only; at n = 4. Selected
+    per task (sizes, inline) and network: the lowest mean over the cells of PP of the median
+    over the seeds of the error relative to persistence on the PP check runs; on equal scores the
+    first of the grid. The sizes are tuned in the six cells of PP, the inline targets in the
+    cell 15 min / 1 % (they do not depend on the size samples). **The grid must stand before the
+    PP runs** (section 6), i.e. before the data stage.
+16. **Growth code `flat`**: an n\* exists in every cell and is above 2 somewhere, but no
+    comparison shows growth. Section 10 does not name this outcome.
+17. **Cells in which d50 is not read** take no part in the gate and the growth reading; they are
+    listed in the artifact.
+18. **A median with a seed without a finite value** (a fit that diverged) counts as not at the
+    threshold.
+19. **The regression "switches off reproduce Befund 136"** is a test of bit-identity with the
+    composite of Befund 94 on synthetic data, not a re-run of a cell of Befund 136 (which would
+    need a Dyssol data set of that study in the test suite).
+20. **ARX of the sizes** predicts the value 2 h ahead only; its error at the next sample is not
+    given.
+
 ## Appendix A. Proposed note for docs/02 (handed to the managing session on 2026-12-02)
 
 docs/02 records the laboratory as a batch operation in three places: the legend of the status
