@@ -13,6 +13,7 @@ from pathlib import Path
 
 import pytest
 
+from twinlink_ml.dyssol_dynamic.runner import STOPPED_BY_RULE, TIMEOUT_RETURNCODE, run_script
 from twinlink_ml.dyssol_dynamic.spray_transfer import (
     POOLS,
     StudySettings,
@@ -281,3 +282,55 @@ def test_the_replacement_refuses_a_folder_without_a_failed_run(tmp_path, monkeyp
     module.stage_design(out, "data", 4, False, None)
     with pytest.raises(SystemExit, match="no run that failed twice"):
         module.stage_design_replace(out, "data", 4, None)
+
+
+def test_a_log_whose_last_process_time_is_repeated_stands_still() -> None:
+    module = driver()
+    moving = "".join(f"  {t:.6f} [s]\n" for t in range(200))
+    assert not module.stands_still(moving) and not module.stands_still("no time yet\n")
+    stuck = moving + "  618.361485 [s]\n" * 60
+    assert not module.stands_still(stuck)
+    assert module.stands_still(stuck + "  618.361485 [s]\n")
+    # the rule of the record (more than 20 repeats) holds for every log that is stopped
+    assert module.LIVE_STUCK_REPEATS > module.STUCK_REPEATS
+    assert module.logged_times(stuck)["stuck"]
+
+
+@pytest.mark.skipif(sys.platform != "win32", reason="a .cmd file stands in for DyssolC")
+def test_a_run_is_stopped_by_a_rule_on_its_output_while_it_runs(tmp_path) -> None:
+    def script(name: str) -> Path:
+        folder = tmp_path / name
+        (folder / "cache").mkdir(parents=True)
+        (folder / "script.txt").write_text("JOB\n", encoding="utf-8")
+        return folder / "script.txt"
+
+    binaries = tmp_path / "bin"
+    binaries.mkdir()
+    still = binaries / "still.cmd"
+    still.write_text(
+        "@echo off\r\necho   100.000000 [s]\r\n:again\r\necho   618.361485 [s]\r\n"
+        "ping -n 2 127.0.0.1 > nul\r\ngoto again\r\n",
+        encoding="ascii",
+    )
+    ends = binaries / "ends.cmd"
+    ends.write_text(
+        "@echo off\r\necho   100.000000 [s]\r\nping -n 2 127.0.0.1 > nul\r\n"
+        "echo   200.000000 [s]\r\n",
+        encoding="ascii",
+    )
+
+    def three_times(log: str) -> bool:
+        return log.count("618.361485 [s]") >= 3
+
+    stopped = run_script(still, script("still"), 60.0, 30.0, poll_s=0.2, stop_when=three_times)
+    assert stopped.returncode == TIMEOUT_RETURNCODE and stopped.messages == (STOPPED_BY_RULE,)
+    assert stopped.wall_s < 30.0
+    log = (tmp_path / "still" / "dyssol.log").read_text(encoding="utf-8")
+    assert "100.000000 [s]" in log and log.count("618.361485 [s]") >= 3
+    # a run that ends is not touched, and the wall-time limit still holds
+    done = run_script(ends, script("ends"), 60.0, 30.0, poll_s=0.2, stop_when=three_times)
+    assert done.returncode == 0 and done.messages == ()
+    assert "200.000000 [s]" in (tmp_path / "ends" / "dyssol.log").read_text(encoding="utf-8")
+    slow = run_script(still, script("slow"), 1.0, 30.0, poll_s=0.2, stop_when=lambda _log: False)
+    assert slow.returncode == TIMEOUT_RETURNCODE
+    assert slow.messages == ("Error: stopped at the wall-time limit of 1 s",)

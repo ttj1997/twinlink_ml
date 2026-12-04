@@ -1061,7 +1061,7 @@ report at the end):
     again. A direct run of the check of the surface that fails twice is not covered by this
     setting; setting 36 holds for it.
 51. **A direct run of the check of the surface that failed twice is replaced by a run one step
-    beside it** (stage `surface-check-replace`). Written on 2026-12-04 at about 22:20, before
+    beside it** (stage `surface-check-replace`). Written on 2026-12-04 at about 22:10, before
     any run of the check; it takes the place of the last sentence of setting 50. The check asks
     how far the surface lies from the simulation near the calibrated constants. **Rule.** The
     direct run is computed at the calibrated constants moved by 0.02 in the coordinates of the
@@ -1073,6 +1073,23 @@ report at the end):
     of setting 50. The number that is compared (setting 44) stays the median over the 8 test
     plans; `check_replacements.json` of the folder and the artifact name the replacement.
     Reason: as for setting 50; the plans, the criterion and the reading stay as they are.
+52. **A run whose process time stands still is stopped while it runs** (for the stages started
+    from now on: `design-replace`, `surface-check`, `surface-check-replace`, `design` on the
+    plans of PP). Written on 2026-12-04 at about 23:00, after
+    `star_calibration_5000_overspray_high` and `star_calibration_5000_heat_loss_gas_w_per_m2_k_high`
+    had also been stopped at their wall-time limit, stuck at 25026.83 s and 24884.54 s of
+    process time. Until now a stuck run was seen in its log only after its wall-time limit of
+    7200 s. **Rule.** The driver reads the output of `DyssolC` while a run runs and stops the
+    run as soon as its last process time has been printed more than 60 times; the record then
+    holds `stopped_when_stuck`. Such a run is stuck by the rule of the records (the last time
+    printed more than 20 times, unchanged) and is treated as a stuck run. **Basis** (the logs of
+    the folders `data_v1` and `design_v1` at the time of writing, counted in the session, in no
+    artifact): in none of the 155 runs that ran to their end was a process time printed twice;
+    the four runs that stuck printed their last time 928, 979, 1105 and 1404 times, about one
+    line every 5 s. Reason: every stuck run otherwise costs up to 2 h of the budget of 24 h,
+    and twice, since it is computed once more (setting 36); what a run that finishes computes
+    is not touched. The design stage that is running is not affected: it runs the code of its
+    commit.
 
 **Outcome of mandatory test (b), second way (2026-12-03).** Script
 `scripts/verify/check_dyssol_dynamic_lc_reproduction.py`, 21 cells of the training stage of

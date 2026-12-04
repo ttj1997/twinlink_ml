@@ -142,7 +142,11 @@ from _common import (  # noqa: E402
 )
 
 from twinlink_ml.dyssol_dynamic.export import Series, parse_export, uniform_grid  # noqa: E402
-from twinlink_ml.dyssol_dynamic.runner import TIMEOUT_RETURNCODE, run_script  # noqa: E402
+from twinlink_ml.dyssol_dynamic.runner import (  # noqa: E402
+    STOPPED_BY_RULE,
+    TIMEOUT_RETURNCODE,
+    run_script,
+)
 from twinlink_ml.dyssol_dynamic.spray_granulator import (  # noqa: E402
     SprayGranulatorSetup,
     spray_granulator_script,
@@ -261,6 +265,17 @@ def write_script(folder: Path, run: TransferRun, database: Path) -> Path:
         encoding="utf-8",
     )
     return script
+
+
+LIVE_STUCK_REPEATS = 60
+"""A run started with ``stop_when_stuck`` is stopped as soon as its last process time has
+been printed more often than this (setting 52: no finished run printed a time twice, a
+stuck one prints its last time about every 5 s until its wall-time limit)."""
+
+
+def stands_still(log: str) -> bool:
+    """Whether the last process time of a log was printed more than LIVE_STUCK_REPEATS times."""
+    return bool(logged_times(log)["times_the_last_one_was_logged"] > LIVE_STUCK_REPEATS)
 
 
 def logged_times(log: str) -> dict[str, Any]:
@@ -404,10 +419,16 @@ def run_one(out: Path, run: TransferRun, resume: bool, workers: int, env: dict[s
             write_script(folder, run, database),
             timeout_s=limit,
             start_timeout_s=base.START_LIMIT_S,
+            stop_when=stands_still if env.get("stop_when_stuck") else None,
         )
         payload["run"] = chain.run_record(done, run.duration_s, folder)
         payload["run"]["wall_limit_s"] = limit
-        payload["run"]["stopped_at_wall_limit"] = done.returncode == TIMEOUT_RETURNCODE
+        by_rule = STOPPED_BY_RULE in done.messages
+        payload["run"]["stopped_at_wall_limit"] = (
+            done.returncode == TIMEOUT_RETURNCODE and not by_rule
+        )
+        if env.get("stop_when_stuck"):
+            payload["run"]["stopped_when_stuck"] = by_rule
         payload["run"].update(logged_times((folder / "dyssol.log").read_text(encoding="utf-8")))
         payload["messages"] = base.message_summary(done.messages)
         if base.never_started(payload):
@@ -920,7 +941,11 @@ def run_with_one_repetition(
         rounds = len(list(out.glob(f"group_{group}_round_*.json")))
         if env is None:
             base.require_dyssol_start()
-            env = {**chain.environment(), "memory_total_bytes": total_memory_bytes()}
+            env = {
+                **chain.environment(),
+                "memory_total_bytes": total_memory_bytes(),
+                "stop_when_stuck": True,
+            }
         run_group(out, f"{group}_round_{rounds + 1}", todo, workers, True, env)
         if dry_seconds is not None:  # a dry run repeats nothing
             break
@@ -1043,7 +1068,11 @@ def replace_failed(
         if todo:
             if env is None:
                 base.require_dyssol_start()
-                env = {**chain.environment(), "memory_total_bytes": total_memory_bytes()}
+                env = {
+                    **chain.environment(),
+                    "memory_total_bytes": total_memory_bytes(),
+                    "stop_when_stuck": True,
+                }
             group = f"replace_round_{k + 1}"
             run_group(folder, group, cut_for_dry_run(todo, dry_seconds), workers, True, env)
         if dry_seconds is not None:
