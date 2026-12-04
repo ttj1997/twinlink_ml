@@ -868,8 +868,9 @@ report at the end):
     keeps every target (its product flow is never zero after 900 s, nothing is not finite).
     Where the rule leaves a choice: the target itself is finite in the run (a flow of zero is a
     valid value), so the numbers with all eight runs are computed as well and stand next to the
-    others (pre-check: `thresholds_with_all_runs_of_dropped_targets`). Neither enters the gate or
-    the growth reading; both rest on d50. The driver refuses to drop any other target of a run:
+    others (pre-check: `thresholds_with_all_runs_of_dropped_targets`; analysis: `over_runs` takes
+    the median from the values stored per run, `with_all_runs_of_dropped_targets` holds the
+    numbers with all runs). Neither enters the gate or the growth reading; both rest on d50. The driver refuses to drop any other target of a run:
     a run whose sizes are affected is replaced.
 29. **Errors of the product flow are absolute.** `inline_error` is the rms of differences in the
     unit of the target (kg/s); floor, persistence and threshold are in the same unit; neither

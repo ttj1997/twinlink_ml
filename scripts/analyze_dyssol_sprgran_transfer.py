@@ -48,6 +48,14 @@ pre-check and are committed in the YAML before the tuning stage):
   synthetic disturbance and noise, and the start bed is known. What is carried to the experiment
   plan is how the number grows with the strength, the sampling interval and the sampling error.
 
+* **A target that is not evaluated in a run** (YAML, ``data.dropped_targets``; rule of the
+  project lead of 2026-12-04: the solids flow of the product falls away for a run in which
+  ratios over the product stream are not finite, its sizes stay): the median over the runs of
+  this target is taken over the other runs of the test pool, from the stored values per run;
+  its thresholds are those the pre-check computed the same way. The numbers with all runs
+  (stored medians, thresholds with all runs) are written next to them. The target is none of the
+  reading: gate and growth rest on the median of the bed.
+
 Reported without a reading: d10 and d90, the prediction of the next sample, the inline targets
 (thresholds and n\* by the same rules), the errors against the sampled and the measured values,
 arm B, the floors of the test runs, training times.
@@ -138,12 +146,39 @@ def median_of(by_seed: dict[int, float | None]) -> float:
     return statistics.median(by_seed.values())  # type: ignore[type-var]
 
 
-def analyse(training: dict[str, Any], thresholds: dict[str, Any]) -> dict[str, Any]:
-    """Curves, feasibility, n*, gate, growth and families from the records of the units."""
+def over_runs(
+    entry: dict[str, Any], test_runs: list[str], target: str, dropped: dict[str, list[str]]
+) -> float | None:
+    """Median over the test runs of a number of a target, without the runs it is dropped in."""
+    skip = {position for position, run in enumerate(test_runs) if target in dropped.get(run, ())}
+    if not skip:
+        return entry["median"]
+    if len(entry["runs"]) != len(test_runs):
+        raise SystemExit("the values per run are not those of the test runs of the unit")
+    kept = [value for position, value in enumerate(entry["runs"]) if position not in skip]
+    if any(value is None for value in kept):
+        return None
+    return float(statistics.median(kept))
+
+
+def analyse(
+    training: dict[str, Any],
+    thresholds: dict[str, Any],
+    dropped: dict[str, list[str]] | None = None,
+) -> dict[str, Any]:
+    """Curves, feasibility, n*, gate, growth and families from the records of the units.
+
+    ``dropped``: run -> targets that are not evaluated in this run.
+    """
     if training["failed"]:
         raise SystemExit(f"the training artifact has failed units: {training['failed']}")
     seeds = training["seeds"]
     units = list(training["units"].values())
+    dropped = dropped or {}
+    if dropped:
+        tested = {run for unit in units for run in unit["test_runs"]}
+        if set(dropped) - tested:
+            raise SystemExit(f"dropped targets of runs of no test pool: {set(dropped) - tested}")
     cells = sorted({unit["cell"] for unit in units})
     if sorted(thresholds) != cells:
         raise SystemExit("the cells of the thresholds are not those of the training artifact")
@@ -157,8 +192,12 @@ def analyse(training: dict[str, Any], thresholds: dict[str, Any]) -> dict[str, A
             if unit["cell"] != cell:
                 continue
             for n in sizes:
-                entry = unit["results"][f"{task}/{label}/n{n}"][target][number]["median"]
-                out[n][unit["seed"]] = entry
+                entry = unit["results"][f"{task}/{label}/n{n}"][target][number]
+                out[n][unit["seed"]] = (
+                    over_runs(entry, unit["test_runs"], target, dropped)
+                    if dropped
+                    else entry["median"]
+                )
         for n in sizes:
             if sorted(out[n]) != sorted(seeds):
                 raise SystemExit(f"{cell}, {label}, n = {n}: seeds {sorted(out[n])}")
@@ -297,6 +336,7 @@ def analyse(training: dict[str, Any], thresholds: dict[str, Any]) -> dict[str, A
             "the gate and the growth reading"
         ),
         "thresholds": thresholds,
+        "dropped_targets": dropped,
         "curves": curves,
         "feasibility_seeds_at_or_below_threshold": feasibility,
         "reproduction_noise_of_median": noise,
@@ -307,6 +347,37 @@ def analyse(training: dict[str, Any], thresholds: dict[str, Any]) -> dict[str, A
         "families": families,
         "training_elapsed_s_median": elapsed,
         "units": len(units),
+    }
+
+
+WITH_ALL_RUNS = (
+    "curves",
+    "feasibility_seeds_at_or_below_threshold",
+    "reproduction_noise_of_median",
+    "n_star",
+)
+
+
+def with_all_runs(
+    training: dict[str, Any], thresholds: dict[str, Any], every: dict[str, Any]
+) -> dict[str, Any]:
+    """The numbers of the dropped targets with all runs of the test pool, next to the others.
+
+    ``every``: cell -> target -> thresholds with all runs (pre-check artifact,
+    ``thresholds_with_all_runs_of_dropped_targets``).
+    """
+    full = analyse(
+        training, {cell: {**thresholds[cell], **every.get(cell, {})} for cell in thresholds}
+    )
+    return {
+        cell: {
+            target: {
+                "thresholds": every[cell][target],
+                **{key: full[key].get(cell, {}).get(target) for key in WITH_ALL_RUNS},
+            }
+            for target in every[cell]
+        }
+        for cell in every
     }
 
 
@@ -326,13 +397,18 @@ def main() -> None:
         raise SystemExit("the thresholds of the YAML are not those of the pre-check")
     if training["tuning"]["selected"] != config["tuning"]["selected"]:
         raise SystemExit("the tuning settings of the training artifact are not those of the YAML")
+    dropped = (config.get("data") or {}).get("dropped_targets") or {}
+    if dropped != precheck.get("dropped_targets", {}):
+        raise SystemExit("the dropped targets of the YAML are not those of the pre-check")
+    every = precheck.get("thresholds_with_all_runs_of_dropped_targets", {})
     payload = {
         "_provenance": provenance(NO_HEAT_NETWORK, ignore_paths=[RUNS_DIR / f"{args.name}.json"]),
         "training_artifact": args.training,
         "training_commit": training["provenance"]["git/commit"],
         "precheck_artifact": args.precheck,
         "tuning": training["tuning"],
-        **analyse(training, thresholds),
+        **analyse(training, thresholds, dropped),
+        "with_all_runs_of_dropped_targets": with_all_runs(training, thresholds, every),
     }
     write_artifact(args.name, payload)
     print(json.dumps({"gate": payload["gate"], "growth": payload["growth"]}, indent=1))

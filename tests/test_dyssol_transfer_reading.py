@@ -325,3 +325,61 @@ def test_failed_units_and_foreign_thresholds_are_refused() -> None:
     del units["P-small/15min/1%_s5"]
     with pytest.raises(SystemExit, match="seeds"):
         module.analyse({**training, "units": units}, thresholds)
+
+
+def test_a_target_dropped_for_a_run_is_read_over_the_other_runs() -> None:
+    module = script()
+    training, thresholds = artifact()
+    flow, temperature = "product_solids_kg_per_s", "exhaust_temperature_kelvin"
+    large = "P-large/30min/2%"
+    runs = [f"p_large_test_{seed}" for seed in (6000, 6001, 6002)]
+    for unit in training["units"].values():
+        plant = "p_large" if unit["cell"].startswith("P-large") else "p_small"
+        unit["test_runs"] = [f"{plant}_test_{seed}" for seed in (6000, 6001, 6002)]
+        for key, record in unit["results"].items():
+            if not key.startswith("inline/"):
+                continue
+            for target in (flow, temperature):
+                for number in record[target].values():
+                    # the second run is far off; the stored median is the middle of the three
+                    middle = number["median"]
+                    number["runs"] = [0.5 * middle, 9.0 * middle, middle]
+    plain = module.analyse(training, thresholds)
+    dropped = {runs[1]: [flow]}
+    result = module.analyse(training, thresholds, dropped)
+    assert result["dropped_targets"] == dropped and plain["dropped_targets"] == {}
+    # the flow at P-large: the median of the two other runs (0.75 of the stored one)
+    for label in ("arx", "C_gru", "D_lstm", "B_gru"):
+        for n, entry in result["curves"][large][flow]["true"][label].items():
+            before = plain["curves"][large][flow]["true"][label][n]
+            assert entry["median"] == pytest.approx(0.75 * before["median"])
+            assert entry["by_seed"]["3"] == pytest.approx(0.75 * before["by_seed"]["3"])
+    assert result["n_star"][large][flow]["arx"]["median_over_threshold"]["1"] == pytest.approx(
+        0.75 * plain["n_star"][large][flow]["arx"]["median_over_threshold"]["1"]
+    )
+    # every other target, the other plant, gate and growth are untouched
+    assert result["curves"][large][temperature] == plain["curves"][large][temperature]
+    assert result["curves"][large][D50] == plain["curves"][large][D50]
+    assert result["curves"]["P-small/30min/2%"] == plain["curves"]["P-small/30min/2%"]
+    assert result["gate"] == plain["gate"] and result["growth"] == plain["growth"]
+    # the numbers with all runs stand next to them, with their own thresholds
+    every = {
+        cell: {flow: {"floor": 0.5, "persistence": 3.0, "threshold": 2.0, "read": True}}
+        for cell in CELLS
+        if cell.startswith("P-large")
+    }
+    beside = module.with_all_runs(training, thresholds, every)
+    assert set(beside) == set(every) and set(beside[large]) == {flow}
+    assert beside[large][flow]["thresholds"]["threshold"] == 2.0
+    assert beside[large][flow]["curves"] == plain["curves"][large][flow]
+    assert beside[large][flow]["n_star"]["arx"]["median_over_threshold"]["1"] == pytest.approx(
+        0.5 * plain["n_star"][large][flow]["arx"]["median_over_threshold"]["1"]
+    )
+    assert module.with_all_runs(training, thresholds, {}) == {}
+    # a run that is in no test pool, and values per run that do not match the runs, are refused
+    with pytest.raises(SystemExit, match="of no test pool"):
+        module.analyse(training, thresholds, {"p_large_test_6009": [flow]})
+    for unit in training["units"].values():
+        unit["test_runs"] = unit["test_runs"][:2]
+    with pytest.raises(SystemExit, match="values per run"):
+        module.analyse(training, thresholds, {runs[1]: [flow]})
