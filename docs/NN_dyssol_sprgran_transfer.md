@@ -150,6 +150,18 @@ session alone, by the rules fixed in advance and without questions.
    relative to its value. `p_large_test_6003` is recorded as an observation, without a reading
    (section 18).
 
+6. **After a start of `DyssolC` that hangs nothing is started until the project lead is back**
+   (decided on 2026-12-04 at about 10:57, on a question of the session; it makes rule (c)
+   precise and withdraws setting 31 of section 17). Reason: the hang is a dialog of the licence
+   that only the project lead can acknowledge; on 2026-12-04 a start at 10:33 hung while the
+   start of 10:30 was hanging, which speaks for an open dialog blocking later starts, so a
+   check start would only add dialogs. The running runs are left to finish. Consequence
+   accepted: if the gate opens, the stage of arm E (136 runs) stands still from its first hang
+   until the project lead is back.
+7. **The remaining starts of the data stage were brought forward** into the time in which the
+   project lead could acknowledge a dialog (asked for at 10:26, agreed at 10:47 after the
+   dialog had been acknowledged; section 18).
+
 ## 3. Simulation and plant
 
 ### 3.1 Simulation S
@@ -895,6 +907,9 @@ report at the end):
     15:48 (it is not known whether a dialog was acknowledged in between), so a later start can
     succeed. One check start per wait keeps the number of starts into a possible dialog at
     three. Every check start that hangs is entered in the table of the halts.
+    **Withdrawn (decision of the project lead of 2026-12-04, section 2.5, point 6):** after a
+    start that hangs nothing is started any more, also no check start, until the project lead
+    is back. No check start was made under this setting.
 32. **A run stopped at 5400 s by the call that is running** (it keeps the old limit and the old
     logic, section 18): inside a window of foreign load it is computed again by the next call
     (decision 1 of 2026-12-04) and reserve runs the old call started for it stay unused; outside
