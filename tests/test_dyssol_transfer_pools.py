@@ -451,3 +451,63 @@ def test_reserve_runs_are_computed_ahead_only_in_a_folder_of_their_own(
     with pytest.raises(SystemExit, match="folder of its own"):
         module.stage_data_ahead(tmp_path, pair, [5008], 2)
     assert len(calls) == 2
+
+
+def test_a_call_beside_a_halted_one_starts_what_is_left_and_the_reserves(
+    tmp_path, monkeypatch
+) -> None:
+    module = driver()
+    calls = all_records(module, monkeypatch, tmp_path)
+    with pytest.raises(SystemExit, match="summary of a finished data stage"):
+        (tmp_path / "data_members.json").write_text("{}", encoding="utf-8")
+        module.stage_data_beside(tmp_path, 5)
+    (tmp_path / "data_members.json").unlink()
+    never = {"run": {**CUT, "wall_s": 120.0, "last_logged_process_s": None}}
+    stuck = {"run": {**CUT, "stuck": True}}
+    # the state of a halted call: one run stuck, three are being computed (a folder, no
+    # record), one start never began, one run was never reached
+    (tmp_path / "p_small_calibration_5003.json").write_text(json.dumps(stuck), encoding="utf-8")
+    for name in (
+        "p_large_calibration_5002",
+        "p_large_calibration_5003",
+        "p_large_calibration_5005",
+    ):
+        (tmp_path / f"{name}.json").unlink()
+        (tmp_path / name).mkdir()
+    (tmp_path / "p_large_calibration_5006.json").write_text(json.dumps(never), encoding="utf-8")
+    (tmp_path / "p_large_calibration_5006").mkdir()
+    (tmp_path / "p_small_test_6004.json").write_text(json.dumps(never), encoding="utf-8")
+    (tmp_path / "p_large_calibration_5007.json").unlink()
+    module.stage_data_beside(tmp_path, 5)
+    # the short run first; the reserve seed in both plants; the runs of the other call untouched
+    assert calls == [
+        [
+            "p_small_test_6004",
+            "p_small_calibration_5008",
+            "p_large_calibration_5006",
+            "p_large_calibration_5007",
+            "p_large_calibration_5008",
+        ]
+    ]
+    assert not (tmp_path / "p_large_calibration_5002.json").exists()
+    assert not (tmp_path / "p_large_calibration_5003.json").exists()
+    assert (tmp_path / "group_data_beside_1.json").exists()
+    assert not (tmp_path / "data_members.json").exists()
+    # nothing is left: a second call starts nothing (and makes no start of DyssolC)
+    monkeypatch.setattr(module.base, "require_dyssol_start", lambda: pytest.fail("a start"))
+    module.stage_data_beside(tmp_path, 5)
+    assert len(calls) == 1
+    with pytest.raises(SystemExit, match="at most"):
+        module.stage_data_beside(tmp_path, 9)
+    # the main stage then finds its members from the records: 5003 replaced in both plants
+    for name in ("p_large_calibration_5002", "p_large_calibration_5005"):
+        done = json.loads((tmp_path / "p_small_calibration_5001.json").read_text(encoding="utf-8"))
+        (tmp_path / f"{name}.json").write_text(json.dumps(done), encoding="utf-8")
+    # (it only reads the records, so it makes no start of DyssolC either)
+    monkeypatch.setattr(module.chain, "environment", lambda: pytest.fail("a start"))
+    module.stage_data(tmp_path, 4, True, None)
+    summary = json.loads((tmp_path / "data_members.json").read_text(encoding="utf-8"))
+    assert summary["replaced"] == {"p_small_calibration": [5003]}
+    for pool in ("p_small_calibration", "p_large_calibration"):
+        assert summary["members"][pool] == [5000, 5001, 5002, 5004, 5005, 5006, 5007, 5008]
+    assert len(calls) == 1

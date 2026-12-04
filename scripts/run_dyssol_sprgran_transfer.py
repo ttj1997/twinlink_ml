@@ -45,6 +45,15 @@ Stages
     collide with it (it removes a run folder that has no record). The folder must hold the
     supplemented database (``--stage database``) and no other run. The runs are those the data
     stage would make of these seeds; whether they are used is decided and documented apart.
+``--stage data-beside [--workers n]``
+    A call next to a ``data`` call that has halted after a start that hung and still computes
+    its running runs (project lead, 2026-12-04, as ``data-ahead``). The halted call starts
+    nothing more, so this call starts, in one round, what is left: the runs without a record
+    and without a folder, the runs whose start never began, and the reserve runs of the runs
+    that failed by the records so far. A run whose folder exists without a record is being
+    computed by the other call and is left alone. It replaces nothing after its round and writes
+    no summary of the members: ``--stage data --resume`` does that from the records once every
+    call has ended.
 ``--stage precheck --artifact <name>``
     No Dyssol run, no fit. From the test pools of the two plants in the folder of the data
     stage: floor, persistence and threshold of every target in the twelve cells (section 9.2 of
@@ -503,8 +512,9 @@ def stage_data(out: Path, workers: int, resume: bool, dry_seconds: float | None)
     pools = {pool.name: pool for pool in POOLS}
     if not resume and list(out.glob("*_[0-9]*.json")):
         raise SystemExit(f"{out} holds records -- use --resume or another --name")
-    base.require_dyssol_start()
-    env = {**chain.environment(), "memory_total_bytes": total_memory_bytes()}
+    # DyssolC is started (the check, and its version for the records) only once a run is to be
+    # made: a call that only reads the records and writes the members makes no start
+    env: dict[str, Any] | None = None
     started = time.perf_counter()
     failed: dict[str, set[int]] = {name: set() for name in pools}
     windows = foreign_load_windows()
@@ -567,6 +577,9 @@ def stage_data(out: Path, workers: int, resume: bool, dry_seconds: float | None)
         if not todo:
             break
         rounds = len(list(out.glob("group_data_round_*.json")))
+        if env is None:
+            base.require_dyssol_start()
+            env = {**chain.environment(), "memory_total_bytes": total_memory_bytes()}
         run_group(out, f"data_round_{rounds + 1}", todo, workers, True, env)
         if dry_seconds is not None:  # a dry run replaces nothing
             for run in runs:
@@ -682,6 +695,67 @@ def stage_data_pools(out: Path, names: list[str], workers: int) -> None:
             f"a start of DyssolC hung for {base.START_LIMIT_S:g} s -- "
             "the rest of the pools was not started"
         )
+
+
+SHORT_FIRST = ("p_small_test", "p_large_test", "pp_check", "pp_tuning")
+"""``data-beside``: the pools whose runs are started first, so that processes get free early."""
+
+
+def stage_data_beside(out: Path, workers: int) -> None:
+    """What a halted ``data`` call left to start, next to the runs it still computes."""
+    if workers > DATA_WORKERS_MAX:
+        raise SystemExit(f"at most {DATA_WORKERS_MAX} DyssolC processes at once")
+    if not (out / base.SUPPLEMENTED_DB).exists():
+        raise SystemExit("run --stage database first")
+    if (out / "data_members.json").exists():
+        raise SystemExit(f"{out} holds the summary of a finished data stage")
+    settings = load_settings()
+    pools = {pool.name: pool for pool in POOLS}
+    windows = foreign_load_windows()
+
+    def record_of(name: str) -> dict[str, Any] | None:
+        path = out / f"{name}.json"
+        return base.read_json(path) if path.exists() else None
+
+    failed: dict[str, set[int]] = {name: set() for name in pools}
+    for pool in POOLS:
+        for seed in (*pool.seeds(), *pool.seeds(reserve=True)):
+            path = out / f"{pool.name}_{seed}.json"
+            record = record_of(f"{pool.name}_{seed}")
+            if (
+                record is not None
+                and not base.never_started(record)
+                and run_failed(record)
+                # left to --stage data --resume, which computes it again without a reserve
+                and not cut_under_foreign_load(record, path.stat().st_mtime, windows)
+            ):
+                failed[pool.name].add(seed)
+    try:
+        members = study_members(failed)
+    except StudyStopError as stop:
+        raise SystemExit(f"stop rule of the design: {stop}") from None
+    runs = [
+        run for name, seeds in members.items() for run in pool_runs(pools[name], settings, seeds)
+    ]
+    computing = [
+        run.name for run in runs if record_of(run.name) is None and (out / run.name).exists()
+    ]
+    todo = [
+        run
+        for run in runs
+        if ((record := record_of(run.name)) is None and not (out / run.name).exists())
+        or (record is not None and base.never_started(record))
+    ]
+    todo.sort(key=lambda run: run.pool not in SHORT_FIRST)
+    print(f"replaced so far: { {k: sorted(v) for k, v in failed.items() if v} }", flush=True)
+    print(f"left to the other call (folder without a record): {computing}", flush=True)
+    print(f"to start here: {[run.name for run in todo]}", flush=True)
+    if not todo:
+        return
+    base.require_dyssol_start()
+    env = {**chain.environment(), "memory_total_bytes": total_memory_bytes()}
+    number = len(list(out.glob("group_data_beside_*.json"))) + 1
+    run_group(out, f"data_beside_{number}", todo, workers, True, env)
 
 
 def stage_data_ahead(out: Path, names: list[str], seeds: list[int], workers: int) -> None:
@@ -1112,6 +1186,7 @@ def main() -> None:
             "data",
             "data-pools",
             "data-ahead",
+            "data-beside",
             "precheck",
             "probe-pack",
         ),
@@ -1148,6 +1223,8 @@ def main() -> None:
         stage_data(out, args.workers, args.resume, args.dry_seconds)
     elif args.stage == "data-pools":
         stage_data_pools(out, args.pools or [], args.workers)
+    elif args.stage == "data-beside":
+        stage_data_beside(out, args.workers)
     elif args.stage == "data-ahead":
         stage_data_ahead(out, args.pools or [], args.seeds or [], args.workers)
     else:

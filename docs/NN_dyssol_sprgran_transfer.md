@@ -1162,6 +1162,26 @@ the reserve starts of the running call begin, its own runs are used and the two 
 decided and documented then. At most six processes run at once (four of the running call, two
 here).
 
+**Two starts hung at 10:30 and 10:33 on 2026-12-04; the reserve runs ahead were not made.**
+The chain of `data-ahead` (commit 8e00a4b) began at 10:30:20 with the database stage, whose
+reading of the version (`DyssolC --version`) did not answer for 300 s; the chain ended at
+10:35:22 and started no run (the folder `data_v1_ahead` holds nothing). At about 10:33 the
+running call started `p_large_calibration_5006` after `p_large_calibration_5004` had finished;
+this start did not begin within 120 s either, the call halted and starts nothing more
+(`p_large_calibration_5007`, `p_small_test_6004` and `pp_tuning_7004` not started); its three
+running runs (`p_large_calibration_5002`, `_5003`, `_5005`) go on. Whether the start of the
+session at 10:30 caused the hang of 10:33 is not known; the second start fell into the time in
+which the first one was hanging.
+
+Stage `data-beside` (written for this state): a call next to the halted one starts in one
+round what is left, i.e. the runs without a record and without a folder, the runs whose start
+never began, and the reserve runs of the runs that failed by the records so far; a run whose
+folder exists without a record is being computed by the halted call and is left alone. The
+halted call cannot collide with it: it starts nothing more. The members are written afterwards
+by `--stage data --resume`, which reads the records and, since this commit, starts `DyssolC`
+only if a run is to be made. Nothing is started before the project lead has acknowledged the
+dialog and agreed.
+
 ## Appendix A. Proposed note for docs/02 (handed to the managing session on 2026-12-02)
 
 docs/02 records the laboratory as a batch operation in three places: the legend of the status
