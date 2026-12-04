@@ -1519,6 +1519,25 @@ empty); what changed is the YAML (thresholds, tuning settings), two artifacts an
 document. The suite is therefore not run a second time; before every push ruff, the denylist
 test and the tests of the new modules run, which read the YAML.
 
+**Main run** (commit 13cb3cf, clean tree; started detached on 2026-12-04 at 16:10:24, ended at
+19:14:47; log `C:/twinlink_work/sprgran_transfer_training_v1.log`; no Dyssol start):
+
+| Run | Folder | Units | Workers | Wall [s] | Unit, median [s] | Largest unit [s] | Sum of the units [s] | Peak per worker [MB] |
+|---|---|---|---|---|---|---|---|---|
+| main run | `training_v1` | 60, none failed | 8 | 11062 | 1421 | 1543.1 | 84594 | 1089 |
+
+Artifact: `artifacts/runs/dyssol_sprgran_transfer_training_v1.json.gz` (stage `training`,
+`git/dirty` false, preset version 2, tuning settings of section 21 recorded). It holds, per unit,
+the error of every arm in every test run of the plant (8 test runs), the yardsticks and the
+guard counts; the guard counted no step off the plan in any unit. Of the 282 240 values per test
+run, 23 040 are empty by construction: the ARX arms of the sizes predict the value 2 h ahead
+only and have no error at the next sample (setting 20 of section 17: 2 arms, 3 sizes, 2 numbers,
+4 n, 60 units, 8 runs). Every other value is finite. The networks ran the number of epochs of
+their tuning setting in every fit (sizes: C 50, D and R 20; inline: C 200, D and R 100).
+
+The artifact is committed before the analysis, which requires a clean tree; the analysis and the
+gate follow in section 23.
+
 ## Appendix A. Proposed note for docs/02 (handed to the managing session on 2026-12-02)
 
 docs/02 records the laboratory as a batch operation in three places: the legend of the status
