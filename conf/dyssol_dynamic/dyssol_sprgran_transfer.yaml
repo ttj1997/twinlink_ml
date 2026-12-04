@@ -30,6 +30,9 @@ data:
   # last run of that day had ended.
   foreign_load:
     - {from: "2026-12-03T17:03:00", to: "2026-12-03T17:46:30", what: "chain of another study (suite, time probe)"}
+    # start as stated by the project lead; end: the time at which the process of that suite was
+    # gone (seen by a watcher of this session that looked every 20 s)
+    - {from: "2026-12-04T08:56:00", to: "2026-12-04T09:44:20", what: "full suite of the managing session (one process)"}
   # Run -> targets that are not evaluated in this run (rule of the project lead of 2026-12-04:
   # if what is not finite concerns the product stream alone, only this side target falls away
   # for the run and its sizes stay; design, section 18). In p_large_test_6003 the solids flow of
