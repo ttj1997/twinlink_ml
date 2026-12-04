@@ -1414,6 +1414,84 @@ each a second time on the data of arm R):
 Eight workers times the peak of the probe are 6.8 GB, below 80 % of the memory. The
 main run of the tuning stage is started with eight workers at the commit of this section.
 
+## 21. Tuning on PP and the settings selected (2026-12-04)
+
+Artifact `dyssol_sprgran_transfer_tuning_v1` (stage `tuning` at commit 7a266e8, clean tree;
+pretraining of `pretrain_v1`; 14:16 to 15:42). 18 units, none failed; eight workers, wall time
+5194 s, units from 1315 s to 2299 s (the probe unit took 1539 s alone and
+2292 s among eight), peak per worker 845 MB. Fits at n = 4 of the
+runs of `pp_tuning`, scored on the four runs of `pp_check`. The selection is entered in the YAML
+(`tuning.selected`) with this commit, before the training stage. Arm F is not in this grid.
+
+Score of a candidate: per cell of PP the median over the seeds 1 to 3 of the error relative to
+persistence on the check runs (sizes: d50 predicted 2 h ahead against the true size; inline: the
+mean of the three ratios of the rollout), then the mean over the six cells. Noise: the absolute
+difference to the score of the repetition on the data of arm R. Selected is the cheapest
+candidate within the larger of the two noises of the lowest score (settings 15 and 25 of
+section 17; `select` of the training driver). The scores and noises of the artifact were
+recomputed from its unit records with code written for this section (largest deviation
+1.1e-16).
+
+| Task | Arm | Network | Candidate | Score | Noise | |
+|---|---|---|---|---|---|---|
+| sizes | C | gru | `e50` | 0.1577 | 3.2e-07 | **selected**, lowest |
+| sizes | C | gru | `e200` | 0.1982 | 3.8e-15 |  |
+| sizes | D | gru | `e20_lr0.001_all` | 0.2070 | 3.5e-02 |  |
+| sizes | D | gru | `e20_lr0.001_head` | 0.2268 | 1.4e-03 |  |
+| sizes | D | gru | `e20_lr0.0001_all` | 0.1296 | 1.2e-03 | within the noise, lowest |
+| sizes | D | gru | `e20_lr0.0001_head` | 0.1307 | 6.6e-04 | **selected** |
+| sizes | D | gru | `e100_lr0.001_all` | 0.1694 | 1.4e-02 |  |
+| sizes | D | gru | `e100_lr0.001_head` | 0.1724 | 6.5e-03 |  |
+| sizes | D | gru | `e100_lr0.0001_all` | 0.1349 | 9.1e-04 |  |
+| sizes | D | gru | `e100_lr0.0001_head` | 0.1344 | 8.4e-04 |  |
+| sizes | C | lstm | `e50` | 0.1756 | 2.2e-06 | **selected**, lowest |
+| sizes | C | lstm | `e200` | 0.2075 | 3.8e-03 |  |
+| sizes | D | lstm | `e20_lr0.001_all` | 0.1887 | 1.5e-02 |  |
+| sizes | D | lstm | `e20_lr0.001_head` | 0.2149 | 3.0e-03 |  |
+| sizes | D | lstm | `e20_lr0.0001_all` | 0.1370 | 1.0e-03 | **selected**, lowest |
+| sizes | D | lstm | `e20_lr0.0001_head` | 0.1394 | 2.3e-03 |  |
+| sizes | D | lstm | `e100_lr0.001_all` | 0.1782 | 5.0e-03 |  |
+| sizes | D | lstm | `e100_lr0.001_head` | 0.1689 | 1.0e-02 |  |
+| sizes | D | lstm | `e100_lr0.0001_all` | 0.1561 | 9.9e-04 |  |
+| sizes | D | lstm | `e100_lr0.0001_head` | 0.1420 | 8.7e-04 |  |
+| inline | C | gru | `e50` | 0.3815 | 2.7e-07 |  |
+| inline | C | gru | `e200` | 0.3488 | 2.0e-04 | **selected**, lowest |
+| inline | D | gru | `e20_lr0.001_all` | 0.3335 | 7.5e-05 |  |
+| inline | D | gru | `e20_lr0.001_head` | 0.4765 | 9.2e-05 |  |
+| inline | D | gru | `e20_lr0.0001_all` | 0.5594 | 4.4e-04 |  |
+| inline | D | gru | `e20_lr0.0001_head` | 0.7580 | 1.5e-04 |  |
+| inline | D | gru | `e100_lr0.001_all` | 0.2949 | 1.5e-03 | **selected**, lowest |
+| inline | D | gru | `e100_lr0.001_head` | 0.3613 | 9.4e-05 |  |
+| inline | D | gru | `e100_lr0.0001_all` | 0.3365 | 2.0e-05 |  |
+| inline | D | gru | `e100_lr0.0001_head` | 0.5257 | 4.7e-04 |  |
+| inline | C | lstm | `e50` | 0.4257 | 3.5e-04 |  |
+| inline | C | lstm | `e200` | 0.3700 | 4.4e-04 | **selected**, lowest |
+| inline | D | lstm | `e20_lr0.001_all` | 0.3115 | 4.4e-04 |  |
+| inline | D | lstm | `e20_lr0.001_head` | 0.4686 | 2.4e-05 |  |
+| inline | D | lstm | `e20_lr0.0001_all` | 0.4738 | 1.6e-04 |  |
+| inline | D | lstm | `e20_lr0.0001_head` | 0.7434 | 7.9e-04 |  |
+| inline | D | lstm | `e100_lr0.001_all` | 0.2893 | 1.3e-03 |  |
+| inline | D | lstm | `e100_lr0.001_head` | 0.3317 | 6.7e-04 |  |
+| inline | D | lstm | `e100_lr0.0001_all` | 0.2853 | 7.0e-04 | **selected**, lowest |
+| inline | D | lstm | `e100_lr0.0001_head` | 0.4801 | 7.0e-05 |  |
+
+Labels: `e<epochs>` for arm C; `e<epochs>_lr<learning rate>_<layers adapted>` for arm D.
+
+**Selected:**
+
+| Task | Network | Epochs of C | Epochs of D | Learning rate of D | D adapts |
+|---|---|---|---|---|---|
+| sizes | gru | 50 | 20 | 0.0001 | head |
+| sizes | lstm | 50 | 20 | 0.0001 | all |
+| inline | gru | 200 | 100 | 0.001 | all |
+| inline | lstm | 200 | 100 | 0.0001 | all |
+
+Descriptive, without a reading (PP serves the tuning only, section 5): for the sizes the
+shorter fit of C and the smaller learning rate of D score lower; for the inline targets the
+longer fits and the adaptation of all layers. In one case the rule of the cheaper setting
+decided (sizes, D, GRU: the head only lies within the noise of the lowest score, all layers);
+in every other case the lowest score is selected.
+
 ## Appendix A. Proposed note for docs/02 (handed to the managing session on 2026-12-02)
 
 docs/02 records the laboratory as a batch operation in three places: the legend of the status

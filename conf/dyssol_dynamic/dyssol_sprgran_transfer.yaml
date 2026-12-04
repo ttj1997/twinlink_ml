@@ -157,5 +157,11 @@ tuning:
     adapt_d: [all, head]            # arm D adapts every parameter, or the output heads only
   # From the artifact of --stage tuning, entered before --stage training:
   # {sizes/gru: {epochs_c, epochs_d, learning_rate_d, adapt_d}, sizes/lstm, inline/gru, inline/lstm}
-  artifact: null
-  selected: null
+  # Entered on 2026-12-04 from the artifact named here (18 units on PP, none failed), before
+  # the training stage; the scores and the candidates within the noise are in the artifact.
+  artifact: dyssol_sprgran_transfer_tuning_v1
+  selected:
+    sizes/gru: {epochs_c: 50, epochs_d: 20, learning_rate_d: 0.0001, adapt_d: head}
+    sizes/lstm: {epochs_c: 50, epochs_d: 20, learning_rate_d: 0.0001, adapt_d: all}
+    inline/gru: {epochs_c: 200, epochs_d: 100, learning_rate_d: 0.001, adapt_d: all}
+    inline/lstm: {epochs_c: 200, epochs_d: 100, learning_rate_d: 0.0001, adapt_d: all}
