@@ -1538,6 +1538,124 @@ their tuning setting in every fit (sizes: C 50, D and R 20; inline: C 200, D and
 The artifact is committed before the analysis, which requires a clean tree; the analysis and the
 gate follow in section 23.
 
+## 23. Analysis of arms A to D and the gate (2026-12-04)
+
+**Analysis** (`scripts/analyze_dyssol_sprgran_transfer.py` at 4b7d9d6, clean tree; artifact
+`artifacts/runs/dyssol_sprgran_transfer_analysis_v1.json`, from the training artifact of section 22
+and the pre-check artifact of section 19). The script checked that the thresholds of the YAML are
+those of the pre-check artifact and that the tuning settings of the training artifact are those
+of the YAML. **d50 is read in 12 of 12 cells; no cell drops out of the gate.** The number read is
+d50 predicted 2 h ahead against the true size on the test pool of the plant: per run the root
+mean square, the median over the 8 test runs, then the median over the 5 seeds.
+
+**Gate table.** n\* per arm (a range where a median lies within the reproduction noise of the
+threshold; "none": the threshold is not met up to n = 8 from any n on); arm B as its median over
+the threshold; the last column names which of the three arms of the gate (ARX of A, ARX of A2, D
+with the network of the smaller upper n\*) has an n\* of at most 2 at its upper end:
+
+| Cell | Threshold [um] | A (ARX) | A2 | C GRU | C LSTM | D GRU | D LSTM | B GRU / LSTM (median / threshold) | Gate met by |
+|---|---|---|---|---|---|---|---|---|---|
+| P-large/15min/1% | 7.87 | 1 | 8 | none | none | 1 | 1 | 1.79 / 1.62 | arx, D |
+| P-large/15min/2% | 11.56 | 1 | 4 | none | none | 4 | 4 to 8 | 1.47 / 1.39 | arx |
+| P-large/30min/1% | 7.89 | 1 | 8 | 4 | none | 2 | 2 | 1.33 / 1.69 | arx, D |
+| P-large/30min/2% | 11.62 | 4 | none | none | none | 8 | none | 1.26 / 1.45 | **none** |
+| P-large/60min/1% | 7.99 | 4 | none | none | none | 2 | 2 | 1.53 / 1.83 | D |
+| P-large/60min/2% | 11.85 | 8 | 8 | none | none | none | none | 1.38 / 1.52 | **none** |
+| P-small/15min/1% | 8.66 | 8 | 8 | none | 8 | 1 | 1 | 0.91 / 0.84 | D |
+| P-small/15min/2% | 12.25 | 2 | 8 | none | none | 4 | 4 to 8 | 1.00 / 0.98 | arx |
+| P-small/30min/1% | 8.72 | 8 | none | none | 8 | 1 | 2 | 0.79 / 0.86 | D |
+| P-small/30min/2% | 12.39 | none | none | 8 | none | 4 | 8 | 1.02 / 1.06 | **none** |
+| P-small/60min/1% | 8.82 | none | none | 4 | 4 | 2 | 2 | 0.81 / 0.90 | D |
+| P-small/60min/2% | 12.57 | 4 | none | none | none | 8 | none | 0.96 / 1.02 | **none** |
+
+**Result of the gate: it stays open.** In 8 of the 12 cells one of the three has an n\* of at
+most 2: the ARX of arm A in 4 cells (in 2 of them arm D as well), arm D alone in 4 cells, the ARX
+of arm A2 in none. In 4 cells none of the three has: `P-large/30min/2%`, `P-large/60min/2%`,
+`P-small/30min/2%` and `P-small/60min/2%`, i.e. the cells with a sampling error of 2 % and a
+sampling interval of 30 or 60 min, on both plants. At n = 2 the medians of the ARX of A, the ARX
+of A2 and of D (GRU and LSTM) lie 0.26 to 2.98 um above the threshold in these four
+cells. By point 1 of section 10 **arms E and F run as designed**, and the reading continues with
+points 2 to 4 over all arms. The growth code and the families of tests that the artifact holds
+are those of arms A to D alone; they are not the reading of the study and are reported with the
+result section.
+
+**Median over the threshold, d50 2 h ahead** (n = 1 / 2 / 4 / 8; a value at or below 1.00 meets
+the threshold):
+
+| Cell | A (ARX) | A2 | C GRU | C LSTM | D GRU | D LSTM |
+|---|---|---|---|---|---|---|
+| P-large/15min/1% | 0.97 / 0.93 / 0.95 / 0.89 | 1.20 / 1.06 / 1.00 / 0.92 | 1.26 / 1.02 / 1.37 / 1.49 | 1.41 / 0.98 / 1.01 / 1.04 | 0.94 / 0.81 / 0.82 / 0.77 | 0.91 / 0.88 / 0.75 / 0.73 |
+| P-large/15min/2% | 0.97 / 0.95 / 0.95 / 0.93 | 1.31 / 1.04 / 0.97 / 0.94 | 1.18 / 1.23 / 1.05 / 1.04 | 1.39 / 1.19 / 1.03 / 1.03 | 1.36 / 1.08 / 0.98 / 0.93 | 1.19 / 1.04 / 0.98 / 0.92 |
+| P-large/30min/1% | 0.94 / 0.90 / 0.96 / 0.92 | 1.90 / 1.16 / 1.07 / 1.00 | 1.35 / 1.16 / 0.83 / 0.91 | 1.36 / 1.05 / 1.16 / 1.17 | 1.04 / 0.82 / 0.84 / 0.77 | 1.05 / 0.88 / 0.85 / 0.80 |
+| P-large/30min/2% | 1.06 / 1.02 / 0.99 / 0.97 | 2.07 / 1.15 / 1.09 / 1.05 | 1.81 / 1.18 / 1.12 / 1.05 | 1.87 / 1.30 / 1.25 / 1.22 | 1.52 / 1.09 / 1.05 / 0.99 | 1.27 / 1.10 / 1.00 / 1.02 |
+| P-large/60min/1% | 1.17 / 1.12 / 0.96 / 0.96 | 2.51 / 1.13 / 1.09 / 1.01 | 2.07 / 1.08 / 0.99 / 1.38 | 1.85 / 1.34 / 1.15 / 1.06 | 1.42 / 0.93 / 0.77 / 0.77 | 1.52 / 0.84 / 0.80 / 0.78 |
+| P-large/60min/2% | 1.33 / 1.21 / 1.01 / 0.95 | 2.52 / 1.12 / 1.08 / 0.99 | 1.87 / 1.55 / 1.17 / 1.01 | 2.22 / 1.57 / 1.24 / 1.09 | 1.90 / 1.25 / 1.04 / 1.01 | 1.89 / 1.09 / 1.05 / 1.04 |
+| P-small/15min/1% | 1.02 / 0.97 / 1.02 / 0.93 | 1.24 / 1.10 / 1.04 / 0.97 | 1.18 / 1.14 / 1.10 / 1.18 | 1.10 / 0.95 / 1.15 / 0.88 | 0.78 / 0.76 / 0.72 / 0.72 | 0.90 / 0.77 / 0.72 / 0.75 |
+| P-small/15min/2% | 1.00 / 0.97 / 0.96 / 0.96 | 1.32 / 1.06 / 1.00 / 0.98 | 1.05 / 1.20 / 1.15 / 1.20 | 1.30 / 1.24 / 1.10 / 1.07 | 1.26 / 1.02 / 0.94 / 0.91 | 1.21 / 1.07 / 0.99 / 0.92 |
+| P-small/30min/1% | 0.99 / 0.93 / 1.00 / 0.95 | 1.97 / 1.21 / 1.12 / 1.03 | 1.32 / 1.33 / 1.04 / 1.18 | 1.21 / 1.14 / 2.12 / 0.92 | 0.96 / 0.81 / 0.77 / 0.72 | 1.07 / 0.83 / 0.77 / 0.77 |
+| P-small/30min/2% | 1.04 / 1.03 / 1.02 / 1.01 | 2.14 / 1.14 / 1.10 / 1.05 | 1.59 / 1.27 / 1.07 / 0.99 | 1.90 / 1.37 / 1.30 / 1.06 | 1.48 / 1.04 / 0.98 / 0.98 | 1.37 / 1.09 / 1.02 / 0.99 |
+| P-small/60min/1% | 1.21 / 1.14 / 1.03 / 1.02 | 2.61 / 1.19 / 1.15 / 1.10 | 1.84 / 1.22 / 0.88 / 0.89 | 1.49 / 1.25 / 0.86 / 0.97 | 1.38 / 0.90 / 0.78 / 0.73 | 1.41 / 0.88 / 0.73 / 0.73 |
+| P-small/60min/2% | 1.32 / 1.21 / 0.99 / 0.96 | 2.61 / 1.10 / 1.07 / 1.01 | 1.98 / 1.48 / 1.17 / 1.25 | 1.59 / 1.42 / 1.19 / 1.27 | 1.93 / 1.19 / 1.02 / 0.99 | 2.02 / 1.10 / 1.07 / 1.01 |
+
+**Feasibility** (point 0 of section 10): seeds, of 5, at or below the threshold (n = 1 / 2 / 4 / 8):
+
+| Cell | A (ARX) | A2 | C GRU | C LSTM | D GRU | D LSTM |
+|---|---|---|---|---|---|---|
+| P-large/15min/1% | 3 / 4 / 5 / 5 | 1 / 2 / 2 / 5 | 2 / 2 / 0 / 0 | 1 / 3 / 2 / 1 | 5 / 5 / 5 / 5 | 4 / 5 / 5 / 5 |
+| P-large/15min/2% | 4 / 4 / 4 / 4 | 0 / 2 / 4 / 4 | 1 / 1 / 1 / 2 | 0 / 1 / 1 / 1 | 0 / 1 / 3 / 5 | 1 / 1 / 3 / 5 |
+| P-large/30min/1% | 4 / 4 / 4 / 4 | 0 / 1 / 1 / 3 | 0 / 2 / 4 / 4 | 1 / 1 / 2 / 1 | 1 / 4 / 5 / 5 | 1 / 5 / 5 / 5 |
+| P-large/30min/2% | 2 / 2 / 3 / 3 | 0 / 0 / 1 / 1 | 0 / 1 / 1 / 2 | 0 / 1 / 1 / 0 | 1 / 1 / 2 / 3 | 1 / 1 / 2 / 2 |
+| P-large/60min/1% | 1 / 1 / 3 / 4 | 0 / 1 / 1 / 2 | 0 / 1 / 3 / 2 | 0 / 2 / 1 / 1 | 0 / 4 / 5 / 5 | 0 / 4 / 5 / 5 |
+| P-large/60min/2% | 1 / 2 / 2 / 3 | 0 / 0 / 2 / 3 | 0 / 0 / 1 / 1 | 0 / 0 / 1 / 0 | 0 / 0 / 2 / 2 | 0 / 1 / 2 / 2 |
+| P-small/15min/1% | 1 / 4 / 2 / 3 | 1 / 0 / 2 / 3 | 2 / 1 / 2 / 0 | 1 / 3 / 2 / 3 | 4 / 5 / 5 / 5 | 5 / 5 / 5 / 5 |
+| P-small/15min/2% | 1 / 4 / 4 / 4 | 0 / 0 / 2 / 4 | 1 / 1 / 0 / 0 | 1 / 0 / 2 / 2 | 0 / 1 / 4 / 5 | 1 / 1 / 3 / 5 |
+| P-small/30min/1% | 3 / 3 / 2 / 3 | 0 / 0 / 1 / 2 | 2 / 1 / 2 / 1 | 1 / 2 / 1 / 3 | 3 / 4 / 5 / 5 | 1 / 5 / 5 / 5 |
+| P-small/30min/2% | 2 / 2 / 2 / 2 | 0 / 0 / 1 / 1 | 0 / 0 / 1 / 3 | 0 / 0 / 0 / 2 | 1 / 1 / 3 / 4 | 1 / 1 / 2 / 3 |
+| P-small/60min/1% | 1 / 1 / 1 / 1 | 0 / 0 / 1 / 2 | 0 / 1 / 3 / 3 | 0 / 1 / 4 / 3 | 0 / 5 / 5 / 5 | 0 / 4 / 5 / 5 |
+| P-small/60min/2% | 1 / 2 / 3 / 3 | 0 / 0 / 1 / 2 | 0 / 0 / 1 / 2 | 0 / 0 / 0 / 1 | 0 / 0 / 1 / 3 | 0 / 1 / 1 / 2 |
+
+**Reproduction noise of the medians of arm D** (|median of R minus median of D|, um; n = 1 / 2 /
+4 / 8):
+
+| Cell | D GRU | D LSTM |
+|---|---|---|
+| P-large/15min/1% | 0.143 / 0.405 / 0.042 / 0.000 | 0.072 / 0.313 / 0.060 / 0.021 |
+| P-large/15min/2% | 1.166 / 0.488 / 0.245 / 0.056 | 0.265 / 0.282 / 0.299 / 0.093 |
+| P-large/30min/1% | 0.000 / 0.000 / 0.000 / 0.000 | 0.000 / 0.000 / 0.000 / 0.000 |
+| P-large/30min/2% | 0.000 / 0.000 / 0.000 / 0.000 | 0.000 / 0.000 / 0.000 / 0.000 |
+| P-large/60min/1% | 0.000 / 0.000 / 0.557 / 0.014 | 0.000 / 0.000 / 0.022 / 0.000 |
+| P-large/60min/2% | 0.244 / 0.000 / 0.000 / 0.000 | 0.000 / 0.000 / 0.335 / 0.000 |
+| P-small/15min/1% | 0.660 / 0.396 / 0.134 / 0.000 | 0.057 / 0.018 / 0.141 / 0.368 |
+| P-small/15min/2% | 0.000 / 0.136 / 0.116 / 0.029 | 1.202 / 0.098 / 0.260 / 0.081 |
+| P-small/30min/1% | 0.000 / 0.000 / 0.000 / 0.000 | 0.000 / 0.000 / 0.000 / 0.000 |
+| P-small/30min/2% | 0.000 / 0.000 / 0.000 / 0.000 | 0.000 / 0.000 / 0.000 / 0.000 |
+| P-small/60min/1% | 0.001 / 0.000 / 0.241 / 0.000 | 0.000 / 0.139 / 0.000 / 0.005 |
+| P-small/60min/2% | 0.400 / 0.000 / 0.249 / 0.000 | 0.586 / 0.000 / 0.282 / 0.000 |
+
+**Observation on the reproduction noise (no reading).** Arm R differs from arm D in the errors
+per test run in every one of the 480 fits per task, so the repetition acted everywhere. Of the 96
+values of the table, 42 lie between 0.0015 and 1.20 um and 54 lie below 0.0005 um
+(shown as 0.000; the smallest is 1.6e-20 m): in these the perturbation of the targets by 1e-12
+stayed at rounding level through pretraining and fine-tuning, mostly in the cells with a sampling
+interval of 30 min. The noise is used as measured (section 9.3); where it is at rounding level
+the n\* of arm D is a single value. For the gate this cannot act in the direction of closing: the
+gate takes the upper end of a range, and a larger noise can only raise an upper end.
+
+**Independent recomputation of this analysis.** From the errors per test run in the training
+artifact, with numpy and scipy only and without a function of the package or of the analysis
+script: the 35 280 medians per seed (largest relative deviation 0.0), the 540 n\* ranges, the
+feasibility counts, the reproduction noise, the gate per cell, the n\* of the cells, the growth
+code and the 2304 paired tests (mean differences 0.0, p values within 4.4e-16, Holm values 0.0,
+resolved and verdict equal in all) agree with the artifact. The recomputation script is committed
+with the result section.
+
+**What follows** (section 12): `design` (star design of arm E, 112 Dyssol runs), `surface-check`
+(24 Dyssol runs), `training` (arms E and F), `analyze`. The response surface, the calibration of
+arm E and the residual model of arm F are still to be written (section 13); the tuning grid of
+arm F is committed before its stage (section 6). The rule on the licence dialog holds: one
+`DyssolC --version` before the stage, and after a start that hangs nothing is started until the
+project lead is back (section 2.5, point 6).
+
 ## Appendix A. Proposed note for docs/02 (handed to the managing session on 2026-12-02)
 
 docs/02 records the laboratory as a batch operation in three places: the legend of the status
