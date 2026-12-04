@@ -58,6 +58,7 @@ __all__ = [
     "calibrate_views",
     "from_unit",
     "inline_predictions",
+    "moved_candidates",
     "observations",
     "plan_surface",
     "replacement_candidates",
@@ -124,6 +125,25 @@ def replacement_candidates(point: str) -> tuple[tuple[float, float, float], ...]
     else:
         moved.extend(nominal * (1.0 - k * REPLACEMENT_STEP) for k in (1, 2, 3))
     return tuple((float(x[0]), float(x[1]), float(x[2])) for x in moved)
+
+
+def moved_candidates(x: ArrayLike) -> tuple[tuple[float, float, float], ...]:
+    """Points one step beside a point of the box, in the order tried; none outside the box.
+
+    For a direct run of the check of the surface that failed twice: one step along each
+    constant in turn, upwards before downwards.
+    """
+    point = np.asarray(x, dtype=np.float64)
+    if point.shape != (len(PARAMETERS),):
+        raise ValueError("a point has three coordinates")
+    moved = []
+    for j in range(len(PARAMETERS)):
+        for sign in (1.0, -1.0):
+            y = point.copy()
+            y[j] += sign * REPLACEMENT_STEP
+            if abs(y[j]) <= 1.0:
+                moved.append((float(y[0]), float(y[1]), float(y[2])))
+    return tuple(moved)
 
 
 def star_plan_runs(

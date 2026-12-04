@@ -1060,6 +1060,19 @@ report at the end):
     and in the result section. If the project lead overturns it, arms E and F are evaluated
     again. A direct run of the check of the surface that fails twice is not covered by this
     setting; setting 36 holds for it.
+51. **A direct run of the check of the surface that failed twice is replaced by a run one step
+    beside it** (stage `surface-check-replace`). Written on 2026-12-04 at about 22:20, before
+    any run of the check; it takes the place of the last sentence of setting 50. The check asks
+    how far the surface lies from the simulation near the calibrated constants. **Rule.** The
+    direct run is computed at the calibrated constants moved by 0.02 in the coordinates of the
+    box: one step along the first constant upwards, then downwards, then the same along the
+    second and the third constant; a point outside the box is left out. The first candidate
+    that finishes is taken, a candidate that fails is not repeated, and the surface is compared
+    with that run at the moved point, not at the calibrated constants. If no candidate
+    finishes, the stage ends with the name of the run and reports. The wall-time limit is that
+    of setting 50. The number that is compared (setting 44) stays the median over the 8 test
+    plans; `check_replacements.json` of the folder and the artifact name the replacement.
+    Reason: as for setting 50; the plans, the criterion and the reading stay as they are.
 
 **Outcome of mandatory test (b), second way (2026-12-03).** Script
 `scripts/verify/check_dyssol_dynamic_lc_reproduction.py`, 21 cells of the training stage of
@@ -1832,6 +1845,7 @@ answer.
 |---|---|---|
 | `design-replace` | Dyssol | a run of the star design that failed twice, computed at a moved point; only where the design stage ended with such a run (setting 50, added on 2026-12-04 at about 22:00) |
 | `surface-check` | Dyssol | calibrates E on P-large (n = 8, seed 1, 2 %, three intervals), runs the simulation at the calibrated constants on the 8 test plans (24 runs) |
+| `surface-check-replace` | Dyssol | a direct run of the check that failed twice, computed one step beside its constants; only where the check ended with such a run (setting 51) |
 | `surface-pack` | Dyssol (no run) | surface minus direct run, artifact, intervals for which E is not evaluated |
 | `design --design-of pp` | Dyssol | the star design on the plans of the pilot plant (84 runs), setting 42 |
 | `tuning-f` | training | E at n = 4 on PP, F per number of epochs of the grid, selection |

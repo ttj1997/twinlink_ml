@@ -25,6 +25,7 @@ from twinlink_ml.dyssol_dynamic.transfer_surface import (
     calibrate,
     from_unit,
     inline_predictions,
+    moved_candidates,
     observations,
     plan_surface,
     replacement_candidates,
@@ -280,3 +281,19 @@ def test_the_surface_through_moved_points_is_that_of_the_star_design() -> None:
         Surface.from_points([((0.0, 0.0, 0.0), np.ones(3))] * 7)
     with pytest.raises(ValueError, match="7 points"):
         Surface.from_points(points[:6])
+
+
+def test_the_points_one_step_beside_a_point_stay_in_the_box() -> None:
+    assert moved_candidates((0.0, 0.0, 0.0)) == replacement_candidates("centre")
+    inside = moved_candidates((0.4, -0.3, 0.6))
+    assert len(inside) == 6
+    assert inside[0] == pytest.approx((0.42, -0.3, 0.6)) and inside[1] == pytest.approx(
+        (0.38, -0.3, 0.6)
+    )
+    assert inside[5] == pytest.approx((0.4, -0.3, 0.58))
+    # at a bound only inwards
+    edge = moved_candidates((1.0, 0.0, -0.99))
+    assert [x for x in edge if x[0] != 1.0] == [pytest.approx((0.98, 0.0, -0.99))]
+    assert len(edge) == 4 and all(abs(v) <= 1.0 for x in edge for v in x)
+    with pytest.raises(ValueError, match="three coordinates"):
+        moved_candidates((0.0, 0.0))

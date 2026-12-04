@@ -280,3 +280,53 @@ def test_the_check_refuses_calibrations_that_changed_and_a_design_with_failed_ru
         module.stage_surface_pack("dry", "design", "artifact")
     assert from_unit(TRUE).overspray == pytest.approx(0.175)
     assert np.isfinite(to_unit(PLANTS["P-large"])).all()
+
+
+def test_a_direct_run_that_failed_twice_is_replaced_by_a_run_one_step_beside(
+    tmp_path, monkeypatch
+) -> None:
+    module = driver()
+    calls = prepare(module, monkeypatch, tmp_path, {})
+    out = tmp_path / "check"
+    out.mkdir()
+    module.stage_surface_check(out, "data", "design", 8, False, None)
+    with pytest.raises(SystemExit, match="no run that failed twice"):
+        module.stage_surface_check_replace(out, "data", 4, None)
+    # one direct run stuck twice: its record says so and the summary names it
+    failed = "check_30min_6003"
+    record = json.loads((out / f"{failed}.json").read_text(encoding="utf-8"))
+    record["run"]["stuck"] = True
+    (out / f"{failed}.json").write_text(json.dumps(record), encoding="utf-8")
+    summary = json.loads((out / "surface_check_members.json").read_text(encoding="utf-8"))
+    summary["failed"] = [failed]
+    (out / "surface_check_members.json").write_text(json.dumps(summary), encoding="utf-8")
+    written: dict[str, Any] = {}
+    monkeypatch.setattr(module, "provenance", lambda *_args, **_kwargs: {})
+    monkeypatch.setattr(
+        module, "write_artifact", lambda name, payload: written.update({name: payload})
+    )
+    with pytest.raises(SystemExit, match="have no replacement"):
+        module.stage_surface_pack("check", "design", "artifact")
+    module.stage_surface_check_replace(out, "data", 4, None)
+    assert calls[-1] == [f"{failed}_r1"]
+    stored = json.loads((out / module.CHECK_REPLACEMENTS_FILE).read_text(encoding="utf-8"))
+    unit = json.loads((out / "calibration.json").read_text(encoding="utf-8"))["calibrations"][
+        "30min"
+    ]["unit"]
+    entry = stored["replaced"][failed]
+    assert entry["run"] == f"{failed}_r1" and entry["candidate"] == 1
+    assert entry["unit"] == pytest.approx([unit[0] + 0.02, unit[1], unit[2]])
+    assert to_unit(UnitConstants(**entry["constants"])) == pytest.approx(entry["unit"])
+    assert stored["not_replaced"] == [] and stored["wall_limit_s"] == {"surface_check": 3.0}
+    module.stage_surface_pack("check", "design", "artifact")
+    payload = written["artifact"]
+    assert payload["check_replacements"] == stored["replaced"]
+    assert len(payload["run_records"]) == 25 and f"{failed}_r1" in payload["run_records"]
+    # the synthetic unit is quadratic in each constant: the surface meets the run beside too
+    for label in ("15min", "30min", "60min"):
+        assert payload["intervals"][label]["evaluated"]
+        assert payload["intervals"][label]["difference_m"] < 1e-12
+    assert payload["intervals"]["30min"]["runs"][failed]["bed_d50_m"]["anchored_2h"] < 1e-12
+    # a second call starts nothing
+    module.stage_surface_check_replace(out, "data", 4, None)
+    assert calls[-1] == [f"{failed}_r1"] and len(calls) == 2

@@ -71,6 +71,10 @@ Stages
     the box, candidate by candidate, until one finishes; ``design_replacements.json`` names the
     replacements, and the surfaces of those plans are solved from their 7 points as they are.
     ``--dry-seconds``: the first candidate of every failed run in a folder beside ``--name``.
+``--stage surface-check-replace --name <folder of the check> --data-name <folder> [--dry-seconds s]``
+    The same for a direct run of the check of the surface that failed twice (setting 51): it is
+    computed one step beside its calibrated constants, ``check_replacements.json`` names the
+    replacement, and the surface is compared with it at that point.
 ``--stage surface-check --data-name <folder> --design-name <folder> [--resume] [--dry-seconds s]``
     The check of the response surface (section 6 of the design, point 5). First, without Dyssol,
     arm E is calibrated on P-large for n = 8, seed 1, a sampling error of 2 % and each of the
@@ -113,6 +117,7 @@ import sys
 import threading
 import time
 import traceback
+from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import asdict, replace
 from datetime import datetime
@@ -152,6 +157,7 @@ from twinlink_ml.dyssol_dynamic.spray_transfer import (  # noqa: E402
     StudySettings,
     StudyStopError,
     TransferRun,
+    UnitConstants,
     alone_run,
     check_runs,
     choose_test_form,
@@ -183,6 +189,7 @@ from twinlink_ml.dyssol_dynamic.transfer_surface import (  # noqa: E402
     PlanSurface,
     calibrate_views,
     from_unit,
+    moved_candidates,
     plan_surface,
     replacement_candidates,
     star_plan_runs,
@@ -1004,75 +1011,34 @@ def replacement_limits(out: Path, runs: list[TransferRun], limit_s: float) -> di
     }
 
 
-def stage_design_replace(
-    out: Path, data_name: str, workers: int, dry_seconds: float | None
-) -> None:
-    """Runs of the star design that failed twice, computed at a moved point (setting 50).
+Candidates = dict[str, list[tuple[tuple[float, float, float], TransferRun]]]
 
-    Candidate by candidate (``replacement_candidates``): every run not yet replaced is computed at
-    its next candidate, one group per candidate. A replacement that fails is not repeated, the
-    next candidate is tried; a run whose candidates all fail ends the stage with its name. The
-    file of the replacements is written once, when every candidate round is through; a call
-    after an interruption (a start that hung) goes on where the records end. A dry run computes
-    the first candidate of every failed run, cut to ``dry_seconds``, in a folder of its own
-    beside ``out``.
+
+def replace_failed(
+    folder: Path, candidates: Candidates, workers: int, dry_seconds: float | None
+) -> tuple[dict[str, Any], dict[str, list[Any]]]:
+    """Failed run -> the first of its candidates that finishes, and every attempt made.
+
+    ``candidates``: failed run -> (coordinates in the box, run) in the order tried. Candidate by
+    candidate, one group per position: a candidate that fails is not repeated, the next one is
+    tried. A dry run computes the first candidate of every run, cut to ``dry_seconds``.
     """
-    if workers > DATA_WORKERS_MAX:
-        raise SystemExit(f"at most {DATA_WORKERS_MAX} DyssolC processes at once")
-    settings = load_settings()
-    source, _members = data_source(data_name, settings)
-    summary = base.read_json(out / "design_members.json")
-    if summary.get("dry_seconds") is not None or summary["data_folder"] != data_name:
-        raise SystemExit(f"{out} is not the folder of a full design stage on {data_name!r}")
-    failed = [str(name) for name in summary["failed"]]
-    if not failed:
-        raise SystemExit(f"{out} has no run that failed twice")
-    star = list(star_runs(settings, summary["seeds"]))
-    by_name = {run.name: run for run in star}
-    limits = replacement_limits(out, star, settings.wall_limit_s)
-    stored = out / REPLACEMENTS_FILE
-    if stored.exists() and dry_seconds is None:
-        left = base.read_json(stored)["not_replaced"]
-        if left:
-            raise SystemExit(f"runs of the star design without a replacement: {left}")
-        print(f"{stored} exists, every failed run has its replacement", flush=True)
-        return
     replaced: dict[str, Any] = {}
     attempts: dict[str, list[Any]] = {}
-    folder = out if dry_seconds is None else out.with_name(f"{out.name}_replace_dry")
-    folder.mkdir(exist_ok=True)
-    shared_database(folder, source)
-    candidates = {
-        name: replacement_candidates(by_name[name].plant.split(":", 1)[1]) for name in failed
-    }
-    started = time.perf_counter()
     env: dict[str, Any] | None = None
+
+    def open_run(run: TransferRun) -> bool:
+        path = folder / f"{run.name}.json"
+        return not path.exists() or base.never_started(base.read_json(path))
+
     for k in range(max(len(found) for found in candidates.values())):
-        pending = []
-        for name in failed:
-            if name in replaced or k >= len(candidates[name]):
-                continue
-            unit = candidates[name][k]
-            run = by_name[name]
-            pending.append(
-                (
-                    name,
-                    unit,
-                    replace(
-                        run,
-                        name=f"{name}_r{k + 1}",
-                        plant=constants_key(from_unit(unit)),
-                        wall_limit_s=limits[run.pool],
-                    ),
-                )
-            )
+        pending = [
+            (name, *found[k])
+            for name, found in candidates.items()
+            if name not in replaced and k < len(found)
+        ]
         if not pending:
             break
-
-        def open_run(run: TransferRun) -> bool:
-            path = folder / f"{run.name}.json"
-            return not path.exists() or base.never_started(base.read_json(path))
-
         todo = [run for _name, _unit, run in pending if open_run(run)]
         if todo:
             if env is None:
@@ -1081,7 +1047,7 @@ def stage_design_replace(
             group = f"replace_round_{k + 1}"
             run_group(folder, group, cut_for_dry_run(todo, dry_seconds), workers, True, env)
         if dry_seconds is not None:
-            return
+            break
         for name, unit, run in pending:
             ok = not run_failed(base.read_json(folder / f"{run.name}.json"))
             entry = {
@@ -1095,6 +1061,49 @@ def stage_design_replace(
             if ok:
                 replaced[name] = entry
             print(f"{name}: replacement {run.name} {'taken' if ok else 'failed'}", flush=True)
+    return replaced, attempts
+
+
+def replacement_stage(
+    out: Path,
+    file: str,
+    failed: list[str],
+    candidates_of: Callable[[str, float], Candidates],
+    runs: list[TransferRun],
+    data_name: str,
+    workers: int,
+    dry_seconds: float | None,
+) -> None:
+    """The common part of ``design-replace`` and ``surface-check-replace``.
+
+    The file of the replacements is written once, when every candidate round is through; a call
+    after an interruption (a start that hung) goes on where the records end. A dry run works in
+    a folder of its own beside ``out`` and writes no such file.
+    """
+    if workers > DATA_WORKERS_MAX:
+        raise SystemExit(f"at most {DATA_WORKERS_MAX} DyssolC processes at once")
+    if not failed:
+        raise SystemExit(f"{out} has no run that failed twice")
+    settings = load_settings()
+    source, _members = data_source(data_name, settings)
+    stored = out / file
+    if stored.exists() and dry_seconds is None:
+        left = base.read_json(stored)["not_replaced"]
+        if left:
+            raise SystemExit(f"runs without a replacement: {left}")
+        print(f"{stored} exists, every failed run has its replacement", flush=True)
+        return
+    limits = replacement_limits(out, runs, settings.wall_limit_s)
+    folder = out if dry_seconds is None else out.with_name(f"{out.name}_replace_dry")
+    folder.mkdir(exist_ok=True)
+    shared_database(folder, source)
+    started = time.perf_counter()
+    candidates: Candidates = {}
+    for name in failed:
+        candidates.update(candidates_of(name, limits[next(r.pool for r in runs if r.name == name)]))
+    replaced, attempts = replace_failed(folder, candidates, workers, dry_seconds)
+    if dry_seconds is not None:
+        return
     left = [name for name in failed if name not in replaced]
     chain.write_json(
         stored,
@@ -1109,7 +1118,44 @@ def stage_design_replace(
         },
     )
     if left:
-        raise SystemExit(f"runs of the star design without a replacement: {left}")
+        raise SystemExit(f"runs without a replacement: {left}")
+
+
+def stage_design_replace(
+    out: Path, data_name: str, workers: int, dry_seconds: float | None
+) -> None:
+    """Runs of the star design that failed twice, computed at a moved point (setting 50).
+
+    The candidates of a run are those of its point (``replacement_candidates``); a run whose
+    candidates all fail ends the stage with its name.
+    """
+    summary = base.read_json(out / "design_members.json")
+    if summary.get("dry_seconds") is not None or summary["data_folder"] != data_name:
+        raise SystemExit(f"{out} is not the folder of a full design stage on {data_name!r}")
+    star = list(star_runs(load_settings(), summary["seeds"]))
+    by_name = {run.name: run for run in star}
+
+    def candidates_of(name: str, limit_s: float) -> Candidates:
+        run = by_name[name]
+        return {
+            name: [
+                (
+                    unit,
+                    replace(
+                        run,
+                        name=f"{name}_r{k}",
+                        plant=constants_key(from_unit(unit)),
+                        wall_limit_s=limit_s,
+                    ),
+                )
+                for k, unit in enumerate(replacement_candidates(run.plant.split(":", 1)[1]), 1)
+            ]
+        }
+
+    failed = [str(name) for name in summary["failed"]]
+    replacement_stage(
+        out, REPLACEMENTS_FILE, failed, candidates_of, star, data_name, workers, dry_seconds
+    )
 
 
 def load_records(out: Path) -> dict[str, dict[str, Any]]:
@@ -1585,6 +1631,59 @@ def stage_surface_check(
         raise SystemExit(f"runs of the check of the surface that failed twice: {failed}")
 
 
+CHECK_REPLACEMENTS_FILE = "check_replacements.json"
+
+
+def check_replacements(out: Path) -> dict[str, dict[str, Any]]:
+    """Direct run of the check that failed twice -> its replacement (empty without the file)."""
+    path = out / CHECK_REPLACEMENTS_FILE
+    return dict(base.read_json(path)["replaced"]) if path.exists() else {}
+
+
+def stage_surface_check_replace(
+    out: Path, data_name: str, workers: int, dry_seconds: float | None
+) -> None:
+    """Direct runs of the check that failed twice, computed one step beside (setting 51).
+
+    The candidates of a run are the points one step beside its calibrated constants
+    (``moved_candidates``); the surface is then compared with the direct run at that point.
+    """
+    summary = base.read_json(out / "surface_check_members.json")
+    if summary.get("dry_seconds") is not None or summary["data_folder"] != data_name:
+        raise SystemExit(f"{out} is not the folder of a full check of the surface on {data_name!r}")
+    stored = base.read_json(out / CALIBRATION_FILE)
+    constants = {
+        label: UnitConstants(**entry["constants"])
+        for label, entry in stored["calibrations"].items()
+    }
+    units = {label: entry["unit"] for label, entry in stored["calibrations"].items()}
+    runs = list(check_runs(load_settings(), summary["test_seeds"], constants))
+    by_name = {run.name: run for run in runs}
+
+    def candidates_of(name: str, limit_s: float) -> Candidates:
+        run = by_name[name]
+        label = name.split("_")[1]
+        return {
+            name: [
+                (
+                    unit,
+                    replace(
+                        run,
+                        name=f"{name}_r{k}",
+                        plant=constants_key(from_unit(unit)),
+                        wall_limit_s=limit_s,
+                    ),
+                )
+                for k, unit in enumerate(moved_candidates(units[label]), 1)
+            ]
+        }
+
+    failed = [str(name) for name in summary["failed"]]
+    replacement_stage(
+        out, CHECK_REPLACEMENTS_FILE, failed, candidates_of, runs, data_name, workers, dry_seconds
+    )
+
+
 def surface_check(
     out: Path,
     design: Path,
@@ -1595,21 +1694,24 @@ def surface_check(
     """Surface minus direct run per interval, and whether E is evaluated for the interval.
 
     ``units``: interval -> the calibrated constants in the coordinates of the box. ``limits``:
-    interval -> a third of the threshold of d50 of its cell.
+    interval -> a third of the threshold of d50 of its cell. A direct run that failed twice is
+    taken from its replacement, and the surface at the point of that replacement.
     """
     surfaces = star_surfaces(design, "test", test_seeds)
+    replaced = check_replacements(out)
     result: dict[str, Any] = {}
     for interval in SAMPLE_INTERVALS_S:
         label = interval_label(interval)
-        per_run = {
-            f"check_{label}_{seed}": surface_difference(
+        per_run = {}
+        for seed in test_seeds:
+            name = f"check_{label}_{seed}"
+            entry = replaced.get(name, {"run": name, "unit": units[label]})
+            per_run[name] = surface_difference(
                 surfaces[seed],
-                units[label],
-                exact_view(load_grid(out, f"check_{label}_{seed}", "1s")),
+                entry["unit"],
+                exact_view(load_grid(out, entry["run"], "1s")),
                 interval,
             )
-            for seed in test_seeds
-        }
         over_runs: dict[str, Any] = {}
         for name in (*SIZE_TARGETS, *INLINE_TARGETS):
             over_runs[name] = {}
@@ -1637,8 +1739,10 @@ def stage_surface_pack(name: str, design_name: str, artifact: str) -> None:
     summary = base.read_json(out / "surface_check_members.json")
     if summary.get("dry_seconds") is not None:
         raise SystemExit(f"{out} is the folder of a dry run")
-    if summary["failed"]:
-        raise SystemExit(f"{out} has runs that failed: {summary['failed']}")
+    replaced = check_replacements(out)
+    left = [run for run in summary["failed"] if run not in replaced]
+    if left:
+        raise SystemExit(f"{out} has runs that failed and have no replacement: {left}")
     if summary["design_folder"] != design_name:
         raise SystemExit(f"{out} belongs to the design folder {summary['design_folder']!r}")
     design = design_source(design_name, summary["data_folder"])
@@ -1656,6 +1760,7 @@ def stage_surface_pack(name: str, design_name: str, artifact: str) -> None:
         "runs_folder": str(out),
         "design_folder": str(design),
         "design_replacements": design_replacements(design),
+        "check_replacements": replaced,
         "data_folder": summary["data_folder"],
         "settings": summary["settings"],
         "plant": CHECK_PLANT,
@@ -1673,7 +1778,8 @@ def stage_surface_pack(name: str, design_name: str, artifact: str) -> None:
             label for label, entry in intervals.items() if not entry["evaluated"]
         ],
         "run_records": {
-            run: short_record(base.read_json(out / f"{run}.json")) for run in summary["runs"]
+            run: short_record(base.read_json(out / f"{run}.json"))
+            for run in (*summary["runs"], *(entry["run"] for entry in replaced.values()))
         },
         "groups": group_records(out),
     }
@@ -1752,6 +1858,7 @@ def main() -> None:
             "design",
             "design-replace",
             "surface-check",
+            "surface-check-replace",
             "surface-pack",
             "precheck",
             "probe-pack",
@@ -1821,6 +1928,10 @@ def main() -> None:
         if not args.data_name:
             raise SystemExit("--data-name is required for --stage design-replace")
         stage_design_replace(out, args.data_name, args.workers, args.dry_seconds)
+    elif args.stage == "surface-check-replace":
+        if not args.data_name:
+            raise SystemExit("--data-name is required for --stage surface-check-replace")
+        stage_surface_check_replace(out, args.data_name, args.workers, args.dry_seconds)
     elif args.stage == "surface-check":
         if not args.data_name or not args.design_name:
             raise SystemExit("--data-name and --design-name are required for --stage surface-check")
