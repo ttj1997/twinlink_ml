@@ -54,7 +54,7 @@ Stages
     computed by the other call and is left alone. It replaces nothing after its round and writes
     no summary of the members: ``--stage data --resume`` does that from the records once every
     call has ended.
-``--stage design --data-name <folder> [--resume] [--dry-seconds s] [--workers n]``
+``--stage design --data-name <folder> [--design-of main|pp] [--resume] [--dry-seconds s] [--workers n]``
     Only after the gate stayed open. The star design of arm E (section 6 of the design): the
     simulation at the 7 points of the box of the three constants on every test plan and every
     calibration plan of the main plants (the seeds of ``data_members.json`` in the folder of the
@@ -63,6 +63,19 @@ Stages
     at its limit, no export) is computed once more; it has no reserve, since its plan is that of
     plant runs that exist. If it fails again the stage ends with its name in
     ``design_members.json`` and reports. ``--dry-seconds``: the dry run over all units.
+    ``--design-of pp``: the same on the plans of the pilot plant (tuning pool and check pool,
+    84 runs, own ``--name``), for the tuning of arm F.
+``--stage surface-check --data-name <folder> --design-name <folder> [--resume] [--dry-seconds s]``
+    The check of the response surface (section 6 of the design, point 5). First, without Dyssol,
+    arm E is calibrated on P-large for n = 8, seed 1, a sampling error of 2 % and each of the
+    three sampling intervals (``calibration.json`` in the output folder). Then the simulation is
+    run directly at the calibrated constants on the 8 test plans (24 runs, no disturbances, the
+    database of the data stage). Failed runs as in ``design``.
+``--stage surface-pack --design-name <folder> --artifact <name>``
+    No Dyssol run. Surface minus direct run per interval, test plan and target, and whether E is
+    evaluated for an interval: it is not where the median over the test plans of the difference
+    in d50, taken on the change over 2 h from every anchor (the anchored prediction of the
+    reading), exceeds a third of the threshold of d50 of the cell.
 ``--stage precheck --artifact <name>``
     No Dyssol run, no fit. From the test pools of the two plants in the folder of the data
     stage: floor, persistence and threshold of every target in the twelve cells (section 9.2 of
@@ -134,6 +147,7 @@ from twinlink_ml.dyssol_dynamic.spray_transfer import (  # noqa: E402
     StudyStopError,
     TransferRun,
     alone_run,
+    check_runs,
     choose_test_form,
     class_width_rule,
     pool_runs,
@@ -143,6 +157,7 @@ from twinlink_ml.dyssol_dynamic.spray_transfer import (  # noqa: E402
     star_runs,
     study_members,
 )
+from twinlink_ml.dyssol_dynamic.transfer_data import calibration_order  # noqa: E402
 from twinlink_ml.dyssol_dynamic.transfer_plant import (  # noqa: E402
     INLINE_TARGETS,
     SAMPLE_INTERVALS_S,
@@ -151,8 +166,16 @@ from twinlink_ml.dyssol_dynamic.transfer_plant import (  # noqa: E402
     SIZE_TARGETS,
     STUDY_SEEDS,
     cell_thresholds,
+    exact_view,
     plant_view,
     run_yardsticks,
+)
+from twinlink_ml.dyssol_dynamic.transfer_surface import (  # noqa: E402
+    Calibration,
+    PlanSurface,
+    calibrate_views,
+    plan_surface,
+    surface_difference,
 )
 from twinlink_ml.dyssol_steady.materials import compound_names, sha256_of  # noqa: E402
 
@@ -809,38 +832,43 @@ STAR_FAILED = "failed"
 """Part of the name of the record of a failed run of the star design that was set aside."""
 
 
-def stage_design(
-    out: Path, data_name: str, workers: int, resume: bool, dry_seconds: float | None
-) -> None:
-    """The star design of arm E: 7 points on every test plan and calibration plan (112 runs)."""
-    if workers > DATA_WORKERS_MAX:
-        raise SystemExit(f"at most {DATA_WORKERS_MAX} DyssolC processes at once")
-    settings = load_settings()
+DESIGN_POOLS: dict[str, dict[str, tuple[str, ...]]] = {
+    "main": dict(zip(("calibration", "test"), PAIRED_POOLS, strict=True)),
+    "pp": {"calibration": ("pp_tuning",), "test": ("pp_check",)},
+}
+"""``design``: whose plans the star design runs on -> role of a plan -> the pools that have it
+(the pools of a role share their seeds)."""
+
+
+def data_source(data_name: str, settings: StudySettings) -> tuple[Path, dict[str, Any]]:
+    """Folder and members of a full data stage with the settings of the YAML."""
     source = base.output_dir(data_name)
     members = base.read_json(source / "data_members.json")
     if members.get("dry_seconds") is not None:
         raise SystemExit(f"{source} is the folder of a dry run")
     if members["settings"] != asdict(settings):
         raise SystemExit(f"the settings of {source} are not those of {CONFIG.name}")
-    seeds: dict[str, list[int]] = {}
-    for role, (small, large) in zip(("calibration", "test"), PAIRED_POOLS, strict=True):
-        if role not in small or members["members"][small] != members["members"][large]:
-            raise SystemExit(f"{small} and {large} do not share their seeds")
-        seeds[role] = [int(seed) for seed in members["members"][small]]
-    # the materials database of the data stage, not a new one: surface and plant runs share it
+    return source, members
+
+
+def shared_database(out: Path, source: Path) -> Path:
+    """The materials database of the data stage in ``out`` (copied once, then compared)."""
     database = out / base.SUPPLEMENTED_DB
     if not database.exists():
         shutil.copyfile(source / base.SUPPLEMENTED_DB, database)
     if sha256_of(database) != sha256_of(source / base.SUPPLEMENTED_DB):
         raise SystemExit(f"{database} is not the database of {source}")
-    runs = list(star_runs(settings, seeds))
-    if dry_seconds is not None:
-        runs = [
-            replace(run, duration_s=dry_seconds, wall_limit_s=2.0 * dry_seconds + 120.0)
-            for run in runs
-        ]
-    if not resume and list(out.glob("star_*.json")):
-        raise SystemExit(f"{out} holds records -- use --resume or another --name")
+    return database
+
+
+def run_with_one_repetition(
+    out: Path,
+    runs: list[TransferRun],
+    group: str,
+    workers: int,
+    dry_seconds: float | None,
+) -> list[str]:
+    """Run what has no record; a failed run is computed once more. Returns what failed twice."""
 
     def record_of(run: TransferRun) -> dict[str, Any] | None:
         path = out / f"{run.name}.json"
@@ -855,7 +883,6 @@ def stage_design(
             and run_failed(record)
         ]
 
-    started = time.perf_counter()
     env: dict[str, Any] | None = None
     while True:
         if dry_seconds is None:
@@ -872,14 +899,53 @@ def stage_design(
         ]
         if not todo:
             break
-        rounds = len(list(out.glob("group_design_round_*.json")))
+        rounds = len(list(out.glob(f"group_{group}_round_*.json")))
         if env is None:
             base.require_dyssol_start()
             env = {**chain.environment(), "memory_total_bytes": total_memory_bytes()}
-        run_group(out, f"design_round_{rounds + 1}", todo, workers, True, env)
+        run_group(out, f"{group}_round_{rounds + 1}", todo, workers, True, env)
         if dry_seconds is not None:  # a dry run repeats nothing
             break
-    failed = [run.name for run in failed_runs()]
+    return [run.name for run in failed_runs()]
+
+
+def cut_for_dry_run(runs: list[TransferRun], dry_seconds: float | None) -> list[TransferRun]:
+    if dry_seconds is None:
+        return runs
+    return [
+        replace(run, duration_s=dry_seconds, wall_limit_s=2.0 * dry_seconds + 120.0) for run in runs
+    ]
+
+
+def stage_design(
+    out: Path,
+    data_name: str,
+    workers: int,
+    resume: bool,
+    dry_seconds: float | None,
+    plants: str = "main",
+) -> None:
+    """The star design of arm E: 7 points on every test plan and calibration plan.
+
+    ``plants``: ``main`` (the two plants of the study, 112 runs) or ``pp`` (the pilot plant, 84
+    runs, for the tuning of arm F).
+    """
+    if workers > DATA_WORKERS_MAX:
+        raise SystemExit(f"at most {DATA_WORKERS_MAX} DyssolC processes at once")
+    settings = load_settings()
+    source, members = data_source(data_name, settings)
+    seeds: dict[str, list[int]] = {}
+    for role, pools in DESIGN_POOLS[plants].items():
+        if any(members["members"][pool] != members["members"][pools[0]] for pool in pools):
+            raise SystemExit(f"{' and '.join(pools)} do not share their seeds")
+        seeds[role] = [int(seed) for seed in members["members"][pools[0]]]
+    # the materials database of the data stage, not a new one: surface and plant runs share it
+    database = shared_database(out, source)
+    runs = cut_for_dry_run(list(star_runs(settings, seeds)), dry_seconds)
+    if not resume and list(out.glob("star_*.json")):
+        raise SystemExit(f"{out} holds records -- use --resume or another --name")
+    started = time.perf_counter()
+    failed = run_with_one_repetition(out, runs, "design", workers, dry_seconds)
     summary = out / "design_members.json"
     if not summary.exists():
         chain.write_json(
@@ -888,6 +954,7 @@ def stage_design(
                 "settings": asdict(settings),
                 "dry_seconds": dry_seconds,
                 "data_folder": data_name,
+                "plants": plants,
                 "database_sha256": sha256_of(database),
                 "seeds": seeds,
                 "points": {name: asdict(point) for name, point in star_points().items()},
@@ -1229,6 +1296,251 @@ def stage_precheck(name: str, artifact: str) -> None:
         raise SystemExit("the median of the bed is not read in any cell -- the study stops")
 
 
+# ------------------------------------------------------------------------ check of the surface
+
+CHECK_PLANT = "P-large"
+CHECK_POOLS = ("p_large_calibration", "p_large_test")
+CHECK_SEED = STUDY_SEEDS[0]
+CHECK_ERROR = SAMPLING_ERRORS[1]
+CHECK_SHARE = 1.0 / 3.0
+"""Section 6 of the design, point 5: n = 8 (the whole calibration pool), seed 1, a sampling error
+of 2 %, the three intervals; E is not evaluated where the difference exceeds a third of the
+threshold of d50."""
+CALIBRATION_FILE = "calibration.json"
+
+
+def interval_label(interval_s: float) -> str:
+    return f"{round(interval_s / 60)}min"
+
+
+def star_surfaces(design: Path, role: str, seeds: list[int]) -> dict[int, PlanSurface]:
+    """Seed of a plan -> the response surfaces of the plan, from the folder of ``design``."""
+    return {
+        seed: plan_surface(
+            {
+                point: exact_view(load_grid(design, f"star_{role}_{seed}_{point}", "1s"))
+                for point in star_points()
+            }
+        )
+        for seed in seeds
+    }
+
+
+def design_source(design_name: str, data_name: str | None, plants: str = "main") -> Path:
+    """Folder of a full ``design`` stage on the plans of ``plants`` in which no run failed."""
+    design = base.output_dir(design_name)
+    summary = base.read_json(design / "design_members.json")
+    if summary.get("dry_seconds") is not None:
+        raise SystemExit(f"{design} is the folder of a dry run")
+    if summary["failed"]:
+        raise SystemExit(f"{design} has runs that failed: {summary['failed']}")
+    if summary.get("plants", "main") != plants:
+        raise SystemExit(f"{design} is not the star design on the plans of {plants!r}")
+    if data_name is not None and summary["data_folder"] != data_name:
+        raise SystemExit(f"{design} belongs to the data folder {summary['data_folder']!r}")
+    return design
+
+
+def product_scales() -> dict[str, float]:
+    """Cell -> the scale of the product flow in the calibration of arm E: its threshold."""
+    thresholds = yaml.safe_load(CONFIG.read_text(encoding="utf-8"))["precheck"]["thresholds"]
+    if thresholds is None:
+        raise SystemExit("precheck.thresholds is not set -- run and commit the pre-check first")
+    return {cell: float(entry[PRODUCT_FLOW]["threshold"]) for cell, entry in thresholds.items()}
+
+
+def check_calibrations(
+    data: Path, design: Path, seeds: list[int], scales: dict[str, float]
+) -> dict[str, Calibration]:
+    """Interval -> arm E calibrated on the whole calibration pool of P-large as seed 1 sees it."""
+    surfaces = star_surfaces(design, "calibration", seeds)
+    order = [seeds[index] for index in calibration_order(CHECK_SEED, len(seeds))]
+    views = {
+        seed: plant_view(load_grid(data, f"{CHECK_POOLS[0]}_{seed}", "1s"), CHECK_SEED, seed)
+        for seed in seeds
+    }
+    return {
+        interval_label(interval): calibrate_views(
+            [views[seed] for seed in order],
+            [surfaces[seed] for seed in order],
+            interval,
+            CHECK_ERROR,
+            scales[cell_key(CHECK_PLANT, interval, CHECK_ERROR)],
+        )
+        for interval in SAMPLE_INTERVALS_S
+    }
+
+
+def calibration_record(fit: Calibration) -> dict[str, Any]:
+    return {
+        "constants": asdict(fit.constants),
+        "unit": list(fit.unit),
+        "cost": fit.cost,
+        "residuals": fit.residuals,
+        "at_bound": list(fit.at_bound),
+        "best_start": fit.best_start,
+        "start_costs": list(fit.start_costs),
+        "cost_by_target": dict(fit.cost_by_target),
+    }
+
+
+def stage_surface_check(
+    out: Path,
+    data_name: str,
+    design_name: str,
+    workers: int,
+    resume: bool,
+    dry_seconds: float | None,
+) -> None:
+    """The direct runs of the check of the surface: 24 runs at the calibrated constants."""
+    if workers > DATA_WORKERS_MAX:
+        raise SystemExit(f"at most {DATA_WORKERS_MAX} DyssolC processes at once")
+    settings = load_settings()
+    source, members = data_source(data_name, settings)
+    design = design_source(design_name, data_name)
+    calibration_seeds, test_seeds = ([int(s) for s in members["members"][p]] for p in CHECK_POOLS)
+    fits = check_calibrations(source, design, calibration_seeds, product_scales())
+    calibrations = {label: calibration_record(fit) for label, fit in fits.items()}
+    stored = out / CALIBRATION_FILE
+    if stored.exists():
+        if base.read_json(stored)["calibrations"] != calibrations:
+            raise SystemExit(f"{stored} holds other calibrations than those computed now")
+    else:
+        chain.write_json(
+            stored,
+            {
+                "plant": CHECK_PLANT,
+                "seed": CHECK_SEED,
+                "error": CHECK_ERROR,
+                "n": len(calibration_seeds),
+                "data_folder": data_name,
+                "design_folder": design_name,
+                "calibrations": calibrations,
+            },
+        )
+    database = shared_database(out, source)
+    constants = {label: fit.constants for label, fit in fits.items()}
+    runs = cut_for_dry_run(list(check_runs(settings, test_seeds, constants)), dry_seconds)
+    if not resume and list(out.glob("check_*.json")):
+        raise SystemExit(f"{out} holds records -- use --resume or another --name")
+    started = time.perf_counter()
+    failed = run_with_one_repetition(out, runs, "check", workers, dry_seconds)
+    summary = out / "surface_check_members.json"
+    if not summary.exists():
+        chain.write_json(
+            summary,
+            {
+                "settings": asdict(settings),
+                "dry_seconds": dry_seconds,
+                "data_folder": data_name,
+                "design_folder": design_name,
+                "database_sha256": sha256_of(database),
+                "test_seeds": test_seeds,
+                "runs": [run.name for run in runs],
+                "failed": failed,
+                "wall_s_of_this_call": time.perf_counter() - started,
+                "resumed": resume,
+            },
+        )
+    if failed and dry_seconds is None:
+        raise SystemExit(f"runs of the check of the surface that failed twice: {failed}")
+
+
+def surface_check(
+    out: Path,
+    design: Path,
+    test_seeds: list[int],
+    units: dict[str, list[float]],
+    limits: dict[str, float],
+) -> dict[str, Any]:
+    """Surface minus direct run per interval, and whether E is evaluated for the interval.
+
+    ``units``: interval -> the calibrated constants in the coordinates of the box. ``limits``:
+    interval -> a third of the threshold of d50 of its cell.
+    """
+    surfaces = star_surfaces(design, "test", test_seeds)
+    result: dict[str, Any] = {}
+    for interval in SAMPLE_INTERVALS_S:
+        label = interval_label(interval)
+        per_run = {
+            f"check_{label}_{seed}": surface_difference(
+                surfaces[seed],
+                units[label],
+                exact_view(load_grid(out, f"check_{label}_{seed}", "1s")),
+                interval,
+            )
+            for seed in test_seeds
+        }
+        over_runs: dict[str, Any] = {}
+        for name in (*SIZE_TARGETS, *INLINE_TARGETS):
+            over_runs[name] = {}
+            for kind in next(iter(per_run.values()))[name]:
+                values = [run[name][kind] for run in per_run.values()]
+                over_runs[name][kind] = {
+                    "median": float(np.median(values)),
+                    "max": float(np.max(values)),
+                }
+        number = over_runs[READ_TARGET]["anchored_2h"]["median"]
+        result[label] = {
+            "cell": cell_key(CHECK_PLANT, interval, CHECK_ERROR),
+            "limit_m": limits[label],
+            "difference_m": number,
+            "difference_over_limit": number / limits[label],
+            "evaluated": bool(number <= limits[label]),
+            "over_runs": over_runs,
+            "runs": per_run,
+        }
+    return result
+
+
+def stage_surface_pack(name: str, design_name: str, artifact: str) -> None:
+    out = base.output_dir(name)
+    summary = base.read_json(out / "surface_check_members.json")
+    if summary.get("dry_seconds") is not None:
+        raise SystemExit(f"{out} is the folder of a dry run")
+    if summary["failed"]:
+        raise SystemExit(f"{out} has runs that failed: {summary['failed']}")
+    if summary["design_folder"] != design_name:
+        raise SystemExit(f"{out} belongs to the design folder {summary['design_folder']!r}")
+    design = design_source(design_name, summary["data_folder"])
+    stored = base.read_json(out / CALIBRATION_FILE)
+    thresholds = yaml.safe_load(CONFIG.read_text(encoding="utf-8"))["precheck"]["thresholds"]
+    limits = {
+        interval_label(interval): CHECK_SHARE
+        * float(thresholds[cell_key(CHECK_PLANT, interval, CHECK_ERROR)][READ_TARGET]["threshold"])
+        for interval in SAMPLE_INTERVALS_S
+    }
+    units = {label: entry["unit"] for label, entry in stored["calibrations"].items()}
+    intervals = surface_check(out, design, summary["test_seeds"], units, limits)
+    payload = {
+        "_provenance": provenance(NO_HEAT_NETWORK, ignore_paths=[RUNS_DIR / f"{artifact}.json"]),
+        "runs_folder": str(out),
+        "design_folder": str(design),
+        "data_folder": summary["data_folder"],
+        "settings": summary["settings"],
+        "plant": CHECK_PLANT,
+        "seed": CHECK_SEED,
+        "error": CHECK_ERROR,
+        "n": stored["n"],
+        "share_of_threshold": CHECK_SHARE,
+        "criterion": (
+            "median over the test plans of the root mean square, over the anchors, of the "
+            "difference between surface and direct run in the change of d50 over 2 h"
+        ),
+        "calibrations": stored["calibrations"],
+        "intervals": intervals,
+        "intervals_not_evaluated": [
+            label for label, entry in intervals.items() if not entry["evaluated"]
+        ],
+        "run_records": {
+            run: short_record(base.read_json(out / f"{run}.json")) for run in summary["runs"]
+        },
+        "groups": group_records(out),
+    }
+    write_artifact(artifact, payload)
+    print(f"intervals for which E is not evaluated: {payload['intervals_not_evaluated']}")
+
+
 def group_records(out: Path) -> dict[str, dict[str, Any]]:
     return {
         record["group"]: record
@@ -1298,11 +1610,24 @@ def main() -> None:
             "data-ahead",
             "data-beside",
             "design",
+            "surface-check",
+            "surface-pack",
             "precheck",
             "probe-pack",
         ),
     )
-    parser.add_argument("--data-name", help="design: output folder of the data stage")
+    parser.add_argument(
+        "--data-name", help="design, surface-check: output folder of the data stage"
+    )
+    parser.add_argument(
+        "--design-name", help="surface-check, surface-pack: output folder of the design stage"
+    )
+    parser.add_argument(
+        "--design-of",
+        choices=sorted(DESIGN_POOLS),
+        default="main",
+        help="design: the plans of the main plants or of the pilot plant",
+    )
     parser.add_argument(
         "--pools", nargs="+", help="data-pools: the last pools of the order; data-ahead: pools"
     )
@@ -1315,15 +1640,21 @@ def main() -> None:
     )
     parser.add_argument("--workers", type=int, default=BATCH)
     parser.add_argument("--resume", action="store_true")
-    parser.add_argument("--artifact", help="probe-pack, precheck: name of the artifact")
+    parser.add_argument(
+        "--artifact", help="probe-pack, precheck, surface-pack: name of the artifact"
+    )
     parser.add_argument("--dry-name", help="probe-pack: output folder of the dry run to include")
     args = parser.parse_args()
     require_clean_tree()
-    if args.stage in ("probe-pack", "precheck"):
+    if args.stage in ("probe-pack", "precheck", "surface-pack"):
         if not args.artifact:
             raise SystemExit(f"--artifact is required for --stage {args.stage}")
         if args.stage == "precheck":
             stage_precheck(args.name, args.artifact)
+        elif args.stage == "surface-pack":
+            if not args.design_name:
+                raise SystemExit("--design-name is required for --stage surface-pack")
+            stage_surface_pack(args.name, args.design_name, args.artifact)
         else:
             stage_probe_pack(args.name, args.artifact, args.dry_name)
         return
@@ -1342,7 +1673,15 @@ def main() -> None:
     elif args.stage == "design":
         if not args.data_name:
             raise SystemExit("--data-name is required for --stage design")
-        stage_design(out, args.data_name, args.workers, args.resume, args.dry_seconds)
+        stage_design(
+            out, args.data_name, args.workers, args.resume, args.dry_seconds, args.design_of
+        )
+    elif args.stage == "surface-check":
+        if not args.data_name or not args.design_name:
+            raise SystemExit("--data-name and --design-name are required for --stage surface-check")
+        stage_surface_check(
+            out, args.data_name, args.design_name, args.workers, args.resume, args.dry_seconds
+        )
     else:
         stage_probe(out, args.workers, args.resume, args.dry_seconds)
 

@@ -66,9 +66,8 @@ from twinlink_ml.dyssol_dynamic.transfer_plant import (
 from twinlink_ml.dyssol_dynamic.transfer_surface import (
     Calibration,
     PlanSurface,
-    calibrate,
+    calibrate_views,
     inline_predictions,
-    observations,
     size_predictions,
     to_unit,
 )
@@ -103,16 +102,13 @@ def calibration(
 ) -> Calibration:
     """Arm E calibrated on the first n plant runs of the cell (order of the seed)."""
     runs = data.plant_runs(n)
-    observed = [
-        observations(
-            data.runs[run_id].view,
-            data.runs[run_id].samples(data.interval_s, data.error),
-            data.error,
-            product_scale,
-        )
-        for run_id in runs
-    ]
-    return calibrate([surfaces[run_id] for run_id in runs], observed)
+    return calibrate_views(
+        [data.runs[run_id].view for run_id in runs],
+        [surfaces[run_id] for run_id in runs],
+        data.interval_s,
+        data.error,
+        product_scale,
+    )
 
 
 def _e_sizes(
@@ -283,6 +279,7 @@ def _calibration_record(fit: Calibration) -> dict[str, Any]:
         "at_bound": list(fit.at_bound),
         "best_start": fit.best_start,
         "start_costs": list(fit.start_costs),
+        "cost_by_target": dict(fit.cost_by_target),
     }
 
 

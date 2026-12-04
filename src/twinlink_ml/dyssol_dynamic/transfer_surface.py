@@ -36,9 +36,11 @@ from twinlink_ml.dyssol_dynamic.transfer_plant import (
     INLINE_FIRST_ORIGIN,
     INLINE_HORIZON_STEPS,
     INLINE_TARGETS,
+    SIZE_TARGETS,
     PlantView,
     SizeSamples,
     inline_origins,
+    rms,
 )
 
 __all__ = [
@@ -49,11 +51,13 @@ __all__ = [
     "PlanSurface",
     "Surface",
     "calibrate",
+    "calibrate_views",
     "from_unit",
     "inline_predictions",
     "observations",
     "plan_surface",
     "size_predictions",
+    "surface_difference",
     "to_unit",
 ]
 
@@ -223,33 +227,44 @@ class Calibration:
     best_start: int
     start_costs: tuple[float, ...]
     """Cost reached from every start of :data:`STARTS`."""
+    cost_by_target: dict[str, float]
+    """The cost at the minimum by the observed quantity (they sum to ``cost``)."""
+
+
+OBSERVED: Final[tuple[str, ...]] = (*SIZE_TARGETS, *INLINE_TARGETS)
+"""The observed quantities of the calibration, in the order of the columns of a residual."""
 
 
 def _stack(
     surfaces: Sequence[PlanSurface], observed: Sequence[Observations]
-) -> tuple[NDArray[np.float64], NDArray[np.float64], NDArray[np.float64]]:
-    """Scaled rows of the least-squares problem: ``c - y``, ``b`` and ``q`` over the scale."""
+) -> tuple[NDArray[np.float64], NDArray[np.float64], NDArray[np.float64], NDArray[np.int64]]:
+    """Scaled rows of the least-squares problem: ``c - y``, ``b`` and ``q`` over the scale.
+
+    The last array names the observed quantity of every residual (index into :data:`OBSERVED`).
+    """
     if len(surfaces) != len(observed) or not surfaces:
         raise ValueError("one surface per observed run is needed")
-    constant, linear, quadratic = [], [], []
+    constant, linear, quadratic, kind = [], [], [], []
     for surface, obs in zip(surfaces, observed, strict=True):
-        for part, steps, values, scale in (
-            (surface.sizes, obs.sample_steps, obs.sizes, obs.size_scale),
-            (surface.inline, obs.inline_steps, obs.inline, obs.inline_scale),
+        for first, part, steps, values, scale in (
+            (0, surface.sizes, obs.sample_steps, obs.sizes, obs.size_scale),
+            (len(SIZE_TARGETS), surface.inline, obs.inline_steps, obs.inline, obs.inline_scale),
         ):
             constant.append(((part.centre[steps] - values) / scale).ravel())
             linear.append((part.linear[:, steps] / scale).reshape(len(PARAMETERS), -1))
             quadratic.append((part.quadratic[:, steps] / scale).reshape(len(PARAMETERS), -1))
+            kind.append(np.tile(first + np.arange(values.shape[1]), values.shape[0]))
     return (
         np.concatenate(constant),
         np.concatenate(linear, axis=1),
         np.concatenate(quadratic, axis=1),
+        np.concatenate(kind),
     )
 
 
 def calibrate(surfaces: Sequence[PlanSurface], observed: Sequence[Observations]) -> Calibration:
     """Least squares of the surfaces against the observations of the plant runs, within the box."""
-    constant, linear, quadratic = _stack(surfaces, observed)
+    constant, linear, quadratic, kind = _stack(surfaces, observed)
     if not np.all(np.isfinite(constant)):
         raise ValueError("an observation or its scale is not finite")
 
@@ -266,6 +281,7 @@ def calibrate(surfaces: Sequence[PlanSurface], observed: Sequence[Observations])
     costs = tuple(float(fit.cost) for fit in fits)
     best = int(np.argmin(costs))
     x = np.clip(fits[best].x, -1.0, 1.0)
+    squares = residuals(x) ** 2
     return Calibration(
         constants=from_unit(x),
         unit=(float(x[0]), float(x[1]), float(x[2])),
@@ -274,7 +290,24 @@ def calibrate(surfaces: Sequence[PlanSurface], observed: Sequence[Observations])
         at_bound=tuple(bool(abs(abs(v) - 1.0) <= BOUND_TOLERANCE) for v in x),  # type: ignore[arg-type]
         best_start=best,
         start_costs=costs,
+        cost_by_target={
+            name: 0.5 * float(squares[kind == column].sum()) for column, name in enumerate(OBSERVED)
+        },
     )
+
+
+def calibrate_views(
+    views: Sequence[PlantView],
+    surfaces: Sequence[PlanSurface],
+    interval_s: float,
+    error: float,
+    product_scale: float,
+) -> Calibration:
+    """Arm E calibrated on plant runs given as views, in the sampling of one cell."""
+    observed = [
+        observations(view, view.samples(interval_s, error), error, product_scale) for view in views
+    ]
+    return calibrate(surfaces, observed)
 
 
 # ------------------------------------------------------------------------------------ predictions
@@ -304,3 +337,39 @@ def inline_predictions(surface: PlanSurface, x: ArrayLike) -> NDArray[np.float64
     origins = inline_origins(values.shape[0])
     steps = np.arange(1, INLINE_HORIZON_STEPS + 1)
     return values[origins[:, None] + steps[None, :]]
+
+
+# ------------------------------------------------------------------------- check of the surface
+
+
+def surface_difference(
+    surface: PlanSurface, x: ArrayLike, direct: PlantView, interval_s: float
+) -> dict[str, dict[str, float]]:
+    """Surface at ``x`` minus the direct run at the same constants on the same plan, per target.
+
+    ``direct``: the exact view of the direct run. Sizes, at the samples of ``interval_s``:
+    ``anchored_2h`` is the root mean square over the anchors of the difference of the two
+    changes over 2 h (the difference of the anchored predictions of the reading, whatever the
+    sample at the anchor), ``free`` that of the two runs at the samples after the first. Inline
+    targets: ``free``, over the model grid from the first evaluated step on.
+    """
+    if direct.time_s.shape != surface.time_s.shape or not np.allclose(
+        direct.time_s, surface.time_s
+    ):
+        raise ValueError("the direct run is not on the model grid of the surface")
+    samples = direct.samples(interval_s, 0.0)
+    step = float(surface.time_s[1] - surface.time_s[0])
+    steps = np.rint(samples.time_s / step).astype(np.int64)
+    difference = surface.sizes.at(x)[steps] - samples.true
+    anchors, horizon = samples.anchors(), samples.horizon_samples
+    anchored = rms(difference[anchors + horizon] - difference[anchors])
+    free = rms(difference[1:])
+    out = {
+        name: {"anchored_2h": float(anchored[column]), "free": float(free[column])}
+        for column, name in enumerate(SIZE_TARGETS)
+    }
+    inline = surface.inline.at(x)[INLINE_FIRST_ORIGIN:]
+    for column, name in enumerate(INLINE_TARGETS):
+        true = direct.inline[name].true[INLINE_FIRST_ORIGIN:]
+        out[name] = {"free": float(rms(inline[:, column] - true, axis=None))}
+    return out

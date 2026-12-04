@@ -169,6 +169,29 @@ def plant_disturbance(seed: int, duration_s: float) -> tuple[FeedDrift, float]:
     return drift, ambient
 
 
+AT_PREFIX = "at:"
+BOX_TOLERANCE = 1e-9
+"""Relative to the width of the box: how far a constant given by its value may lie outside."""
+
+
+def constants_key(constants: UnitConstants) -> str:
+    """``at:<K_os>:<a_elu>:<heat loss>``: the name of a run's unit at explicit constants."""
+    return AT_PREFIX + ":".join(repr(float(getattr(constants, name))) for name in STAR_BOX)
+
+
+def constants_of_key(key: str) -> UnitConstants:
+    """The constants a :func:`constants_key` names; they must lie within the box."""
+    parts = key[len(AT_PREFIX) :].split(":") if key.startswith(AT_PREFIX) else []
+    if len(parts) != len(STAR_BOX):
+        raise ValueError(f"not a key of explicit constants: {key!r}")
+    values = dict(zip(STAR_BOX, (float(part) for part in parts), strict=True))
+    for name, (low, high) in STAR_BOX.items():
+        slack = BOX_TOLERANCE * (high - low)
+        if not low - slack <= values[name] <= high + slack:
+            raise ValueError(f"{name} = {values[name]} lies outside the box of the star design")
+    return UnitConstants(**values)
+
+
 @dataclass(frozen=True)
 class TransferRun:
     """One Dyssol run of the study."""
@@ -176,7 +199,8 @@ class TransferRun:
     name: str
     pool: str
     plant: str
-    """Key of :data:`PLANTS`, or ``star:<point>`` for a point of :func:`star_points`."""
+    """Key of :data:`PLANTS`, ``star:<point>`` for a point of :func:`star_points`, or
+    ``at:<K_os>:<a_elu>:<heat loss>`` for constants inside the box (:func:`constants_key`)."""
     form: str
     seed: int
     """Seed of the excitation plan and of the disturbances."""
@@ -201,8 +225,10 @@ class TransferRun:
             if key not in points:
                 raise ValueError(f"unknown point of the star design: {key!r}")
             return points[key]
+        if self.plant.startswith(AT_PREFIX):
+            return constants_of_key(self.plant)
         if self.plant not in PLANTS:
-            raise ValueError(f"plant must be one of {sorted(PLANTS)} or star:<point>")
+            raise ValueError(f"plant must be one of {sorted(PLANTS)}, star:<point> or at:<...>")
         return PLANTS[self.plant]
 
     def disturbance(self) -> tuple[FeedDrift | None, float]:
@@ -525,6 +551,35 @@ def star_runs(
         for role in STAR_ROLES
         for seed in seeds[role]
         for point in star_points()
+    )
+
+
+CHECK_POOL = "surface_check"
+
+
+def check_runs(
+    settings: StudySettings, seeds: Collection[int], constants: Mapping[str, UnitConstants]
+) -> tuple[TransferRun, ...]:
+    """The direct runs of the check of the response surface (section 6 of the design, point 5).
+
+    ``constants``: label (the sampling interval of the calibration) -> the calibrated constants.
+    The simulation at these constants on every test plan (``seeds``), without the disturbances
+    of the plant runs, named ``check_<label>_<seed>``.
+    """
+    return tuple(
+        TransferRun(
+            f"check_{label}_{seed}",
+            CHECK_POOL,
+            constants_key(point),
+            settings.test_form,
+            seed,
+            settings.duration_s,
+            disturbed=False,
+            class_width_m=settings.class_width_m,
+            wall_limit_s=settings.wall_limit_s,
+        )
+        for label, point in constants.items()
+        for seed in seeds
     )
 
 
