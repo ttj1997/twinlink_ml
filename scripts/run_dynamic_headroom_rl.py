@@ -1,6 +1,6 @@
 """RL arm of the dynamic headroom problem: SAC and TD3 against R0 and R1 on the grey-box truth model.
 
-Study document: ``docs/NN_dynamic_headroom_rl.md``; settings and placeholders:
+Study document: ``docs/57_dynamic_headroom_rl.md``; settings and placeholders:
 ``conf/headroom/dynamic_headroom_rl.yaml`` (reads ``conf/headroom/dynamic_headroom.yaml``); reading
 (pre-registered): docstring of ``scripts/analyze_dynamic_headroom_rl.py``.
 
@@ -511,7 +511,7 @@ def main() -> int:
     stage_runtime: dict[str, float] = {}
     payload: dict[str, Any] = {
         "provenance": prov,
-        "study": "RL arm of the dynamic headroom problem (docs/NN_dynamic_headroom_rl.md)",
+        "study": "RL arm of the dynamic headroom problem (docs/57_dynamic_headroom_rl.md)",
         "mode": mode,
         "config": full.raw,
         "study_config": full.study.raw,

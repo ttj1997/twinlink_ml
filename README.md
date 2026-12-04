@@ -220,6 +220,8 @@ replace a product-moisture measurement.
 
 **Spray granulator unit of Dyssol as a data source (Befund 137; probe on the stock unit, descriptive, programme not complete).** The chain works for the unit, but its solver is stable only in a narrow window of its tolerances, over 2 h the particle size is an integrator of the spray rate, and the moisture is no learning target while the equilibrium moisture is a constant; long runs and the steady state against the throughput are open.
 
+**RL arm of the dynamic headroom problem (Befund 138; model against model, placeholder rate of 0.5 K/s).** SAC and TD3 keep the moisture limit in all five seeds but use more energy than the quasi-stationary set-point optimisation at the held constraint (median -1.69 % and -2.44 %, resolved), reaching 46 to 81 % of its saving (not to be multiplied with the 8.93 % of Befund 105); the RL line stays closed, no follow-up study.
+
 **One-step bandit (Befund 93, follow-up of Befund 68).** A residual action and a separated
 moisture cost lift SAC from a negative to a clearly positive closed-regret fraction, but no cell
 meets the feasibility gate; RL stays a diagnostic finding. **Citation rule:** the median 0.91 of

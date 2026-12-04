@@ -1,4 +1,4 @@
-# RL arm of the dynamic headroom problem (docs/NN_dynamic_headroom_rl.md)
+# RL arm of the dynamic headroom problem (docs/57_dynamic_headroom_rl.md)
 #
 # STATUS: placeholder -- every number below is a study setting, none is a measured plant value.
 # Line, limits, scenarios, control grid and margin bracket are those of the dynamic headroom study

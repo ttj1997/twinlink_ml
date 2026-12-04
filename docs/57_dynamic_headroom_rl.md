@@ -1,4 +1,4 @@
-# NN -- RL arm of the dynamic headroom problem (SAC and TD3 in continuous operation)
+# 57 -- RL arm of the dynamic headroom problem (SAC and TD3 in continuous operation)
 
 Status: **run and evaluated (2026-12-04); pre-registered reading K0** -- SAC and TD3 keep the
 moisture limit in all seeds and use more energy than the quasi-stationary set-point optimisation
@@ -7,9 +7,8 @@ R1 (median over the seeds -1.69 % and -2.44 %, both resolved; test set: the 105 
 lead on 2026-12-04 (section 12); the RL line stays closed, no follow-up study, no further runs.**
 Sections 1 to 9 were written before the first run and are unchanged; sections 10 and 11 were
 added after the evaluation, section 12 after the decisions. Branch `dynamic-headroom-rl`
-(worktree `C:/twinlink_work/dynhead-rl`), released for the merge by the managing session, not
-merged and not pushed by the branch. The document number and the
-finding number are assigned by the managing session at the merge.
+(worktree `C:/twinlink_work/dynhead-rl`), released for the merge by the managing session;
+merged into `master` on 2026-12-04 as document 57 and Befund 138.
 
 ## 1. Question and occasion
 
@@ -338,7 +337,7 @@ term on command changes (section 3), and none was added after the run.
 
 1. The ten decisions of section 8 were taken without asking and are **not yet confirmed**.
 2. Acceptance of the reading K0.
-3. Number of the document and of the finding (lab-book entry "Befund NN" of 2026-12-04), the row in
+3. Number of the document and of the finding (57 and 138; lab-book entry "Befund 138" of 2026-12-04), the row in
    docs/12 and the README sentence: by the managing session at the merge. The branch is not merged
    and not pushed.
 4. No open item is proposed for docs/12: by K0 the RL line for the granulator in continuous

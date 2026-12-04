@@ -1,4 +1,4 @@
-r"""RL controllers (SAC, TD3) for the dynamic headroom problem (docs/NN_dynamic_headroom_rl.md).
+r"""RL controllers (SAC, TD3) for the dynamic headroom problem (docs/57_dynamic_headroom_rl.md).
 
 The problem is that of ``docs/24_dynamic_headroom.md`` unchanged: truth = the grey-box model on
 :class:`~.truth.TruthPlant`, commands (inlet temperature, gas velocity) piecewise constant on the

@@ -3,7 +3,7 @@
 Input: ``artifacts/runs/<name>.json.gz`` of ``scripts/run_dynamic_headroom_rl.py`` (``--dry``: the
 dry-run artifact, to exercise this script on all units before the main run; a dry-run analysis is
 no result). Output: ``artifacts/runs/<name>[_dryrun]_analysis.json`` and a Markdown report on
-stdout. Study document: ``docs/NN_dynamic_headroom_rl.md``.
+stdout. Study document: ``docs/57_dynamic_headroom_rl.md``.
 
 Test set (always named): the 105 scenarios of the family "observed" of Befund 105 (24 h each,
 ``scenarios.seed`` of ``conf/headroom/dynamic_headroom.yaml``); the agents were trained on other
