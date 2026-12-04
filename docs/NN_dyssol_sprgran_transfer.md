@@ -928,6 +928,10 @@ report at the end):
     halted call; made the last six runs). Neither changes how a run is made. Since the same
     commit `--stage data` starts `DyssolC` only when a run is to be made.
 
+35. **No second full suite before the training stage** (section 22): the rule of 2026-12-04 asks
+    for the full suite once, after the data stage, and no code changed since that suite. The
+    tests of the new modules, which read the YAML, run before every push.
+
 **Outcome of mandatory test (b), second way (2026-12-03).** Script
 `scripts/verify/check_dyssol_dynamic_lc_reproduction.py`, 21 cells of the training stage of
 Befund 136 with seed 1 (ARX with n = 1, 2, 4, 8, 16; GRU and LSTM of arm V with the same n, of
@@ -1491,6 +1495,29 @@ shorter fit of C and the smaller learning rate of D score lower; for the inline 
 longer fits and the adaptation of all layers. In one case the rule of the cheaper setting
 decided (sizes, D, GRU: the head only lies within the noise of the lowest score, all layers);
 in every other case the lowest score is selected.
+
+## 22. Training of arms A to D (2026-12-04)
+
+**Test runs** (commit 9c3dd02, clean tree; data `data_v1`, pretraining `pretrain_v1`, tuning
+settings of section 21; no Dyssol start). A unit is a cell of a main plant and a seed (2 plants,
+3 intervals, 2 errors, 5 seeds: 60 units) and holds arms A, A2, B, C, D and R at n = 1, 2, 4, 8:
+
+| Run | Folder | Units | Workers | Wall [s] | Largest unit [s] | Peak per worker [MB] |
+|---|---|---|---|---|---|---|
+| dry run (1 epoch per fit) | `training_v1_dry` | 60, none failed | 8 | 531 | 74.4 | 1073 |
+| probe (`P-large_15min_2pct_s1`) | `training_v1_probe` | 1 | 1 | 947 | 944.1 | 978 |
+
+Eight workers times the peak of the probe are 7.6 GB, below 80 % of the memory
+(24.9 GB). The main run is started with eight workers at the commit of this section.
+
+**Full suite before the training stage (setting 35 of section 17).** Section 12 places a full
+suite between the probe and the main run of the training stage; the rule of the project lead of
+2026-12-04 (section 2.5) asks for the full suite once, after the data stage. It ran there, at
+565d198 (2021 passed, 6 skipped, 1 deselected; section 18). From 565d198 to the commit of the
+main run no file under `src/`, `tests/`, `scripts/` or `tools/` changed (`git diff --name-only`:
+empty); what changed is the YAML (thresholds, tuning settings), two artifacts and this
+document. The suite is therefore not run a second time; before every push ruff, the denylist
+test and the tests of the new modules run, which read the YAML.
 
 ## Appendix A. Proposed note for docs/02 (handed to the managing session on 2026-12-02)
 
