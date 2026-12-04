@@ -15,11 +15,29 @@ the n* of arm D (two networks: the smaller n*, the table says which network) and
 * ``flat`` an n* exists in all cells, above 2 in at least one, and no comparison shows growth
           (not named in the design; added so that every outcome has a name);
 * ``undecided`` the lower and the upper ends of the n* (reproduction noise) give different codes.
+
+Point 3, per cell, once arms E and F ran (:func:`which_arm`). The arms of a cell are named by
+their labels (``arx``, ``arx2``, ``C_gru``, ``C_lstm``, ``D_gru``, ``D_lstm``, ``E``, ``F_gru``,
+``F_lstm``); "resolved better" is the verdict of the family of the two arms at that n.
+
+* ``M-phys`` E has the smallest n* of the cell (no arm has a smaller one) and no ML arm (C, D,
+             F, either network) is resolved better than E at E's n*;
+* ``M-ml``   a network of D or C has an n* and is resolved better than E there, or has one where
+             E has none;
+* ``M-hyb``  a network of F has an n* and is resolved better than both E and D (the same
+             network) at its n*;
+* ``M-none`` no arm has an n*;
+* ``M-open`` several arms have one and none of ``M-phys``, ``M-ml``, ``M-hyb`` holds.
+
+The codes of the design do not exclude each other and do not cover every case: all that hold are
+listed, and a cell in which exactly one arm has an n* and no code holds has an empty list (the
+table then names that arm). As for the growth, the codes are read with the lower and with the
+upper ends of the n*; if the two lists differ the cell is ``undecided``.
 """
 
 from __future__ import annotations
 
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from typing import Final
 
 from twinlink_ml.dyssol_dynamic.transfer_plant import GATE_N
@@ -32,6 +50,8 @@ __all__ = [
     "growth",
     "growth_code",
     "smallest",
+    "which_arm",
+    "which_arm_codes",
 ]
 
 Range = tuple[int | None, int | None]
@@ -114,3 +134,72 @@ def growth(ranges: Mapping[str, Range]) -> dict[str, object]:
     upper = growth_code({cell: value[1] for cell, value in ranges.items()})
     code = lower["code"] if lower["code"] == upper["code"] else "undecided"
     return {"reading": code, "with_lower_ends": lower, "with_upper_ends": upper}
+
+
+# ------------------------------------------------------------------------- point 3: which arm
+
+PHYSICAL: Final = "E"
+ML_ARMS: Final[tuple[str, ...]] = ("C", "D", "F")
+Better = Callable[[str, str, int], bool]
+"""``better(candidate, reference, n)``: the candidate is resolved better than the reference at
+n (uncorrected test resolved and Holm-adjusted p value below the level, in its family)."""
+
+
+def _arm(label: str) -> str:
+    return label.split("_", 1)[0]
+
+
+def which_arm_codes(n_star: Mapping[str, int | None], better: Better) -> dict[str, object]:
+    """Point 3 of the reading for one n* per arm of a cell."""
+    if PHYSICAL not in n_star:
+        raise ValueError("point 3 is read only where arm E ran")
+    known = {label: value for label, value in n_star.items() if value is not None}
+    physical = n_star[PHYSICAL]
+    codes: list[str] = []
+    detail: dict[str, object] = {}
+    if not known:
+        return {"codes": ["M-none"], "arms_with_n_star": [], "detail": detail}
+    if physical is not None and physical == min(known.values()):
+        beaten_by = [
+            label
+            for label in n_star
+            if _arm(label) in ML_ARMS and better(label, PHYSICAL, physical)
+        ]
+        detail["ml_arms_resolved_better_than_E_at_its_n_star"] = beaten_by
+        if not beaten_by:
+            codes.append("M-phys")
+    ml = {
+        label: "has an n* where E has none"
+        if physical is None
+        else "resolved better than E at its n*"
+        for label, value in known.items()
+        if _arm(label) in ("C", "D") and (physical is None or better(label, PHYSICAL, value))
+    }
+    if ml:
+        codes.append("M-ml")
+        detail["M-ml"] = ml
+    hybrid = [
+        label
+        for label, value in known.items()
+        if _arm(label) == "F"
+        and better(label, PHYSICAL, value)
+        and better(label, "D_" + label.split("_", 1)[1], value)
+    ]
+    if hybrid:
+        codes.append("M-hyb")
+        detail["M-hyb"] = hybrid
+    if not codes and len(known) > 1:
+        codes.append("M-open")
+    return {"codes": codes, "arms_with_n_star": sorted(known), "detail": detail}
+
+
+def which_arm(ranges: Mapping[str, Range], better: Better) -> dict[str, object]:
+    """Point 3 of the reading for a cell from the n* ranges of its arms.
+
+    The reading is the list of codes, or ``undecided`` if the lower and the upper ends of the n*
+    give different lists.
+    """
+    lower = which_arm_codes({label: value[0] for label, value in ranges.items()}, better)
+    upper = which_arm_codes({label: value[1] for label, value in ranges.items()}, better)
+    reading = lower["codes"] if lower["codes"] == upper["codes"] else "undecided"
+    return {"reading": reading, "with_lower_ends": lower, "with_upper_ends": upper}

@@ -60,8 +60,33 @@ Reported without a reading: d10 and d90, the prediction of the next sample, the 
 (thresholds and n\* by the same rules), the errors against the sampled and the measured values,
 arm B, the floors of the test runs, training times.
 
+**With arms E and F** (``--training-ef`` and ``--surface-check``; the gate stayed open). Fixed
+before the first fit of arm F on the main plants:
+
+* The units of the two training artifacts are joined cell by cell and seed by seed (same plant
+  runs, same test runs). The gate is not read again: it rests on arms A to D.
+* **n\*** of E and F by the rule above (no reproduction noise: only arm D is repeated). The
+  number of E is its **anchored** prediction; E not anchored (``E_free``) and the uncalibrated
+  simulation (``E0``, ``E0_free``, at n = 0, approximate) are reported without a reading.
+* **Growth** with n\* of a cell over ARX, A2, C, D, E and F.
+* **Families** in addition, per network: D against E, F against E, F against D, and C against E
+  (not named in the design; ``M-ml`` needs it).
+* **Point 3 per cell** (``transfer_reading.which_arm``): ``M-phys``, ``M-ml``, ``M-hyb``,
+  ``M-none``, ``M-open``. The codes do not exclude each other: all that hold are listed; they
+  are read with the lower and with the upper ends of the n\*, ``undecided`` if the lists
+  differ. F against D is read per network.
+* **Check of the surface.** For a sampling interval for which the check on P-large failed (the
+  artifact of ``surface-pack``), E is reported as **not evaluated**: in the cells of that
+  interval (both plants, both sampling errors) E and F, which is built on E, take no part in
+  the n\* of the cell, and point 3 reads "E not evaluated"; their curves stay in the artifact.
+  The calibration of the check (P-large, seed 1, 2 %, n = 8) must be the one of the training
+  artifact.
+* Reported without a reading: the calibrated constants of E against those of the plant, per
+  cell and n (median and range over the seeds, how often a constant ends at a bound of the box,
+  the share of each observed quantity in the cost).
+
     tools/run_here.sh scripts/analyze_dyssol_sprgran_transfer.py --training <t> --precheck <p> \
-        --name <n>
+        [--training-ef <e> --surface-check <s>] --name <n>
 """
 
 from __future__ import annotations
@@ -89,13 +114,20 @@ from _common import (  # noqa: E402
 )
 
 from twinlink_ml.dyssol_dynamic import learning_curve as lc  # noqa: E402
+from twinlink_ml.dyssol_dynamic.spray_transfer import PLANTS, STAR_BOX  # noqa: E402
 from twinlink_ml.dyssol_dynamic.transfer_arms import N_GRID, NETWORKS  # noqa: E402
 from twinlink_ml.dyssol_dynamic.transfer_plant import (  # noqa: E402
     INLINE_TARGETS,
     SIZE_TARGETS,
     gate,
 )
-from twinlink_ml.dyssol_dynamic.transfer_reading import cell_n_star, growth, smallest  # noqa: E402
+from twinlink_ml.dyssol_dynamic.transfer_reading import (  # noqa: E402
+    cell_factors,
+    cell_n_star,
+    growth,
+    smallest,
+    which_arm,
+)
 
 CONFIG = ROOT / "conf" / "dyssol_dynamic" / "dyssol_sprgran_transfer.yaml"
 READ_TARGET = "bed_d50_m"
@@ -111,12 +143,20 @@ ARX = {"sizes": ("arx", "arx2"), "inline": ("arx",)}
 """Task -> its linear arms: the ARX of arm A and, on the sizes, that of arm A2."""
 
 
-def plant_arms(task: str) -> tuple[str, ...]:
+EF_ARMS = ("E", *(f"F_{core}" for core in NETWORKS))
+"""Labels of arms E and F (they run only if the gate stays open)."""
+E_NOT_EVALUATED = "E not evaluated"
+CHECK_UNIT = ("P-large", "2%", 1, 8)
+"""Plant, sampling error, seed and n of the calibrations of the check of the surface."""
+UNIT_TOLERANCE = 1e-9
+
+
+def plant_arms(task: str, with_ef: bool = False) -> tuple[str, ...]:
     """Labels of the arms of a task that use plant runs (n = 1, 2, 4, 8)."""
-    return (*ARX[task], *NETWORK_ARMS)
+    return (*ARX[task], *NETWORK_ARMS, *(EF_ARMS if with_ef else ()))
 
 
-def pairs(task: str) -> tuple[tuple[str, str], ...]:
+def pairs(task: str, with_ef: bool = False) -> tuple[tuple[str, str], ...]:
     """(candidate, reference) of the families of a task."""
     return tuple(
         pair
@@ -124,8 +164,96 @@ def pairs(task: str) -> tuple[tuple[str, str], ...]:
         for pair in (
             (f"D_{core}", f"C_{core}"),
             *((f"{arm}_{core}", arx) for arx in ARX[task] for arm in "DC"),
+            *(
+                (
+                    (f"D_{core}", "E"),
+                    (f"C_{core}", "E"),
+                    (f"F_{core}", "E"),
+                    (f"F_{core}", f"D_{core}"),
+                )
+                if with_ef
+                else ()
+            ),
         )
     )
+
+
+def joined(training: dict[str, Any], training_ef: dict[str, Any]) -> dict[str, Any]:
+    """The training artifact with the results of arms E and F joined into its units."""
+    if training_ef["failed"]:
+        raise SystemExit(f"the artifact of arms E and F has failed units: {training_ef['failed']}")
+    if sorted(training_ef["units"]) != sorted(training["units"]):
+        raise SystemExit("the units of arms E and F are not those of arms A to D")
+    if training_ef["seeds"] != training["seeds"]:
+        raise SystemExit("the seeds of arms E and F are not those of arms A to D")
+    units = {}
+    for key, unit in training["units"].items():
+        other = training_ef["units"][key]
+        for field in ("cell", "seed", "plant_runs", "test_runs"):
+            if unit.get(field) != other.get(field):
+                raise SystemExit(f"{key}: {field} differs between the two training artifacts")
+        if set(unit["results"]) & set(other["results"]):
+            raise SystemExit(f"{key}: the two training artifacts share results")
+        units[key] = {
+            **unit,
+            "results": {**unit["results"], **other["results"]},
+            "calibration": other["calibration"],
+        }
+    return {**training, "units": units}
+
+
+def cells_not_evaluated(cells: list[str], intervals: list[str]) -> list[str]:
+    """The cells of the sampling intervals for which the check of the surface failed."""
+    return [cell for cell in cells if cell_factors(cell)["interval"] in intervals]
+
+
+def check_calibrations(training: dict[str, Any], surface: dict[str, Any]) -> None:
+    """The calibrations of the check of the surface must be those of the training artifact."""
+    plant, error, seed, n = CHECK_UNIT
+    if (surface["plant"], f"{round(100 * surface['error'])}%", surface["seed"], surface["n"]) != (
+        plant,
+        error,
+        seed,
+        n,
+    ):
+        raise SystemExit("the check of the surface is not the one of the design")
+    for label, entry in surface["calibrations"].items():
+        found = [
+            unit["calibration"][str(n)]["unit"]
+            for unit in training["units"].values()
+            if unit["cell"] == f"{plant}/{label}/{error}" and unit["seed"] == seed
+        ]
+        if len(found) != 1 or any(
+            abs(a - b) > UNIT_TOLERANCE for a, b in zip(found[0], entry["unit"], strict=True)
+        ):
+            raise SystemExit(f"{label}: the calibration of the check is not that of the training")
+
+
+def calibrated_constants(units: list[dict[str, Any]], cells: list[str]) -> dict[str, Any]:
+    """Per cell and n: the calibrated constants of E over the seeds, against those of the plant."""
+    out: dict[str, Any] = {}
+    for cell in cells:
+        true = PLANTS[cell_factors(cell)["plant"]]
+        per_n: dict[str, Any] = {}
+        for n in N_GRID:
+            fits = [unit["calibration"][str(n)] for unit in units if unit["cell"] == cell]
+            entry: dict[str, Any] = {}
+            for position, name in enumerate(STAR_BOX):
+                found = [fit["constants"][name] for fit in fits]
+                entry[name] = {
+                    "true": getattr(true, name),
+                    "median": statistics.median(found),
+                    "min": min(found),
+                    "max": max(found),
+                    "seeds_at_a_bound": sum(bool(fit["at_bound"][position]) for fit in fits),
+                }
+            entry["share_of_cost"] = {
+                name: statistics.median(fit["cost_by_target"][name] / fit["cost"] for fit in fits)
+                for name in fits[0]["cost_by_target"]
+            }
+            per_n[str(n)] = entry
+        out[cell] = per_n
+    return out
 
 
 def read(name: str) -> dict[str, Any]:
@@ -165,10 +293,15 @@ def analyse(
     training: dict[str, Any],
     thresholds: dict[str, Any],
     dropped: dict[str, list[str]] | None = None,
+    *,
+    with_ef: bool = False,
+    not_evaluated: list[str] | None = None,
 ) -> dict[str, Any]:
     """Curves, feasibility, n*, gate, growth and families from the records of the units.
 
-    ``dropped``: run -> targets that are not evaluated in this run.
+    ``dropped``: run -> targets that are not evaluated in this run. ``with_ef``: the units hold
+    arms E and F (:func:`joined`). ``not_evaluated``: sampling intervals (``60min``) for which
+    the check of the surface failed.
     """
     if training["failed"]:
         raise SystemExit(f"the training artifact has failed units: {training['failed']}")
@@ -217,11 +350,16 @@ def analyse(
         return out
 
     def labels_of(task: str) -> dict[str, tuple[int, ...]]:
-        return {
-            **dict.fromkeys(plant_arms(task), N_GRID),
+        labels = {
+            **dict.fromkeys(plant_arms(task, with_ef), N_GRID),
             **{f"R_{core}": N_GRID for core in NETWORKS},
             **{f"B_{core}": (0,) for core in NETWORKS},
         }
+        if with_ef:
+            labels["E0"] = (0,)
+            if task == "sizes":
+                labels.update({"E_free": N_GRID, "E0_free": (0,)})
+        return labels
 
     curves: dict[str, Any] = {}
     feasibility: dict[str, Any] = {}
@@ -274,7 +412,7 @@ def analyse(
                         str(n): sum(v is not None and v <= threshold for v in per_n[n].values())
                         for n in sizes
                     }
-                for candidate, reference in pairs(task):
+                for candidate, reference in pairs(task, with_ef):
                     tests = lc.family_tests(
                         values(cell, task, candidate, target, read_number, N_GRID),  # type: ignore[arg-type]
                         values(cell, task, reference, target, read_number, N_GRID),  # type: ignore[arg-type]
@@ -290,6 +428,8 @@ def analyse(
     gate_input: dict[str, dict[str, int | None]] = {}
     gate_network: dict[str, str | None] = {}
     cell_ranges: dict[str, tuple[int | None, int | None]] = {}
+    which: dict[str, Any] = {}
+    without_e = cells_not_evaluated(cells, not_evaluated or []) if with_ef else []
     read_cells = [cell for cell in cells if thresholds[cell][READ_TARGET]["read"]]
     if not read_cells:
         raise SystemExit("the median of the bed is not read in any cell (the study stops there)")
@@ -305,9 +445,20 @@ def analyse(
         gate_network[cell] = (
             None if best is None else next(c for c in NETWORKS if d_upper[c] == best)
         )
-        cell_ranges[cell] = cell_n_star(
-            {label: (stars[label]["lower"], stars[label]["upper"]) for label in plant_arms("sizes")}
-        )
+        ranges = {
+            label: (stars[label]["lower"], stars[label]["upper"])
+            for label in plant_arms("sizes", with_ef and cell not in without_e)
+        }
+        cell_ranges[cell] = cell_n_star(ranges)
+        if with_ef and cell in without_e:
+            which[cell] = {"reading": E_NOT_EVALUATED}
+        elif with_ef:
+
+            def better(candidate: str, reference: str, n: int, cell: str = cell) -> bool:
+                test = families[f"{candidate}_vs_{reference}"][cell][READ_TARGET][str(n)]
+                return test["verdict"] == "better"
+
+            which[cell] = which_arm(ranges, better)
     not_read = [cell for cell in cells if cell not in read_cells]
     gate_result = gate(gate_input)
     for cell, entry in gate_result["cells"].items():  # type: ignore[union-attr]
@@ -315,7 +466,8 @@ def analyse(
         entry["network_of_D"] = gate_network[cell]
 
     elapsed: dict[str, Any] = {}
-    for label in (*NETWORK_ARMS, *(f"R_{core}" for core in NETWORKS)):
+    f_arms = tuple(label for label in EF_ARMS if label != "E") if with_ef else ()
+    for label in (*NETWORK_ARMS, *(f"R_{core}" for core in NETWORKS), *f_arms):
         for task in TARGETS:
             for n in N_GRID:
                 key = f"{task}/{label}/n{n}"
@@ -347,6 +499,16 @@ def analyse(
         "families": families,
         "training_elapsed_s_median": elapsed,
         "units": len(units),
+        **(
+            {
+                "arms_e_and_f": True,
+                "cells_in_which_e_is_not_evaluated": without_e,
+                "which_arm": which,
+                "calibrated_constants": calibrated_constants(units, cells),
+            }
+            if with_ef
+            else {}
+        ),
     }
 
 
@@ -359,7 +521,10 @@ WITH_ALL_RUNS = (
 
 
 def with_all_runs(
-    training: dict[str, Any], thresholds: dict[str, Any], every: dict[str, Any]
+    training: dict[str, Any],
+    thresholds: dict[str, Any],
+    every: dict[str, Any],
+    **options: Any,
 ) -> dict[str, Any]:
     """The numbers of the dropped targets with all runs of the test pool, next to the others.
 
@@ -367,7 +532,9 @@ def with_all_runs(
     ``thresholds_with_all_runs_of_dropped_targets``).
     """
     full = analyse(
-        training, {cell: {**thresholds[cell], **every.get(cell, {})} for cell in thresholds}
+        training,
+        {cell: {**thresholds[cell], **every.get(cell, {})} for cell in thresholds},
+        **options,
     )
     return {
         cell: {
@@ -385,8 +552,12 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--training", required=True)
     parser.add_argument("--precheck", required=True)
+    parser.add_argument("--training-ef", help="artifact of --stage training-ef (arms E and F)")
+    parser.add_argument("--surface-check", help="artifact of --stage surface-pack")
     parser.add_argument("--name", required=True)
     args = parser.parse_args()
+    if bool(args.training_ef) != bool(args.surface_check):
+        raise SystemExit("--training-ef and --surface-check are given together")
     require_clean_tree()
     config = yaml.safe_load(CONFIG.read_text(encoding="utf-8"))
     training, precheck = read(args.training), read(args.precheck)
@@ -401,17 +572,57 @@ def main() -> None:
     if dropped != precheck.get("dropped_targets", {}):
         raise SystemExit("the dropped targets of the YAML are not those of the pre-check")
     every = precheck.get("thresholds_with_all_runs_of_dropped_targets", {})
+    options: dict[str, Any] = {}
+    extra: dict[str, Any] = {}
+    if args.training_ef:
+        training_ef, surface = read(args.training_ef), read(args.surface_check)
+        if training_ef["dry_run"] or training_ef["probe"] or training_ef["stage"] != "training-ef":
+            raise SystemExit("the artifact of arms E and F is not that of a full training-ef stage")
+        if training_ef["tuning_f"]["selected"] != config["tuning_f"]["selected"]:
+            raise SystemExit("the epochs of arm F of the artifact are not those of the YAML")
+        if training_ef["data_folder"] != training["data_folder"]:
+            raise SystemExit("the two training artifacts do not share the data folder")
+        if Path(surface["design_folder"]) != Path(training_ef["design_folder"]):
+            raise SystemExit("the check of the surface belongs to another design folder")
+        training = joined(training, training_ef)
+        check_calibrations(training, surface)
+        options = {"with_ef": True, "not_evaluated": surface["intervals_not_evaluated"]}
+        extra = {
+            "training_ef_artifact": args.training_ef,
+            "training_ef_commit": training_ef["provenance"]["git/commit"],
+            "surface_check_artifact": args.surface_check,
+            "tuning_f": training_ef["tuning_f"],
+            "surface_check": {
+                label: {
+                    key: entry[key]
+                    for key in (
+                        "cell",
+                        "limit_m",
+                        "difference_m",
+                        "difference_over_limit",
+                        "evaluated",
+                    )
+                }
+                for label, entry in surface["intervals"].items()
+            },
+        }
     payload = {
         "_provenance": provenance(NO_HEAT_NETWORK, ignore_paths=[RUNS_DIR / f"{args.name}.json"]),
         "training_artifact": args.training,
         "training_commit": training["provenance"]["git/commit"],
         "precheck_artifact": args.precheck,
         "tuning": training["tuning"],
-        **analyse(training, thresholds, dropped),
-        "with_all_runs_of_dropped_targets": with_all_runs(training, thresholds, every),
+        **extra,
+        **analyse(training, thresholds, dropped, **options),
+        "with_all_runs_of_dropped_targets": with_all_runs(training, thresholds, every, **options),
     }
     write_artifact(args.name, payload)
-    print(json.dumps({"gate": payload["gate"], "growth": payload["growth"]}, indent=1))
+    shown = {"gate": payload["gate"], "growth": payload["growth"]}
+    if args.training_ef:
+        shown["which_arm"] = {
+            cell: entry["reading"] for cell, entry in payload["which_arm"].items()
+        }
+    print(json.dumps(shown, indent=1))
 
 
 if __name__ == "__main__":
