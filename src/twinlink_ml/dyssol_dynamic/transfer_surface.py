@@ -23,8 +23,8 @@ works on arrays that are already on the model grid; nothing starts Dyssol and no
 from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
-from dataclasses import dataclass
-from typing import Final
+from dataclasses import asdict, dataclass
+from typing import Any, Final
 
 import numpy as np
 from numpy.typing import ArrayLike, NDArray
@@ -229,6 +229,19 @@ class Calibration:
     """Cost reached from every start of :data:`STARTS`."""
     cost_by_target: dict[str, float]
     """The cost at the minimum by the observed quantity (they sum to ``cost``)."""
+
+    def record(self) -> dict[str, Any]:
+        """The calibration as it is written into records and artifacts."""
+        return {
+            "constants": asdict(self.constants),
+            "unit": list(self.unit),
+            "cost": self.cost,
+            "residuals": self.residuals,
+            "at_bound": list(self.at_bound),
+            "best_start": self.best_start,
+            "start_costs": list(self.start_costs),
+            "cost_by_target": dict(self.cost_by_target),
+        }
 
 
 OBSERVED: Final[tuple[str, ...]] = (*SIZE_TARGETS, *INLINE_TARGETS)

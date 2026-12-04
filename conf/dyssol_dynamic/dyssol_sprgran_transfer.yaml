@@ -165,3 +165,21 @@ tuning:
     sizes/lstm: {epochs_c: 50, epochs_d: 20, learning_rate_d: 0.0001, adapt_d: all}
     inline/gru: {epochs_c: 200, epochs_d: 100, learning_rate_d: 0.001, adapt_d: all}
     inline/lstm: {epochs_c: 200, epochs_d: 100, learning_rate_d: 0.0001, adapt_d: all}
+
+tuning_f:
+  # Arm F (arm E plus a network on the residual), only after the gate stayed open. Tuned on the
+  # pilot plant PP before its stage (section 6 of the design): arm E calibrated at n plant runs
+  # on the response surfaces of the star design on the plans of PP, arm F scored on the PP check
+  # runs. The grid is stated here BEFORE the star design on the plans of PP exists. It is the
+  # grid of arm C (the residual networks are the networks of arm C with other targets); n,
+  # seeds and the rule of the selection are those of the tuning of arms C and D
+  # (run_dyssol_sprgran_transfer_training.select_f). Set by the session on 2026-12-04 (design,
+  # section 17).
+  n: 4
+  seeds: [1, 2, 3]
+  grid:
+    epochs_f: [50, 200]             # arm F: epochs on the residual of the plant runs
+  # From the artifact of --stage tuning-f, entered before --stage training-ef:
+  # {sizes/gru: {epochs_f}, sizes/lstm, inline/gru, inline/lstm}
+  artifact: null
+  selected: null

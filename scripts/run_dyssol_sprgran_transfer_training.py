@@ -21,6 +21,17 @@ Stages
 ``--stage training --data-name <folder> --pretrain-name <folder> --artifact <name>``
     Arms A, A2, B, C, D and the repetition R in the twelve cells of the two plants, five seeds:
     60 units, one record each, collected into ``artifacts/runs/<artifact>.json.gz``.
+``--stage tuning-f --data-name <folder> --design-name <folder> --artifact <name>``
+    Only after the gate stayed open. On the pilot plant PP: arm E calibrated at n = 4 on the
+    response surfaces of the star design on the plans of PP (``--stage design --design-of pp``
+    of the Dyssol driver), then arm F for every number of epochs of ``tuning_f.grid``, scored on
+    the PP check runs, each fitted a second time on the residual times ``1 + 1e-12 u``. Units
+    and selection rule as in ``tuning``; the selected epochs are entered in the YAML
+    (``tuning_f.selected``) by an own commit before ``training-ef``.
+``--stage training-ef --data-name <folder> --design-name <folder> --artifact <name>``
+    Arms E (with E0) and F in the twelve cells of the two plants, five seeds: 60 units,
+    collected into ``artifacts/runs/<artifact>.json.gz``. The response surfaces come from the
+    folder of ``--stage design`` of the Dyssol driver (plans of the main plants).
 
 ``--dry-run`` runs every unit of a stage with one epoch (own ``--name``; the dry run of
 ``tuning`` and ``training`` needs the folder of a dry ``pretrain``). ``--probe`` runs the one
@@ -63,10 +74,12 @@ from _common import (  # noqa: E402
 )
 
 from twinlink_ml.dyssol_dynamic import transfer_arms as arms  # noqa: E402
+from twinlink_ml.dyssol_dynamic import transfer_arms_ef as ef  # noqa: E402
 from twinlink_ml.dyssol_dynamic.spray_transfer import (  # noqa: E402
     POOLS,
     StudySettings,
     pool_runs,
+    star_points,
 )
 from twinlink_ml.dyssol_dynamic.transfer_data import (  # noqa: E402
     ACTION_NAMES,
@@ -83,7 +96,9 @@ from twinlink_ml.dyssol_dynamic.transfer_plant import (  # noqa: E402
     SAMPLING_ERRORS,
     SIZE_TARGETS,
     STUDY_SEEDS,
+    exact_view,
 )
+from twinlink_ml.dyssol_dynamic.transfer_surface import PlanSurface, plan_surface  # noqa: E402
 from twinlink_ml.dyssol_steady.flowsheet import peak_working_set  # noqa: E402
 
 CONFIG = ROOT / "conf" / "dyssol_dynamic" / "dyssol_sprgran_transfer.yaml"
@@ -97,6 +112,10 @@ MAIN_PLANTS = ("P-small", "P-large")
 GRID_KEYS = ("time_s", *ACTION_NAMES, *SIZE_TARGETS, *INLINE_TARGETS)
 VARIANTS = ("plain", "R")
 READ_TARGET = "bed_d50_m"
+PRODUCT_FLOW = "product_solids_kg_per_s"
+STAR_KEYS = ("time_s", *SIZE_TARGETS, *INLINE_TARGETS)
+DESIGN_OF = {"P-small": "main", "P-large": "main", "PP": "pp"}
+"""Plant -> the star design its plans belong to (``--design-of`` of the Dyssol driver)."""
 _WORKER: dict[str, Any] = {}
 
 
@@ -203,6 +222,184 @@ def build_cell(
         "test": pool_data(out, summary, test, seed),
     }
     return cell_data(pools, interval_s, error, seed=seed)
+
+
+# --------------------------------------------------------------------------------- arms E and F
+
+
+def load_design(design_name: str, data_name: str, plants: str) -> Path:
+    """Folder of a full ``design`` stage on the plans of ``plants`` in which no run failed."""
+    folder = runs_dir() / design_name
+    summary = read_json(folder / "design_members.json")
+    if summary.get("dry_seconds") is not None:
+        raise SystemExit(f"{folder} is the folder of a dry run of the design stage")
+    if summary["failed"]:
+        raise SystemExit(f"{folder} has runs that failed: {summary['failed']}")
+    if summary.get("plants", "main") != plants:
+        raise SystemExit(f"{folder} is not the star design on the plans of {plants!r}")
+    if summary["data_folder"] != data_name:
+        raise SystemExit(f"{folder} belongs to the data folder {summary['data_folder']!r}")
+    return folder
+
+
+def plan_surfaces(design: Path, summary: dict[str, Any], plant: str) -> dict[str, PlanSurface]:
+    """Plant run of a cell -> the response surfaces of its plan (kept per process).
+
+    The two main plants share their plans seed by seed and so their surfaces.
+    """
+    cache = _WORKER.setdefault("surfaces", {})
+    out = {}
+    for pool, role in zip(PLANT_POOLS[plant], ("calibration", "test"), strict=True):
+        for seed in summary["members"][pool]:
+            key = (str(design), role, int(seed))
+            if key not in cache:
+                views = {}
+                for point in star_points():
+                    with np.load(design / f"star_{role}_{seed}_{point}" / "grid_1s.npz") as file:
+                        views[point] = exact_view({name: file[name] for name in STAR_KEYS})
+                cache[key] = plan_surface(views)
+            out[f"{pool}_{seed}"] = cache[key]
+    return out
+
+
+def product_scale(config: dict[str, Any], plant: str, interval_s: float, error: float) -> float:
+    """Scale of the product flow in the calibration of arm E (weighed without an error).
+
+    The threshold of this target in the cell; on the pilot plant, which has no thresholds, the
+    median of the thresholds of the twelve cells.
+    """
+    thresholds = config["precheck"]["thresholds"]
+    if plant in MAIN_PLANTS:
+        return float(thresholds[cell_key(plant, interval_s, error)][PRODUCT_FLOW]["threshold"])
+    return float(np.median([entry[PRODUCT_FLOW]["threshold"] for entry in thresholds.values()]))
+
+
+def selected_epochs_f(config: dict[str, Any], dry: bool) -> dict[tuple[str, str], int]:
+    selected = config["tuning_f"]["selected"]
+    if selected is None:
+        if not dry:
+            raise SystemExit(
+                "tuning_f.selected is not set -- run and commit --stage tuning-f first"
+            )
+        return {(task, core): 1 for task in arms.TASKS for core in arms.NETWORKS}
+    out = {}
+    for key, entry in selected.items():
+        task, core = key.split("/")
+        out[(task, core)] = 1 if dry else int(entry["epochs_f"])
+    return out
+
+
+def _tuning_f(
+    key: str, folder: Path, design_folder: str, interval_s: float, error: float, seed: int
+) -> dict[str, Any]:
+    del key, folder
+    out, summary = _WORKER["data"]
+    config = _WORKER["config"]
+    dry = _WORKER["dry"]
+    data = build_cell(out, summary, "PP", interval_s, error, seed)
+    surfaces = plan_surfaces(Path(design_folder), summary, "PP")
+    scale = product_scale(config, "PP", interval_s, error)
+    n = int(config["tuning_f"]["n"])
+    fit, errors_e = ef.arm_e(data, surfaces, n, scale)
+    runs = (*data.plant_runs(n), *data.roles["test"])
+    e_sizes, e_inline = ef.surface_values(surfaces, runs, fit.unit)
+    residual = ef.residual_cell(data, e_sizes, e_inline)
+    noisy = arms.perturbed(residual)
+    results: dict[str, Any] = {}
+    repeated: dict[str, Any] = {}
+    for epochs in config["tuning_f"]["grid"]["epochs_f"]:
+        for task in arms.TASKS:
+            for core in arms.NETWORKS:
+                name = f"{task}/F_{core}/e{epochs}"
+                # the fit, and the same fit on the perturbed residual (reproduction noise)
+                for cell, target in ((residual, results), (noisy, repeated)):
+                    target[name] = ef.arm_f(
+                        data,
+                        cell,
+                        e_sizes,
+                        e_inline,
+                        task,
+                        core,
+                        n,
+                        1 if dry else int(epochs),
+                        _WORKER["settings"],
+                    )
+    return {
+        "cell": cell_key("PP", interval_s, error),
+        "interval_s": interval_s,
+        "error": error,
+        "seed": seed,
+        "n": n,
+        "plant_runs": list(data.plant_runs(n)),
+        "check_runs": list(data.roles["test"]),
+        "yardsticks": arms.yardsticks(data),
+        "product_scale": scale,
+        "calibration": fit.record(),
+        "arm_e": errors_e,
+        "results": results,
+        "repeated": repeated,
+    }
+
+
+def select_f(records: dict[str, dict[str, Any]], grid: dict[str, list[Any]]) -> dict[str, Any]:
+    """Scores of arm F per number of epochs and the number selected per task and network.
+
+    The rule of :func:`select`: the cheapest candidate (fewest epochs) whose score lies within
+    the larger of the two reproduction noises of the lowest score.
+    """
+    labels = [f"e{epochs}" for epochs in sorted(int(e) for e in grid["epochs_f"])]
+    table: dict[str, dict[str, float]] = {}
+    noise: dict[str, dict[str, float]] = {}
+    choice: dict[str, dict[str, Any]] = {}
+    selected: dict[str, dict[str, Any]] = {}
+    for task in arms.TASKS:
+        for core in arms.NETWORKS:
+            scores, noises = {}, {}
+            for label in labels:
+                name = f"{task}/F_{core}/{label}"
+                scores[label] = aggregate_score(records, name, "results", task)
+                noises[label] = abs(
+                    aggregate_score(records, name, "repeated", task) - scores[label]
+                )
+            lowest = min(scores, key=lambda label: scores[label])
+            within = [
+                label
+                for label in labels
+                if scores[label] - scores[lowest] <= max(noises[label], noises[lowest])
+            ]
+            table[f"{task}/F_{core}"] = scores
+            noise[f"{task}/F_{core}"] = noises
+            choice[f"{task}/F_{core}"] = {
+                "lowest": lowest,
+                "within_noise_of_lowest": within,
+                "selected": within[0],
+            }
+            selected[f"{task}/{core}"] = {"epochs_f": int(within[0][1:])}
+    return {"scores": table, "score_noise": noise, "choice": choice, "selected": selected}
+
+
+def _training_ef(
+    key: str,
+    folder: Path,
+    design_folder: str,
+    plant: str,
+    interval_s: float,
+    error: float,
+    seed: int,
+) -> dict[str, Any]:
+    del key, folder
+    out, summary = _WORKER["data"]
+    config = _WORKER["config"]
+    data = build_cell(out, summary, plant, interval_s, error, seed)
+    record = ef.evaluate_cell_ef(
+        data,
+        plan_surfaces(Path(design_folder), summary, plant),
+        selected_epochs_f(config, _WORKER["dry"]),
+        _WORKER["settings"],
+        product_scale(config, plant, interval_s, error),
+        sizes=_WORKER["sizes"],
+    )
+    return {"cell": cell_key(plant, interval_s, error), "plant": plant, **record}
 
 
 # ------------------------------------------------------------------------------------------ units
@@ -473,6 +670,15 @@ def score(record: dict[str, Any], result: dict[str, Any], task: str) -> float:
     )
 
 
+def aggregate_score(records: dict[str, dict[str, Any]], name: str, which: str, task: str) -> float:
+    """Score of a candidate: per cell the median over the seeds, then the mean over the cells."""
+    per_cell: dict[str, list[float]] = {}
+    for record in records.values():
+        if name in record.get(which, {}):
+            per_cell.setdefault(record["cell"], []).append(score(record, record[which][name], task))
+    return float(np.mean([np.median(v) for v in per_cell.values()]))
+
+
 def select(records: dict[str, dict[str, Any]], grid: dict[str, list[Any]]) -> dict[str, Any]:
     """Scores of every candidate and the settings selected per task and network.
 
@@ -489,13 +695,7 @@ def select(records: dict[str, dict[str, Any]], grid: dict[str, list[Any]]) -> di
     selected: dict[str, dict[str, Any]] = {}
 
     def aggregate(name: str, which: str, task: str) -> float:
-        per_cell: dict[str, list[float]] = {}
-        for record in records.values():
-            if name in record.get(which, {}):
-                per_cell.setdefault(record["cell"], []).append(
-                    score(record, record[which][name], task)
-                )
-        return float(np.mean([np.median(v) for v in per_cell.values()]))
+        return aggregate_score(records, name, which, task)
 
     for task in arms.TASKS:
         for core in arms.NETWORKS:
@@ -591,11 +791,16 @@ def _training(
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--stage", required=True, choices=("pretrain", "tuning", "training"))
+    parser.add_argument(
+        "--stage",
+        required=True,
+        choices=("pretrain", "tuning", "training", "tuning-f", "training-ef"),
+    )
     parser.add_argument("--name", required=True, help="output folder below the runs folder")
     parser.add_argument("--data-name", required=True, help="folder of the data stage")
     parser.add_argument("--pretrain-name", help="tuning, training: folder of the pretrain stage")
-    parser.add_argument("--artifact", help="tuning, training: name of the artifact")
+    parser.add_argument("--design-name", help="tuning-f, training-ef: folder of the design stage")
+    parser.add_argument("--artifact", help="every stage but pretrain: name of the artifact")
     parser.add_argument("--workers", type=int, default=8)
     parser.add_argument("--resume", action="store_true")
     parser.add_argument("--dry-run", action="store_true")
@@ -608,8 +813,17 @@ def main() -> None:
     out_data, summary = load_members(args.data_name)
     folder = runs_dir() / args.name / "units"
     test_run = args.dry_run or args.probe
+    with_surface = args.stage in ("tuning-f", "training-ef")
+    design_folder = ""
+    if with_surface:
+        if not args.design_name:
+            raise SystemExit(f"--design-name is required for --stage {args.stage}")
+        plants = "pp" if args.stage == "tuning-f" else "main"
+        design_folder = str(load_design(args.design_name, args.data_name, plants))
+        if config["precheck"]["thresholds"] is None:
+            raise SystemExit("precheck.thresholds is not set -- run and commit the pre-check first")
     if args.stage != "pretrain":
-        if not args.pretrain_name:
+        if not with_surface and not args.pretrain_name:
             raise SystemExit(f"--pretrain-name is required for --stage {args.stage}")
         if not test_run and not args.artifact:
             raise SystemExit(f"--artifact is required for --stage {args.stage}")
@@ -631,6 +845,20 @@ def main() -> None:
             key = file_key(f"{cell_key('PP', SAMPLE_INTERVALS_S[0], SAMPLING_ERRORS[0])}_s1")
             units = {key: units[key]}
         work = _tuning
+    elif args.stage == "tuning-f":
+        tuning_seeds = [int(seed) for seed in config["tuning_f"]["seeds"]]
+        units = {k: (design_folder, *v) for k, v in tuning_units(tuning_seeds).items()}
+        if args.probe:
+            key = file_key(f"{cell_key('PP', SAMPLE_INTERVALS_S[0], SAMPLING_ERRORS[0])}_s1")
+            units = {key: units[key]}
+        work = _tuning_f
+    elif args.stage == "training-ef":
+        units = {k: (design_folder, *v) for k, v in training_units().items()}
+        if args.probe:
+            key = file_key(f"{cell_key('P-large', SAMPLE_INTERVALS_S[0], SAMPLING_ERRORS[1])}_s1")
+            units = {key: units[key]}
+        work = _training_ef
+        selected_epochs_f(config, test_run)  # refuses early if the tuning of F is not entered
     else:
         units = {k: (pretrain_folder, *v) for k, v in training_units().items()}
         if args.probe:
@@ -658,23 +886,31 @@ def main() -> None:
         "data_folder": str(out_data),
         "data_settings": summary["settings"],
         "data_members": summary["members"],
-        "pretrain_folder": None if args.stage == "pretrain" else pretrain_folder,
+        "pretrain_folder": None if args.stage == "pretrain" or with_surface else pretrain_folder,
+        "design_folder": design_folder if with_surface else None,
         "training": config["training"],
         "tuning": config["tuning"],
-        "seeds": config["tuning"]["seeds"] if args.stage == "tuning" else list(STUDY_SEEDS),
+        "tuning_f": config["tuning_f"],
+        "seeds": config["tuning"]["seeds"]
+        if args.stage == "tuning"
+        else config["tuning_f"]["seeds"]
+        if args.stage == "tuning-f"
+        else list(STUDY_SEEDS),
         "preset_exceptions": PRESET_EXCEPTIONS,
         "wall_s_this_invocation": time.perf_counter() - started,
         **stage_summary(records),
     }
     if args.stage == "tuning" and not payload["failed"]:
         payload.update(select(records, config["tuning"]["grid"]))
+    if args.stage == "tuning-f" and not payload["failed"]:
+        payload.update(select_f(records, config["tuning_f"]["grid"]))
     payload["units"] = records
     if args.stage == "pretrain" or test_run:
         write_json(
             runs_dir() / args.name / f"{args.stage}_summary_{int(time.time())}.json.gz", payload
         )
     else:
-        suffix = ".json" if args.stage == "tuning" else ".json.gz"
+        suffix = ".json" if args.stage in ("tuning", "tuning-f") else ".json.gz"
         write_json(RUNS_DIR / f"{args.artifact}{suffix}", payload)
     print(
         f"units {len(records)}, failed {payload['failed']}, largest unit "

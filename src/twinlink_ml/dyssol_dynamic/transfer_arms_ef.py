@@ -270,19 +270,6 @@ def arm_f(
     }
 
 
-def _calibration_record(fit: Calibration) -> dict[str, Any]:
-    return {
-        "constants": dataclasses.asdict(fit.constants),
-        "unit": list(fit.unit),
-        "cost": fit.cost,
-        "residuals": fit.residuals,
-        "at_bound": list(fit.at_bound),
-        "best_start": fit.best_start,
-        "start_costs": list(fit.start_costs),
-        "cost_by_target": dict(fit.cost_by_target),
-    }
-
-
 def evaluate_cell_ef(
     data: CellData,
     surfaces: Mapping[str, PlanSurface],
@@ -320,7 +307,7 @@ def evaluate_cell_ef(
             results[f"{key}/n0"] = errors
     for n in sizes:
         fit, errors = arm_e(data, surfaces, n, product_scale)
-        calibrations[str(n)] = _calibration_record(fit)
+        calibrations[str(n)] = fit.record()
         if "E" in arms:
             for key, value in errors.items():
                 results[f"{key}/n{n}"] = value

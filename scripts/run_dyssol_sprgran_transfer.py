@@ -1371,19 +1371,6 @@ def check_calibrations(
     }
 
 
-def calibration_record(fit: Calibration) -> dict[str, Any]:
-    return {
-        "constants": asdict(fit.constants),
-        "unit": list(fit.unit),
-        "cost": fit.cost,
-        "residuals": fit.residuals,
-        "at_bound": list(fit.at_bound),
-        "best_start": fit.best_start,
-        "start_costs": list(fit.start_costs),
-        "cost_by_target": dict(fit.cost_by_target),
-    }
-
-
 def stage_surface_check(
     out: Path,
     data_name: str,
@@ -1400,7 +1387,7 @@ def stage_surface_check(
     design = design_source(design_name, data_name)
     calibration_seeds, test_seeds = ([int(s) for s in members["members"][p]] for p in CHECK_POOLS)
     fits = check_calibrations(source, design, calibration_seeds, product_scales())
-    calibrations = {label: calibration_record(fit) for label, fit in fits.items()}
+    calibrations = {label: fit.record() for label, fit in fits.items()}
     stored = out / CALIBRATION_FILE
     if stored.exists():
         if base.read_json(stored)["calibrations"] != calibrations:
