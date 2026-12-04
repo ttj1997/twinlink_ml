@@ -932,6 +932,29 @@ report at the end):
     for the full suite once, after the data stage, and no code changed since that suite. The
     tests of the new modules, which read the YAML, run before every push.
 
+36. **A run of the star design that fails is computed once more and has no reserve** (stage
+    `design`). The rule of the reserves (section 4) is written for the pools. A run of the star
+    design has the plan of plant runs that exist, so a run with another seed cannot stand in for
+    it. A run that stuck, was stopped at its wall-time limit or left no export is set aside
+    (`<run>.failed_1.json`) and computed once more; if it fails again, the stage ends with its
+    name in `design_members.json` and reports: the surface of its plan cannot be fitted from six
+    runs by the rule of section 6, and what to do then would change what arm E is evaluated on.
+    A start that never began is repeated as in the data stage.
+37. **Eight `DyssolC` processes for the star design.** Section 12 says four; the project lead
+    allowed eight for the data stage on 2026-12-03 ("if it can be done without losses"). This is
+    read to cover the star design: the runs are of the same kind, the machine has eight physical
+    cores, eight times the largest peak of a member run of the data stage (1.29 GB) are 10.3 GB,
+    below 80 % of the memory (26.8 GB), and the wall-time limit of 7200 s lies above the longest
+    member run of the data stage (5034 s, a run under foreign load). Reason:
+    every start can wait for the dialog of the licence, and after a start that hangs the stage
+    stands still until the project lead is back (section 2.5, point 6); a shorter stage shortens
+    the time in which the dialog has to be watched. The number of processes changes wall times
+    only, not what a run computes.
+38. **The star design uses the materials database of the data stage**, copied into its folder and
+    compared by its SHA-256, instead of a new `--stage database`. Surface and plant runs then
+    share one file by construction, and one start of `DyssolC` is saved (the database stage reads
+    the version; that reading hung on 2026-12-04 at 10:30).
+
 **Outcome of mandatory test (b), second way (2026-12-03).** Script
 `scripts/verify/check_dyssol_dynamic_lc_reproduction.py`, 21 cells of the training stage of
 Befund 136 with seed 1 (ARX with n = 1, 2, 4, 8, 16; GRU and LSTM of arm V with the same n, of
@@ -1655,6 +1678,32 @@ arm E and the residual model of arm F are still to be written (section 13); the 
 arm F is committed before its stage (section 6). The rule on the licence dialog holds: one
 `DyssolC --version` before the stage, and after a start that hangs nothing is started until the
 project lead is back (section 2.5, point 6).
+
+## 24. Star design of arm E: the stage and the budget before it (2026-12-04)
+
+**Stage `design`** (`scripts/run_dyssol_sprgran_transfer.py --stage design --data-name data_v1`;
+runs from `spray_transfer.star_runs`, tests in `tests/test_dyssol_transfer_design.py`). The
+simulation at the 7 points of the star design on the 8 test plans (seeds 6000 to 6007, test form
+fast) and the 8 calibration plans (seeds 5000, 5001, 5002, 5004 to 5008, the members after the
+replacement of 5003; training form) of the main plants: 112 runs of 8 h with classes of 25 um,
+without the drifts and with the ambient temperature of S. The test plans come first (the short
+runs), plan by plan. A run is made by the same code as a run of the data stage (`run_one`); the
+records and the grids of 1 s and 25 s are written per run, a finished run is skipped by
+`--resume`. Settings 36 to 38 of section 17 hold for the stage.
+
+**Budget before the stage** (arithmetic of the session on the numbers of section 18, not from an
+artifact). Wall time of Dyssol work so far: the probe 7251.3 s, its dry run 79.5 s, the dry run
+of the data stage 664.8 s, the data stage 8.0 h; together 10.22 h of the 24 h. The projection of
+the probe artifact for the runs after the gate, in batches of four: star design on the
+calibration plans 30168 s, on the test plans 3906 s, check of the surface 2467 s, together
+36541 s (10.15 h), plus 34 dry-run batches of 25.5 s (0.24 h). Sum 20.61 h, within the budget
+with 3.39 h to spare. The stage is therefore run in full, with runs of 8 h. No projection exists
+for eight processes (the probe has no batch of eight).
+
+**Licence dialog.** The stage begins with one `DyssolC --version` (120 s). If it or a later start
+hangs, the driver starts nothing more, the running runs finish, and by the decision of
+2026-12-04 nothing is started until the project lead is back; the stage is then resumed with
+`--resume`. The last start before this stage was made on 2026-12-04 at 10:54.
 
 ## Appendix A. Proposed note for docs/02 (handed to the managing session on 2026-12-02)
 

@@ -54,6 +54,15 @@ Stages
     computed by the other call and is left alone. It replaces nothing after its round and writes
     no summary of the members: ``--stage data --resume`` does that from the records once every
     call has ended.
+``--stage design --data-name <folder> [--resume] [--dry-seconds s] [--workers n]``
+    Only after the gate stayed open. The star design of arm E (section 6 of the design): the
+    simulation at the 7 points of the box of the three constants on every test plan and every
+    calibration plan of the main plants (the seeds of ``data_members.json`` in the folder of the
+    data stage), 112 runs without the disturbances of the plant runs, the test plans first. The
+    materials database is the file of the data stage, copied. A run that failed (stuck, stopped
+    at its limit, no export) is computed once more; it has no reserve, since its plan is that of
+    plant runs that exist. If it fails again the stage ends with its name in
+    ``design_members.json`` and reports. ``--dry-seconds``: the dry run over all units.
 ``--stage precheck --artifact <name>``
     No Dyssol run, no fit. From the test pools of the two plants in the folder of the data
     stage: floor, persistence and threshold of every target in the twelve cells (section 9.2 of
@@ -116,6 +125,7 @@ from twinlink_ml.dyssol_dynamic.spray_granulator import (  # noqa: E402
 )
 from twinlink_ml.dyssol_dynamic.spray_transfer import (  # noqa: E402
     BATCH,
+    PAIRED_POOLS,
     PLANTS,
     POOLS,
     STAR_BOX,
@@ -130,6 +140,7 @@ from twinlink_ml.dyssol_dynamic.spray_transfer import (  # noqa: E402
     probe_programme,
     projection,
     star_points,
+    star_runs,
     study_members,
 )
 from twinlink_ml.dyssol_dynamic.transfer_plant import (  # noqa: E402
@@ -791,6 +802,105 @@ def stage_data_ahead(out: Path, names: list[str], seeds: list[int], workers: int
 # ------------------------------------------------------------------------------------------ pack
 
 
+STAR_ATTEMPTS = 2
+"""``design``: a run of the star design that failed is computed once more, then reported (it has
+no reserve: its plan is the plan of plant runs that exist)."""
+STAR_FAILED = "failed"
+"""Part of the name of the record of a failed run of the star design that was set aside."""
+
+
+def stage_design(
+    out: Path, data_name: str, workers: int, resume: bool, dry_seconds: float | None
+) -> None:
+    """The star design of arm E: 7 points on every test plan and calibration plan (112 runs)."""
+    if workers > DATA_WORKERS_MAX:
+        raise SystemExit(f"at most {DATA_WORKERS_MAX} DyssolC processes at once")
+    settings = load_settings()
+    source = base.output_dir(data_name)
+    members = base.read_json(source / "data_members.json")
+    if members.get("dry_seconds") is not None:
+        raise SystemExit(f"{source} is the folder of a dry run")
+    if members["settings"] != asdict(settings):
+        raise SystemExit(f"the settings of {source} are not those of {CONFIG.name}")
+    seeds: dict[str, list[int]] = {}
+    for role, (small, large) in zip(("calibration", "test"), PAIRED_POOLS, strict=True):
+        if role not in small or members["members"][small] != members["members"][large]:
+            raise SystemExit(f"{small} and {large} do not share their seeds")
+        seeds[role] = [int(seed) for seed in members["members"][small]]
+    # the materials database of the data stage, not a new one: surface and plant runs share it
+    database = out / base.SUPPLEMENTED_DB
+    if not database.exists():
+        shutil.copyfile(source / base.SUPPLEMENTED_DB, database)
+    if sha256_of(database) != sha256_of(source / base.SUPPLEMENTED_DB):
+        raise SystemExit(f"{database} is not the database of {source}")
+    runs = list(star_runs(settings, seeds))
+    if dry_seconds is not None:
+        runs = [
+            replace(run, duration_s=dry_seconds, wall_limit_s=2.0 * dry_seconds + 120.0)
+            for run in runs
+        ]
+    if not resume and list(out.glob("star_*.json")):
+        raise SystemExit(f"{out} holds records -- use --resume or another --name")
+
+    def record_of(run: TransferRun) -> dict[str, Any] | None:
+        path = out / f"{run.name}.json"
+        return base.read_json(path) if path.exists() else None
+
+    def failed_runs() -> list[TransferRun]:
+        return [
+            run
+            for run in runs
+            if (record := record_of(run)) is not None
+            and not base.never_started(record)
+            and run_failed(record)
+        ]
+
+    started = time.perf_counter()
+    env: dict[str, Any] | None = None
+    while True:
+        if dry_seconds is None:
+            # a run that failed (stuck, stopped at its limit, no export) is computed once more
+            for run in failed_runs():
+                earlier = len(list(out.glob(f"{run.name}.{STAR_FAILED}_*.json")))
+                if earlier + 1 < STAR_ATTEMPTS:
+                    (out / f"{run.name}.json").rename(
+                        out / f"{run.name}.{STAR_FAILED}_{earlier + 1}.json"
+                    )
+                    print(f"{run.name}: failed in attempt {earlier + 1}, repeated", flush=True)
+        todo = [
+            run for run in runs if (record := record_of(run)) is None or base.never_started(record)
+        ]
+        if not todo:
+            break
+        rounds = len(list(out.glob("group_design_round_*.json")))
+        if env is None:
+            base.require_dyssol_start()
+            env = {**chain.environment(), "memory_total_bytes": total_memory_bytes()}
+        run_group(out, f"design_round_{rounds + 1}", todo, workers, True, env)
+        if dry_seconds is not None:  # a dry run repeats nothing
+            break
+    failed = [run.name for run in failed_runs()]
+    summary = out / "design_members.json"
+    if not summary.exists():
+        chain.write_json(
+            summary,
+            {
+                "settings": asdict(settings),
+                "dry_seconds": dry_seconds,
+                "data_folder": data_name,
+                "database_sha256": sha256_of(database),
+                "seeds": seeds,
+                "points": {name: asdict(point) for name, point in star_points().items()},
+                "runs": [run.name for run in runs],
+                "failed": failed,
+                "wall_s_of_this_call": time.perf_counter() - started,
+                "resumed": resume,
+            },
+        )
+    if failed and dry_seconds is None:
+        raise SystemExit(f"runs of the star design that failed twice: {failed}")
+
+
 def load_records(out: Path) -> dict[str, dict[str, Any]]:
     """All run records of a probe folder (the alone runs are named after their batch-1 run)."""
     names = [run.name for run in probe_programme()]
@@ -1187,10 +1297,12 @@ def main() -> None:
             "data-pools",
             "data-ahead",
             "data-beside",
+            "design",
             "precheck",
             "probe-pack",
         ),
     )
+    parser.add_argument("--data-name", help="design: output folder of the data stage")
     parser.add_argument(
         "--pools", nargs="+", help="data-pools: the last pools of the order; data-ahead: pools"
     )
@@ -1227,6 +1339,10 @@ def main() -> None:
         stage_data_beside(out, args.workers)
     elif args.stage == "data-ahead":
         stage_data_ahead(out, args.pools or [], args.seeds or [], args.workers)
+    elif args.stage == "design":
+        if not args.data_name:
+            raise SystemExit("--data-name is required for --stage design")
+        stage_design(out, args.data_name, args.workers, args.resume, args.dry_seconds)
     else:
         stage_probe(out, args.workers, args.resume, args.dry_seconds)
 

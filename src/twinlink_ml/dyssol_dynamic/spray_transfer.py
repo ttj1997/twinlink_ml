@@ -492,6 +492,42 @@ def pool_members(pool: Pool, failed: Collection[int]) -> tuple[int, ...]:
     return tuple(usable[: pool.runs])
 
 
+STAR_ROLES: dict[str, str] = {"test": "test", "calibration": "training"}
+"""Role of a plan in the star design of arm E -> role of the excitation (as :class:`Pool`). The
+plans in the test form come first: they are the short runs."""
+
+
+def star_runs(
+    settings: StudySettings, seeds: Mapping[str, Collection[int]]
+) -> tuple[TransferRun, ...]:
+    """The runs of the star design of arm E (section 6 of the design).
+
+    The simulation at each of the 7 points of :func:`star_points` on every plan of the main
+    plants: ``seeds["test"]`` are the seeds of the test pools, ``seeds["calibration"]`` those
+    of the calibration pools (the two plants share them). A run has the excitation plan of the
+    plant runs of its seed and none of their disturbances. Order: the test plans first, plan by
+    plan, the 7 points of a plan one after the other.
+    """
+    if set(seeds) != set(STAR_ROLES):
+        raise ValueError(f"seeds must be given for {sorted(STAR_ROLES)}")
+    return tuple(
+        TransferRun(
+            f"star_{role}_{seed}_{point}",
+            f"star_{role}",
+            f"star:{point}",
+            "training" if STAR_ROLES[role] == "training" else settings.test_form,
+            seed,
+            settings.duration_s,
+            disturbed=False,
+            class_width_m=settings.class_width_m,
+            wall_limit_s=settings.wall_limit_s,
+        )
+        for role in STAR_ROLES
+        for seed in seeds[role]
+        for point in star_points()
+    )
+
+
 def study_members(failed: Mapping[str, Collection[int]]) -> dict[str, tuple[int, ...]]:
     """Seeds of every pool given the failed seeds per pool (paired pools share their failures)."""
     partner = {a: b for pair in PAIRED_POOLS for a, b in (pair, pair[::-1])}

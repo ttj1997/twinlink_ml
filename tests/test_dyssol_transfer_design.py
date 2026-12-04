@@ -1,0 +1,202 @@
+"""Transfer study on the stock spray granulator: the star design of arm E and its stage.
+
+No test here starts Dyssol; the runs of the stage are replaced by records.
+"""
+
+from __future__ import annotations
+
+import importlib.util
+import json
+import sys
+from dataclasses import asdict
+from pathlib import Path
+
+import pytest
+
+from twinlink_ml.dyssol_dynamic.spray_transfer import (
+    POOLS,
+    StudySettings,
+    pool_runs,
+    star_points,
+    star_runs,
+)
+
+ROOT = Path(__file__).resolve().parents[1]
+SETTINGS = StudySettings(
+    duration_s=28800.0, class_width_m=2.5e-5, test_form="fast", wall_limit_s=7200.0
+)
+SEEDS = {
+    "calibration": [5000, 5001, 5002, 5004, 5005, 5006, 5007, 5008],
+    "test": list(range(6000, 6008)),
+}
+BY_NAME = {pool.name: pool for pool in POOLS}
+
+
+def driver():
+    name = "_under_test_run_dyssol_sprgran_transfer"
+    if name not in sys.modules:
+        spec = importlib.util.spec_from_file_location(
+            name, ROOT / "scripts" / "run_dyssol_sprgran_transfer.py"
+        )
+        assert spec is not None and spec.loader is not None
+        module = importlib.util.module_from_spec(spec)
+        sys.modules[name] = module
+        spec.loader.exec_module(module)
+    return sys.modules[name]
+
+
+def test_the_star_design_runs_every_point_on_every_plan_of_the_main_plants() -> None:
+    runs = star_runs(SETTINGS, SEEDS)
+    assert len(runs) == 112 and len({run.name for run in runs}) == 112
+    # the short runs (test plans) first, the 7 points of a plan one after the other
+    assert [run.pool for run in runs] == ["star_test"] * 56 + ["star_calibration"] * 56
+    for first in range(0, 112, 7):
+        plan = runs[first : first + 7]
+        assert len({run.seed for run in plan}) == 1
+        assert [run.plant for run in plan] == [f"star:{point}" for point in star_points()]
+        assert [run.constants() for run in plan] == list(star_points().values())
+    # no disturbance, and the settings of the study
+    assert {run.disturbed for run in runs} == {False}
+    assert all(run.disturbance()[0] is None for run in runs)
+    assert {run.duration_s for run in runs} == {28800.0}
+    assert {run.wall_limit_s for run in runs} == {7200.0}
+    assert {run.form for run in runs if run.pool == "star_test"} == {"fast"}
+    assert {run.form for run in runs if run.pool == "star_calibration"} == {"training"}
+    # a run of the star design has the excitation plan of the plant runs of its seed
+    by_seed = {run.seed: run for run in runs if run.plant == "star:centre"}
+    for pool, role in (("p_large_calibration", "calibration"), ("p_small_test", "test")):
+        for plant_run in pool_runs(BY_NAME[pool], SETTINGS, SEEDS[role]):
+            assert by_seed[plant_run.seed].plan() == plant_run.plan()
+    with pytest.raises(ValueError, match="seeds must be given"):
+        star_runs(SETTINGS, {"test": [6000]})
+
+
+def fake_group(failing: dict[str, int], calls: list[list[str]]):
+    """A stand-in for ``run_group``: a record per run; ``failing``: attempts of a run that stick."""
+
+    def run_group(out, group, runs, workers, resume, env) -> None:
+        calls.append([run.name for run in runs])
+        for run in runs:
+            stuck = failing.get(run.name, 0) > 0
+            if stuck:
+                failing[run.name] -= 1
+            record = {
+                "spec": {"duration_s": run.duration_s},
+                "run": {"returncode": 0, "wall_s": 1.0, "stuck": stuck},
+                "samples": {"bed_d50_m": [4e-4]},
+            }
+            (out / f"{run.name}.json").write_text(json.dumps(record), encoding="utf-8")
+        (out / f"group_{group}.json").write_text(json.dumps({"group": group}), encoding="utf-8")
+
+    return run_group
+
+
+def prepare(
+    module, monkeypatch, tmp_path, failing: dict[str, int], **members: object
+) -> list[list[str]]:
+    calls: list[list[str]] = []
+    data = tmp_path / "data"
+    data.mkdir()
+    (data / module.base.SUPPLEMENTED_DB).write_text("database", encoding="utf-8")
+    summary = {
+        "settings": asdict(SETTINGS),
+        "dry_seconds": None,
+        "members": {
+            "p_small_calibration": SEEDS["calibration"],
+            "p_large_calibration": SEEDS["calibration"],
+            "p_small_test": SEEDS["test"],
+            "p_large_test": SEEDS["test"],
+        },
+        **members,
+    }
+    (data / "data_members.json").write_text(json.dumps(summary), encoding="utf-8")
+    (tmp_path / "design").mkdir()
+    monkeypatch.setattr(module, "load_settings", lambda: SETTINGS)
+    monkeypatch.setattr(module, "run_group", fake_group(failing, calls))
+    monkeypatch.setattr(module.base, "output_dir", lambda name: tmp_path / name)
+    monkeypatch.setattr(module.base, "require_dyssol_start", lambda: None)
+    monkeypatch.setattr(module.chain, "environment", lambda: {"provenance": {}})
+    return calls
+
+
+def test_the_design_stage_runs_the_star_design_on_the_plans_of_the_data_stage(
+    tmp_path, monkeypatch
+) -> None:
+    module = driver()
+    calls = prepare(module, monkeypatch, tmp_path, {})
+    out = tmp_path / "design"
+    module.stage_design(out, "data", 8, False, None)
+    assert len(calls) == 1 and len(calls[0]) == 112
+    assert calls[0][0] == "star_test_6000_centre"
+    assert "star_calibration_5008_overspray_high" in calls[0]
+    assert not any("_5003_" in name for name in calls[0])
+    # the database is the file of the data stage
+    assert (out / module.base.SUPPLEMENTED_DB).read_text(encoding="utf-8") == "database"
+    summary = json.loads((out / "design_members.json").read_text(encoding="utf-8"))
+    assert summary["failed"] == [] and len(summary["runs"]) == 112
+    assert summary["seeds"] == SEEDS and len(summary["points"]) == 7
+    assert summary["data_folder"] == "data" and summary["dry_seconds"] is None
+    # a second call without --resume refuses; with it nothing is left to run
+    with pytest.raises(SystemExit, match="--resume"):
+        module.stage_design(out, "data", 8, False, None)
+    module.stage_design(out, "data", 8, True, None)
+    assert len(calls) == 1
+    with pytest.raises(SystemExit, match="at most 8"):
+        module.stage_design(out, "data", 9, True, None)
+    # another database in the folder is refused
+    (out / module.base.SUPPLEMENTED_DB).write_text("other", encoding="utf-8")
+    with pytest.raises(SystemExit, match="is not the database"):
+        module.stage_design(out, "data", 8, True, None)
+
+
+def test_a_failed_run_of_the_star_design_is_computed_once_more_and_then_reported(
+    tmp_path, monkeypatch
+) -> None:
+    module = driver()
+    once, twice = "star_test_6001_centre", "star_calibration_5004_overspray_low"
+    calls = prepare(module, monkeypatch, tmp_path, {once: 1, twice: 2})
+    out = tmp_path / "design"
+    with pytest.raises(SystemExit, match=f"failed twice: .*{twice}"):
+        module.stage_design(out, "data", 4, False, None)
+    assert len(calls) == 2 and sorted(calls[1]) == sorted([once, twice])
+    assert (out / f"{once}.failed_1.json").exists() and (out / f"{twice}.failed_1.json").exists()
+    summary = json.loads((out / "design_members.json").read_text(encoding="utf-8"))
+    assert summary["failed"] == [twice]
+    # a later call repeats nothing more
+    with pytest.raises(SystemExit, match="failed twice"):
+        module.stage_design(out, "data", 4, True, None)
+    assert len(calls) == 2
+
+
+def test_a_dry_run_of_the_design_stage_covers_all_units_and_repeats_nothing(
+    tmp_path, monkeypatch
+) -> None:
+    module = driver()
+    calls = prepare(module, monkeypatch, tmp_path, {"star_test_6000_centre": 1})
+    out = tmp_path / "design"
+    module.stage_design(out, "data", 4, False, 150.0)
+    assert len(calls) == 1 and len(calls[0]) == 112
+    record = json.loads((out / "star_calibration_5000_centre.json").read_text(encoding="utf-8"))
+    assert record["spec"]["duration_s"] == 150.0
+    summary = json.loads((out / "design_members.json").read_text(encoding="utf-8"))
+    assert summary["dry_seconds"] == 150.0 and summary["failed"] == ["star_test_6000_centre"]
+
+
+def test_the_design_stage_refuses_a_data_folder_that_does_not_fit(tmp_path, monkeypatch) -> None:
+    module = driver()
+    prepare(module, monkeypatch, tmp_path, {}, dry_seconds=150.0)
+    with pytest.raises(SystemExit, match="dry run"):
+        module.stage_design(tmp_path / "design", "data", 4, False, None)
+    other = {**asdict(SETTINGS), "wall_limit_s": 5400.0}
+    (tmp_path / "data" / "data_members.json").write_text(
+        json.dumps(
+            {
+                "settings": other,
+                "dry_seconds": None,
+                "members": {},
+            }
+        ),
+        encoding="utf-8",
+    )
+    with pytest.raises(SystemExit, match="settings"):
+        module.stage_design(tmp_path / "design", "data", 4, False, None)
