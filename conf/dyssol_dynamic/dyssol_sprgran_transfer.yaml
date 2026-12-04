@@ -22,6 +22,15 @@ probe:
   # was running when this was entered keeps 5400 s for its runs.
   wall_limit_s: 7200
 
+data:
+  # Times (local) in which other work ran on the machine next to the data stage (statement of
+  # the project lead of 2026-12-04). A run that was stopped at its wall-time limit in such a
+  # window is not replaced but computed again (run_dyssol_sprgran_transfer.cut_under_foreign_load).
+  # The end of the first window is not known to this study; it is set to the time at which its
+  # last run of that day had ended.
+  foreign_load:
+    - {from: "2026-12-03T17:03:00", to: "2026-12-03T17:46:30", what: "chain of another study (suite, time probe)"}
+
 precheck:
   # From the artifact of --stage precheck (floor, persistence and threshold of every target in
   # the twelve cells, section 9.2 of the design). Entered before the tuning stage; the tuning

@@ -25,6 +25,11 @@ Stages
     that stuck, was stopped at its limit or failed is replaced by the next reserve seed of its
     pool (in both plants, where two pools are paired); the stop rule of section 4 ends the stage
     with a record. ``--dry-seconds``: the dry run over all units, nothing is replaced.
+    A run that was stopped at its wall-time limit while other work ran on the machine (windows
+    in the YAML, ``data.foreign_load``; decision of the project lead of 2026-12-04) is not
+    replaced: its record is set aside as ``<run>.foreign_load_<n>.json`` and it is computed
+    again. The records are read at the start of a call, so a run that failed in an earlier call
+    is replaced as well.
 ``--stage data-pools --pools <names> [--workers n]``
     A second call next to a running ``data`` call, into the same folder (decision of the project
     lead of 2026-12-03: eight processes, without stopping the running call): the runs of the
@@ -65,6 +70,7 @@ import time
 import traceback
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import asdict, replace
+from datetime import datetime
 from pathlib import Path
 from typing import Any
 
@@ -443,6 +449,38 @@ def run_failed(record: dict[str, Any]) -> bool:
     return not finished(record) or bool(record["run"].get("stuck")) or "failure" in record
 
 
+FOREIGN_LOAD = "foreign_load"
+"""Part of the name of a record that was set aside by the rule of the foreign load."""
+
+
+def foreign_load_windows() -> list[tuple[float, float]]:
+    """Times (seconds of the epoch) in which other work ran on the machine (YAML, ``data``)."""
+    data = yaml.safe_load(CONFIG.read_text(encoding="utf-8")).get("data") or {}
+    return [
+        (
+            datetime.fromisoformat(str(window["from"])).timestamp(),
+            datetime.fromisoformat(str(window["to"])).timestamp(),
+        )
+        for window in data.get("foreign_load") or []
+    ]
+
+
+def cut_under_foreign_load(
+    record: dict[str, Any], ended_at: float, windows: list[tuple[float, float]]
+) -> bool:
+    """A run that was stopped at its wall-time limit while other work ran on the machine.
+
+    Decision of the project lead of 2026-12-04: such a run does not count as stuck, uses no
+    reserve and is computed again. A run that stuck (the last process time printed more than 20
+    times) or never started is not meant. ``ended_at``: when its record was written.
+    """
+    run = record.get("run", {})
+    if not run.get("stopped_at_wall_limit") or run.get("stuck") or base.never_started(record):
+        return False
+    began = ended_at - float(run["wall_s"])
+    return any(began < end and ended_at > start for start, end in windows)
+
+
 DATA_WORKERS_MAX = 8
 """``data``: processes at once at most. Four by default; eight (the physical cores of the
 machine) by decision of the project lead of 2026-12-03 for the data stage."""
@@ -461,6 +499,7 @@ def stage_data(out: Path, workers: int, resume: bool, dry_seconds: float | None)
     env = {**chain.environment(), "memory_total_bytes": total_memory_bytes()}
     started = time.perf_counter()
     failed: dict[str, set[int]] = {name: set() for name in pools}
+    windows = foreign_load_windows()
     while True:
         try:
             members = study_members(failed)
@@ -485,6 +524,35 @@ def stage_data(out: Path, workers: int, resume: bool, dry_seconds: float | None)
             path = out / f"{run.name}.json"
             return base.read_json(path) if path.exists() else None
 
+        if dry_seconds is None:
+            # the records as they are, also those of an earlier call: first the runs that were
+            # cut under foreign load (set aside, computed again), then the runs to be replaced
+            for run in runs:
+                path = out / f"{run.name}.json"
+                earlier = len(list(out.glob(f"{run.name}.{FOREIGN_LOAD}_*.json")))
+                if (
+                    path.exists()
+                    and earlier + 1 < base.MAX_ATTEMPTS
+                    and cut_under_foreign_load(base.read_json(path), path.stat().st_mtime, windows)
+                ):
+                    path.rename(out / f"{run.name}.{FOREIGN_LOAD}_{earlier + 1}.json")
+                    print(
+                        f"{run.name}: stopped at its limit under foreign load "
+                        f"(attempt {earlier + 1}), computed again",
+                        flush=True,
+                    )
+            new = [
+                run
+                for run in runs
+                if (record := record_of(run)) is not None
+                and not base.never_started(record)
+                and run_failed(record)
+                and run.seed not in failed[run.pool]
+            ]
+            if new:
+                for run in new:
+                    failed[run.pool].add(run.seed)
+                continue
         todo = [
             run for run in runs if (record := record_of(run)) is None or base.never_started(record)
         ]
@@ -492,12 +560,12 @@ def stage_data(out: Path, workers: int, resume: bool, dry_seconds: float | None)
             break
         rounds = len(list(out.glob("group_data_round_*.json")))
         run_group(out, f"data_round_{rounds + 1}", todo, workers, True, env)
-        for run in runs:
-            record = record_of(run)
-            if record is not None and run_failed(record):
-                failed[run.pool].add(run.seed)
-        if dry_seconds is not None:
-            break  # a dry run replaces nothing
+        if dry_seconds is not None:  # a dry run replaces nothing
+            for run in runs:
+                record = record_of(run)
+                if record is not None and run_failed(record):
+                    failed[run.pool].add(run.seed)
+            break
     summary = out / "data_members.json"
     if not summary.exists():
         chain.write_json(

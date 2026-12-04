@@ -309,3 +309,95 @@ def test_the_stop_file_ends_the_starts_of_the_second_call(tmp_path, monkeypatch)
     assert started == []
     (group,) = tmp_path.glob("group_data_pools_*.json")
     assert len(json.loads(group.read_text(encoding="utf-8"))["left_to_the_main_call"]) == 28
+
+
+# --------------------------------------------- foreign load and the records of an earlier call
+
+CUT = {
+    "returncode": -9,
+    "wall_s": 5400.0,
+    "stuck": False,
+    "stopped_at_wall_limit": True,
+    "last_logged_process_s": 20000.0,
+}
+
+
+def test_a_run_cut_under_foreign_load_is_told_from_a_stuck_one() -> None:
+    module = driver()
+    windows = [(1000.0, 2000.0)]
+    cut = {"run": dict(CUT)}
+    # began at 600, ended at 6000: overlaps the window
+    assert module.cut_under_foreign_load(cut, 6000.0, windows)
+    assert module.cut_under_foreign_load(cut, 7399.0, windows)
+    # began after the window, or no window at all
+    assert not module.cut_under_foreign_load(cut, 7401.0, windows)
+    assert not module.cut_under_foreign_load(cut, 6000.0, [])
+    # the rule of the stuck run stays; a start that never began and a finished run are not meant
+    assert not module.cut_under_foreign_load({"run": {**CUT, "stuck": True}}, 6000.0, windows)
+    never = {"run": {**CUT, "wall_s": 120.0, "last_logged_process_s": None}}
+    assert not module.cut_under_foreign_load(never, 1500.0, windows)
+    done = {"run": {**CUT, "returncode": 0, "stopped_at_wall_limit": False}}
+    assert not module.cut_under_foreign_load(done, 6000.0, windows)
+
+
+def test_the_windows_of_foreign_load_are_read_from_the_yaml(tmp_path, monkeypatch) -> None:
+    module = driver()
+    config = tmp_path / "config.yaml"
+    config.write_text(
+        "data:\n  foreign_load:\n"
+        '    - {from: "2026-12-03T17:03:00", to: "2026-12-03T17:46:30", what: other work}\n',
+        encoding="utf-8",
+    )
+    monkeypatch.setattr(module, "CONFIG", config)
+    ((start, end),) = module.foreign_load_windows()
+    assert end - start == 43 * 60 + 30
+    config.write_text("probe: {}\n", encoding="utf-8")
+    assert module.foreign_load_windows() == []
+    # the committed file is read
+    monkeypatch.undo()
+    assert all(end > start for start, end in module.foreign_load_windows())
+
+
+def all_records(module, monkeypatch, tmp_path) -> list[list[str]]:
+    """A folder with the 84 records of a finished first round and no summary of the members."""
+    calls = prepare(module, monkeypatch, tmp_path, set())
+    monkeypatch.setattr(module, "foreign_load_windows", lambda: [])
+    module.stage_data(tmp_path, 4, False, None)
+    (tmp_path / "data_members.json").unlink()
+    calls.clear()
+    return calls
+
+
+def test_a_run_cut_under_foreign_load_is_computed_again_without_a_reserve(
+    tmp_path, monkeypatch
+) -> None:
+    module = driver()
+    calls = all_records(module, monkeypatch, tmp_path)
+    record = tmp_path / "p_large_calibration_5003.json"
+    record.write_text(json.dumps({"run": dict(CUT)}), encoding="utf-8")
+    ended = record.stat().st_mtime
+    monkeypatch.setattr(module, "foreign_load_windows", lambda: [(ended - 60.0, ended + 60.0)])
+    module.stage_data(tmp_path, 4, True, None)
+    assert calls == [["p_large_calibration_5003"]]
+    aside = json.loads((tmp_path / "p_large_calibration_5003.foreign_load_1.json").read_text())
+    assert aside["run"]["stopped_at_wall_limit"]
+    summary = json.loads((tmp_path / "data_members.json").read_text(encoding="utf-8"))
+    assert summary["replaced"] == {}
+    assert 5003 in summary["members"]["p_large_calibration"]
+
+
+def test_a_run_cut_without_foreign_load_is_replaced_also_on_a_later_call(
+    tmp_path, monkeypatch
+) -> None:
+    module = driver()
+    calls = all_records(module, monkeypatch, tmp_path)
+    record = tmp_path / "p_large_calibration_5003.json"
+    record.write_text(json.dumps({"run": dict(CUT)}), encoding="utf-8")
+    # the earlier call ended before it read this record: the later call replaces the run
+    module.stage_data(tmp_path, 4, True, None)
+    assert [sorted(call) for call in calls] == [
+        ["p_large_calibration_5008", "p_small_calibration_5008"]
+    ]
+    assert not list(tmp_path.glob("*.foreign_load_*.json"))
+    summary = json.loads((tmp_path / "data_members.json").read_text(encoding="utf-8"))
+    assert summary["replaced"] == {"p_large_calibration": [5003]}
