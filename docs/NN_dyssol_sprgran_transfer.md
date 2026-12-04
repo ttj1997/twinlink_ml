@@ -954,6 +954,81 @@ report at the end):
     compared by its SHA-256, instead of a new `--stage database`. Surface and plant runs then
     share one file by construction, and one start of `DyssolC` is saved (the database stage reads
     the version; that reading hung on 2026-12-04 at 10:30).
+39. **Arm E, calibration: what is observed and what it is scaled with** (section 6, point 3:
+    "each scaled with its error"; `transfer_surface.observations`). Sizes: every sample of the
+    cell after the one at the start of the run (the start bed is the same at every point of the
+    box), scaled with the sampling error of the cell times the sample. Exhaust temperature and
+    exhaust humidity: the measured values on the model grid from 900 s on (the part of a run
+    that is evaluated), scaled with the standard deviation of the noise of their sensors; the
+    lag of the sensors is not modelled in E, the surface is compared with the measured signal as
+    it is. Solids flow of the product: the plant path weighs it without an error, so the design
+    names no error for it; its scale is the threshold of this target in the cell
+    (`precheck.thresholds` of the YAML), on the pilot plant, which has no thresholds, the median
+    of the twelve. Reason: a scale of zero is no least-squares problem, and the threshold is the
+    one number of the study that says which difference in this target counts. The unmeasured
+    disturbances of the plant are in none of the scales (E does not know them), so the scales
+    are smaller than the misfit E can reach; how the cost splits between the observed
+    quantities is written into every record (`cost_by_target`).
+40. **Arm E, minimisation.** The objective is a polynomial of degree four in the three constants.
+    It is minimised within the box by `scipy.optimize.least_squares` (trust region, analytic
+    Jacobian) from nine fixed starts (the centre and the eight points half way to the corners);
+    the lowest minimum is taken, the cost of every start is in the record. A constant within
+    1e-9 of a bound of the box (in its coordinates) counts as at the bound.
+41. **Arm F, construction** (section 6: "E plus a GRU or LSTM on the residual (plant minus E),
+    trained on the plant runs"; `transfer_arms_ef`). E is calibrated on the n plant runs of the
+    cell; the residual is plant minus the surface at those constants on the model grid, in the
+    n runs and in the test runs. The networks are those of arm C (the composite of Befund 94,
+    one network per target, a fixed number of epochs, scalers of the n runs) with the targets of
+    their task replaced by the residual: in the history a network sees the residual of the held
+    sample, taken at the time of that sample (sizes), or of the measured signal (inline
+    targets), next to the other measured channels as they are. The prediction of F is the
+    predicted residual plus the surface (not anchored; the network sees the residual of the last
+    sample). F has no repetition R (section 7 repeats arm D only), so its n\* has no range.
+42. **Arm F, tuning on the pilot plant** (section 6: "F is tuned on PP before its stage, and its
+    grid is committed before that"). Grid: 50 or 200 epochs, the grid of arm C; n = 4, seeds 1
+    to 3, score and rule of selection as for arms C and D (setting 25), the reproduction noise
+    of a score from a second fit on the residual times `1 + 1e-12 u`. E on PP needs response
+    surfaces on the plans of PP: a star design on the 8 tuning plans and the 4 check plans, 84
+    Dyssol runs that the table of section 12 does not list. **They are run if the budget of 24 h
+    holds them by the wall times of the star design on the main plants (budget rule, decided
+    after that stage); if it does not, F takes the epochs of arm C selected on PP, and the
+    result section says so.**
+43. **Order of the Dyssol stages after the star design: the check of the surface before the star
+    design on the plans of PP.** The reading of E needs the check; the tuning of F needs the
+    surfaces of PP. If a start hangs, nothing more is started (section 2.5), so the stage that
+    more of the reading depends on comes first.
+44. **Check of the surface: the number that is compared** (section 6, point 5: "Where it exceeds
+    a third of the threshold of d50"). Per sampling interval the median over the 8 test plans of
+    the root mean square, over the anchors, of surface minus direct run in the change of d50
+    over 2 h; this is the difference of the anchored predictions of the reading, whatever the
+    sample at the anchor. It is compared with a third of the threshold of d50 of the cell
+    P-large, that interval, 2 %. The difference not anchored, the largest over the test plans
+    and the other targets are in the artifact. The direct runs are named by their constants
+    (`at:<K_os>:<a_elu>:<heat loss>`, written so that the value is read back exactly). The
+    calibration of the check is computed by the function of the training stage; the analysis
+    refuses to run if the two differ by more than 1e-9 in the coordinates of the box.
+45. **Where the check fails for an interval** (section 6: "E is reported as not evaluated for
+    that interval"): in the cells of that interval, at both plants and both sampling errors (the
+    check on P-large stands for all), E and F, which is built on the same surface, take no part
+    in the n\* of the cell and in point 3, which then reads "E not evaluated". Their curves stay
+    in the artifact.
+46. **Families with E and F** (section 10, point 3). D against E, F against E and F against D as
+    named there, per network (F against D: the same network). **C against E is added**: the code
+    `M-ml` asks whether "D or C" is resolved better than E, and no family of the design tests C
+    against E.
+47. **Point 3 per cell: how the codes are read** (`transfer_reading.which_arm`). The codes of
+    section 10 do not exclude each other and do not cover every case. All that hold are listed.
+    "E has the smallest n\*" includes a tie. `M-ml` and `M-hyb` are read per network at the n\*
+    of that network. `M-open`: several arms have an n\* and none of `M-phys`, `M-ml`, `M-hyb`
+    holds. A cell in which exactly one arm has an n\* and no code holds gets no code; the table
+    names the arm. As for the growth, the codes are read with the lower and the upper ends of
+    the n\*; if the lists differ the cell is "undecided".
+48. **The uncalibrated simulation E0** is the surface at the constants of S, in the coordinates
+    of the box (-1, -0.71, -1): two of the three constants at their lower bounds, where the
+    surface has no run next to the axis of the third. It is reported as approximate (section 6)
+    and takes no part in n\*, families or point 3.
+49. **The gate is not read again with E and F.** The analysis with both arms joins the units of
+    the two training artifacts; gate and its table stay those of arms A to D (section 23).
 
 **Outcome of mandatory test (b), second way (2026-12-03).** Script
 `scripts/verify/check_dyssol_dynamic_lc_reproduction.py`, 21 cells of the training stage of
@@ -1704,6 +1779,41 @@ for eight processes (the probe has no batch of eight).
 hangs, the driver starts nothing more, the running runs finish, and by the decision of
 2026-12-04 nothing is started until the project lead is back; the stage is then resumed with
 `--resume`. The last start before this stage was made on 2026-12-04 at 10:54.
+
+## 25. Arms E and F: code, stages and what is fixed before their fits (2026-12-04)
+
+Written while the star design ran (section 24), in a second worktree, so that the checkout of
+the running stage stayed as it was. Nothing here has been run on the data of the study when this
+section is committed.
+
+**Modules.** `transfer_surface` (the quadratic surface through the 7 runs of a plan, the
+observations of a plant run, the calibration, the anchored and the free prediction, surface
+minus direct run), `transfer_arms_ef` (arm E with E0, the residual cell, arm F,
+`evaluate_cell_ef`), `transfer_reading.which_arm` (point 3 per cell), `spray_transfer` (a run at
+explicit constants, `check_runs`). Tests: `tests/test_dyssol_transfer_surface.py`,
+`_arms_ef.py`, `_surface_check.py`, `_training_ef.py`, `_reading_ef.py`, on synthetic runs that
+are quadratic in each constant, so that the surface is exact and a calibration has a known
+answer.
+
+**Stages** (section 12: `design` -> `surface-check` -> `training` (arms E, F) -> `analyze`):
+
+| Stage | Driver | What it does |
+|---|---|---|
+| `surface-check` | Dyssol | calibrates E on P-large (n = 8, seed 1, 2 %, three intervals), runs the simulation at the calibrated constants on the 8 test plans (24 runs) |
+| `surface-pack` | Dyssol (no run) | surface minus direct run, artifact, intervals for which E is not evaluated |
+| `design --design-of pp` | Dyssol | the star design on the plans of the pilot plant (84 runs), setting 42 |
+| `tuning-f` | training | E at n = 4 on PP, F per number of epochs of the grid, selection |
+| `training-ef` | training | E, E0 and F in the 60 units of the main plants |
+| analysis with `--training-ef --surface-check` | analysis | all arms: n\*, growth, families, point 3, calibrated constants |
+
+A failed Dyssol run of `surface-check` is treated like one of the star design (setting 36).
+The loop of the design stage is shared by both stages; its behaviour is unchanged.
+
+**Fixed before the fits of E and F** (settings 39 to 49 of section 17, the docstring of
+`scripts/analyze_dyssol_sprgran_transfer.py` and the block `tuning_f` of the YAML): what E
+observes and its scales, the starts of the minimisation, how F is built, the grid of F, the
+number the check of the surface compares, what happens where it fails, the families with E and
+F, how the codes of point 3 are read.
 
 ## Appendix A. Proposed note for docs/02 (handed to the managing session on 2026-12-02)
 
