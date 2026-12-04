@@ -3,10 +3,12 @@
 Status: **run and evaluated (2026-12-04); pre-registered reading K0** -- SAC and TD3 keep the
 moisture limit in all seeds and use more energy than the quasi-stationary set-point optimisation
 R1 (median over the seeds -1.69 % and -2.44 %, both resolved; test set: the 105 scenarios
-"observed" of Befund 105). The reading and the decisions of section 8 are not yet confirmed by the
-project lead. Sections 1 to 9 were written before the first run and are unchanged; sections 10 and
-11 were added after the evaluation. Branch `dynamic-headroom-rl`
-(worktree `C:/twinlink_work/dynhead-rl`), not merged, not pushed. The document number and the
+"observed" of Befund 105). **K0 accepted and the decisions of section 8 confirmed by the project
+lead on 2026-12-04 (section 12); the RL line stays closed, no follow-up study, no further runs.**
+Sections 1 to 9 were written before the first run and are unchanged; sections 10 and 11 were
+added after the evaluation, section 12 after the decisions. Branch `dynamic-headroom-rl`
+(worktree `C:/twinlink_work/dynhead-rl`), released for the merge by the managing session, not
+merged and not pushed by the branch. The document number and the
 finding number are assigned by the managing session at the merge.
 
 ## 1. Question and occasion
@@ -342,3 +344,70 @@ term on command changes (section 3), and none was added after the run.
 4. No open item is proposed for docs/12: by K0 the RL line for the granulator in continuous
    operation stays closed. A repetition with a term on command changes or with tuning would be a
    new decision of the project lead, not a continuation of this study.
+
+Items 1 and 2 are settled by section 12.
+
+## 12. Decisions of the project lead (2026-12-04)
+
+Statement of the project lead in the working session, after the report of the result. Sections 1
+to 11 are unchanged by it, apart from the status line and the pointer above.
+
+**K0 is accepted; the closing of the RL line by decision (1) of Befund 105 stays. The ten
+decisions of section 8 are confirmed after the fact. No further runs. After this documentation
+commit the branch is released for the merge by the managing session.**
+
+### 12.1 The upper bound as the reason for the reading, and why no follow-up study
+
+Against R1 the optimum with perfect preview gains 1.51 % and the MPC without preview 0.55 %
+(Befund 105, `dynamic_headroom_v2_analysis.json`; warm-started steady optimiser, description
+only). An agent without preview can realistically reach the range of the MPC at most. **For this
+reason no follow-up study is set up** -- no tuning, no residual around R1, no penalty term on
+command changes -- **although the restriction "library defaults, no tuning" of sections 9 and
+10.8 remains**: the result still says "not with this set-up", but what a better set-up could gain
+over R1 is, in this judgement, about half a percent (the hard bound is the 1.51 % of the perfect
+preview).
+
+### 12.2 Restriction: the switching of the inlet temperature
+
+The agents change the commanded inlet temperature by 32.9 to 45.7 K from one 5 min interval to
+the next in the mean, R1 by 0.33 K (section 10.7). Statement of the project lead: at the plant
+this cannot be driven, because of the heater dynamics and the limited rates of change.
+
+Checked in the code, as asked ("check and name it as it is"): **the truth model does limit the
+rates.** `headroom/truth.py` applies `ActionBound.max_rate_per_s` at every 5 s sample: 0.5 K/s for
+the inlet temperature and 0.05 m/s per s for the gas velocity (docs/24, section on the truth
+model). A commanded change of 32.9 to 45.7 K is therefore realised as a ramp of about 66 to 91 s
+of the 300 s interval (120 s from bound to bound, 60 K), not as a step; the energies and margins
+of section 10 are those of the ramped commands. What the truth model does **not** have:
+
+* **heater dynamics** -- the grey-box model has none; the rate limit is the only place where the
+  actuator is represented (module docstring of `simulation/excitation.py`, design step 2);
+* **a confirmed rate** -- 0.5 K/s is the placeholder `PLH` of docs/02 (table of the actions), the
+  rate of the laboratory line is open there (`TODO`).
+
+The restriction as it stands: the learned commands were feasible in the simulation only under a
+placeholder rate of 0.5 K/s and without a heater model. Whether the plant can follow them is not
+shown; with a slower real heater the realised inlet temperature of the agents would differ from
+the simulated one, and their margins and energies of section 10 would not hold as computed. R1,
+which moves the inlet temperature slowly, is hardly touched by this. The feasibility of SAC and
+TD3 (section 10.3) is therefore a statement about the model with its placeholder rate.
+
+### 12.3 Wording for slides
+
+German, as fixed by the project lead: "SAC und TD3 halten die Feuchtegrenze in allen Seeds,
+erreichen aber nur 46 bis 81 % der Einsparung der quasistationären Sollwertoptimierung."
+
+Source of the figures: share of the saving of R1 against R0 on the total energies of the 105
+scenarios, lowest 0.455 (TD3 seed 4), highest 0.813 (SAC seed 4) (section 10.4, analysis
+artifact). The share refers to totals with the cold multi-start; the 8.93 % of Befund 105 are a
+median over the scenarios with the warm start, so the two are not to be multiplied.
+
+**The 6.9 % additional energy on the slide hold for SAC in the stationary problem only (Befund
+96), not for TD3 and not for continuous operation.**
+
+### 12.4 Note on the wall-clock time
+
+The 8.93 h of the main run (section 10.1) are possibly lengthened by a Dyssol run of another
+session on the same machine (statement of the project lead; not examined, no measurement of the
+foreign load exists). The artifact carries the general note "measured under parallel load". The
+figure is a time under shared load, not a cost of the method.
