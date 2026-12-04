@@ -1304,6 +1304,62 @@ with the one test that starts `DyssolC` deselected: 2021 passed, 6 skipped, 1 de
 other suite ran at the time. The commits after it up to the push of the branch change
 documentation only.
 
+## 19. Pre-check and thresholds (2026-12-04)
+
+Artifact `dyssol_sprgran_transfer_precheck_v1` (stage `precheck` at commit 86a98d2, clean tree;
+folder `data_v1`, 84 runs, seed 5003 replaced in the calibration pools). No Dyssol run, no fit.
+The thresholds are entered in the YAML (`precheck.thresholds`) with this commit, before the
+tuning stage.
+
+**Finite values.** The six targets and the three inputs are finite on both grids of all 84
+runs. Product flow zero after the first 900 s: `p_large_calibration_5000` (452 s) and
+`p_large_test_6003` (77 s); section 18.
+
+**The median of the bed (d50) is read in 12 of 12 cells; no cell drops out of the gate and the
+growth reading, and no target is unread in any cell.** The stop rule of the pre-check (d50 read
+in no cell) does not apply. Floor, persistence, change over the horizon (rms) and threshold of
+d50 in micrometres (medians over the five seeds of the medians over the eight test runs):
+
+| Cell | Floor | Persistence | Change over 2 h | Threshold | Read |
+|---|---|---|---|---|---|
+| P-small/15min/1% | 5.02 | 70.8 | 70.5 | 8.66 | yes |
+| P-small/15min/2% | 10.05 | 70.9 | 70.5 | 12.25 | yes |
+| P-small/30min/1% | 5.11 | 70.8 | 70.8 | 8.72 | yes |
+| P-small/30min/2% | 10.23 | 70.7 | 70.8 | 12.39 | yes |
+| P-small/60min/1% | 5.21 | 71.4 | 71.4 | 8.82 | yes |
+| P-small/60min/2% | 10.41 | 71.3 | 71.4 | 12.57 | yes |
+| P-large/15min/1% | 4.91 | 61.7 | 61.4 | 7.87 | yes |
+| P-large/15min/2% | 9.82 | 61.9 | 61.4 | 11.56 | yes |
+| P-large/30min/1% | 4.95 | 61.6 | 61.7 | 7.89 | yes |
+| P-large/30min/2% | 9.91 | 61.6 | 61.7 | 11.62 | yes |
+| P-large/60min/1% | 5.08 | 61.9 | 62.1 | 7.99 | yes |
+| P-large/60min/2% | 10.15 | 62.0 | 62.1 | 11.85 | yes |
+
+The inline targets do not depend on the sampling of the sizes, so they have one set of numbers
+per plant (floor / persistence / threshold):
+
+| Plant | Exhaust temperature [K] | Exhaust humidity [g/kg] | Solids flow of the product [g/s] |
+|---|---|---|---|
+| P-small | 1.729 / 9.279 / 1.955 | 0.6954 / 1.9722 / 0.7195 | 6.6e-19 / 0.02569 / 0.002569 |
+| P-large | 1.660 / 8.802 / 1.871 | 0.6317 / 1.7852 / 0.6534 | 9.5e-19 / 0.02318 / 0.002318 |
+
+The solids flow of the product is taken as weighed, without sensor noise: its floor is zero up
+to rounding and its threshold a tenth of persistence. At P-large it is computed without
+`p_large_test_6003` (setting 28 of section 17); with all eight runs the threshold would be
+0.002301 g/s. These are absolute errors in g/s (setting 29).
+
+Change of d50 in the test runs, descriptive (true values, micrometres; mean and standard
+deviation over the samples of the eight runs):
+
+| Plant / interval | Between samples, mean | sd | Over 2 h, mean | sd |
+|---|---|---|---|---|
+| P-small/15min | 8.69 | 1.31 | 69.3 | 7.0 |
+| P-small/30min | 17.39 | 2.42 | 69.3 | 7.2 |
+| P-small/60min | 34.78 | 4.50 | 69.4 | 7.5 |
+| P-large/15min | 7.59 | 1.08 | 60.4 | 5.6 |
+| P-large/30min | 15.17 | 1.96 | 60.5 | 5.8 |
+| P-large/60min | 30.35 | 3.61 | 60.5 | 6.0 |
+
 ## Appendix A. Proposed note for docs/02 (handed to the managing session on 2026-12-02)
 
 docs/02 records the laboratory as a batch operation in three places: the legend of the status

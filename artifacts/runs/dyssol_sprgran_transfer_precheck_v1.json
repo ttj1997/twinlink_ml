@@ -1,0 +1,1187 @@
+{
+ "provenance": {
+  "git/commit": "86a98d26c7f8b724814e70148acc422b06afbbc3",
+  "git/dirty": false,
+  "python": "3.14.2",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "code/package_dir": "src/twinlink_ml",
+  "code/interpreter": "twinlink_venv/Scripts/python.exe",
+  "code/root_checked": true,
+  "preset/new_study_version": 2,
+  "solver/bed_temperature_bracket": "T_amb+10 K; fallback [T_amb+0.5 K, T_amb+10 K] iff the residual at T_amb+10 K is negative",
+  "heatnetwork/approach_check": "not used",
+  "heatnetwork/fingerprint": "not used",
+  "git/dirty_ignored_paths": [
+   "C:\\twinlink_work\\sprgran-transfer\\artifacts\\runs\\dyssol_sprgran_transfer_precheck_v1.json"
+  ]
+ },
+ "runs_folder": "C:\\twinlink_runs\\dyssol-sprgran-transfer\\data_v1",
+ "settings": {
+  "duration_s": 28800.0,
+  "class_width_m": 2.5e-05,
+  "test_form": "fast",
+  "wall_limit_s": 7200.0
+ },
+ "members": {
+  "s_training": [
+   1000,
+   1001,
+   1002,
+   1003,
+   1004,
+   1005,
+   1006,
+   1007,
+   1008,
+   1009,
+   1010,
+   1011,
+   1012,
+   1013,
+   1014,
+   1015,
+   1016,
+   1017,
+   1018,
+   1019,
+   1020,
+   1021,
+   1022,
+   1023,
+   1024,
+   1025,
+   1026,
+   1027,
+   1028,
+   1029,
+   1030,
+   1031
+  ],
+  "s_validation": [
+   4000,
+   4001,
+   4002,
+   4003,
+   4004,
+   4005,
+   4006,
+   4007
+  ],
+  "p_small_calibration": [
+   5000,
+   5001,
+   5002,
+   5004,
+   5005,
+   5006,
+   5007,
+   5008
+  ],
+  "p_large_calibration": [
+   5000,
+   5001,
+   5002,
+   5004,
+   5005,
+   5006,
+   5007,
+   5008
+  ],
+  "p_small_test": [
+   6000,
+   6001,
+   6002,
+   6003,
+   6004,
+   6005,
+   6006,
+   6007
+  ],
+  "p_large_test": [
+   6000,
+   6001,
+   6002,
+   6003,
+   6004,
+   6005,
+   6006,
+   6007
+  ],
+  "pp_tuning": [
+   7000,
+   7001,
+   7002,
+   7003,
+   7004,
+   7005,
+   7006,
+   7007
+  ],
+  "pp_check": [
+   8000,
+   8001,
+   8002,
+   8003
+  ]
+ },
+ "replaced": {
+  "p_small_calibration": [
+   5003
+  ]
+ },
+ "seeds": [
+  1,
+  2,
+  3,
+  4,
+  5
+ ],
+ "thresholds": {
+  "P-small/15min/1%": {
+   "bed_d10_m": {
+    "floor": 4.134477400441538e-06,
+    "persistence": 5.087607034959166e-05,
+    "change_rms": 5.0626921119696644e-05,
+    "threshold": 6.542683675922305e-06,
+    "read": true
+   },
+   "bed_d50_m": {
+    "floor": 5.023135170527004e-06,
+    "persistence": 7.076792506647712e-05,
+    "change_rms": 7.049143340560421e-05,
+    "threshold": 8.663749780211611e-06,
+    "read": true
+   },
+   "bed_d90_m": {
+    "floor": 6.17268118948377e-06,
+    "persistence": 8.886527707884726e-05,
+    "change_rms": 8.879029868203995e-05,
+    "threshold": 1.0802376953214495e-05,
+    "read": true
+   },
+   "exhaust_temperature_kelvin": {
+    "floor": 1.7291062080494384,
+    "floor_noise_only": 0.1989015200192647,
+    "persistence": 9.278819667707047,
+    "change_rms": 9.254676837878026,
+    "threshold": 1.9547058960841726,
+    "read": true
+   },
+   "exhaust_humidity_kg_per_kg": {
+    "floor": 0.00069543344416329,
+    "floor_noise_only": 0.00019874782446985167,
+    "persistence": 0.001972221800542345,
+    "change_rms": 0.0020140032280001516,
+    "threshold": 0.0007195053765007962,
+    "read": true
+   },
+   "product_solids_kg_per_s": {
+    "floor": 6.635673279597762e-22,
+    "floor_noise_only": 6.635673279597762e-22,
+    "persistence": 2.569230944507931e-05,
+    "change_rms": 2.569230944507931e-05,
+    "threshold": 2.5692309445079313e-06,
+    "read": true
+   }
+  },
+  "P-small/15min/2%": {
+   "bed_d10_m": {
+    "floor": 8.26895480088307e-06,
+    "persistence": 5.121419308119391e-05,
+    "change_rms": 5.0626921119696644e-05,
+    "threshold": 9.691274069679116e-06,
+    "read": true
+   },
+   "bed_d50_m": {
+    "floor": 1.0046270341054001e-05,
+    "persistence": 7.085719451970185e-05,
+    "change_rms": 7.049143340560421e-05,
+    "threshold": 1.2252579011780114e-05,
+    "read": true
+   },
+   "bed_d90_m": {
+    "floor": 1.2345362378967526e-05,
+    "persistence": 8.964197352812287e-05,
+    "change_rms": 8.879029868203995e-05,
+    "threshold": 1.5206601419301858e-05,
+    "read": true
+   },
+   "exhaust_temperature_kelvin": {
+    "floor": 1.7291062080494384,
+    "floor_noise_only": 0.1989015200192647,
+    "persistence": 9.278819667707047,
+    "change_rms": 9.254676837878026,
+    "threshold": 1.9547058960841726,
+    "read": true
+   },
+   "exhaust_humidity_kg_per_kg": {
+    "floor": 0.00069543344416329,
+    "floor_noise_only": 0.00019874782446985167,
+    "persistence": 0.001972221800542345,
+    "change_rms": 0.0020140032280001516,
+    "threshold": 0.0007195053765007962,
+    "read": true
+   },
+   "product_solids_kg_per_s": {
+    "floor": 6.635673279597762e-22,
+    "floor_noise_only": 6.635673279597762e-22,
+    "persistence": 2.569230944507931e-05,
+    "change_rms": 2.569230944507931e-05,
+    "threshold": 2.5692309445079313e-06,
+    "read": true
+   }
+  },
+  "P-small/30min/1%": {
+   "bed_d10_m": {
+    "floor": 4.31478620135627e-06,
+    "persistence": 5.120868228125234e-05,
+    "change_rms": 5.0801904566665255e-05,
+    "threshold": 6.682402081108469e-06,
+    "read": true
+   },
+   "bed_d50_m": {
+    "floor": 5.1144536734762924e-06,
+    "persistence": 7.079032514280862e-05,
+    "change_rms": 7.081736605489851e-05,
+    "threshold": 8.718300370634144e-06,
+    "read": true
+   },
+   "bed_d90_m": {
+    "floor": 5.9959055347993226e-06,
+    "persistence": 8.867125791507979e-05,
+    "change_rms": 8.879870498908148e-05,
+    "threshold": 1.0687249138709211e-05,
+    "read": true
+   },
+   "exhaust_temperature_kelvin": {
+    "floor": 1.7291062080494384,
+    "floor_noise_only": 0.1989015200192647,
+    "persistence": 9.278819667707047,
+    "change_rms": 9.254676837878026,
+    "threshold": 1.9547058960841726,
+    "read": true
+   },
+   "exhaust_humidity_kg_per_kg": {
+    "floor": 0.00069543344416329,
+    "floor_noise_only": 0.00019874782446985167,
+    "persistence": 0.001972221800542345,
+    "change_rms": 0.0020140032280001516,
+    "threshold": 0.0007195053765007962,
+    "read": true
+   },
+   "product_solids_kg_per_s": {
+    "floor": 6.635673279597762e-22,
+    "floor_noise_only": 6.635673279597762e-22,
+    "persistence": 2.569230944507931e-05,
+    "change_rms": 2.569230944507931e-05,
+    "threshold": 2.5692309445079313e-06,
+    "read": true
+   }
+  },
+  "P-small/30min/2%": {
+   "bed_d10_m": {
+    "floor": 8.629572402712561e-06,
+    "persistence": 5.167489257358067e-05,
+    "change_rms": 5.0801904566665255e-05,
+    "threshold": 1.0021365669410168e-05,
+    "read": true
+   },
+   "bed_d50_m": {
+    "floor": 1.0228907346952578e-05,
+    "persistence": 7.068815535687757e-05,
+    "change_rms": 7.081736605489851e-05,
+    "threshold": 1.239162592781898e-05,
+    "read": true
+   },
+   "bed_d90_m": {
+    "floor": 1.1991811069598677e-05,
+    "persistence": 8.905867840916707e-05,
+    "change_rms": 8.879870498908148e-05,
+    "threshold": 1.4888921364609806e-05,
+    "read": true
+   },
+   "exhaust_temperature_kelvin": {
+    "floor": 1.7291062080494384,
+    "floor_noise_only": 0.1989015200192647,
+    "persistence": 9.278819667707047,
+    "change_rms": 9.254676837878026,
+    "threshold": 1.9547058960841726,
+    "read": true
+   },
+   "exhaust_humidity_kg_per_kg": {
+    "floor": 0.00069543344416329,
+    "floor_noise_only": 0.00019874782446985167,
+    "persistence": 0.001972221800542345,
+    "change_rms": 0.0020140032280001516,
+    "threshold": 0.0007195053765007962,
+    "read": true
+   },
+   "product_solids_kg_per_s": {
+    "floor": 6.635673279597762e-22,
+    "floor_noise_only": 6.635673279597762e-22,
+    "persistence": 2.569230944507931e-05,
+    "change_rms": 2.569230944507931e-05,
+    "threshold": 2.5692309445079313e-06,
+    "read": true
+   }
+  },
+  "P-small/60min/1%": {
+   "bed_d10_m": {
+    "floor": 4.05667433488743e-06,
+    "persistence": 5.052039601960109e-05,
+    "change_rms": 5.1002414235879035e-05,
+    "threshold": 6.466463077487901e-06,
+    "read": true
+   },
+   "bed_d50_m": {
+    "floor": 5.205015027196635e-06,
+    "persistence": 7.135405201069955e-05,
+    "change_rms": 7.144802649389554e-05,
+    "threshold": 8.816760573048672e-06,
+    "read": true
+   },
+   "bed_d90_m": {
+    "floor": 6.018131022218634e-06,
+    "persistence": 9.023243239689022e-05,
+    "change_rms": 8.93259926484137e-05,
+    "threshold": 1.0829341649111365e-05,
+    "read": true
+   },
+   "exhaust_temperature_kelvin": {
+    "floor": 1.7291062080494384,
+    "floor_noise_only": 0.1989015200192647,
+    "persistence": 9.278819667707047,
+    "change_rms": 9.254676837878026,
+    "threshold": 1.9547058960841726,
+    "read": true
+   },
+   "exhaust_humidity_kg_per_kg": {
+    "floor": 0.00069543344416329,
+    "floor_noise_only": 0.00019874782446985167,
+    "persistence": 0.001972221800542345,
+    "change_rms": 0.0020140032280001516,
+    "threshold": 0.0007195053765007962,
+    "read": true
+   },
+   "product_solids_kg_per_s": {
+    "floor": 6.635673279597762e-22,
+    "floor_noise_only": 6.635673279597762e-22,
+    "persistence": 2.569230944507931e-05,
+    "change_rms": 2.569230944507931e-05,
+    "threshold": 2.5692309445079313e-06,
+    "read": true
+   }
+  },
+  "P-small/60min/2%": {
+   "bed_d10_m": {
+    "floor": 8.113348669774876e-06,
+    "persistence": 5.0217873505533005e-05,
+    "change_rms": 5.1002414235879035e-05,
+    "threshold": 9.507182051751272e-06,
+    "read": true
+   },
+   "bed_d50_m": {
+    "floor": 1.0410030054393317e-05,
+    "persistence": 7.127462053086163e-05,
+    "change_rms": 7.144802649389554e-05,
+    "threshold": 1.2573215730043833e-05,
+    "read": true
+   },
+   "bed_d90_m": {
+    "floor": 1.203626204443727e-05,
+    "persistence": 9.119968967881111e-05,
+    "change_rms": 8.93259926484137e-05,
+    "threshold": 1.5053129971452852e-05,
+    "read": true
+   },
+   "exhaust_temperature_kelvin": {
+    "floor": 1.7291062080494384,
+    "floor_noise_only": 0.1989015200192647,
+    "persistence": 9.278819667707047,
+    "change_rms": 9.254676837878026,
+    "threshold": 1.9547058960841726,
+    "read": true
+   },
+   "exhaust_humidity_kg_per_kg": {
+    "floor": 0.00069543344416329,
+    "floor_noise_only": 0.00019874782446985167,
+    "persistence": 0.001972221800542345,
+    "change_rms": 0.0020140032280001516,
+    "threshold": 0.0007195053765007962,
+    "read": true
+   },
+   "product_solids_kg_per_s": {
+    "floor": 6.635673279597762e-22,
+    "floor_noise_only": 6.635673279597762e-22,
+    "persistence": 2.569230944507931e-05,
+    "change_rms": 2.569230944507931e-05,
+    "threshold": 2.5692309445079313e-06,
+    "read": true
+   }
+  },
+  "P-large/15min/1%": {
+   "bed_d10_m": {
+    "floor": 4.065375639384184e-06,
+    "persistence": 4.42850289665367e-05,
+    "change_rms": 4.408370724764897e-05,
+    "threshold": 5.997803281541946e-06,
+    "read": true
+   },
+   "bed_d50_m": {
+    "floor": 4.909619030293601e-06,
+    "persistence": 6.172559171391403e-05,
+    "change_rms": 6.14219817859185e-05,
+    "threshold": 7.871708973070777e-06,
+    "read": true
+   },
+   "bed_d90_m": {
+    "floor": 6.0307293773908615e-06,
+    "persistence": 7.800876183108494e-05,
+    "change_rms": 7.780849604144429e-05,
+    "threshold": 9.841731000148362e-06,
+    "read": true
+   },
+   "exhaust_temperature_kelvin": {
+    "floor": 1.6598876014603303,
+    "floor_noise_only": 0.19890152001926467,
+    "persistence": 8.802343493868811,
+    "change_rms": 8.783334372977361,
+    "threshold": 1.8714932783281528,
+    "read": true
+   },
+   "exhaust_humidity_kg_per_kg": {
+    "floor": 0.000631708844062233,
+    "floor_noise_only": 0.00019874782446985167,
+    "persistence": 0.0017852141484254712,
+    "change_rms": 0.0018179455493439254,
+    "threshold": 0.0006534029373879207,
+    "read": true
+   },
+   "product_solids_kg_per_s": {
+    "floor": 9.528160802530427e-22,
+    "floor_noise_only": 9.528160802530427e-22,
+    "persistence": 2.3178766458476044e-05,
+    "change_rms": 2.3178766458476044e-05,
+    "threshold": 2.3178766458476044e-06,
+    "read": true
+   }
+  },
+  "P-large/15min/2%": {
+   "bed_d10_m": {
+    "floor": 8.130751278768365e-06,
+    "persistence": 4.474198965041772e-05,
+    "change_rms": 4.408370724764897e-05,
+    "threshold": 9.24480835779749e-06,
+    "read": true
+   },
+   "bed_d50_m": {
+    "floor": 9.81923806058721e-06,
+    "persistence": 6.185198873010251e-05,
+    "change_rms": 6.14219817859185e-05,
+    "threshold": 1.1563301726940576e-05,
+    "read": true
+   },
+   "bed_d90_m": {
+    "floor": 1.206145875478173e-05,
+    "persistence": 7.881539160292337e-05,
+    "change_rms": 7.780849604144429e-05,
+    "threshold": 1.4357668994498706e-05,
+    "read": true
+   },
+   "exhaust_temperature_kelvin": {
+    "floor": 1.6598876014603303,
+    "floor_noise_only": 0.19890152001926467,
+    "persistence": 8.802343493868811,
+    "change_rms": 8.783334372977361,
+    "threshold": 1.8714932783281528,
+    "read": true
+   },
+   "exhaust_humidity_kg_per_kg": {
+    "floor": 0.000631708844062233,
+    "floor_noise_only": 0.00019874782446985167,
+    "persistence": 0.0017852141484254712,
+    "change_rms": 0.0018179455493439254,
+    "threshold": 0.0006534029373879207,
+    "read": true
+   },
+   "product_solids_kg_per_s": {
+    "floor": 9.528160802530427e-22,
+    "floor_noise_only": 9.528160802530427e-22,
+    "persistence": 2.3178766458476044e-05,
+    "change_rms": 2.3178766458476044e-05,
+    "threshold": 2.3178766458476044e-06,
+    "read": true
+   }
+  },
+  "P-large/30min/1%": {
+   "bed_d10_m": {
+    "floor": 4.211616915492572e-06,
+    "persistence": 4.464100256967944e-05,
+    "change_rms": 4.423089043198856e-05,
+    "threshold": 6.1227878435150605e-06,
+    "read": true
+   },
+   "bed_d50_m": {
+    "floor": 4.953579094453264e-06,
+    "persistence": 6.156414511061545e-05,
+    "change_rms": 6.166166027251405e-05,
+    "threshold": 7.886317646313999e-06,
+    "read": true
+   },
+   "bed_d90_m": {
+    "floor": 5.815553064653239e-06,
+    "persistence": 7.774646073038082e-05,
+    "change_rms": 7.805299770464395e-05,
+    "threshold": 9.691623828560733e-06,
+    "read": true
+   },
+   "exhaust_temperature_kelvin": {
+    "floor": 1.6598876014603303,
+    "floor_noise_only": 0.19890152001926467,
+    "persistence": 8.802343493868811,
+    "change_rms": 8.783334372977361,
+    "threshold": 1.8714932783281528,
+    "read": true
+   },
+   "exhaust_humidity_kg_per_kg": {
+    "floor": 0.000631708844062233,
+    "floor_noise_only": 0.00019874782446985167,
+    "persistence": 0.0017852141484254712,
+    "change_rms": 0.0018179455493439254,
+    "threshold": 0.0006534029373879207,
+    "read": true
+   },
+   "product_solids_kg_per_s": {
+    "floor": 9.528160802530427e-22,
+    "floor_noise_only": 9.528160802530427e-22,
+    "persistence": 2.3178766458476044e-05,
+    "change_rms": 2.3178766458476044e-05,
+    "threshold": 2.3178766458476044e-06,
+    "read": true
+   }
+  },
+  "P-large/30min/2%": {
+   "bed_d10_m": {
+    "floor": 8.423233830985127e-06,
+    "persistence": 4.51486570324383e-05,
+    "change_rms": 4.423089043198856e-05,
+    "threshold": 9.519735910626159e-06,
+    "read": true
+   },
+   "bed_d50_m": {
+    "floor": 9.907158188906529e-06,
+    "persistence": 6.158573868234221e-05,
+    "change_rms": 6.166166027251405e-05,
+    "threshold": 1.1623179325671395e-05,
+    "read": true
+   },
+   "bed_d90_m": {
+    "floor": 1.1631106129306458e-05,
+    "persistence": 7.800010490982491e-05,
+    "change_rms": 7.805299770464395e-05,
+    "threshold": 1.3956001116104687e-05,
+    "read": true
+   },
+   "exhaust_temperature_kelvin": {
+    "floor": 1.6598876014603303,
+    "floor_noise_only": 0.19890152001926467,
+    "persistence": 8.802343493868811,
+    "change_rms": 8.783334372977361,
+    "threshold": 1.8714932783281528,
+    "read": true
+   },
+   "exhaust_humidity_kg_per_kg": {
+    "floor": 0.000631708844062233,
+    "floor_noise_only": 0.00019874782446985167,
+    "persistence": 0.0017852141484254712,
+    "change_rms": 0.0018179455493439254,
+    "threshold": 0.0006534029373879207,
+    "read": true
+   },
+   "product_solids_kg_per_s": {
+    "floor": 9.528160802530427e-22,
+    "floor_noise_only": 9.528160802530427e-22,
+    "persistence": 2.3178766458476044e-05,
+    "change_rms": 2.3178766458476044e-05,
+    "threshold": 2.3178766458476044e-06,
+    "read": true
+   }
+  },
+  "P-large/60min/1%": {
+   "bed_d10_m": {
+    "floor": 3.972232853504195e-06,
+    "persistence": 4.387050359713839e-05,
+    "change_rms": 4.4139633874435626e-05,
+    "threshold": 5.904833474595098e-06,
+    "read": true
+   },
+   "bed_d50_m": {
+    "floor": 5.075796019202801e-06,
+    "persistence": 6.194236224410597e-05,
+    "change_rms": 6.212644377364608e-05,
+    "threshold": 7.992160570213158e-06,
+    "read": true
+   },
+   "bed_d90_m": {
+    "floor": 5.830437904152684e-06,
+    "persistence": 7.917602940954557e-05,
+    "change_rms": 7.830578129736183e-05,
+    "threshold": 9.815421663038772e-06,
+    "read": true
+   },
+   "exhaust_temperature_kelvin": {
+    "floor": 1.6598876014603303,
+    "floor_noise_only": 0.19890152001926467,
+    "persistence": 8.802343493868811,
+    "change_rms": 8.783334372977361,
+    "threshold": 1.8714932783281528,
+    "read": true
+   },
+   "exhaust_humidity_kg_per_kg": {
+    "floor": 0.000631708844062233,
+    "floor_noise_only": 0.00019874782446985167,
+    "persistence": 0.0017852141484254712,
+    "change_rms": 0.0018179455493439254,
+    "threshold": 0.0006534029373879207,
+    "read": true
+   },
+   "product_solids_kg_per_s": {
+    "floor": 9.528160802530427e-22,
+    "floor_noise_only": 9.528160802530427e-22,
+    "persistence": 2.3178766458476044e-05,
+    "change_rms": 2.3178766458476044e-05,
+    "threshold": 2.3178766458476044e-06,
+    "read": true
+   }
+  },
+  "P-large/60min/2%": {
+   "bed_d10_m": {
+    "floor": 7.944465707008392e-06,
+    "persistence": 4.346151890963516e-05,
+    "change_rms": 4.4139633874435626e-05,
+    "threshold": 9.020666620347954e-06,
+    "read": true
+   },
+   "bed_d50_m": {
+    "floor": 1.0151592038405667e-05,
+    "persistence": 6.201688274689012e-05,
+    "change_rms": 6.212644377364608e-05,
+    "threshold": 1.1852645703027418e-05,
+    "read": true
+   },
+   "bed_d90_m": {
+    "floor": 1.1660875808305399e-05,
+    "persistence": 7.990212716279154e-05,
+    "change_rms": 7.830578129736183e-05,
+    "threshold": 1.4087574795611343e-05,
+    "read": true
+   },
+   "exhaust_temperature_kelvin": {
+    "floor": 1.6598876014603303,
+    "floor_noise_only": 0.19890152001926467,
+    "persistence": 8.802343493868811,
+    "change_rms": 8.783334372977361,
+    "threshold": 1.8714932783281528,
+    "read": true
+   },
+   "exhaust_humidity_kg_per_kg": {
+    "floor": 0.000631708844062233,
+    "floor_noise_only": 0.00019874782446985167,
+    "persistence": 0.0017852141484254712,
+    "change_rms": 0.0018179455493439254,
+    "threshold": 0.0006534029373879207,
+    "read": true
+   },
+   "product_solids_kg_per_s": {
+    "floor": 9.528160802530427e-22,
+    "floor_noise_only": 9.528160802530427e-22,
+    "persistence": 2.3178766458476044e-05,
+    "change_rms": 2.3178766458476044e-05,
+    "threshold": 2.3178766458476044e-06,
+    "read": true
+   }
+  }
+ },
+ "not_read": [],
+ "cells_in_which_the_median_is_read": [
+  "P-small/15min/1%",
+  "P-small/15min/2%",
+  "P-small/30min/1%",
+  "P-small/30min/2%",
+  "P-small/60min/1%",
+  "P-small/60min/2%",
+  "P-large/15min/1%",
+  "P-large/15min/2%",
+  "P-large/30min/1%",
+  "P-large/30min/2%",
+  "P-large/60min/1%",
+  "P-large/60min/2%"
+ ],
+ "study_stops": false,
+ "finite": {
+  "runs": 84,
+  "signals": [
+   "bed_d10_m",
+   "bed_d50_m",
+   "bed_d90_m",
+   "exhaust_temperature_kelvin",
+   "exhaust_humidity_kg_per_kg",
+   "product_solids_kg_per_s",
+   "gas_temperature_kelvin",
+   "gas_mass_flow_kg_per_s",
+   "spray_rate_kg_per_s"
+  ],
+  "all_finite": true,
+  "seconds_without_product_flow_after_900_s": {
+   "p_large_calibration_5000": 452,
+   "p_large_test_6003": 77
+  }
+ },
+ "dropped_targets": {
+  "p_large_test_6003": [
+   "product_solids_kg_per_s"
+  ]
+ },
+ "thresholds_with_all_runs_of_dropped_targets": {
+  "P-large/15min/1%": {
+   "product_solids_kg_per_s": {
+    "floor": 9.790604901892462e-22,
+    "floor_noise_only": 9.790604901892462e-22,
+    "persistence": 2.3010103936921998e-05,
+    "change_rms": 2.3010103936921998e-05,
+    "threshold": 2.3010103936922e-06,
+    "read": true
+   }
+  },
+  "P-large/15min/2%": {
+   "product_solids_kg_per_s": {
+    "floor": 9.790604901892462e-22,
+    "floor_noise_only": 9.790604901892462e-22,
+    "persistence": 2.3010103936921998e-05,
+    "change_rms": 2.3010103936921998e-05,
+    "threshold": 2.3010103936922e-06,
+    "read": true
+   }
+  },
+  "P-large/30min/1%": {
+   "product_solids_kg_per_s": {
+    "floor": 9.790604901892462e-22,
+    "floor_noise_only": 9.790604901892462e-22,
+    "persistence": 2.3010103936921998e-05,
+    "change_rms": 2.3010103936921998e-05,
+    "threshold": 2.3010103936922e-06,
+    "read": true
+   }
+  },
+  "P-large/30min/2%": {
+   "product_solids_kg_per_s": {
+    "floor": 9.790604901892462e-22,
+    "floor_noise_only": 9.790604901892462e-22,
+    "persistence": 2.3010103936921998e-05,
+    "change_rms": 2.3010103936921998e-05,
+    "threshold": 2.3010103936922e-06,
+    "read": true
+   }
+  },
+  "P-large/60min/1%": {
+   "product_solids_kg_per_s": {
+    "floor": 9.790604901892462e-22,
+    "floor_noise_only": 9.790604901892462e-22,
+    "persistence": 2.3010103936921998e-05,
+    "change_rms": 2.3010103936921998e-05,
+    "threshold": 2.3010103936922e-06,
+    "read": true
+   }
+  },
+  "P-large/60min/2%": {
+   "product_solids_kg_per_s": {
+    "floor": 9.790604901892462e-22,
+    "floor_noise_only": 9.790604901892462e-22,
+    "persistence": 2.3010103936921998e-05,
+    "change_rms": 2.3010103936921998e-05,
+    "threshold": 2.3010103936922e-06,
+    "read": true
+   }
+  }
+ },
+ "size_change": {
+  "P-small/15min": {
+   "bed_d10_m": {
+    "between_samples_mean_m": 6.215200528222205e-06,
+    "between_samples_sd_m": 1.0239646369155877e-06,
+    "over_2_h_mean_m": 4.9823511944458946e-05,
+    "over_2_h_sd_m": 4.1654359103447416e-06
+   },
+   "bed_d50_m": {
+    "between_samples_mean_m": 8.694624301159839e-06,
+    "between_samples_sd_m": 1.3084381832622212e-06,
+    "over_2_h_mean_m": 6.925140134920953e-05,
+    "over_2_h_sd_m": 7.020629746030824e-06
+   },
+   "bed_d90_m": {
+    "between_samples_mean_m": 1.1034893970691095e-05,
+    "between_samples_sd_m": 1.5824804097495264e-06,
+    "over_2_h_mean_m": 8.770125972434178e-05,
+    "over_2_h_sd_m": 6.8061385958244945e-06
+   }
+  },
+  "P-small/30min": {
+   "bed_d10_m": {
+    "between_samples_mean_m": 1.2430401056444409e-05,
+    "between_samples_sd_m": 1.6722548129982692e-06,
+    "over_2_h_mean_m": 4.984431844936786e-05,
+    "over_2_h_sd_m": 4.2123300733181105e-06
+   },
+   "bed_d50_m": {
+    "between_samples_mean_m": 1.7389248602319678e-05,
+    "between_samples_sd_m": 2.4193533784935874e-06,
+    "over_2_h_mean_m": 6.92846900734272e-05,
+    "over_2_h_sd_m": 7.217243285079025e-06
+   },
+   "bed_d90_m": {
+    "between_samples_mean_m": 2.2069787941382193e-05,
+    "between_samples_sd_m": 2.5014666084505916e-06,
+    "over_2_h_mean_m": 8.769667394146909e-05,
+    "over_2_h_sd_m": 6.903045787487894e-06
+   }
+  },
+  "P-small/60min": {
+   "bed_d10_m": {
+    "between_samples_mean_m": 2.486080211288882e-05,
+    "between_samples_sd_m": 2.373132601038815e-06,
+    "over_2_h_mean_m": 4.979529670679508e-05,
+    "over_2_h_sd_m": 3.933348793250752e-06
+   },
+   "bed_d50_m": {
+    "between_samples_mean_m": 3.4778497204639356e-05,
+    "between_samples_sd_m": 4.499469694065808e-06,
+    "over_2_h_mean_m": 6.935371597740918e-05,
+    "over_2_h_sd_m": 7.512090273517296e-06
+   },
+   "bed_d90_m": {
+    "between_samples_mean_m": 4.413957588276439e-05,
+    "between_samples_sd_m": 4.405107396366016e-06,
+    "over_2_h_mean_m": 8.7874933005329e-05,
+    "over_2_h_sd_m": 7.094212442983104e-06
+   }
+  },
+  "P-large/15min": {
+   "bed_d10_m": {
+    "between_samples_mean_m": 5.426402545281661e-06,
+    "between_samples_sd_m": 9.101971920741158e-07,
+    "over_2_h_mean_m": 4.345522989694553e-05,
+    "over_2_h_sd_m": 3.402690237653392e-06
+   },
+   "bed_d50_m": {
+    "between_samples_mean_m": 7.58749528892929e-06,
+    "between_samples_sd_m": 1.0754398786868225e-06,
+    "over_2_h_mean_m": 6.044267457735243e-05,
+    "over_2_h_sd_m": 5.6239447286723384e-06
+   },
+   "bed_d90_m": {
+    "between_samples_mean_m": 9.68541521307903e-06,
+    "between_samples_sd_m": 1.4201355512723114e-06,
+    "over_2_h_mean_m": 7.695873395858235e-05,
+    "over_2_h_sd_m": 5.431398736714047e-06
+   }
+  },
+  "P-large/30min": {
+   "bed_d10_m": {
+    "between_samples_mean_m": 1.0852805090563324e-05,
+    "between_samples_sd_m": 1.4478530194772386e-06,
+    "over_2_h_mean_m": 4.348582211535729e-05,
+    "over_2_h_sd_m": 3.4359643068130565e-06
+   },
+   "bed_d50_m": {
+    "between_samples_mean_m": 1.517499057785858e-05,
+    "between_samples_sd_m": 1.9646104391019113e-06,
+    "over_2_h_mean_m": 6.0470989657693735e-05,
+    "over_2_h_sd_m": 5.77739310705613e-06
+   },
+   "bed_d90_m": {
+    "between_samples_mean_m": 1.937083042615806e-05,
+    "between_samples_sd_m": 2.1869925843286566e-06,
+    "over_2_h_mean_m": 7.705573970755725e-05,
+    "over_2_h_sd_m": 5.658382853591082e-06
+   }
+  },
+  "P-large/60min": {
+   "bed_d10_m": {
+    "between_samples_mean_m": 2.1705610181126644e-05,
+    "between_samples_sd_m": 2.072705949199059e-06,
+    "over_2_h_mean_m": 4.3353606788122464e-05,
+    "over_2_h_sd_m": 3.4725748187223844e-06
+   },
+   "bed_d50_m": {
+    "between_samples_mean_m": 3.0349981155717155e-05,
+    "between_samples_sd_m": 3.606688479745329e-06,
+    "over_2_h_mean_m": 6.053684785549232e-05,
+    "over_2_h_sd_m": 5.974002459100763e-06
+   },
+   "bed_d90_m": {
+    "between_samples_mean_m": 3.874166085231612e-05,
+    "between_samples_sd_m": 3.7640588012054377e-06,
+    "over_2_h_mean_m": 7.726343731341487e-05,
+    "over_2_h_sd_m": 5.679868213217336e-06
+   }
+  }
+ },
+ "pool_spread": {
+  "s_training": {
+   "bed_d10_m": {
+    "min": 0.0003379480988657744,
+    "max": 0.0005697443675745411,
+    "sd": 6.0438892110591007e-05
+   },
+   "bed_d50_m": {
+    "min": 0.00040559155870791713,
+    "max": 0.0007364080804181363,
+    "sd": 8.399632270226838e-05
+   },
+   "bed_d90_m": {
+    "min": 0.00047258442577562517,
+    "max": 0.0008914228821373938,
+    "sd": 0.00010569252303780146
+   },
+   "exhaust_temperature_kelvin": {
+    "min": 313.99136420740126,
+    "max": 357.1168545694862,
+    "sd": 8.143127987075044
+   },
+   "exhaust_humidity_kg_per_kg": {
+    "min": 0.014298369041539446,
+    "max": 0.02196266155232191,
+    "sd": 0.0015618712373626268
+   },
+   "product_solids_kg_per_s": {
+    "min": 5.561023092028762e-05,
+    "max": 0.00013117284373202878,
+    "sd": 2.0429166979140273e-05
+   }
+  },
+  "s_validation": {
+   "bed_d10_m": {
+    "min": 0.0003377640131632428,
+    "max": 0.0005531114066028833,
+    "sd": 6.035969537948403e-05
+   },
+   "bed_d50_m": {
+    "min": 0.0004053415958514699,
+    "max": 0.0007077196291688019,
+    "sd": 8.382391240973734e-05
+   },
+   "bed_d90_m": {
+    "min": 0.0004722969349134386,
+    "max": 0.0008556753872543816,
+    "sd": 0.00010556705913447302
+   },
+   "exhaust_temperature_kelvin": {
+    "min": 311.69972599416116,
+    "max": 356.27829323570273,
+    "sd": 8.223430080923777
+   },
+   "exhaust_humidity_kg_per_kg": {
+    "min": 0.014203325135791652,
+    "max": 0.02196060702396832,
+    "sd": 0.0015768781822088121
+   },
+   "product_solids_kg_per_s": {
+    "min": 5.567427594795732e-05,
+    "max": 0.00013116803377552014,
+    "sd": 2.0906810654855607e-05
+   }
+  },
+  "p_small_calibration": {
+   "bed_d10_m": {
+    "min": 0.0003375228148862632,
+    "max": 0.0005438265936851458,
+    "sd": 5.576551064267931e-05
+   },
+   "bed_d50_m": {
+    "min": 0.00040501690449200946,
+    "max": 0.0006947424344158792,
+    "sd": 7.74089831878821e-05
+   },
+   "bed_d90_m": {
+    "min": 0.00047192275887859495,
+    "max": 0.0008399442174003542,
+    "sd": 9.772876061953198e-05
+   },
+   "exhaust_temperature_kelvin": {
+    "min": 314.9558813760159,
+    "max": 355.48932554173683,
+    "sd": 7.7235069842476305
+   },
+   "exhaust_humidity_kg_per_kg": {
+    "min": 0.009277275473500497,
+    "max": 0.024334420663579014,
+    "sd": 0.002498175643820154
+   },
+   "product_solids_kg_per_s": {
+    "min": 3.518978377652763e-05,
+    "max": 0.00012141642531930391,
+    "sd": 1.984172756868717e-05
+   }
+  },
+  "p_large_calibration": {
+   "bed_d10_m": {
+    "min": 0.0003371350114047377,
+    "max": 0.0005169770489673249,
+    "sd": 4.855805809629827e-05
+   },
+   "bed_d50_m": {
+    "min": 0.00040449250646786526,
+    "max": 0.0006569879790352096,
+    "sd": 6.752186610039939e-05
+   },
+   "bed_d90_m": {
+    "min": 0.00047131705118489634,
+    "max": 0.0007933465123197458,
+    "sd": 8.572177963143626e-05
+   },
+   "exhaust_temperature_kelvin": {
+    "min": 316.11631968004116,
+    "max": 353.85818240761927,
+    "sd": 7.263201284006145
+   },
+   "exhaust_humidity_kg_per_kg": {
+    "min": 0.008811297785362753,
+    "max": 0.023212122004303136,
+    "sd": 0.0024025291081133885
+   },
+   "product_solids_kg_per_s": {
+    "min": 0.0,
+    "max": 7.560375206815805e-05,
+    "sd": 1.7765452506159635e-05
+   }
+  },
+  "p_small_test": {
+   "bed_d10_m": {
+    "min": 0.00033831965457679225,
+    "max": 0.000538587908817642,
+    "sd": 5.6198601502432646e-05
+   },
+   "bed_d50_m": {
+    "min": 0.00040610521710314636,
+    "max": 0.0006877496278877716,
+    "sd": 7.810489181458793e-05
+   },
+   "bed_d90_m": {
+    "min": 0.0004731805414980748,
+    "max": 0.0008312053090031153,
+    "sd": 9.851705710894635e-05
+   },
+   "exhaust_temperature_kelvin": {
+    "min": 316.2841938380374,
+    "max": 354.8573249050854,
+    "sd": 7.276920076633681
+   },
+   "exhaust_humidity_kg_per_kg": {
+    "min": 0.008413693166429656,
+    "max": 0.02662721351913159,
+    "sd": 0.0023140249631066895
+   },
+   "product_solids_kg_per_s": {
+    "min": 3.6827879019119115e-05,
+    "max": 0.00013093106896777397,
+    "sd": 1.9520972018093174e-05
+   }
+  },
+  "p_large_test": {
+   "bed_d10_m": {
+    "min": 0.00033783940696191945,
+    "max": 0.0005125500645657507,
+    "sd": 4.893176373168902e-05
+   },
+   "bed_d50_m": {
+    "min": 0.0004054672863729894,
+    "max": 0.0006509659421076362,
+    "sd": 6.810961055322019e-05
+   },
+   "bed_d90_m": {
+    "min": 0.00047244994863676463,
+    "max": 0.0007862139151650475,
+    "sd": 8.63823389985429e-05
+   },
+   "exhaust_temperature_kelvin": {
+    "min": 316.9332079963356,
+    "max": 353.3405729940618,
+    "sd": 6.896085222683498
+   },
+   "exhaust_humidity_kg_per_kg": {
+    "min": 0.00799316134589097,
+    "max": 0.02531753408315381,
+    "sd": 0.0022220804346460483
+   },
+   "product_solids_kg_per_s": {
+    "min": 0.0,
+    "max": 8.411766403431964e-05,
+    "sd": 1.7482361391213043e-05
+   }
+  },
+  "pp_tuning": {
+   "bed_d10_m": {
+    "min": 0.0003378157325670806,
+    "max": 0.0005430926914741794,
+    "sd": 5.482429853437204e-05
+   },
+   "bed_d50_m": {
+    "min": 0.00040542360550921945,
+    "max": 0.0006936752587738927,
+    "sd": 7.630476305235417e-05
+   },
+   "bed_d90_m": {
+    "min": 0.0004723946613092162,
+    "max": 0.0008387007116118011,
+    "sd": 9.65212331187709e-05
+   },
+   "exhaust_temperature_kelvin": {
+    "min": 315.24779655431655,
+    "max": 353.8778712112437,
+    "sd": 8.045384689022207
+   },
+   "exhaust_humidity_kg_per_kg": {
+    "min": 0.010519640539994999,
+    "max": 0.023419209083024944,
+    "sd": 0.0024839736443508726
+   },
+   "product_solids_kg_per_s": {
+    "min": 2.199828131808681e-05,
+    "max": 0.00011048207355693661,
+    "sd": 2.0020182664836515e-05
+   }
+  },
+  "pp_check": {
+   "bed_d10_m": {
+    "min": 0.0003381286612503179,
+    "max": 0.0005401631853003987,
+    "sd": 5.53333383279078e-05
+   },
+   "bed_d50_m": {
+    "min": 0.0004058469412722897,
+    "max": 0.0006897475883916703,
+    "sd": 7.691362909587083e-05
+   },
+   "bed_d90_m": {
+    "min": 0.0004728810259955795,
+    "max": 0.0008337282152347917,
+    "sd": 9.717262642868324e-05
+   },
+   "exhaust_temperature_kelvin": {
+    "min": 315.3128696781706,
+    "max": 354.4085086420631,
+    "sd": 6.8926969192544965
+   },
+   "exhaust_humidity_kg_per_kg": {
+    "min": 0.009624529226459287,
+    "max": 0.025028717758154292,
+    "sd": 0.0028621719110325824
+   },
+   "product_solids_kg_per_s": {
+    "min": 2.4511857398593834e-05,
+    "max": 0.00010817493610215687,
+    "sd": 1.9243915488041206e-05
+   }
+  }
+ }
+}

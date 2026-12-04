@@ -46,8 +46,97 @@ precheck:
   # From the artifact of --stage precheck (floor, persistence and threshold of every target in
   # the twelve cells, section 9.2 of the design). Entered before the tuning stage; the tuning
   # and training stages refuse to run while it is null.
-  artifact: null
-  thresholds: null
+  # Entered on 2026-12-04 from the artifact named here (all 84 runs of data_v1; the median of
+  # the bed is read in all twelve cells, no target is unread). Units of the targets: m, K,
+  # kg/kg, kg/s. The solids flow of the product is taken as weighed (no sensor noise), so its
+  # floor is zero up to rounding and its threshold a tenth of persistence; at P-large it is
+  # computed without the run named in data.dropped_targets.
+  artifact: dyssol_sprgran_transfer_precheck_v1
+  thresholds:
+    "P-small/15min/1%":
+      bed_d10_m: {floor: 4.134477400441538e-06, persistence: 5.087607034959166e-05, change_rms: 5.0626921119696644e-05, threshold: 6.542683675922305e-06, read: true}
+      bed_d50_m: {floor: 5.023135170527004e-06, persistence: 7.076792506647712e-05, change_rms: 7.049143340560421e-05, threshold: 8.663749780211611e-06, read: true}
+      bed_d90_m: {floor: 6.17268118948377e-06, persistence: 8.886527707884726e-05, change_rms: 8.879029868203995e-05, threshold: 1.0802376953214495e-05, read: true}
+      exhaust_temperature_kelvin: {floor: 1.7291062080494384, floor_noise_only: 0.1989015200192647, persistence: 9.278819667707047, change_rms: 9.254676837878026, threshold: 1.9547058960841726, read: true}
+      exhaust_humidity_kg_per_kg: {floor: 0.00069543344416329, floor_noise_only: 0.00019874782446985167, persistence: 0.001972221800542345, change_rms: 0.0020140032280001516, threshold: 0.0007195053765007962, read: true}
+      product_solids_kg_per_s: {floor: 6.635673279597762e-22, floor_noise_only: 6.635673279597762e-22, persistence: 2.569230944507931e-05, change_rms: 2.569230944507931e-05, threshold: 2.5692309445079313e-06, read: true}
+    "P-small/15min/2%":
+      bed_d10_m: {floor: 8.26895480088307e-06, persistence: 5.121419308119391e-05, change_rms: 5.0626921119696644e-05, threshold: 9.691274069679116e-06, read: true}
+      bed_d50_m: {floor: 1.0046270341054001e-05, persistence: 7.085719451970185e-05, change_rms: 7.049143340560421e-05, threshold: 1.2252579011780114e-05, read: true}
+      bed_d90_m: {floor: 1.2345362378967526e-05, persistence: 8.964197352812287e-05, change_rms: 8.879029868203995e-05, threshold: 1.5206601419301858e-05, read: true}
+      exhaust_temperature_kelvin: {floor: 1.7291062080494384, floor_noise_only: 0.1989015200192647, persistence: 9.278819667707047, change_rms: 9.254676837878026, threshold: 1.9547058960841726, read: true}
+      exhaust_humidity_kg_per_kg: {floor: 0.00069543344416329, floor_noise_only: 0.00019874782446985167, persistence: 0.001972221800542345, change_rms: 0.0020140032280001516, threshold: 0.0007195053765007962, read: true}
+      product_solids_kg_per_s: {floor: 6.635673279597762e-22, floor_noise_only: 6.635673279597762e-22, persistence: 2.569230944507931e-05, change_rms: 2.569230944507931e-05, threshold: 2.5692309445079313e-06, read: true}
+    "P-small/30min/1%":
+      bed_d10_m: {floor: 4.31478620135627e-06, persistence: 5.120868228125234e-05, change_rms: 5.0801904566665255e-05, threshold: 6.682402081108469e-06, read: true}
+      bed_d50_m: {floor: 5.1144536734762924e-06, persistence: 7.079032514280862e-05, change_rms: 7.081736605489851e-05, threshold: 8.718300370634144e-06, read: true}
+      bed_d90_m: {floor: 5.9959055347993226e-06, persistence: 8.867125791507979e-05, change_rms: 8.879870498908148e-05, threshold: 1.0687249138709211e-05, read: true}
+      exhaust_temperature_kelvin: {floor: 1.7291062080494384, floor_noise_only: 0.1989015200192647, persistence: 9.278819667707047, change_rms: 9.254676837878026, threshold: 1.9547058960841726, read: true}
+      exhaust_humidity_kg_per_kg: {floor: 0.00069543344416329, floor_noise_only: 0.00019874782446985167, persistence: 0.001972221800542345, change_rms: 0.0020140032280001516, threshold: 0.0007195053765007962, read: true}
+      product_solids_kg_per_s: {floor: 6.635673279597762e-22, floor_noise_only: 6.635673279597762e-22, persistence: 2.569230944507931e-05, change_rms: 2.569230944507931e-05, threshold: 2.5692309445079313e-06, read: true}
+    "P-small/30min/2%":
+      bed_d10_m: {floor: 8.629572402712561e-06, persistence: 5.167489257358067e-05, change_rms: 5.0801904566665255e-05, threshold: 1.0021365669410168e-05, read: true}
+      bed_d50_m: {floor: 1.0228907346952578e-05, persistence: 7.068815535687757e-05, change_rms: 7.081736605489851e-05, threshold: 1.239162592781898e-05, read: true}
+      bed_d90_m: {floor: 1.1991811069598677e-05, persistence: 8.905867840916707e-05, change_rms: 8.879870498908148e-05, threshold: 1.4888921364609806e-05, read: true}
+      exhaust_temperature_kelvin: {floor: 1.7291062080494384, floor_noise_only: 0.1989015200192647, persistence: 9.278819667707047, change_rms: 9.254676837878026, threshold: 1.9547058960841726, read: true}
+      exhaust_humidity_kg_per_kg: {floor: 0.00069543344416329, floor_noise_only: 0.00019874782446985167, persistence: 0.001972221800542345, change_rms: 0.0020140032280001516, threshold: 0.0007195053765007962, read: true}
+      product_solids_kg_per_s: {floor: 6.635673279597762e-22, floor_noise_only: 6.635673279597762e-22, persistence: 2.569230944507931e-05, change_rms: 2.569230944507931e-05, threshold: 2.5692309445079313e-06, read: true}
+    "P-small/60min/1%":
+      bed_d10_m: {floor: 4.05667433488743e-06, persistence: 5.052039601960109e-05, change_rms: 5.1002414235879035e-05, threshold: 6.466463077487901e-06, read: true}
+      bed_d50_m: {floor: 5.205015027196635e-06, persistence: 7.135405201069955e-05, change_rms: 7.144802649389554e-05, threshold: 8.816760573048672e-06, read: true}
+      bed_d90_m: {floor: 6.018131022218634e-06, persistence: 9.023243239689022e-05, change_rms: 8.93259926484137e-05, threshold: 1.0829341649111365e-05, read: true}
+      exhaust_temperature_kelvin: {floor: 1.7291062080494384, floor_noise_only: 0.1989015200192647, persistence: 9.278819667707047, change_rms: 9.254676837878026, threshold: 1.9547058960841726, read: true}
+      exhaust_humidity_kg_per_kg: {floor: 0.00069543344416329, floor_noise_only: 0.00019874782446985167, persistence: 0.001972221800542345, change_rms: 0.0020140032280001516, threshold: 0.0007195053765007962, read: true}
+      product_solids_kg_per_s: {floor: 6.635673279597762e-22, floor_noise_only: 6.635673279597762e-22, persistence: 2.569230944507931e-05, change_rms: 2.569230944507931e-05, threshold: 2.5692309445079313e-06, read: true}
+    "P-small/60min/2%":
+      bed_d10_m: {floor: 8.113348669774876e-06, persistence: 5.0217873505533005e-05, change_rms: 5.1002414235879035e-05, threshold: 9.507182051751272e-06, read: true}
+      bed_d50_m: {floor: 1.0410030054393317e-05, persistence: 7.127462053086163e-05, change_rms: 7.144802649389554e-05, threshold: 1.2573215730043833e-05, read: true}
+      bed_d90_m: {floor: 1.203626204443727e-05, persistence: 9.119968967881111e-05, change_rms: 8.93259926484137e-05, threshold: 1.5053129971452852e-05, read: true}
+      exhaust_temperature_kelvin: {floor: 1.7291062080494384, floor_noise_only: 0.1989015200192647, persistence: 9.278819667707047, change_rms: 9.254676837878026, threshold: 1.9547058960841726, read: true}
+      exhaust_humidity_kg_per_kg: {floor: 0.00069543344416329, floor_noise_only: 0.00019874782446985167, persistence: 0.001972221800542345, change_rms: 0.0020140032280001516, threshold: 0.0007195053765007962, read: true}
+      product_solids_kg_per_s: {floor: 6.635673279597762e-22, floor_noise_only: 6.635673279597762e-22, persistence: 2.569230944507931e-05, change_rms: 2.569230944507931e-05, threshold: 2.5692309445079313e-06, read: true}
+    "P-large/15min/1%":
+      bed_d10_m: {floor: 4.065375639384184e-06, persistence: 4.42850289665367e-05, change_rms: 4.408370724764897e-05, threshold: 5.997803281541946e-06, read: true}
+      bed_d50_m: {floor: 4.909619030293601e-06, persistence: 6.172559171391403e-05, change_rms: 6.14219817859185e-05, threshold: 7.871708973070777e-06, read: true}
+      bed_d90_m: {floor: 6.0307293773908615e-06, persistence: 7.800876183108494e-05, change_rms: 7.780849604144429e-05, threshold: 9.841731000148362e-06, read: true}
+      exhaust_temperature_kelvin: {floor: 1.6598876014603303, floor_noise_only: 0.19890152001926467, persistence: 8.802343493868811, change_rms: 8.783334372977361, threshold: 1.8714932783281528, read: true}
+      exhaust_humidity_kg_per_kg: {floor: 0.000631708844062233, floor_noise_only: 0.00019874782446985167, persistence: 0.0017852141484254712, change_rms: 0.0018179455493439254, threshold: 0.0006534029373879207, read: true}
+      product_solids_kg_per_s: {floor: 9.528160802530427e-22, floor_noise_only: 9.528160802530427e-22, persistence: 2.3178766458476044e-05, change_rms: 2.3178766458476044e-05, threshold: 2.3178766458476044e-06, read: true}
+    "P-large/15min/2%":
+      bed_d10_m: {floor: 8.130751278768365e-06, persistence: 4.474198965041772e-05, change_rms: 4.408370724764897e-05, threshold: 9.24480835779749e-06, read: true}
+      bed_d50_m: {floor: 9.81923806058721e-06, persistence: 6.185198873010251e-05, change_rms: 6.14219817859185e-05, threshold: 1.1563301726940576e-05, read: true}
+      bed_d90_m: {floor: 1.206145875478173e-05, persistence: 7.881539160292337e-05, change_rms: 7.780849604144429e-05, threshold: 1.4357668994498706e-05, read: true}
+      exhaust_temperature_kelvin: {floor: 1.6598876014603303, floor_noise_only: 0.19890152001926467, persistence: 8.802343493868811, change_rms: 8.783334372977361, threshold: 1.8714932783281528, read: true}
+      exhaust_humidity_kg_per_kg: {floor: 0.000631708844062233, floor_noise_only: 0.00019874782446985167, persistence: 0.0017852141484254712, change_rms: 0.0018179455493439254, threshold: 0.0006534029373879207, read: true}
+      product_solids_kg_per_s: {floor: 9.528160802530427e-22, floor_noise_only: 9.528160802530427e-22, persistence: 2.3178766458476044e-05, change_rms: 2.3178766458476044e-05, threshold: 2.3178766458476044e-06, read: true}
+    "P-large/30min/1%":
+      bed_d10_m: {floor: 4.211616915492572e-06, persistence: 4.464100256967944e-05, change_rms: 4.423089043198856e-05, threshold: 6.1227878435150605e-06, read: true}
+      bed_d50_m: {floor: 4.953579094453264e-06, persistence: 6.156414511061545e-05, change_rms: 6.166166027251405e-05, threshold: 7.886317646313999e-06, read: true}
+      bed_d90_m: {floor: 5.815553064653239e-06, persistence: 7.774646073038082e-05, change_rms: 7.805299770464395e-05, threshold: 9.691623828560733e-06, read: true}
+      exhaust_temperature_kelvin: {floor: 1.6598876014603303, floor_noise_only: 0.19890152001926467, persistence: 8.802343493868811, change_rms: 8.783334372977361, threshold: 1.8714932783281528, read: true}
+      exhaust_humidity_kg_per_kg: {floor: 0.000631708844062233, floor_noise_only: 0.00019874782446985167, persistence: 0.0017852141484254712, change_rms: 0.0018179455493439254, threshold: 0.0006534029373879207, read: true}
+      product_solids_kg_per_s: {floor: 9.528160802530427e-22, floor_noise_only: 9.528160802530427e-22, persistence: 2.3178766458476044e-05, change_rms: 2.3178766458476044e-05, threshold: 2.3178766458476044e-06, read: true}
+    "P-large/30min/2%":
+      bed_d10_m: {floor: 8.423233830985127e-06, persistence: 4.51486570324383e-05, change_rms: 4.423089043198856e-05, threshold: 9.519735910626159e-06, read: true}
+      bed_d50_m: {floor: 9.907158188906529e-06, persistence: 6.158573868234221e-05, change_rms: 6.166166027251405e-05, threshold: 1.1623179325671395e-05, read: true}
+      bed_d90_m: {floor: 1.1631106129306458e-05, persistence: 7.800010490982491e-05, change_rms: 7.805299770464395e-05, threshold: 1.3956001116104687e-05, read: true}
+      exhaust_temperature_kelvin: {floor: 1.6598876014603303, floor_noise_only: 0.19890152001926467, persistence: 8.802343493868811, change_rms: 8.783334372977361, threshold: 1.8714932783281528, read: true}
+      exhaust_humidity_kg_per_kg: {floor: 0.000631708844062233, floor_noise_only: 0.00019874782446985167, persistence: 0.0017852141484254712, change_rms: 0.0018179455493439254, threshold: 0.0006534029373879207, read: true}
+      product_solids_kg_per_s: {floor: 9.528160802530427e-22, floor_noise_only: 9.528160802530427e-22, persistence: 2.3178766458476044e-05, change_rms: 2.3178766458476044e-05, threshold: 2.3178766458476044e-06, read: true}
+    "P-large/60min/1%":
+      bed_d10_m: {floor: 3.972232853504195e-06, persistence: 4.387050359713839e-05, change_rms: 4.4139633874435626e-05, threshold: 5.904833474595098e-06, read: true}
+      bed_d50_m: {floor: 5.075796019202801e-06, persistence: 6.194236224410597e-05, change_rms: 6.212644377364608e-05, threshold: 7.992160570213158e-06, read: true}
+      bed_d90_m: {floor: 5.830437904152684e-06, persistence: 7.917602940954557e-05, change_rms: 7.830578129736183e-05, threshold: 9.815421663038772e-06, read: true}
+      exhaust_temperature_kelvin: {floor: 1.6598876014603303, floor_noise_only: 0.19890152001926467, persistence: 8.802343493868811, change_rms: 8.783334372977361, threshold: 1.8714932783281528, read: true}
+      exhaust_humidity_kg_per_kg: {floor: 0.000631708844062233, floor_noise_only: 0.00019874782446985167, persistence: 0.0017852141484254712, change_rms: 0.0018179455493439254, threshold: 0.0006534029373879207, read: true}
+      product_solids_kg_per_s: {floor: 9.528160802530427e-22, floor_noise_only: 9.528160802530427e-22, persistence: 2.3178766458476044e-05, change_rms: 2.3178766458476044e-05, threshold: 2.3178766458476044e-06, read: true}
+    "P-large/60min/2%":
+      bed_d10_m: {floor: 7.944465707008392e-06, persistence: 4.346151890963516e-05, change_rms: 4.4139633874435626e-05, threshold: 9.020666620347954e-06, read: true}
+      bed_d50_m: {floor: 1.0151592038405667e-05, persistence: 6.201688274689012e-05, change_rms: 6.212644377364608e-05, threshold: 1.1852645703027418e-05, read: true}
+      bed_d90_m: {floor: 1.1660875808305399e-05, persistence: 7.990212716279154e-05, change_rms: 7.830578129736183e-05, threshold: 1.4087574795611343e-05, read: true}
+      exhaust_temperature_kelvin: {floor: 1.6598876014603303, floor_noise_only: 0.19890152001926467, persistence: 8.802343493868811, change_rms: 8.783334372977361, threshold: 1.8714932783281528, read: true}
+      exhaust_humidity_kg_per_kg: {floor: 0.000631708844062233, floor_noise_only: 0.00019874782446985167, persistence: 0.0017852141484254712, change_rms: 0.0018179455493439254, threshold: 0.0006534029373879207, read: true}
+      product_solids_kg_per_s: {floor: 9.528160802530427e-22, floor_noise_only: 9.528160802530427e-22, persistence: 2.3178766458476044e-05, change_rms: 2.3178766458476044e-05, threshold: 2.3178766458476044e-06, read: true}
 
 training:                 # arm B: the defaults of Befund 94
   max_epochs: 200
