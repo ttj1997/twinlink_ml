@@ -163,3 +163,42 @@ def test_the_epochs_of_arm_f_are_the_cheapest_within_the_noise_of_the_lowest_sco
     equal = module.select_f({"a": record(3.0, 2.0, r50=1.9)}, grid)
     assert equal["score_noise"]["sizes/F_lstm"]["e50"] == pytest.approx(0.11)
     assert equal["selected"]["sizes/lstm"] == {"epochs_f": 50}
+
+
+def test_a_replaced_run_of_the_star_design_gives_the_surface_of_its_plan(study) -> None:  # noqa: F811
+    module, tmp_path = study
+    write_designs(tmp_path)
+    summary = module._WORKER["data"][1]
+    nominal = module.plan_surfaces(tmp_path / "design_v1", summary, "P-large")
+    # the same design, but the centre of one test plan failed twice and was computed beside it
+    folder = tmp_path / "design_r"
+    folder.mkdir()
+    failed = "star_test_6000_centre"
+    moved = (0.0, -0.02, 0.0)
+    for pool, role in zip(DESIGNS["design_v1"][1], ("calibration", "test"), strict=True):
+        form = "training" if role == "calibration" else "slow"
+        for seed in MEMBERS[pool]:
+            for point, constants in star_points().items():
+                name = f"star_{role}_{seed}_{point}"
+                unit = moved if name == failed else to_unit(constants)
+                run = folder / (f"{name}_r4" if name == failed else name)
+                run.mkdir()
+                np.savez_compressed(run / "grid_1s.npz", **star_grid(seed, form, unit))
+    members = {"dry_seconds": None, "failed": [failed], "plants": "main", "data_folder": "data_v1"}
+    (folder / "design_members.json").write_text(json.dumps(members), encoding="utf-8")
+    with pytest.raises(SystemExit, match="have no replacement"):
+        module.load_design("design_r", "data_v1", "main")
+    replaced = {failed: {"run": f"{failed}_r4", "unit": list(moved), "candidate": 4}}
+    (folder / module.REPLACEMENTS_FILE).write_text(
+        json.dumps({"replaced": replaced, "not_replaced": []}), encoding="utf-8"
+    )
+    assert module.load_design("design_r", "data_v1", "main") == folder
+    assert module.design_replacements(folder) == replaced
+    surfaces = module.plan_surfaces(folder, summary, "P-large")
+    for run, surface in surfaces.items():
+        for part, reference in (
+            (surface.sizes, nominal[run].sizes),
+            (surface.inline, nominal[run].inline),
+        ):
+            for x in ((0.0, 0.0, 0.0), (0.4, -0.3, 0.6)):
+                assert part.at(x) == pytest.approx(reference.at(x), rel=1e-9)

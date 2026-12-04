@@ -79,7 +79,6 @@ from twinlink_ml.dyssol_dynamic.spray_transfer import (  # noqa: E402
     POOLS,
     StudySettings,
     pool_runs,
-    star_points,
 )
 from twinlink_ml.dyssol_dynamic.transfer_data import (  # noqa: E402
     ACTION_NAMES,
@@ -98,7 +97,11 @@ from twinlink_ml.dyssol_dynamic.transfer_plant import (  # noqa: E402
     STUDY_SEEDS,
     exact_view,
 )
-from twinlink_ml.dyssol_dynamic.transfer_surface import PlanSurface, plan_surface  # noqa: E402
+from twinlink_ml.dyssol_dynamic.transfer_surface import (  # noqa: E402
+    PlanSurface,
+    plan_surface,
+    star_plan_runs,
+)
 from twinlink_ml.dyssol_steady.flowsheet import peak_working_set  # noqa: E402
 
 CONFIG = ROOT / "conf" / "dyssol_dynamic" / "dyssol_sprgran_transfer.yaml"
@@ -227,14 +230,28 @@ def build_cell(
 # --------------------------------------------------------------------------------- arms E and F
 
 
+REPLACEMENTS_FILE = "design_replacements.json"
+
+
+def design_replacements(design: Path) -> dict[str, dict[str, Any]]:
+    """Run of the star design that failed twice -> its replacement (empty without the file)."""
+    path = design / REPLACEMENTS_FILE
+    return dict(read_json(path)["replaced"]) if path.exists() else {}
+
+
 def load_design(design_name: str, data_name: str, plants: str) -> Path:
-    """Folder of a full ``design`` stage on the plans of ``plants`` in which no run failed."""
+    """Folder of a full ``design`` stage on the plans of ``plants``.
+
+    Every run finished or, having failed twice, has a replacement (``design-replace``).
+    """
     folder = runs_dir() / design_name
     summary = read_json(folder / "design_members.json")
     if summary.get("dry_seconds") is not None:
         raise SystemExit(f"{folder} is the folder of a dry run of the design stage")
-    if summary["failed"]:
-        raise SystemExit(f"{folder} has runs that failed: {summary['failed']}")
+    replaced = design_replacements(folder)
+    left = [name for name in summary["failed"] if name not in replaced]
+    if left:
+        raise SystemExit(f"{folder} has runs that failed and have no replacement: {left}")
     if summary.get("plants", "main") != plants:
         raise SystemExit(f"{folder} is not the star design on the plans of {plants!r}")
     if summary["data_folder"] != data_name:
@@ -245,19 +262,22 @@ def load_design(design_name: str, data_name: str, plants: str) -> Path:
 def plan_surfaces(design: Path, summary: dict[str, Any], plant: str) -> dict[str, PlanSurface]:
     """Plant run of a cell -> the response surfaces of its plan (kept per process).
 
-    The two main plants share their plans seed by seed and so their surfaces.
+    The two main plants share their plans seed by seed and so their surfaces. A run that
+    failed twice is taken from its replacement (``design_replacements.json``).
     """
     cache = _WORKER.setdefault("surfaces", {})
+    replaced = design_replacements(design)
     out = {}
     for pool, role in zip(PLANT_POOLS[plant], ("calibration", "test"), strict=True):
         for seed in summary["members"][pool]:
             key = (str(design), role, int(seed))
             if key not in cache:
+                names, at = star_plan_runs(f"star_{role}_{seed}", replaced)
                 views = {}
-                for point in star_points():
-                    with np.load(design / f"star_{role}_{seed}_{point}" / "grid_1s.npz") as file:
+                for point, run in names.items():
+                    with np.load(design / run / "grid_1s.npz") as file:
                         views[point] = exact_view({name: file[name] for name in STAR_KEYS})
-                cache[key] = plan_surface(views)
+                cache[key] = plan_surface(views, at)
             out[f"{pool}_{seed}"] = cache[key]
     return out
 
@@ -888,6 +908,7 @@ def main() -> None:
         "data_members": summary["members"],
         "pretrain_folder": None if args.stage == "pretrain" or with_surface else pretrain_folder,
         "design_folder": design_folder if with_surface else None,
+        "design_replacements": (design_replacements(Path(design_folder)) if with_surface else None),
         "training": config["training"],
         "tuning": config["tuning"],
         "tuning_f": config["tuning_f"],

@@ -65,6 +65,12 @@ Stages
     ``design_members.json`` and reports. ``--dry-seconds``: the dry run over all units.
     ``--design-of pp``: the same on the plans of the pilot plant (tuning pool and check pool,
     84 runs, own ``--name``), for the tuning of arm F.
+``--stage design-replace --name <folder of the design stage> --data-name <folder> [--dry-seconds s]``
+    Only for a folder whose design stage ended with runs that failed twice (setting 50 of the
+    design document): each such run is computed at a point moved by 0.02 in the coordinates of
+    the box, candidate by candidate, until one finishes; ``design_replacements.json`` names the
+    replacements, and the surfaces of those plans are solved from their 7 points as they are.
+    ``--dry-seconds``: the first candidate of every failed run in a folder beside ``--name``.
 ``--stage surface-check --data-name <folder> --design-name <folder> [--resume] [--dry-seconds s]``
     The check of the response surface (section 6 of the design, point 5). First, without Dyssol,
     arm E is calibrated on P-large for n = 8, seed 1, a sampling error of 2 % and each of the
@@ -150,6 +156,7 @@ from twinlink_ml.dyssol_dynamic.spray_transfer import (  # noqa: E402
     check_runs,
     choose_test_form,
     class_width_rule,
+    constants_key,
     pool_runs,
     probe_programme,
     projection,
@@ -171,10 +178,14 @@ from twinlink_ml.dyssol_dynamic.transfer_plant import (  # noqa: E402
     run_yardsticks,
 )
 from twinlink_ml.dyssol_dynamic.transfer_surface import (  # noqa: E402
+    REPLACEMENT_STEP,
     Calibration,
     PlanSurface,
     calibrate_views,
+    from_unit,
     plan_surface,
+    replacement_candidates,
+    star_plan_runs,
     surface_difference,
 )
 from twinlink_ml.dyssol_steady.materials import compound_names, sha256_of  # noqa: E402
@@ -968,6 +979,139 @@ def stage_design(
         raise SystemExit(f"runs of the star design that failed twice: {failed}")
 
 
+REPLACEMENTS_FILE = "design_replacements.json"
+REPLACEMENT_LIMIT_FACTOR = 3.0
+"""``design-replace``: the wall-time limit of a replacement run is this multiple of the longest
+finished run of its pool in the folder, and not above the limit of the settings."""
+
+
+def design_replacements(design: Path) -> dict[str, dict[str, Any]]:
+    """Run of the star design that failed twice -> its replacement (empty without the file)."""
+    path = design / REPLACEMENTS_FILE
+    return dict(base.read_json(path)["replaced"]) if path.exists() else {}
+
+
+def replacement_limits(out: Path, runs: list[TransferRun], limit_s: float) -> dict[str, float]:
+    """Pool of the star design -> wall-time limit of a replacement run."""
+    walls: dict[str, list[float]] = {}
+    for run in runs:
+        path = out / f"{run.name}.json"
+        record = base.read_json(path) if path.exists() else None
+        if finished(record) and not run_failed(record):  # type: ignore[arg-type]
+            walls.setdefault(run.pool, []).append(float(record["run"]["wall_s"]))  # type: ignore[index]
+    return {
+        pool: min(limit_s, REPLACEMENT_LIMIT_FACTOR * max(found)) for pool, found in walls.items()
+    }
+
+
+def stage_design_replace(
+    out: Path, data_name: str, workers: int, dry_seconds: float | None
+) -> None:
+    """Runs of the star design that failed twice, computed at a moved point (setting 50).
+
+    Candidate by candidate (``replacement_candidates``): every run not yet replaced is computed at
+    its next candidate, one group per candidate. A replacement that fails is not repeated, the
+    next candidate is tried; a run whose candidates all fail ends the stage with its name. The
+    file of the replacements is written once, when every candidate round is through; a call
+    after an interruption (a start that hung) goes on where the records end. A dry run computes
+    the first candidate of every failed run, cut to ``dry_seconds``, in a folder of its own
+    beside ``out``.
+    """
+    if workers > DATA_WORKERS_MAX:
+        raise SystemExit(f"at most {DATA_WORKERS_MAX} DyssolC processes at once")
+    settings = load_settings()
+    source, _members = data_source(data_name, settings)
+    summary = base.read_json(out / "design_members.json")
+    if summary.get("dry_seconds") is not None or summary["data_folder"] != data_name:
+        raise SystemExit(f"{out} is not the folder of a full design stage on {data_name!r}")
+    failed = [str(name) for name in summary["failed"]]
+    if not failed:
+        raise SystemExit(f"{out} has no run that failed twice")
+    star = list(star_runs(settings, summary["seeds"]))
+    by_name = {run.name: run for run in star}
+    limits = replacement_limits(out, star, settings.wall_limit_s)
+    stored = out / REPLACEMENTS_FILE
+    if stored.exists() and dry_seconds is None:
+        left = base.read_json(stored)["not_replaced"]
+        if left:
+            raise SystemExit(f"runs of the star design without a replacement: {left}")
+        print(f"{stored} exists, every failed run has its replacement", flush=True)
+        return
+    replaced: dict[str, Any] = {}
+    attempts: dict[str, list[Any]] = {}
+    folder = out if dry_seconds is None else out.with_name(f"{out.name}_replace_dry")
+    folder.mkdir(exist_ok=True)
+    shared_database(folder, source)
+    candidates = {
+        name: replacement_candidates(by_name[name].plant.split(":", 1)[1]) for name in failed
+    }
+    started = time.perf_counter()
+    env: dict[str, Any] | None = None
+    for k in range(max(len(found) for found in candidates.values())):
+        pending = []
+        for name in failed:
+            if name in replaced or k >= len(candidates[name]):
+                continue
+            unit = candidates[name][k]
+            run = by_name[name]
+            pending.append(
+                (
+                    name,
+                    unit,
+                    replace(
+                        run,
+                        name=f"{name}_r{k + 1}",
+                        plant=constants_key(from_unit(unit)),
+                        wall_limit_s=limits[run.pool],
+                    ),
+                )
+            )
+        if not pending:
+            break
+
+        def open_run(run: TransferRun) -> bool:
+            path = folder / f"{run.name}.json"
+            return not path.exists() or base.never_started(base.read_json(path))
+
+        todo = [run for _name, _unit, run in pending if open_run(run)]
+        if todo:
+            if env is None:
+                base.require_dyssol_start()
+                env = {**chain.environment(), "memory_total_bytes": total_memory_bytes()}
+            group = f"replace_round_{k + 1}"
+            run_group(folder, group, cut_for_dry_run(todo, dry_seconds), workers, True, env)
+        if dry_seconds is not None:
+            return
+        for name, unit, run in pending:
+            ok = not run_failed(base.read_json(folder / f"{run.name}.json"))
+            entry = {
+                "run": run.name,
+                "unit": list(unit),
+                "constants": asdict(run.constants()),
+                "candidate": k + 1,
+                "wall_limit_s": run.wall_limit_s,
+            }
+            attempts.setdefault(name, []).append({**entry, "failed": not ok})
+            if ok:
+                replaced[name] = entry
+            print(f"{name}: replacement {run.name} {'taken' if ok else 'failed'}", flush=True)
+    left = [name for name in failed if name not in replaced]
+    chain.write_json(
+        stored,
+        {
+            "step": REPLACEMENT_STEP,
+            "data_folder": data_name,
+            "replaced": replaced,
+            "attempts": attempts,
+            "not_replaced": left,
+            "wall_limit_s": limits,
+            "wall_s_of_this_call": time.perf_counter() - started,
+        },
+    )
+    if left:
+        raise SystemExit(f"runs of the star design without a replacement: {left}")
+
+
 def load_records(out: Path) -> dict[str, dict[str, Any]]:
     """All run records of a probe folder (the alone runs are named after their batch-1 run)."""
     names = [run.name for run in probe_programme()]
@@ -1314,26 +1458,34 @@ def interval_label(interval_s: float) -> str:
 
 
 def star_surfaces(design: Path, role: str, seeds: list[int]) -> dict[int, PlanSurface]:
-    """Seed of a plan -> the response surfaces of the plan, from the folder of ``design``."""
-    return {
-        seed: plan_surface(
-            {
-                point: exact_view(load_grid(design, f"star_{role}_{seed}_{point}", "1s"))
-                for point in star_points()
-            }
+    """Seed of a plan -> the response surfaces of the plan, from the folder of ``design``.
+
+    A run that failed twice is taken from its replacement (``design_replacements.json``).
+    """
+    replaced = design_replacements(design)
+    out = {}
+    for seed in seeds:
+        names, at = star_plan_runs(f"star_{role}_{seed}", replaced)
+        out[seed] = plan_surface(
+            {point: exact_view(load_grid(design, name, "1s")) for point, name in names.items()},
+            at,
         )
-        for seed in seeds
-    }
+    return out
 
 
 def design_source(design_name: str, data_name: str | None, plants: str = "main") -> Path:
-    """Folder of a full ``design`` stage on the plans of ``plants`` in which no run failed."""
+    """Folder of a full ``design`` stage on the plans of ``plants``.
+
+    Every run finished or, having failed twice, has a replacement (``design-replace``).
+    """
     design = base.output_dir(design_name)
     summary = base.read_json(design / "design_members.json")
     if summary.get("dry_seconds") is not None:
         raise SystemExit(f"{design} is the folder of a dry run")
-    if summary["failed"]:
-        raise SystemExit(f"{design} has runs that failed: {summary['failed']}")
+    replaced = design_replacements(design)
+    left = [name for name in summary["failed"] if name not in replaced]
+    if left:
+        raise SystemExit(f"{design} has runs that failed and have no replacement: {left}")
     if summary.get("plants", "main") != plants:
         raise SystemExit(f"{design} is not the star design on the plans of {plants!r}")
     if data_name is not None and summary["data_folder"] != data_name:
@@ -1503,6 +1655,7 @@ def stage_surface_pack(name: str, design_name: str, artifact: str) -> None:
         "_provenance": provenance(NO_HEAT_NETWORK, ignore_paths=[RUNS_DIR / f"{artifact}.json"]),
         "runs_folder": str(out),
         "design_folder": str(design),
+        "design_replacements": design_replacements(design),
         "data_folder": summary["data_folder"],
         "settings": summary["settings"],
         "plant": CHECK_PLANT,
@@ -1597,6 +1750,7 @@ def main() -> None:
             "data-ahead",
             "data-beside",
             "design",
+            "design-replace",
             "surface-check",
             "surface-pack",
             "precheck",
@@ -1663,6 +1817,10 @@ def main() -> None:
         stage_design(
             out, args.data_name, args.workers, args.resume, args.dry_seconds, args.design_of
         )
+    elif args.stage == "design-replace":
+        if not args.data_name:
+            raise SystemExit("--data-name is required for --stage design-replace")
+        stage_design_replace(out, args.data_name, args.workers, args.dry_seconds)
     elif args.stage == "surface-check":
         if not args.data_name or not args.design_name:
             raise SystemExit("--data-name and --design-name are required for --stage surface-check")

@@ -200,3 +200,84 @@ def test_the_design_stage_refuses_a_data_folder_that_does_not_fit(tmp_path, monk
     )
     with pytest.raises(SystemExit, match="settings"):
         module.stage_design(tmp_path / "design", "data", 4, False, None)
+
+
+def test_a_run_that_failed_twice_is_replaced_by_a_run_at_a_moved_point(
+    tmp_path, monkeypatch
+) -> None:
+    module = driver()
+    twice = "star_calibration_5004_overspray_low"
+    centre = "star_test_6002_centre"
+    # the first candidate of one run sticks, in the dry run and in the stage
+    failing = {twice: 2, centre: 2, f"{twice}_r1": 2}
+    calls = prepare(module, monkeypatch, tmp_path, failing)
+    out = tmp_path / "design"
+    with pytest.raises(SystemExit, match="failed twice"):
+        module.stage_design(out, "data", 4, False, None)
+    with pytest.raises(SystemExit, match="have no replacement"):
+        module.design_source("design", "data")
+    # a dry run: the first candidate of every failed run, in a folder of its own
+    module.stage_design_replace(out, "data", 4, 150.0)
+    assert sorted(calls[-1]) == sorted([f"{centre}_r1", f"{twice}_r1"])
+    dry = tmp_path / "design_replace_dry"
+    record = json.loads((dry / f"{centre}_r1.json").read_text(encoding="utf-8"))
+    assert record["spec"]["duration_s"] == 150.0
+    assert (
+        not (out / module.REPLACEMENTS_FILE).exists() and not (out / f"{centre}_r1.json").exists()
+    )
+    # the stage: candidate by candidate; a replacement that fails is not repeated
+    before = len(calls)
+    module.stage_design_replace(out, "data", 4, None)
+    assert [sorted(call) for call in calls[before:]] == [
+        sorted([f"{centre}_r1", f"{twice}_r1"]),
+        [f"{twice}_r2"],
+    ]
+    stored = json.loads((out / module.REPLACEMENTS_FILE).read_text(encoding="utf-8"))
+    assert stored["step"] == 0.02 and stored["not_replaced"] == []
+    assert stored["replaced"][centre]["run"] == f"{centre}_r1"
+    assert stored["replaced"][centre]["unit"] == [0.02, 0.0, 0.0]
+    assert stored["replaced"][centre]["constants"]["overspray"] == pytest.approx(0.1275)
+    assert stored["replaced"][twice]["run"] == f"{twice}_r2"
+    assert stored["replaced"][twice]["unit"] == pytest.approx([-0.96, 0.0, 0.0])
+    assert [row["failed"] for row in stored["attempts"][twice]] == [True, False]
+    # three times the longest finished run of the pool (1 s in the stand-in), below the limit
+    assert stored["wall_limit_s"] == {"star_test": 3.0, "star_calibration": 3.0}
+    record = json.loads((out / f"{centre}_r1.json").read_text(encoding="utf-8"))
+    assert record["spec"]["duration_s"] == 28800.0
+    # the folder is now taken, and a second call starts nothing
+    assert module.design_source("design", "data") == out
+    assert module.design_replacements(out) == stored["replaced"]
+    module.stage_design_replace(out, "data", 4, None)
+    assert len(calls) == before + 2
+    with pytest.raises(SystemExit, match="at most 8"):
+        module.stage_design_replace(out, "data", 9, None)
+
+
+def test_a_run_whose_candidates_all_fail_ends_the_replacement_with_its_name(
+    tmp_path, monkeypatch
+) -> None:
+    module = driver()
+    centre = "star_test_6000_centre"
+    failing = {centre: 2, **{f"{centre}_r{k}": 1 for k in range(1, 7)}}
+    calls = prepare(module, monkeypatch, tmp_path, failing)
+    out = tmp_path / "design"
+    with pytest.raises(SystemExit, match="failed twice"):
+        module.stage_design(out, "data", 4, False, None)
+    before = len(calls)
+    with pytest.raises(SystemExit, match=f"without a replacement: .*{centre}"):
+        module.stage_design_replace(out, "data", 4, None)
+    assert calls[before:] == [[f"{centre}_r{k}"] for k in range(1, 7)]
+    stored = json.loads((out / module.REPLACEMENTS_FILE).read_text(encoding="utf-8"))
+    assert stored["replaced"] == {} and stored["not_replaced"] == [centre]
+    assert len(stored["attempts"][centre]) == 6
+    with pytest.raises(SystemExit, match="have no replacement"):
+        module.design_source("design", "data")
+
+
+def test_the_replacement_refuses_a_folder_without_a_failed_run(tmp_path, monkeypatch) -> None:
+    module = driver()
+    prepare(module, monkeypatch, tmp_path, {})
+    out = tmp_path / "design"
+    module.stage_design(out, "data", 4, False, None)
+    with pytest.raises(SystemExit, match="no run that failed twice"):
+        module.stage_design_replace(out, "data", 4, None)

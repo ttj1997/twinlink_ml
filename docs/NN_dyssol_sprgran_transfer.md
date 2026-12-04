@@ -1029,6 +1029,37 @@ report at the end):
     and takes no part in n\*, families or point 3.
 49. **The gate is not read again with E and F.** The analysis with both arms joins the units of
     the two training artifacts; gate and its table stay those of arms A to D (section 23).
+50. **A run of the star design that failed twice is replaced by a run at a moved point** (stage
+    `design-replace`; supplements setting 36). Written on 2026-12-04 at about 22:00, after
+    `star_test_6002_centre` had been stopped at its wall-time limit in its first attempt (the
+    solver stood still at 618.36 s of process time; the six other runs of the plan finished)
+    and before its second attempt had started; no fit of arm E existed. Setting 36 ends the
+    stage with the name of such a run, because what to do then would change what arm E is
+    evaluated on. That holds for leaving the plan out, the only way seen when setting 36 was
+    written. A second way does not change it: the surface of section 6 has 7 coefficients per
+    plan, output and time point, and runs at any 7 points that determine them give the surface
+    of the star design wherever a run is quadratic without interaction terms in the constants,
+    which is the assumption of the surface itself. **Rule.** The run is computed at a point
+    moved by 0.02 in the coordinates of the box (1 % of the width of the box in that constant).
+    The centre: one step along the first constant upwards, then downwards, then the same along
+    the second and the third constant (6 candidates). A bound of a constant: one, two and three
+    steps inwards along that constant (3 candidates). The first candidate that finishes is
+    taken; a candidate that fails is not repeated. The coefficients of that plan are solved
+    from the 7 points as they are (`Surface.from_points`); every other plan keeps the closed
+    form. If no candidate finishes, the stage ends with the name of the run and reports, as in
+    setting 36. The wall-time limit of a replacement run is three times the longest finished
+    run of its pool in the folder and not above 7200 s (a run that sticks is seen only at its
+    limit, and every such limit counts against the budget). **Why without the project lead.**
+    It is the rule of the reserves of section 4 (a run that stuck is replaced, not repeated
+    until it passes) carried over to a run that has no other seed. The plan, the test runs, the
+    arms and the reading stay as they are, so this is not a decision that changes the reading
+    (section 2.5). And the check of the surface (setting 44) compares the surface of every test
+    plan with direct runs and stores the difference per plan, so that a plan with a replaced
+    run can be set beside the others. The replacement is named in `design_replacements.json` of
+    the folder, in the artifacts of the check of the surface and of the training of E and F,
+    and in the result section. If the project lead overturns it, arms E and F are evaluated
+    again. A direct run of the check of the surface that fails twice is not covered by this
+    setting; setting 36 holds for it.
 
 **Outcome of mandatory test (b), second way (2026-12-03).** Script
 `scripts/verify/check_dyssol_dynamic_lc_reproduction.py`, 21 cells of the training stage of
@@ -1799,6 +1830,7 @@ answer.
 
 | Stage | Driver | What it does |
 |---|---|---|
+| `design-replace` | Dyssol | a run of the star design that failed twice, computed at a moved point; only where the design stage ended with such a run (setting 50, added on 2026-12-04 at about 22:00) |
 | `surface-check` | Dyssol | calibrates E on P-large (n = 8, seed 1, 2 %, three intervals), runs the simulation at the calibrated constants on the 8 test plans (24 runs) |
 | `surface-pack` | Dyssol (no run) | surface minus direct run, artifact, intervals for which E is not evaluated |
 | `design --design-of pp` | Dyssol | the star design on the plans of the pilot plant (84 runs), setting 42 |

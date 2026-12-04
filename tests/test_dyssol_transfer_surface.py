@@ -18,6 +18,7 @@ from twinlink_ml.dyssol_dynamic.transfer_plant import (
 )
 from twinlink_ml.dyssol_dynamic.transfer_surface import (
     PARAMETERS,
+    REPLACEMENT_STEP,
     STARTS,
     PlanSurface,
     Surface,
@@ -26,7 +27,9 @@ from twinlink_ml.dyssol_dynamic.transfer_surface import (
     inline_predictions,
     observations,
     plan_surface,
+    replacement_candidates,
     size_predictions,
+    star_plan_runs,
     to_unit,
 )
 
@@ -204,3 +207,76 @@ def test_the_inline_prediction_is_the_surface_over_the_rollout() -> None:
         true = direct.inline[name].true
         assert predicted[:, 0, column] == pytest.approx(true[origins + 1], rel=1e-12)
         assert predicted[:, -1, column] == pytest.approx(true[origins + 36], rel=1e-12)
+
+
+def test_the_candidates_of_a_replaced_run_and_the_runs_of_a_plan() -> None:
+    assert REPLACEMENT_STEP == 0.02
+    # the centre: one step along each constant, upwards first
+    assert replacement_candidates("centre") == (
+        (0.02, 0.0, 0.0),
+        (-0.02, 0.0, 0.0),
+        (0.0, 0.02, 0.0),
+        (0.0, -0.02, 0.0),
+        (0.0, 0.0, 0.02),
+        (0.0, 0.0, -0.02),
+    )
+    # a bound: inwards along its constant
+    low = replacement_candidates("overspray_low")
+    assert [x[0] for x in low] == pytest.approx([-0.98, -0.96, -0.94]) and not np.any(
+        np.asarray(low)[:, 1:]
+    )
+    high = replacement_candidates("heat_loss_gas_w_per_m2_k_high")
+    assert [x[2] for x in high] == pytest.approx([0.98, 0.96, 0.94])
+    for point in star_points():
+        for x in replacement_candidates(point):
+            assert np.all(np.abs(to_unit(from_unit(x))) <= 1.0)
+    names, at = star_plan_runs("star_test_6002")
+    assert names == {point: f"star_test_6002_{point}" for point in star_points()} and at == {}
+    replaced = {
+        "star_test_6002_centre": {"run": "star_test_6002_centre_r1", "unit": [0.02, 0.0, 0.0]},
+        "star_test_6003_centre": {"run": "star_test_6003_centre_r2", "unit": [-0.02, 0.0, 0.0]},
+    }
+    names, at = star_plan_runs("star_test_6002", replaced)
+    assert names["centre"] == "star_test_6002_centre_r1" and at == {"centre": (0.02, 0.0, 0.0)}
+    assert names["overspray_low"] == "star_test_6002_overspray_low"
+
+
+def test_the_surface_through_moved_points_is_that_of_the_star_design() -> None:
+    nominal = star_surface(5000, "training")
+
+    def views(moved: dict[str, tuple[float, float, float]]) -> dict:
+        return {
+            name: exact_view(
+                star_grid(5000, "training", moved[name] if name in moved else to_unit(point))
+            )
+            for name, point in star_points().items()
+        }
+
+    # through the 7 points of the star design: the closed form up to rounding
+    points = [
+        (to_unit(point), nominal.sizes.at(to_unit(point))) for point in star_points().values()
+    ]
+    solved = Surface.from_points(points)
+    for a, b in ((solved.centre, nominal.sizes.centre), (solved.linear, nominal.sizes.linear)):
+        assert a == pytest.approx(b, rel=1e-12, abs=1e-18)
+    assert solved.quadratic == pytest.approx(nominal.sizes.quadratic, rel=1e-9, abs=1e-18)
+    # the runs of the synthetic unit are quadratic in each constant: moved points, same surface
+    for moved in (
+        {"centre": (0.02, 0.0, 0.0)},
+        {"centre": (0.0, 0.0, -0.02)},
+        {"overspray_low": (-0.94, 0.0, 0.0)},
+        {"centre": (0.0, 0.02, 0.0), "heat_loss_gas_w_per_m2_k_high": (0.0, 0.0, 0.98)},
+    ):
+        surface = plan_surface(views(moved), moved)
+        for part, reference in ((surface.sizes, nominal.sizes), (surface.inline, nominal.inline)):
+            for x in ((0.0, 0.0, 0.0), TRUE, (-1.0, 1.0, 0.3)):
+                assert part.at(x) == pytest.approx(reference.at(x), rel=1e-9)
+    # a run at a moved point read as if it were at its nominal point is another surface
+    wrong = plan_surface(views({"overspray_low": (-0.94, 0.0, 0.0)}))
+    assert np.abs(wrong.sizes.at(TRUE) - nominal.sizes.at(TRUE)).max() > 1e-7
+    with pytest.raises(ValueError, match="not a point of the star design"):
+        plan_surface(views({}), {"corner": (1.0, 1.0, 1.0)})
+    with pytest.raises(ValueError, match="do not determine"):
+        Surface.from_points([((0.0, 0.0, 0.0), np.ones(3))] * 7)
+    with pytest.raises(ValueError, match="7 points"):
+        Surface.from_points(points[:6])

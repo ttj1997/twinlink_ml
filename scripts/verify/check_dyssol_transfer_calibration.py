@@ -6,8 +6,8 @@ the objective of every calibration of the training artifact of arms E and F in a
 searches it on a regular grid of the box:
 
 * The observations of the plant runs and the response surfaces come from the package (the runs
-  of the data stage and of the star design); the residuals are stacked here, not by
-  ``transfer_surface.calibrate``.
+  of the data stage and of the star design, a run that failed twice from its replacement);
+  the residuals are stacked here, not by ``transfer_surface.calibrate``.
 * With the residual ``r(x) = c + sum_j (b_j x_j + q_j x_j^2)`` the cost ``0.5 |r(x)|^2`` is the
   quadratic form ``0.5 v' G v`` of ``v = (1, x_1, x_2, x_3, x_1^2, x_2^2, x_3^2)`` with the 7 x 7
   matrix ``G`` of the inner products of ``c``, ``b_j`` and ``q_j``. It is evaluated on
@@ -44,9 +44,13 @@ from _common import (
     write_artifact,
 )
 
-from twinlink_ml.dyssol_dynamic.spray_transfer import star_points
 from twinlink_ml.dyssol_dynamic.transfer_plant import INLINE_TARGETS, exact_view, plant_view
-from twinlink_ml.dyssol_dynamic.transfer_surface import PlanSurface, observations, plan_surface
+from twinlink_ml.dyssol_dynamic.transfer_surface import (
+    PlanSurface,
+    observations,
+    plan_surface,
+    star_plan_runs,
+)
 
 BASIS = 7
 
@@ -107,6 +111,7 @@ def cost(matrix: np.ndarray, points: np.ndarray) -> np.ndarray:
 def check(training_ef: dict[str, Any], points: int) -> dict[str, Any]:
     data = Path(training_ef["data_folder"])
     design = Path(training_ef["design_folder"])
+    replaced = training_ef.get("design_replacements") or {}
     axis = np.linspace(-1.0, 1.0, points)
     box = np.array(list(itertools.product(axis, repeat=3)))
     surfaces: dict[str, PlanSurface] = {}
@@ -120,11 +125,10 @@ def check(training_ef: dict[str, Any], points: int) -> dict[str, Any]:
             run_seed = int(run.rsplit("_", 1)[1])
             plan = f"star_calibration_{run_seed}"
             if plan not in surfaces:
+                names, at = star_plan_runs(plan, replaced)
                 surfaces[plan] = plan_surface(
-                    {
-                        point: exact_view(grid_1s(design, f"{plan}_{point}"))
-                        for point in star_points()
-                    }
+                    {point: exact_view(grid_1s(design, name)) for point, name in names.items()},
+                    at,
                 )
             if (run, seed) not in views:
                 views[run, seed] = plant_view(grid_1s(data, run), seed, run_seed)

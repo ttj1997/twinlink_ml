@@ -8,7 +8,10 @@ works on arrays that are already on the model grid; nothing starts Dyssol and no
   constants in the coordinates of the box of the star design (-1 at the lower bound, 0 at the
   centre, +1 at the upper bound). The 7 runs of the star design determine the 7 coefficients
   exactly: ``c`` is the run at the centre, ``b_j`` half the difference and ``q_j`` the mean of
-  the two runs at the bounds of constant ``j`` minus the centre.
+  the two runs at the bounds of constant ``j`` minus the centre. Where a run of the star design
+  failed twice, its run is computed at a point moved by a small step
+  (:func:`replacement_candidates`) and the 7 coefficients are solved from the 7 points as they
+  are (:meth:`Surface.from_points`).
 * **Calibration** of a cell at ``n`` plant runs: least squares of the surface against the
   observations of those runs (the size samples, the measured exhaust temperature and exhaust
   humidity, the solids flow of the product), each divided by its error, over the three constants
@@ -45,6 +48,7 @@ from twinlink_ml.dyssol_dynamic.transfer_plant import (
 
 __all__ = [
     "PARAMETERS",
+    "REPLACEMENT_STEP",
     "STARTS",
     "Calibration",
     "Observations",
@@ -56,7 +60,9 @@ __all__ = [
     "inline_predictions",
     "observations",
     "plan_surface",
+    "replacement_candidates",
     "size_predictions",
+    "star_plan_runs",
     "surface_difference",
     "to_unit",
 ]
@@ -74,6 +80,9 @@ STARTS: Final[tuple[tuple[float, float, float], ...]] = (
 """Starts of the calibration in the coordinates of the box: the centre and the 8 points half way
 to the corners."""
 BOUND_TOLERANCE: Final = 1e-9
+_CONDITION_LIMIT: Final = 1e4
+"""Condition number of the 7 equations above which 7 points are refused (the star design has
+about 6; a point moved by a few steps changes it little)."""
 
 
 def to_unit(constants: UnitConstants) -> NDArray[np.float64]:
@@ -86,6 +95,56 @@ def from_unit(x: ArrayLike) -> UnitConstants:
     """The constants that belong to a point of the box in its coordinates."""
     values = _CENTRE + _HALF * np.asarray(x, dtype=np.float64)
     return UnitConstants(**{name: float(v) for name, v in zip(PARAMETERS, values, strict=True)})
+
+
+REPLACEMENT_STEP: Final = 0.02
+"""Step, in the coordinates of the box, by which the point of a run of the star design that
+failed twice is moved (setting 50 of the design document)."""
+
+
+def nominal_unit(point: str) -> NDArray[np.float64]:
+    """A point of the star design in the coordinates of the box (entries -1, 0 or 1)."""
+    return np.rint(to_unit(star_points()[point]))
+
+
+def replacement_candidates(point: str) -> tuple[tuple[float, float, float], ...]:
+    """Where the run of a point of the star design is computed instead, in the order tried.
+
+    The centre: one step along each constant in turn, upwards before downwards. A bound of a
+    constant: one, two and three steps inwards along that constant.
+    """
+    nominal = nominal_unit(point)
+    moved: list[NDArray[np.float64]] = []
+    if not nominal.any():
+        for j in range(len(PARAMETERS)):
+            for sign in (1.0, -1.0):
+                x = np.zeros(len(PARAMETERS))
+                x[j] = sign * REPLACEMENT_STEP
+                moved.append(x)
+    else:
+        moved.extend(nominal * (1.0 - k * REPLACEMENT_STEP) for k in (1, 2, 3))
+    return tuple((float(x[0]), float(x[1]), float(x[2])) for x in moved)
+
+
+def star_plan_runs(
+    plan: str, replaced: Mapping[str, Mapping[str, Any]] | None = None
+) -> tuple[dict[str, str], dict[str, tuple[float, ...]]]:
+    """Point of the star design -> the run of ``plan`` that stands for it, and the moved points.
+
+    ``plan``: the name of the runs of a plan without the point (``star_<role>_<seed>``).
+    ``replaced``: name of a run that failed twice -> ``run`` (the name of its replacement) and
+    ``unit`` (the coordinates in the box the replacement was computed at), as the file
+    ``design_replacements.json`` of the folder of a star design holds them.
+    """
+    names: dict[str, str] = {}
+    at: dict[str, tuple[float, ...]] = {}
+    for point in star_points():
+        name = f"{plan}_{point}"
+        entry = (replaced or {}).get(name)
+        names[point] = name if entry is None else str(entry["run"])
+        if entry is not None:
+            at[point] = tuple(float(v) for v in entry["unit"])
+    return names, at
 
 
 @dataclass(frozen=True)
@@ -111,10 +170,38 @@ class Surface:
                 raise ValueError("the runs of the star design differ in shape")
             linear.append(0.5 * (high - low))
             quadratic.append(0.5 * (high + low) - centre)
-        surface = cls(centre, np.stack(linear), np.stack(quadratic))
-        if not all(np.all(np.isfinite(a)) for a in (centre, surface.linear, surface.quadratic)):
+        return cls(centre, np.stack(linear), np.stack(quadratic))._checked()
+
+    @classmethod
+    def from_points(cls, points: Sequence[tuple[ArrayLike, ArrayLike]]) -> Surface:
+        """The surface through 7 runs at given points of the box: (coordinates, values) each.
+
+        For a plan in which a run was computed at a moved point. The 7 coefficients are the
+        solution of the 7 equations ``y(x_i) = values_i``; with the 7 points of the star design
+        this is :meth:`from_star` up to rounding.
+        """
+        count = 1 + 2 * len(PARAMETERS)
+        x = np.array([np.asarray(point, dtype=np.float64) for point, _ in points])
+        if x.shape != (count, len(PARAMETERS)):
+            raise ValueError("7 points with three coordinates each are needed")
+        values = [np.asarray(value, dtype=np.float64) for _, value in points]
+        shape = values[0].shape
+        if any(value.shape != shape for value in values):
+            raise ValueError("the runs of the star design differ in shape")
+        matrix = np.concatenate([np.ones((count, 1)), x, x**2], axis=1)
+        if np.linalg.cond(matrix) > _CONDITION_LIMIT:
+            raise ValueError("the 7 points do not determine the surface")
+        solved = np.linalg.solve(matrix, np.stack([value.ravel() for value in values]))
+        return cls(
+            solved[0].reshape(shape),
+            solved[1 : 1 + len(PARAMETERS)].reshape(len(PARAMETERS), *shape),
+            solved[1 + len(PARAMETERS) :].reshape(len(PARAMETERS), *shape),
+        )._checked()
+
+    def _checked(self) -> Surface:
+        if not all(np.all(np.isfinite(a)) for a in (self.centre, self.linear, self.quadratic)):
             raise ValueError("a run of the star design holds a value that is not finite")
-        return surface
+        return self
 
     def at(self, x: ArrayLike) -> NDArray[np.float64]:
         """The surface at a point of the box (its coordinates), shape of ``centre``."""
@@ -138,23 +225,34 @@ class PlanSurface:
     """Shape (grid steps, targets), columns as ``INLINE_TARGETS``."""
 
 
-def plan_surface(views: Mapping[str, PlantView]) -> PlanSurface:
-    """The surfaces of a plan from the exact views of its 7 runs (keys of ``star_points()``)."""
+def plan_surface(
+    views: Mapping[str, PlantView], at: Mapping[str, ArrayLike] | None = None
+) -> PlanSurface:
+    """The surfaces of a plan from the exact views of its 7 runs (keys of ``star_points()``).
+
+    ``at``: points whose run was computed at a moved point -> the coordinates of that point in
+    the box (:func:`star_plan_runs`); the surface then goes through the 7 points as they are.
+    """
     if set(views) != set(star_points()):
         raise ValueError("the views of exactly the 7 points of the star design are needed")
     time = views["centre"].time_s
     for name, view in views.items():
         if view.time_s.shape != time.shape or not np.allclose(view.time_s, time):
             raise ValueError(f"{name}: the model grid differs from that of the centre")
+    sizes = {name: view.sizes for name, view in views.items()}
+    inline = {
+        name: np.column_stack([view.inline[target].true for target in INLINE_TARGETS])
+        for name, view in views.items()
+    }
+    if not at:
+        return PlanSurface(time, Surface.from_star(sizes), Surface.from_star(inline))
+    if not set(at) <= set(views):
+        raise ValueError("a moved point is not a point of the star design")
+    where = {name: np.asarray(at[name]) if name in at else nominal_unit(name) for name in views}
     return PlanSurface(
-        time_s=time,
-        sizes=Surface.from_star({name: view.sizes for name, view in views.items()}),
-        inline=Surface.from_star(
-            {
-                name: np.column_stack([view.inline[target].true for target in INLINE_TARGETS])
-                for name, view in views.items()
-            }
-        ),
+        time,
+        Surface.from_points([(where[name], sizes[name]) for name in views]),
+        Surface.from_points([(where[name], inline[name]) for name in views]),
     )
 
 
