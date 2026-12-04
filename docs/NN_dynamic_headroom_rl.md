@@ -1,7 +1,11 @@
 # NN -- RL arm of the dynamic headroom problem (SAC and TD3 in continuous operation)
 
-Status: **designed, reading fixed, not run.** Sections 1 to 9 were written before the first run;
-section 10 (results) is empty until the main run is evaluated. Branch `dynamic-headroom-rl`
+Status: **run and evaluated (2026-12-04); pre-registered reading K0** -- SAC and TD3 keep the
+moisture limit in all seeds and use more energy than the quasi-stationary set-point optimisation
+R1 (median over the seeds -1.69 % and -2.44 %, both resolved; test set: the 105 scenarios
+"observed" of Befund 105). The reading and the decisions of section 8 are not yet confirmed by the
+project lead. Sections 1 to 9 were written before the first run and are unchanged; sections 10 and
+11 were added after the evaluation. Branch `dynamic-headroom-rl`
 (worktree `C:/twinlink_work/dynhead-rl`), not merged, not pushed. The document number and the
 finding number are assigned by the managing session at the merge.
 
@@ -190,4 +194,147 @@ would count against its feasibility or cost here as it falls.
 
 ## 10. Results
 
-Not run yet.
+Main run `dynamic_headroom_rl_v1` (driver 81ddf0a, `git/dirty` False), analysis
+`dynamic_headroom_rl_v1_analysis` (on ae73459, `git/dirty` False). **Test set throughout: the 105
+scenarios of the family "observed" of Befund 105, 24 h each.** Sections 1 to 9 are unchanged since
+the commit before the first run (528b89d).
+
+### 10.1 What ran
+
+* Dry run over all units (`dynamic_headroom_rl_v1_dryrun`, 528b89d): 54 units, no errored unit,
+  10.3 min, peak 475 MB per worker; its analysis ran through (`_dryrun_analysis`).
+* Full suite on cd873ed (code, tests and config as run; the later commits add artifacts and this
+  documentation only): 1938 passed, 6 skipped, 1 deselected (the one test that starts `DyssolC`,
+  rule of the project lead of 2026-12-02). Log `C:/twinlink_work/dynhead_rl_suite_1.log` (local).
+* Probe (`dynamic_headroom_rl_v1_probe`, cd873ed): full-length units, peak 906 MB per worker,
+  estimate 11.6 h wall clock for the full programme (8.1 h and 5.8 h for the two cuts). Budget
+  30 h: full programme, **no cut**.
+* Main run: 130 units on 4 workers, 8.93 h wall clock (reference 1.0 h, training and margin search
+  7.5 h, decomposition 0.43 h), peak 1017 MB per worker, **no errored unit**. 604 800 environment
+  steps per agent, 10 margin evaluations per search.
+* Final policies (10 files, gitignored in the worktree) copied to
+  `C:/twinlink_runs/dynamic-headroom-rl/checkpoints/dynamic_headroom_rl_v1` (count and size match).
+
+### 10.2 References (cold multi-start 8)
+
+R1 keeps the path condition with the margin 0.005859 kg/kg, R0 with 0.043555 kg/kg (the values
+of Befund 129). Total energy over the 105 scenarios: R0 3067.80 kWh, R1 2761.09 kWh; median saving
+of R1 against R0 9.10 % (range 0.86 to 25.44 %). Description from Befund 105 (warm-started steady
+optimiser, no test against it): R1 to R3 0.55 %, R1 to R2 1.51 %, R0 to R1 8.93 %.
+
+### 10.3 Step 1 of the reading: feasibility
+
+**SAC 5 of 5 seeds feasible, TD3 5 of 5 seeds feasible; no failed unit. Both algorithms are
+admissible.** Every agent keeps the path condition in all 105 scenarios with a margin inside the
+trained bracket, and with a **smaller** margin than R1 (0.000195 to 0.003320 kg/kg against
+0.005859). Largest violation at the found margins 6.3e-05 kg/kg (tolerance 1e-4); highest bed
+temperature 62.3 degC (limit 80). No feasible margin below an infeasible one in any search (0
+non-monotone evaluations in 10 searches).
+
+### 10.4 Step 2 of the reading: cost at the held constraint
+
+`G`: median over the 105 scenarios of `(E_R1 - E_agent) / E_R1`, negative = the agent uses more
+energy than R1; range over the scenarios in brackets. Margin share and policy share: decomposition
+with R1 at the agent's margin (medians; they add up to the gap per scenario). Last column: share of
+the saving of R1 against R0 that the agent reaches, on the total energies.
+
+| agent | margin, kg/kg | total energy, kWh | `G` | margin share | policy share | share of R0 to R1 |
+|---|---|---|---|---|---|---|
+| SAC seed 0 | 0.003320 | 2825.7 | -1.87 % (-6.54 .. -0.49) | +0.59 % | -2.48 % | 0.789 |
+| SAC seed 1 | 0.002344 | 2819.1 | -1.92 % (-7.90 .. -0.67) | +0.82 % | -2.66 % | 0.811 |
+| SAC seed 2 | 0.000391 | 2820.9 | -1.34 % (-10.89 .. +0.06) | +1.26 % | -2.59 % | 0.805 |
+| SAC seed 3 | 0.000195 | 2833.3 | -1.69 % (-9.20 .. +0.00) | +1.30 % | -2.94 % | 0.765 |
+| SAC seed 4 | 0.000977 | 2818.4 | -1.24 % (-9.83 .. -0.17) | +1.13 % | -2.32 % | 0.813 |
+| TD3 seed 0 | 0.002930 | 2909.1 | -5.33 % (-10.08 .. -1.62) | +0.68 % | -5.99 % | 0.518 |
+| TD3 seed 1 | 0.000391 | 2859.6 | -2.44 % (-19.36 .. -0.48) | +1.26 % | -3.66 % | 0.679 |
+| TD3 seed 2 | 0.001172 | 2845.8 | -2.31 % (-9.05 .. +0.17) | +1.08 % | -3.40 % | 0.724 |
+| TD3 seed 3 | 0.001953 | 2827.7 | -1.13 % (-11.49 .. -0.15) | +0.91 % | -2.01 % | 0.783 |
+| TD3 seed 4 | 0.001172 | 2928.2 | -5.59 % (-13.11 .. -1.92) | +1.08 % | -6.77 % | 0.455 |
+| R1 | 0.005859 | 2761.09 | 0 | | | 1 |
+
+Paired test over the 5 seeds, total energy of R1 minus total energy of the agent (95 %):
+
+* **SAC: class C-.** Mean difference -62.38 kWh, threshold 7.68 kWh, p = 2.3e-05: resolved, more
+  energy than R1 (2.26 % of R1's total). `G` over the seeds: median -1.69 %, range -1.92 to
+  -1.24 %.
+* **TD3: class C-.** Mean difference -112.99 kWh, threshold 53.12 kWh, p = 0.0041: resolved, more
+  energy than R1 (4.09 % of R1's total). `G` over the seeds: median -2.44 %, range -5.59 to
+  -1.13 %.
+* SAC against TD3 (both admissible, paired over the seeds): mean difference -50.61 kWh in favour
+  of SAC, threshold 57.23 kWh, p = 0.070: **not resolved**. No rank claim between the two.
+
+### 10.5 Step 3: reading of the study
+
+**K0.** Both algorithms are admissible, none is in class C+ (3 tests, no budget cut): in
+continuous operation of the laboratory line RL as set up here adds nothing over the
+quasi-stationary set-point optimisation; **decision (1) of Befund 105 stands.**
+
+In the words of the chart of Befund 105: of the saving of the set-point optimisation against the
+fixed operating point, the SAC agents reach 0.765 to 0.813 (median 0.805) and the TD3 agents 0.455
+to 0.783 (median 0.679); R1 itself is 1, R3 and R2 lie above it by 0.55 % and 1.51 % of R1's
+energy (Befund 105, other steady start, description only).
+
+### 10.6 Named alongside (fixed beforehand, without effect on the reading)
+
+* **Decomposition.** The agents hold the limit with less margin than R1; that alone would be
+  worth 0.59 to 1.30 % (R1 at the agent's margin). The loss lies in the policy at equal margin:
+  -2.94 to -2.32 % for SAC (median -2.59 %), -6.77 to -2.01 % for TD3 (median -3.66 %).
+* **Learning curves** (deterministic policy at R1's margin, every 2 rounds, total energy over the
+  test family; used for no choice). SAC: all five fall, from 2871 to 2903 kWh after round 2 to
+  2841 to 2853 kWh after round 20; none flagged as still moving. TD3: seeds 0, 1 and 4 flagged as
+  still moving, and not downwards -- their last evaluations lie above their earlier ones (seed 0:
+  2875 kWh after round 4, 3030 after round 18, 2928 after round 20). **No recorded evaluation of
+  any agent is at or below R1 at R1's margin** (lowest 2840 kWh, SAC seed 1; R1 2761.09 kWh), so
+  another selection rule on these curves would not change the class.
+* **Collapse:** no agent collapsed to a context-independent action.
+* **Preview bound:** no `G` above the perfect-preview figure; nothing to be checked.
+* **Scenario types:** the gap is similar in all five types (SAC seed 0: -1.91 to -1.84 %); no
+  type in which an agent is ahead in the median.
+* **CO2** (alongside): medians -1.81 to -1.18 % for SAC, -5.44 to -1.07 % for TD3.
+
+### 10.7 Description of the learned commands
+
+Computed for this section from the per-interval commands stored in the records of the main
+artifact (105 scenarios x 288 intervals); **these figures are not stored in the analysis artifact**
+except where named, and are a description without a test.
+
+* R1: inlet temperature 80.4 degC in the mean, mean absolute change from one interval to the next
+  0.33 K; gas velocity 0.943 m/s in the mean, at the lower bound 0.80 m/s in 74.4 % of the
+  intervals.
+* Agents: inlet temperature 81.4 to 87.1 degC in the mean, **mean absolute change from one
+  interval to the next 32.9 to 45.7 K**, the whole command range 60 to 120 degC in use (analysis
+  artifact: 17.7 to 52.3 % of the intervals at the lower inlet bound, 12.2 to 42.7 % at the upper
+  one); gas velocity 0.833 to 0.992 m/s in the mean, at the lower bound in 60.2 to 90.0 % of the
+  intervals.
+
+The learned policies thus alternate the commanded inlet temperature between low and high values
+from interval to interval (the truth applies the rate limits), where R1 moves it slowly. Whether
+this switching is what costs the energy at equal margin was **not examined**; the reward has no
+term on command changes (section 3), and none was added after the run.
+
+### 10.8 What the result says and what it does not
+
+* It answers the question of section 1: on the problem of Befund 105 itself both RL variants keep
+  the constraint in every seed and end 1.2 to 1.9 % (SAC) and 1.1 to 5.6 % (TD3) behind the
+  quasi-stationary set-point optimisation in the median, resolved over the seeds.
+* It is "not with this set-up", not "RL cannot" (section 9): library defaults, no tuning, one
+  reward, 20 rounds, final policy. The curves of SAC still fall slowly at the end without being
+  flagged; the distance to R1 after round 20 (80 to 92 kWh at R1's margin) is several times the
+  fall over the last 10 rounds (7 to 25 kWh).
+* Model against model with the true state, one laboratory line with placeholders; the test family
+  shares its statistics with the training families.
+* SAC and TD3 are not ranked (not resolved); TD3 scatters more over the seeds (range of `G` 4.5
+  points against 0.7).
+* The figures of the stationary RL studies (Befunde 68, 96, 113) are on another problem and
+  another reference and are not comparable with the figures here.
+
+## 11. Open for the project lead and for the merge
+
+1. The ten decisions of section 8 were taken without asking and are **not yet confirmed**.
+2. Acceptance of the reading K0.
+3. Number of the document and of the finding (lab-book entry "Befund NN" of 2026-12-04), the row in
+   docs/12 and the README sentence: by the managing session at the merge. The branch is not merged
+   and not pushed.
+4. No open item is proposed for docs/12: by K0 the RL line for the granulator in continuous
+   operation stays closed. A repetition with a term on command changes or with tuning would be a
+   new decision of the project lead, not a continuation of this study.
