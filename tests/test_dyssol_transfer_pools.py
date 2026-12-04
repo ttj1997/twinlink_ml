@@ -401,3 +401,53 @@ def test_a_run_cut_without_foreign_load_is_replaced_also_on_a_later_call(
     assert not list(tmp_path.glob("*.foreign_load_*.json"))
     summary = json.loads((tmp_path / "data_members.json").read_text(encoding="utf-8"))
     assert summary["replaced"] == {"p_large_calibration": [5003]}
+
+
+# ------------------------------------------------------------------------- reserve runs ahead
+
+
+def test_reserve_runs_are_computed_ahead_only_in_a_folder_of_their_own(
+    tmp_path, monkeypatch
+) -> None:
+    module = driver()
+    calls: list[tuple[str, list[str], int, bool]] = []
+    monkeypatch.setattr(module, "load_settings", lambda: SETTINGS)
+    monkeypatch.setattr(module.base, "require_dyssol_start", lambda: None)
+    monkeypatch.setattr(module.chain, "environment", lambda: {"provenance": {}})
+    monkeypatch.setattr(
+        module,
+        "run_group",
+        lambda _out, group, runs, workers, resume, _env: calls.append(
+            (group, [run.name for run in runs], workers, resume)
+        ),
+    )
+    pair = ["p_small_calibration", "p_large_calibration"]
+    with pytest.raises(SystemExit, match="database"):
+        module.stage_data_ahead(tmp_path, pair, [5008], 2)
+    (tmp_path / module.base.SUPPLEMENTED_DB).write_text("", encoding="utf-8")
+    module.stage_data_ahead(tmp_path, pair, [5008], 2)
+    # the runs are those the data stage makes of the reserve seed, in both plants
+    expected = [run for name in pair for run in pool_runs(BY_NAME[name], SETTINGS, [5008])]
+    assert calls == [("data_ahead_1", [run.name for run in expected], 2, True)]
+    assert calls[0][1] == ["p_small_calibration_5008", "p_large_calibration_5008"]
+    # a seed that is no reserve of the pool, an unknown pool, too many processes
+    with pytest.raises(SystemExit, match="not reserve seeds"):
+        module.stage_data_ahead(tmp_path, pair, [5003], 2)
+    with pytest.raises(SystemExit, match="unknown pools"):
+        module.stage_data_ahead(tmp_path, ["p_calibration"], [5008], 2)
+    with pytest.raises(SystemExit, match="at most"):
+        module.stage_data_ahead(tmp_path, pair, [5008], 5)
+    # its own records (also of a start that never began) do not block a second call ...
+    (tmp_path / "p_small_calibration_5008.json").write_text("{}", encoding="utf-8")
+    (tmp_path / "p_large_calibration_5008.never_started_1.json").write_text("{}", encoding="utf-8")
+    module.stage_data_ahead(tmp_path, pair, [5008], 2)
+    assert len(calls) == 2
+    # ... the record of any other run does: the folder of a data stage is refused
+    (tmp_path / "p_small_calibration_5001.json").write_text("{}", encoding="utf-8")
+    with pytest.raises(SystemExit, match="folder of its own"):
+        module.stage_data_ahead(tmp_path, pair, [5008], 2)
+    (tmp_path / "p_small_calibration_5001.json").unlink()
+    (tmp_path / "data_members.json").write_text("{}", encoding="utf-8")
+    with pytest.raises(SystemExit, match="folder of its own"):
+        module.stage_data_ahead(tmp_path, pair, [5008], 2)
+    assert len(calls) == 2

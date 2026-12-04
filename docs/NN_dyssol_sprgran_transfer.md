@@ -1141,6 +1141,27 @@ spray rate as an operating limit for the experiment plan.
 that starts `DyssolC` deselected: 2006 passed, 6 skipped, 1 deselected. The suite that the rules
 of 2026-12-04 ask for once after the data stage is still to come.
 
+**`p_small_calibration_5003` stuck; reserve runs computed ahead (2026-12-04).** The run
+stood at 20881.97 s of process time (the same time printed 928 times) and was stopped at its
+limit of 5400 s at 10:09. This is the rule of the stuck run, not a case of foreign load: seed
+5003 is replaced by the reserve seed 5008 in both calibration pools (one of eight; the stop
+rule does not apply). The running call makes this replacement by itself, but only after its
+round, at about 11:45 to 12:00.
+
+The project lead can acknowledge a dialog of the licence only until about 11:25 on this day
+and asked at 10:26 whether all remaining starts of `DyssolC` can be made now. Of the six starts
+still to come, four are made by the running call as its runs finish (expected until about
+11:10). The two reserve runs cannot be started in the folder of the data stage: the running
+call would remove the folder of a run that has no record yet when it reaches it. Setting of
+the session (stage `data-ahead`): the two reserve runs `p_small_calibration_5008` and
+`p_large_calibration_5008` are computed now in a folder of their own (`data_v1_ahead`, with its
+own supplemented database), by the same code path and with the same definition of the runs as
+the data stage (the wall-time limit is the one of the YAML, 7200 s). They are an insurance: if
+the reserve starts of the running call begin, its own runs are used and the two runs of
+`data_v1_ahead` stay unused; if one of them hangs, the use of the runs computed ahead is
+decided and documented then. At most six processes run at once (four of the running call, two
+here).
+
 ## Appendix A. Proposed note for docs/02 (handed to the managing session on 2026-12-02)
 
 docs/02 records the laboratory as a batch operation in three places: the legend of the status

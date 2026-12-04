@@ -37,6 +37,14 @@ Stages
     still has ``AHEAD_RUNS`` runs to start before it reaches these pools; what is not started is
     left to the main call, which also makes every replacement. A file ``stop_data_pools`` in
     the folder ends the starts.
+``--stage data-ahead --pools <names> --seeds <reserve seeds> [--workers n]``
+    Reserve runs computed ahead of their use, in a folder of their own (project lead,
+    2026-12-04: the starts of ``DyssolC`` that are still to come are brought into the time in
+    which a dialog of the licence can be acknowledged). A running ``data`` call starts the
+    reserve runs of a replaced run only after its round, and a second call in its folder would
+    collide with it (it removes a run folder that has no record). The folder must hold the
+    supplemented database (``--stage database``) and no other run. The runs are those the data
+    stage would make of these seeds; whether they are used is decided and documented apart.
 ``--stage precheck --artifact <name>``
     No Dyssol run, no fit. From the test pools of the two plants in the folder of the data
     stage: floor, persistence and threshold of every target in the twelve cells (section 9.2 of
@@ -676,6 +684,36 @@ def stage_data_pools(out: Path, names: list[str], workers: int) -> None:
         )
 
 
+def stage_data_ahead(out: Path, names: list[str], seeds: list[int], workers: int) -> None:
+    """Reserve runs of pools, computed ahead in a folder that holds no other run."""
+    if workers > BATCH:
+        raise SystemExit(f"at most {BATCH} DyssolC processes at once in a call")
+    if not (out / base.SUPPLEMENTED_DB).exists():
+        raise SystemExit("run --stage database first")
+    pools = {pool.name: pool for pool in POOLS}
+    unknown = [name for name in names if name not in pools]
+    if unknown or not names or not seeds:
+        raise SystemExit(f"--pools and --seeds are required; unknown pools: {unknown}")
+    settings = load_settings()
+    runs: list[TransferRun] = []
+    for name in names:
+        wrong = [seed for seed in seeds if seed not in pools[name].seeds(reserve=True)]
+        if wrong:
+            raise SystemExit(f"{name}: {wrong} are not reserve seeds of the pool")
+        runs += pool_runs(pools[name], settings, seeds)
+    mine = {run.name for run in runs}
+    other = sorted(
+        {path.name.split(".")[0] for path in out.glob("*_[0-9]*.json")} - mine
+        | {path.name for path in out.glob("data_members.json")}
+    )
+    if other:
+        raise SystemExit(f"{out} holds other runs ({other[:3]} ...): take a folder of its own")
+    base.require_dyssol_start()
+    env = {**chain.environment(), "memory_total_bytes": total_memory_bytes()}
+    number = len(list(out.glob("group_data_ahead_*.json"))) + 1
+    run_group(out, f"data_ahead_{number}", runs, workers, True, env)
+
+
 # ------------------------------------------------------------------------------------------ pack
 
 
@@ -1068,9 +1106,20 @@ def main() -> None:
     parser.add_argument(
         "--stage",
         required=True,
-        choices=("database", "probe", "data", "data-pools", "precheck", "probe-pack"),
+        choices=(
+            "database",
+            "probe",
+            "data",
+            "data-pools",
+            "data-ahead",
+            "precheck",
+            "probe-pack",
+        ),
     )
-    parser.add_argument("--pools", nargs="+", help="data-pools: the last pools of the order")
+    parser.add_argument(
+        "--pools", nargs="+", help="data-pools: the last pools of the order; data-ahead: pools"
+    )
+    parser.add_argument("--seeds", nargs="+", type=int, help="data-ahead: reserve seeds")
     parser.add_argument("--name", required=True, help="output folder below the runs folder")
     parser.add_argument(
         "--dry-seconds",
@@ -1099,6 +1148,8 @@ def main() -> None:
         stage_data(out, args.workers, args.resume, args.dry_seconds)
     elif args.stage == "data-pools":
         stage_data_pools(out, args.pools or [], args.workers)
+    elif args.stage == "data-ahead":
+        stage_data_ahead(out, args.pools or [], args.seeds or [], args.workers)
     else:
         stage_probe(out, args.workers, args.resume, args.dry_seconds)
 
