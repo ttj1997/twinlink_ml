@@ -1009,6 +1009,46 @@ study next to the data stage, for completeness: its full suite on 2026-12-03 fro
 12:47 (next to the dry run and to the first runs of `s_training`), and the phases with seven or
 eight `DyssolC` processes between 14:42 and 17:46 on 2026-12-03. The sentence of the report of
 2026-12-03 that `pp_tuning_7006` came to 93 % of the limit refers to a run under foreign load.
+(Correction of decision 2 above: the longest run of the pilot plant without foreign load is
+`pp_tuning_7005` with 2370 s, not 2315 s.)
+
+**Rule of the foreign load in the driver (2026-12-04).** The windows stand in the YAML
+(`data.foreign_load`). At the start of a call of `--stage data` the records are read: a run that
+was stopped at its limit, did not stick, had begun, and whose time (from the time of its record
+back by its wall time) overlaps a window is set aside as `<run>.foreign_load_<n>.json` and
+computed again (at most `MAX_ATTEMPTS` attempts in all); then the runs that have to be replaced
+are taken from the records, also those of an earlier call (before this change a call that found
+nothing to run did not look at them). The call that is running keeps the old behaviour: if it
+stops a run at 5400 s it starts the reserve seeds at its end; such reserve runs would stay in
+the folder unused once the stopped run is computed again by a later call.
+
+**`p_large_test_6003`: what is not finite, and a proposal (not decided).** Read from the 1 s
+grid of the run (`data_v1/p_large_test_6003/grid_1s.npz`):
+
+* From 11897 s to 11973 s of process time (77 s) the product flow is exactly zero. The spray
+  rate is at the lower end of its range there (0.250 g/s) with a solid fraction of 0.279; the
+  solids fed (7.03e-5 kg/s) lie just below the dust carried out with the gas (7.05e-5 kg/s), the
+  outlet closes and the bed loses 6 mg of its 2 kg.
+* Not finite in these 77 s are the ratios taken over the product stream: its moisture
+  (liquid over solids, deliberately left undefined by `ratio` where the solids flow is not
+  positive) and the quantiles and the Sauter diameter of its size distribution (the distribution
+  of an empty stream). It is a division in the evaluation; nothing points to a failure of the
+  export or of the solver: all flows, temperatures and bed quantities on the grid are finite,
+  the run ended regularly with no message, nothing stuck. (The raw export file was not read
+  again for this.)
+* The targets of the study are not affected: the three sizes of the bed, exhaust temperature,
+  exhaust humidity and the solids flow of the product (zero in these 77 s, a valid value) are
+  finite on the whole grid, as are the three inputs. None of the signals that are not finite is
+  a target or an input of a model of this study.
+* Of the 70 finished runs of `data_v1` (state of 2026-12-04, 09:05) it is the only one with a
+  product flow of zero after the first 900 s and the only one with a value that is not finite.
+
+Proposal: the run stays in the test pool of P-large (and its partner in P-small) unchanged; the
+pre-check names it; the pre-check stage gets a check that the targets and inputs of every run
+of every pool are finite and stops otherwise (the loader of the cells already refuses a target
+that is not finite). Open point for the reading: in the cells of P-large the inline target
+"solids flow of the product" touches zero in this run, which matters if an error of that target
+is ever taken relative to its value.
 
 ## Appendix A. Proposed note for docs/02 (handed to the managing session on 2026-12-02)
 
