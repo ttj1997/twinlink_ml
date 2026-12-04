@@ -915,6 +915,19 @@ report at the end):
     (decision 1 of 2026-12-04) and reserve runs the old call started for it stay unused; outside
     a window the pre-registered replacement stands. No such run exists so far.
 
+33. **`p_large_calibration_5000`** (product flow zero for 452 s, the ratios over the product
+    stream undefined there; found when the data stage had ended): the run stays in its
+    calibration pool unchanged and no target is dropped. Reason: rule (a) concerns the
+    evaluation on a test run; on a calibration run nothing is evaluated, its targets and inputs
+    are finite, and a plant run with a closed outlet would be used as it is. The choice does not
+    touch the reading: the product flow is a side target of the inline task, gate and growth
+    rest on d50. Section 18 has the numbers.
+34. **The remaining starts of the data stage were brought forward** (section 2.5, point 7) with
+    two stages written for it: `data-ahead` (reserve runs in a folder of their own; its chain
+    hung at the reading of the version and made no run) and `data-beside` (a call next to the
+    halted call; made the last six runs). Neither changes how a run is made. Since the same
+    commit `--stage data` starts `DyssolC` only when a run is to be made.
+
 **Outcome of mandatory test (b), second way (2026-12-03).** Script
 `scripts/verify/check_dyssol_dynamic_lc_reproduction.py`, 21 cells of the training stage of
 Befund 136 with seed 1 (ARX with n = 1, 2, 4, 8, 16; GRU and LSTM of arm V with the same n, of
@@ -1196,6 +1209,100 @@ halted call cannot collide with it: it starts nothing more. The members are writ
 by `--stage data --resume`, which reads the records and, since this commit, starts `DyssolC`
 only if a run is to be made. Nothing is started before the project lead has acknowledged the
 dialog and agreed.
+
+**The remaining runs, started beside the halted call (2026-12-04, 10:47).** After the project
+lead had acknowledged the dialog and agreed, the stage `data-beside` was started at 10:47:18
+(commit d3af8d4, five processes). It found `p_small_calibration_5003` replaced, left
+`p_large_calibration_5002` and `_5005` to the halted call, and started six runs:
+`p_small_test_6004`, `pp_tuning_7004`, `p_small_calibration_5008`, `p_large_calibration_5006`,
+`_5007` and `_5008` (the last one at 10:54, when the test run had finished). Every start began.
+The halted call ended at 10:50 when its last run had finished; the call beside it ended at
+11:27:40 with all six runs finished. Six `DyssolC` processes ran at once at most (seven for
+the seconds in which `p_large_calibration_5002` of the halted call ended).
+
+**The data stage is finished (2026-12-04, 11:28).** `--stage data --resume` at 565d198 read the
+records, had no run to make (and so started `DyssolC` not at all) and wrote `data_members.json`.
+
+* **Members.** 84 runs, all finished with return code 0, none stuck, none stopped at its limit.
+  Replaced: seed 5003 by the reserve seed 5008 in both calibration pools (members 5000, 5001,
+  5002, 5004 to 5008). `p_small_calibration_5003` stuck (above); its partner
+  `p_large_calibration_5003` finished regularly in 2754.5 s and is not used, as the pairing of
+  the pools demands. One of eight runs of a pool replaced; the stop rule of section 4 (more
+  than a quarter, or the reserves used up) does not apply. No other reserve run was made.
+* **Records.** By the commit of the call that made them: 46ccb8c 42 runs, a19df91 26 (second
+  calls of 2026-12-03), 50a1733 10 (resumed call of 2026-12-04), d3af8d4 6 (call beside the
+  halted one); every tree clean. The code that makes a run (`run_one`, the script of the run,
+  the analysis of the export) is the same in all four. 78 member runs had the wall-time limit
+  5400 s, the six of the last call 7200 s; no member run came to its limit, so the limit decided
+  nothing. `data_members.json` names 7200 s in its settings (the YAML at the time it was
+  written).
+* **Starts that never began** (records `<run>.never_started_1.json`): `p_small_test_6004`,
+  `pp_tuning_7004`, `p_small_calibration_5002` on 2026-12-03 and `p_large_calibration_5006` on
+  2026-12-04, each repeated once and finished then.
+* **Finite values.** The check of the pre-check (`check_finite`, run on the folder at 11:28
+  before the stage itself): the six targets and the three inputs are finite on both grids of
+  all 84 member runs. In two runs the solids flow of the product is zero for a time after the
+  first 900 s, and the ratios over the product stream are undefined there:
+  `p_large_test_6003` (77 s, above) and `p_large_calibration_5000` (452 s, from 24601 s to
+  25052 s of process time; the spray rate is 0.261 g/s to 0.257 g/s there, near the lower end
+  of its range of 0.250 g/s). Both are runs of P-large.
+
+**Halts on 2026-12-04** (continuation of the table of 2026-12-03):
+
+| Start that hung | Call | What followed |
+|---|---|---|
+| 10:30, reading of the version in the database stage of `data-ahead` | chain of the reserve runs ahead | did not answer for 300 s; the chain ended at 10:35 and started no run |
+| 10:33, `p_large_calibration_5006` | main (resumed at 08:39) | the call halted; its three running runs finished, it ended at 10:50 |
+
+Both fell into the time before the project lead acknowledged the dialog; the starts of the
+call of 10:47 (the reading of the version and six runs) all began.
+
+**Runs under foreign load on 2026-12-04** (window 08:56 to 09:44, the full suite of the
+managing session; continuation of the table above, which already holds
+`p_small_calibration_5002` and `_5004`):
+
+| Run | Start | End | Wall [s] | Outcome |
+|---|---|---|---|---|
+| `p_small_calibration_5003` | 04., 08:39 | 10:09 | 5400.0 | stuck at 20881.97 s of process time, stopped at the limit; replaced (rule of the stuck run) |
+| `p_small_calibration_5005` | 04., 08:39 | 09:15 | 2160.1 | finished |
+| `p_small_calibration_5006` | 04., 08:56 | 09:32 | 2167.6 | finished |
+| `p_small_calibration_5007` | 04., 09:00 | 09:23 | 1400.9 | finished |
+| `p_large_calibration_5000` | 04., 09:15 | 09:59 | 2639.9 | finished |
+| `p_large_calibration_5001` | 04., 09:23 | 10:17 | 3249.0 | finished |
+| `p_large_calibration_5002` | 04., 09:33 | 10:47 | 4472.9 | finished |
+
+No run was stopped at its limit under foreign load without being stuck, so the rule of the
+foreign load was never applied. Wall times of the member runs per pool (seconds; they include
+the runs under foreign load and the phases with up to eight processes, and are no basis for
+costs):
+
+| Pool | Runs | Min | Median | Max | Largest peak memory [GB] |
+|---|---|---|---|---|---|
+| `s_training` | 32 | 281 | 1589 | 3702 | 1.04 |
+| `s_validation` | 8 | 914 | 1719 | 3883 | 1.15 |
+| `p_small_calibration` | 8 | 1038 | 1666 | 2887 | 1.09 |
+| `p_large_calibration` | 8 | 1435 | 2171 | 4473 | 1.21 |
+| `p_small_test` | 8 | 385 | 672 | 755 | 0.91 |
+| `p_large_test` | 8 | 470 | 585 | 866 | 0.90 |
+| `pp_tuning` | 8 | 624 | 2097 | 5034 | 1.29 |
+| `pp_check` | 4 | 469 | 497 | 541 | 0.88 |
+
+Wall time of the data stage from its logs: 2026-12-03 from 12:19 to 17:33 and 2026-12-04 from
+08:39 to 11:28, together 8.0 h (the dry run of 2026-12-03 from 12:08 not counted).
+
+**`p_large_calibration_5000` (setting 33 of section 17).** The run is a calibration run: no
+error is evaluated on it, and nothing that is not finite enters a model (targets and inputs
+are finite; a product flow of zero is a valid value of a flow that is taken as weighed). It
+stays in its pool unchanged. Rule (a) of section 2.5 names the test run `p_large_test_6003`
+and speaks of a side target that falls away in the evaluation; a calibration run has no
+evaluation from which it could fall away. The observation recorded for `p_large_test_6003`
+(dust carried out above the solids fed at a spray rate near its lower end) holds for this run
+as well and is recorded here in the same way, without a reading.
+
+**Full suite after the data stage (2026-12-04).** At 565d198, clean tree, from 11:29 to 12:06,
+with the one test that starts `DyssolC` deselected: 2021 passed, 6 skipped, 1 deselected. No
+other suite ran at the time. The commits after it up to the push of the branch change
+documentation only.
 
 ## Appendix A. Proposed note for docs/02 (handed to the managing session on 2026-12-02)
 
