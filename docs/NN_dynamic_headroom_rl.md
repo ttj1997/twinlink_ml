@@ -199,6 +199,10 @@ Main run `dynamic_headroom_rl_v1` (driver 81ddf0a, `git/dirty` False), analysis
 scenarios of the family "observed" of Befund 105, 24 h each.** Sections 1 to 9 are unchanged since
 the commit before the first run (528b89d).
 
+Note on the commit named as the driver: the artifact records 81ddf0a (the commit the main run ran
+on); the message of the commit ae73459 names cd873ed, the commit at the start of the chain. The
+two differ by the probe artifact only; code, tests and config are the same.
+
 ### 10.1 What ran
 
 * Dry run over all units (`dynamic_headroom_rl_v1_dryrun`, 528b89d): 54 units, no errored unit,
