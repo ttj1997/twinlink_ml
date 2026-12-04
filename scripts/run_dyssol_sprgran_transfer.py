@@ -846,11 +846,88 @@ def load_grid(out: Path, name: str, key: str) -> dict[str, NDArray[np.float64]]:
         return {n: file[n] for n in file.files}
 
 
-def precheck(out: Path, members: dict[str, list[int]]) -> dict[str, Any]:
-    """Thresholds of the twelve cells and the descriptive numbers of the pre-check."""
+CHECKED_SIGNALS = (
+    *SIZE_TARGETS,
+    *INLINE_TARGETS,
+    "gas_temperature_kelvin",
+    "gas_mass_flow_kg_per_s",
+    "spray_rate_kg_per_s",
+)
+"""Targets and inputs of the models of the study: finite in every run, or the pre-check stops."""
+PRODUCT_FLOW = "product_solids_kg_per_s"
+
+
+def check_finite(out: Path, members: dict[str, list[int]]) -> dict[str, Any]:
+    """Targets and inputs of every run of every pool are finite on both grids, else a stop.
+
+    Also the runs in which the solids flow of the product is zero after the first 900 s (the
+    ratios over the product stream are undefined there; none of them is a target).
+    """
+    bad: list[str] = []
+    without_product: dict[str, int] = {}
+    runs = 0
+    for pool, seeds in members.items():
+        for seed in seeds:
+            runs += 1
+            name = f"{pool}_{seed}"
+            for key in ("1s", "25s"):
+                grid = load_grid(out, name, key)
+                bad += [
+                    f"{name}/{key}/{signal}"
+                    for signal in CHECKED_SIGNALS
+                    if not np.all(np.isfinite(grid[signal]))
+                ]
+                if key == "1s":
+                    closed = int(np.sum(grid[PRODUCT_FLOW][grid["time_s"] >= 900.0] <= 0.0))
+                    if closed:
+                        without_product[name] = closed
+    if bad:
+        raise SystemExit(f"targets or inputs that are not finite: {bad}")
+    return {
+        "runs": runs,
+        "signals": list(CHECKED_SIGNALS),
+        "all_finite": True,
+        "seconds_without_product_flow_after_900_s": without_product,
+    }
+
+
+def dropped_targets() -> dict[str, list[str]]:
+    """Run -> targets that are not evaluated in this run (YAML, ``data.dropped_targets``)."""
+    data = yaml.safe_load(CONFIG.read_text(encoding="utf-8")).get("data") or {}
+    return {run: list(targets) for run, targets in (data.get("dropped_targets") or {}).items()}
+
+
+def precheck(
+    out: Path, members: dict[str, list[int]], dropped: dict[str, list[str]] | None = None
+) -> dict[str, Any]:
+    """Thresholds of the twelve cells and the descriptive numbers of the pre-check.
+
+    ``dropped``: run -> targets not evaluated in it. The thresholds of these targets are taken
+    from the other runs of the pool; the thresholds with all runs are given next to them.
+    """
+    finite = check_finite(out, members)
+    dropped = dropped or {}
+    unknown = [
+        run
+        for run in dropped
+        if run.rsplit("_", 1)[0] not in members
+        or int(run.rsplit("_", 1)[1]) not in members[run.rsplit("_", 1)[0]]
+    ]
+    if unknown:
+        raise SystemExit(f"dropped targets of runs of no pool: {unknown}")
+    other = {run: targets for run, targets in dropped.items() if set(targets) - {PRODUCT_FLOW}}
+    if other:
+        # rule of the project lead of 2026-12-04: only the side target can fall away for a run;
+        # a run whose sizes are affected is replaced by the reserve run of its pool
+        raise SystemExit(f"only {PRODUCT_FLOW} can be dropped for a run: {other}")
     thresholds: dict[str, Any] = {}
+    with_all_runs: dict[str, Any] = {}
     size_change: dict[str, Any] = {}
     for plant, pool in TEST_POOLS.items():
+        skip: dict[str, list[int]] = {}
+        for position, seed in enumerate(members[pool]):
+            for target in dropped.get(f"{pool}_{seed}", ()):
+                skip.setdefault(target, []).append(position)
         grids = {seed: load_grid(out, f"{pool}_{seed}", "1s") for seed in members[pool]}
         views = {
             seed: [plant_view(grids[run], seed, run) for run in members[pool]]
@@ -862,7 +939,11 @@ def precheck(out: Path, members: dict[str, list[int]]) -> dict[str, Any]:
                     [run_yardsticks(view, interval, error) for view in views[seed]]
                     for seed in STUDY_SEEDS
                 ]
-                thresholds[cell_key(plant, interval, error)] = cell_thresholds(sticks)
+                cell = cell_key(plant, interval, error)
+                thresholds[cell] = cell_thresholds(sticks, skip)
+                if skip:
+                    every = cell_thresholds(sticks)
+                    with_all_runs[cell] = {target: every[target] for target in skip}
             steps = round(SIZE_HORIZON_S / interval)
             exact = [view.samples(interval, 0.0).true for view in views[STUDY_SEEDS[0]]]
             between = np.concatenate([np.diff(true, axis=0) for true in exact])
@@ -899,6 +980,9 @@ def precheck(out: Path, members: dict[str, list[int]]) -> dict[str, Any]:
         "not_read": not_read,
         "cells_in_which_the_median_is_read": read_cells,
         "study_stops": not read_cells,
+        "finite": finite,
+        "dropped_targets": dropped,
+        "thresholds_with_all_runs_of_dropped_targets": with_all_runs,
         "size_change": size_change,
         "pool_spread": spread,
     }
@@ -916,7 +1000,7 @@ def stage_precheck(name: str, artifact: str) -> None:
         "members": summary["members"],
         "replaced": summary["replaced"],
         "seeds": list(STUDY_SEEDS),
-        **precheck(out, summary["members"]),
+        **precheck(out, summary["members"], dropped_targets()),
     }
     write_artifact(artifact, payload)
     if payload["study_stops"]:

@@ -121,6 +121,35 @@ width, test form, wall-time limits) by an own commit and a report before the dat
    projection of the data stage (84 runs plus reserves) in wall time is reported against the
    budget of 24 h.
 
+### 2.5 Decisions and rules of 2026-12-04 (work without questions)
+
+The project lead cannot be reached until the following week. The study is worked through by the
+session alone, by the rules fixed in advance and without questions.
+
+1. **`p_large_test_6003`.** The proposal of section 18 is approved (the run stays in its test
+   pool, the pre-check gets a check that targets and inputs are finite). For the side target it
+   is made more precise by rule (a).
+2. **Decisions that would otherwise have gone to the project lead:**
+   * (a) `p_large_test_6003`: if what is not finite concerns the product stream only, only this
+     side target falls away for this run and the sizes stay. If the sizes are affected, the run
+     is replaced by the reserve run of its pool. The cause is documented in either case.
+   * (b) Pre-check, thresholds, selection of the tuning, gate: strictly by the design, each with
+     its own commit before the next stage. If a stop rule applies: stop and report.
+   * (c) If the gate opens: arms E and F under the budget rule. If a start of `DyssolC` hangs:
+     nothing new is started, the running runs are left to finish, wait.
+   * (d) Everything the design does not rule: the most obvious reading is taken, entered as a
+     setting in section 17 with its reason, and the work goes on. A stop only if a decision would
+     change the reading.
+3. **Push.** After every finished stage the branch of the study is pushed to origin, never
+   master. Before every push: ruff, the denylist test and the tests of the new modules; the full
+   suite once after the data stage.
+4. **At the end:** result section and lab-book entry on the branch, the evaluation recomputed
+   independently, push. No merge into master. A report in German in `local/reports/` with a list
+   of all settings made alone.
+5. **Supplement.** The errors of the product flow are read as absolute errors only (g/s), never
+   relative to its value. `p_large_test_6003` is recorded as an observation, without a reading
+   (section 18).
+
 ## 3. Simulation and plant
 
 ### 3.1 Simulation S
@@ -826,6 +855,50 @@ there):
     probe, cells of Befund 136 are fitted again from its stored data and compared with the
     numbers of its training artifact. The outcome is reported with the code.
 
+**Settings made alone from 2026-12-04 on** (rule (d) of section 2.5; each is listed in the
+report at the end):
+
+28. **Rule (a) applied to `p_large_test_6003`.** What is not finite in this run are ratios over
+    the product stream alone (section 18); sizes and inputs are finite. By the rule the side
+    target "solids flow of the product" is not evaluated in this run (YAML,
+    `data.dropped_targets`): the thresholds of this target in the six cells of P-large come from
+    the other seven runs of the pool, and the medians of its errors are taken over the other
+    seven runs. The sizes, the exhaust temperature and the exhaust humidity of the run stay; the
+    run stays a member of its pool; no reserve is used. The partner run `p_small_test_6003`
+    keeps every target (its product flow is never zero after 900 s, nothing is not finite).
+    Where the rule leaves a choice: the target itself is finite in the run (a flow of zero is a
+    valid value), so the numbers with all eight runs are computed as well and stand next to the
+    others (pre-check: `thresholds_with_all_runs_of_dropped_targets`). Neither enters the gate or
+    the growth reading; both rest on d50. The driver refuses to drop any other target of a run:
+    a run whose sizes are affected is replaced.
+29. **Errors of the product flow are absolute.** `inline_error` is the rms of differences in the
+    unit of the target (kg/s); floor, persistence and threshold are in the same unit; neither
+    the arms nor the pre-check nor the analysis divide an error of a target by the value of the
+    target (the analysis divides a median by its threshold, which is not a relative error of the
+    flow). The result section gives these errors in g/s. Fixed by a test with a target that is
+    zero in part of the run.
+30. **Finiteness check of the pre-check.** Checked are the six targets and the three inputs
+    (inlet temperature of the gas, mass flow of the gas, spray rate) on both grids of every run
+    of every pool, before any threshold is computed; the stage stops and names run, grid and
+    signal otherwise. The stage also lists the runs whose product flow is zero after the first
+    900 s, with the number of seconds.
+31. **"Wait" after a start of `DyssolC` that hangs** (rule (c)). The driver stops the start after
+    120 s, starts nothing more, and the running runs finish (unchanged). Then nothing is started
+    for at least 60 minutes. After that one single check start is made (`DyssolC --version`,
+    limit 120 s: the check the rule of 2026-12-02 prescribes before a main run). If it answers,
+    the stage is resumed with `--resume`. If it hangs, nothing is started and the wait doubles
+    (120, 240 minutes); after three check starts in a row that hang, no further start is made
+    and the study waits for the project lead. Reason: nobody can acknowledge a dialog while the
+    project lead is away, and a wait without an end would end the study at the first hang (five
+    hangs on 2026-12-03); on 2026-12-03 starts began again 6 and 13 minutes after the hang of
+    15:48 (it is not known whether a dialog was acknowledged in between), so a later start can
+    succeed. One check start per wait keeps the number of starts into a possible dialog at
+    three. Every check start that hangs is entered in the table of the halts.
+32. **A run stopped at 5400 s by the call that is running** (it keeps the old limit and the old
+    logic, section 18): inside a window of foreign load it is computed again by the next call
+    (decision 1 of 2026-12-04) and reserve runs the old call started for it stay unused; outside
+    a window the pre-registered replacement stands. No such run exists so far.
+
 **Outcome of mandatory test (b), second way (2026-12-03).** Script
 `scripts/verify/check_dyssol_dynamic_lc_reproduction.py`, 21 cells of the training stage of
 Befund 136 with seed 1 (ARX with n = 1, 2, 4, 8, 16; GRU and LSTM of arm V with the same n, of
@@ -1049,6 +1122,23 @@ of every pool are finite and stops otherwise (the loader of the cells already re
 that is not finite). Open point for the reading: in the cells of P-large the inline target
 "solids flow of the product" touches zero in this run, which matters if an error of that target
 is ever taken relative to its value.
+
+**`p_large_test_6003`: decision, and what was done (2026-12-04).** The proposal above was
+approved and made more precise by rule (a) of section 2.5; settings 28 to 30 of section 17 say
+how it is applied. Commit of this paragraph: the pre-check checks the targets and inputs of
+every run for finite values (`check_finite`), lists the runs with a closed outlet, and leaves
+the product flow of `p_large_test_6003` out of the thresholds of that target
+(`data.dropped_targets` in the YAML; the thresholds with all eight runs stand next to them).
+Cause, as cleared up above: a division in the evaluation of an empty product stream, not the
+export and not the solver; only the side target is concerned, the sizes are not.
+
+Observation (recorded without a reading, as decided): at the minimal spray rate and a high
+share of elutriation the dust carried out exceeds the solids fed. This points to a minimum
+spray rate as an operating limit for the experiment plan.
+
+**Full suite on the branch (2026-12-03).** At 46ccb8c, from 12:02 to 12:47, with the one test
+that starts `DyssolC` deselected: 2006 passed, 6 skipped, 1 deselected. The suite that the rules
+of 2026-12-04 ask for once after the data stage is still to come.
 
 ## Appendix A. Proposed note for docs/02 (handed to the managing session on 2026-12-02)
 

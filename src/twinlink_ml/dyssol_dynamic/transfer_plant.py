@@ -21,7 +21,7 @@ here works on arrays that are already on a time grid; nothing starts Dyssol.
 from __future__ import annotations
 
 import math
-from collections.abc import Mapping, Sequence
+from collections.abc import Collection, Mapping, Sequence
 from dataclasses import dataclass
 
 import numpy as np
@@ -228,6 +228,10 @@ def inline_origins(steps: int) -> NDArray[np.int64]:
 def inline_error(true: ArrayLike, predicted: ArrayLike) -> float:
     """Error of a run: rms over origins and the rollout steps 1 to 36 against the true value.
 
+    An absolute error in the unit of the target, never taken relative to the value of the
+    target (decision of the project lead of 2026-12-04 for the solids flow of the product, which
+    can be zero: its errors are read in g/s).
+
     ``predicted``: shape (origins, 36), the rollout from each origin of :func:`inline_origins`.
     """
     truth = np.asarray(true, dtype=np.float64)
@@ -384,16 +388,25 @@ def run_yardsticks(view: PlantView, interval_s: float, error: float) -> dict[str
 
 def cell_thresholds(
     per_seed_run: Sequence[Sequence[Mapping[str, Mapping[str, float]]]],
+    dropped: Mapping[str, Collection[int]] | None = None,
 ) -> dict[str, dict[str, float | bool]]:
     """Floor, persistence and threshold of every target of a cell (section 9.2).
 
     ``per_seed_run[seed][run]``: :func:`run_yardsticks`. Floor and persistence of the cell are
-    the medians over the seeds of the medians over the runs.
+    the medians over the seeds of the medians over the runs. ``dropped``: target -> positions of
+    the runs in which this target is not evaluated.
     """
+    dropped = dropped or {}
     out: dict[str, dict[str, float | bool]] = {}
     for name in (*SIZE_TARGETS, *INLINE_TARGETS):
+        skip = set(dropped.get(name, ()))
         entry: dict[str, float | bool] = {
-            key: cell_yardsticks([[run[name][key] for run in runs] for runs in per_seed_run])
+            key: cell_yardsticks(
+                [
+                    [run[name][key] for position, run in enumerate(runs) if position not in skip]
+                    for runs in per_seed_run
+                ]
+            )
             for key in per_seed_run[0][0][name]
         }
         floor, persistence = float(entry["floor"]), float(entry["persistence"])

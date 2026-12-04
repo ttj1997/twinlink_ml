@@ -30,6 +30,14 @@ data:
   # last run of that day had ended.
   foreign_load:
     - {from: "2026-12-03T17:03:00", to: "2026-12-03T17:46:30", what: "chain of another study (suite, time probe)"}
+  # Run -> targets that are not evaluated in this run (rule of the project lead of 2026-12-04:
+  # if what is not finite concerns the product stream alone, only this side target falls away
+  # for the run and its sizes stay; design, section 18). In p_large_test_6003 the solids flow of
+  # the product is zero for 77 s (11897 s to 11973 s). Read by --stage precheck (thresholds of
+  # this target from the other runs of the pool, those with all runs next to them) and by the
+  # analysis (median of this target over the other runs, the number with all runs next to it).
+  dropped_targets:
+    p_large_test_6003: [product_solids_kg_per_s]
 
 precheck:
   # From the artifact of --stage precheck (floor, persistence and threshold of every target in
