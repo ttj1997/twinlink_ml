@@ -1,0 +1,49 @@
+# RL arm of the dynamic headroom problem (docs/NN_dynamic_headroom_rl.md)
+#
+# STATUS: placeholder -- every number below is a study setting, none is a measured plant value.
+# Line, limits, scenarios, control grid and margin bracket are those of the dynamic headroom study
+# and are READ from its YAML (nothing is copied here).
+#
+# Controllers: SAC and TD3 (stable-baselines3) command inlet temperature and gas velocity every
+# control interval from the true state, the realised command, the current disturbance and the
+# moisture bound `limit - m` (the information of R3: no disturbance preview). The margin `m` is an
+# input of the policy, so that the smallest family-wide margin can be searched after training as
+# for R0-R3.
+
+version: 1
+study_config: conf/headroom/dynamic_headroom.yaml
+
+# Rule for new studies (CLAUDE.md, Befund 129): cold multi-start of the steady optimiser, nothing
+# remembered between solves. Used for the initial conditions, the anchor and the references R0, R1.
+steady_cold_starts: 8
+
+rl:
+  algorithms: [SAC, TD3]
+  seeds: [0, 1, 2, 3, 4]
+  # One training round = one freshly drawn family "observed" (same generators as the test family,
+  # another seed), all its scenarios stepped in lockstep as one vectorised environment; an episode
+  # is one scenario from its start (24 h), truncated at its end (time limit, the agents bootstrap).
+  rounds: 20
+  # Seed of the training family of round r of agent seed s: base + 1000 * s + r. The test family
+  # (scenarios.seed of the study YAML) is never drawn; the environment aborts if it would be.
+  training_seed_base: 20261203
+  learning_starts: 5000            # environment steps with uniformly random actions (as docs/32)
+  eval_every_rounds: 2             # learning curve: deterministic policy on the test family
+  # Planning margin per training episode, uniform in the bisection bracket of the study
+  # ([0, control.margin_upper_kg_per_kg] = [0, 0.05]); the search after training stays inside it.
+  margin_range_kg_per_kg: [0.0, 0.05]
+  # Executed normalised action = clip(anchor + action_scale * delta, -1, 1), delta in [-1, 1]^2 the
+  # agent's output, anchor = the fixed operating point (steady optimum at the nominal disturbance,
+  # bound limit - start margin). 2.0 makes the whole action box reachable from any anchor; a bound
+  # of the box is reached at a finite delta (clip), as in rl/residual.py.
+  action_scale: 2.0
+  td3_action_noise_std: 0.1        # Gaussian exploration noise of TD3 (Befund 68 S0.8, Befund 113)
+  # Everything else: stable-baselines3 defaults (not tuned); train_freq 1, gradient_steps -1 (one
+  # gradient step per collected environment step).
+
+# Budget rule, fixed before the probe (wall-clock time, CLAUDE.md): if the estimate of the probe
+# for the main run exceeds the budget, the seeds are cut to 0-2 first, then the rounds to 12.
+budget:
+  wall_clock_h: 30.0
+  cut_seeds: [0, 1, 2]
+  cut_rounds: 12
