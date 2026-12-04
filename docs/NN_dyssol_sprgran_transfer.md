@@ -1360,6 +1360,60 @@ deviation over the samples of the eight runs):
 | P-large/30min | 15.17 | 1.96 | 60.5 | 5.8 |
 | P-large/60min | 30.35 | 3.61 | 60.5 | 6.0 |
 
+## 20. Pretraining and the test runs of the tuning stage (2026-12-04)
+
+All at commit 03e2565 (clean tree), data folder `data_v1`, no Dyssol start. Folders below
+`C:/twinlink_runs/dyssol-sprgran-transfer/`; the summaries (`pretrain_summary_*.json.gz`,
+`tuning_summary_*.json.gz`) lie in them and are no artifacts of the repository.
+
+**Pretraining on S** (arms B and D, and their repetition R; 120 units: 2 variants, 3 size
+tasks and 3 inline tasks, 2 networks, 5 seeds; `max_epochs` 200, `patience`
+20, as fixed in the YAML before the data stage):
+
+| Run | Folder | Units | Workers | Wall [s] | Largest unit [s] | Peak per worker [MB] |
+|---|---|---|---|---|---|---|
+| dry run (1 epoch) | `pretrain_v1_dry` | 120, none failed | 8 | 48 | 5.8 | 1115 |
+| probe (`plain_sizes900_lstm_s1`) | `pretrain_v1_probe` | 1 | 1 | 226 | 223.1 | 1155 |
+| main run (12:16 to 13:45) | `pretrain_v1` | 120, none failed | 8 | 5325 | 730.9 | 1127 |
+
+Eight workers times the peak of the probe are 9.0 GB, below 80 % of the
+memory (24.9 GB). The probe unit was not the largest one of the main run: the inline units took
+longest, because they ran to the maximum of epochs (below).
+
+Epochs of the main run per task kind and network (a unit has three networks, one per target;
+"fits" are these networks; wall time per unit as min / median / max):
+
+| Task | Network | Units | Parameters | Epochs | Best epoch | Fits at 200 epochs | Wall per unit [s] |
+|---|---|---|---|---|---|---|---|
+| inline | gru | 30 | 44547 | 136 to 200 | 115 to 199 | 60 of 90 | 469 / 504 / 574 |
+| inline | lstm | 30 | 59331 | 137 to 200 | 116 to 199 | 74 of 90 | 629 / 677 / 731 |
+| sizes | gru | 30 | 44547 | 24 to 184 | 3 to 163 | 0 of 90 | 29 / 61 / 288 |
+| sizes | lstm | 30 | 59331 | 21 to 135 | 0 to 114 | 0 of 90 | 26 / 88 / 323 |
+
+**Observation: the inline networks of the humidity and of the product flow stopped at the
+maximum of epochs, not by patience.** Of the 180 fits of the inline tasks 134 ran to epoch 200
+(`exhaust_temperature_kelvin` 14 of 60; `exhaust_humidity_kg_per_kg` 60 of 60;
+`product_solids_kg_per_s` 60 of 60), with the best epoch within the last twenty; of the 180
+fits of the size tasks 0. The validation error of these 134 networks was still falling when
+the pretraining ended. The maximum of 200 epochs is a setting fixed before the data stage and
+is not changed (no unilateral change of a setting that underpins the results). What it
+touches: arms B and D of the humidity and of the product flow (and 14 of 60 units of the
+exhaust temperature) rest on networks that are not trained out, the same for the repetition R.
+What it does not touch: the gate and the growth reading rest on d50, whose networks stopped by
+patience. The result section names this with the inline results.
+
+**Test runs of the tuning stage** (pool PP, `tuning.n` = 4, seeds 1 to 3; a unit is a cell of PP
+and a seed and holds 80 fits: 2 candidates of arm C and 8 of arm D, 2 tasks, 2 networks,
+each a second time on the data of arm R):
+
+| Run | Folder | Units | Workers | Wall [s] | Largest unit [s] | Peak per worker [MB] |
+|---|---|---|---|---|---|---|
+| dry run (1 epoch per fit) | `tuning_v1_dry` | 18, none failed | 8 | 189 | 76.7 | 792 |
+| probe (`PP_15min_1pct_s1`) | `tuning_v1_probe` | 1 | 1 | 1542 | 1538.7 | 865 |
+
+Eight workers times the peak of the probe are 6.8 GB, below 80 % of the memory. The
+main run of the tuning stage is started with eight workers at the commit of this section.
+
 ## Appendix A. Proposed note for docs/02 (handed to the managing session on 2026-12-02)
 
 docs/02 records the laboratory as a batch operation in three places: the legend of the status
