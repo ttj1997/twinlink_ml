@@ -971,6 +971,45 @@ The three runs have records of a start that never began (peak memory below 0.03 
 repeated by the main call on `--resume`. After the halt of the main call the stage may be
 resumed with up to eight processes in one call (`DATA_WORKERS_MAX`; the default stays four).
 
+**Decisions of the project lead of 2026-12-04 on the data stage.**
+
+1. **Foreign load.** Other work ran on the machine next to the data stage: on 2026-12-03 from
+   17:03 a chain of another study (suite, time probe), on 2026-12-04 from 08:56 a full suite of
+   the managing session (one process). A run that was or is stopped at its wall-time limit in
+   these windows does not count as stuck, uses no reserve and is computed again with `--resume`.
+   The rule for a stuck run (the last process time printed more than 20 times) stays. The wall
+   times of runs under foreign load are not a basis for costs.
+2. **Wall-time limit 7200 s** for the runs started from now on (YAML, `probe.wall_limit_s`). It
+   is a criterion for stopping a run, not a setting of the simulation: finished runs are not
+   affected and the pools stay of one kind. Reason: the runs of one plant spread widely (pilot
+   plant: 624 s to 2315 s in `data_v1` without foreign load, 5034 s with it), and 5400 s was set
+   from the one P-large run of the
+   probe. The call of the data stage that was running when the decision came (started 08:39 on
+   2026-12-04 at 50a1733) is not stopped and keeps 5400 s for its runs; the new limit holds from
+   the next call on.
+3. **`p_large_test_6003`** (product signals not finite at some times): to be cleared up before
+   the pre-check, with a proposal; the run is not taken out of the test pool silently.
+
+**Runs under foreign load** (start and end from the time of the record and its wall time):
+
+| Run | Start | End | Wall [s] | Outcome |
+|---|---|---|---|---|
+| `pp_tuning_7006` | 03., 16:22 | 17:46 | 5034.4 | finished |
+| `s_validation_4006` | 03., 16:31 | 17:16 | 2707.0 | finished |
+| `s_validation_4007` | 03., 16:38 | 17:10 | 1914.3 | finished |
+| `p_small_calibration_5000` | 03., 16:44 | 17:32 | 2887.3 | finished |
+| `p_small_calibration_5001` | 03., 16:48 | 17:16 | 1624.8 | finished |
+| `p_small_calibration_5002` (first attempt) | 03., 17:10 | 17:12 | 120.3 | start hung |
+| `p_small_calibration_5002` | 04., 08:39 | 09:00 | 1253.5 | finished |
+| `p_small_calibration_5004` | 04., 08:39 | 08:56 | 1038.2 | finished (ended 10 s after the suite began) |
+
+No run was stopped at its wall-time limit in the window of 2026-12-03. The table is continued
+for 2026-12-04 when the call has ended and the end of the suite is known. Own load of this
+study next to the data stage, for completeness: its full suite on 2026-12-03 from 12:02 to
+12:47 (next to the dry run and to the first runs of `s_training`), and the phases with seven or
+eight `DyssolC` processes between 14:42 and 17:46 on 2026-12-03. The sentence of the report of
+2026-12-03 that `pp_tuning_7006` came to 93 % of the limit refers to a run under foreign load.
+
 ## Appendix A. Proposed note for docs/02 (handed to the managing session on 2026-12-02)
 
 docs/02 records the laboratory as a batch operation in three places: the legend of the status

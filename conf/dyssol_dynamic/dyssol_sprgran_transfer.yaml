@@ -16,7 +16,11 @@ probe:
   duration_s: 28800       # 28800 (8 h) or 21600 (6 h)
   class_width_m: 2.5e-5   # 2.5e-5 or 5.0e-5
   test_form: fast         # slow or fast
-  wall_limit_s: 5400
+  # 2026-12-04: 7200 s for the runs that are started from now on (decision of the project lead;
+  # design, section 18). It is a criterion for stopping a run, not a setting of the simulation:
+  # runs that finished under 5400 s are not affected, the pools stay of one kind. The call that
+  # was running when this was entered keeps 5400 s for its runs.
+  wall_limit_s: 7200
 
 precheck:
   # From the artifact of --stage precheck (floor, persistence and threshold of every target in
