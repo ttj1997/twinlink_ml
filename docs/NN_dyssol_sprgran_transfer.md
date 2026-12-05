@@ -1878,6 +1878,78 @@ observes and its scales, the starts of the minimisation, how F is built, the gri
 number the check of the surface compares, what happens where it fails, the families with E and
 F, how the codes of point 3 are read.
 
+## 26. Star design of arm E: dry run, main run, and what follows from it (2026-12-05)
+
+Numbers from the records of the folders `design_v1_dry` and `design_v1`
+(`C:/twinlink_runs/dyssol-sprgran-transfer/`) and the log of the chain; no artifact of the
+repository holds them yet (the artifact of the check of the surface names the folder).
+
+**Dry run** (`design_v1_dry`, every run cut to 150 s of process time, 8
+processes): 112 of 112 runs with return code 0, wall time of the
+stage 531.2 s, of a run 15.5 to 43.6 s, peak memory of a run
+0.27 GB, largest deviation of an applied plan 4.6e-10. In 5 runs, all at the
+upper bound of the elutriation share, ratios over the product stream are not finite; the six
+targets and the inputs are finite in every run.
+
+**Main run** (`design_v1`, commit 53beab6, clean tree, started 2026-12-04 19:39:48, 8 processes,
+wall-time limit 7200 s). No start hung.
+
+| | Test plans (fast form) | Calibration plans (training form) |
+|---|---|---|
+| Runs finished | 55 of 56 | 53 of 56 |
+| Wall time of a run: min / median / max [s] | 314.4 / 450.0 / 832.1 | 756.5 / 1654.2 / 4435.3 |
+| Sum of the wall times of the runs [h] | 7.24 | 27.85 |
+
+Peak memory of a run 1.68 GB (eight of them 13.5 GB, below 26.8 GB). Largest
+deviation of an applied plan 5.0e-10, of a feed composition 0. Wall time of the
+rounds: `design_round_1` 24374.7 s, `design_round_2` 7200.1 s; together
+8.77 h.
+
+**Runs that stuck.** 4 of 112 runs stood still in both attempts, each time at the same process
+time (the solver is deterministic; the second attempt of setting 36 cost its full limit):
+
+| Run | First attempt: last process time | Second attempt |
+|---|---|---|
+| `star_test_6002_centre` | 618.36 s, printed 1404 times, stopped after 7200 s | 618.36 s, printed 1414 times, stopped after 7200 s |
+| `star_calibration_5000_overspray_high` | 25026.83 s, printed 979 times, stopped after 7200 s | 25026.83 s, printed 1109 times, stopped after 7200 s |
+| `star_calibration_5000_heat_loss_gas_w_per_m2_k_high` | 24884.54 s, printed 1105 times, stopped after 7200 s | 24884.54 s, printed 1238 times, stopped after 7200 s |
+| `star_calibration_5008_elutriation_share_per_s_low` | 17215.46 s, printed 1271 times, stopped after 7200 s | 17215.46 s, printed 1326 times, stopped after 7200 s |
+
+The other runs of the same plans finished. The stage ended with exit code 1 and these names in
+`design_members.json`, as setting 36 says. Settings 50 to 52 (section 17) were written and
+pushed while the stage ran, 50 before the second attempt of any of these runs had started: the
+runs are computed at a point moved by 0.02 (stage `design-replace`), and from now on a run whose
+process time stands still is stopped while it runs.
+
+**Product stream at the upper bound of the elutriation share** (observation, no reading). In
+all 16 finished runs at `elutriation_share_per_s_high` (8 test plans, 8 calibration
+plans) the solids flow of the product is zero during 9.8 % to 25.0 % of the run, and
+the ratios over the product stream (`product_d10_m`, `product_d50_m`, `product_d90_m`, `product_moisture_kg_per_kg`) are not
+finite there. They are no targets; the six targets are finite in every finished run. At the
+centre of the box the flow is zero at no point of the 1 s grid in any of the 15 finished runs. The solids flow of
+the product is a target of arm E and one of its observations: between the centre and the upper
+bound it is cut off at zero, so the quadratic surface through the three runs of that constant
+is an approximation of a curve with a kink. The check of the surface is defined on d50
+(setting 44); its artifact holds the difference for the solids flow of the product as well,
+and the result section names it.
+
+**Budget after the stage** (arithmetic on the numbers above and of section 24). Dyssol work
+before the stage 10.22 h, dry run 0.15 h, main run 8.77 h: 19.14 h of
+the 24 h, 4.86 h left. Before the star design on the plans of PP come, by setting 43, the
+replacements of the 4 runs and the check of the surface.
+**The star design on the plans of PP is not run** (setting 42, by the wall times of this
+stage). Its 56 runs in the training form and 28 in the test form need, by the mean wall times
+of this stage (1891 s and 474 s), 4.14 h if eight processes are busy to the end and no run
+sticks; in round 1 of this stage the eight processes were busy during 80 % of its wall time
+(the long runs of the training form end alone), which gives 5.20 h. The check of the surface
+(24 runs in the test form) needs 0.40 h by the same mean (the probe had projected 0.69 h in
+batches of four), the replacements at least one run in the training form (median 0.46 h,
+limit 2 h). Together 4.99 h with every process busy and 6.06 h at the filling of this stage, against
+4.86 h left: the budget does not hold them. Arm F therefore
+takes the epochs of arm C selected on PP (`tuning.selected` of the YAML: 50 for the sizes, 200
+for the inline targets), entered as `tuning_f.selected` before the stage `training-ef`; no
+stage `tuning-f` is run, and the result section says so.
+
 ## Appendix A. Proposed note for docs/02 (handed to the managing session on 2026-12-02)
 
 docs/02 records the laboratory as a batch operation in three places: the legend of the status

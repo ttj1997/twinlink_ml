@@ -181,5 +181,13 @@ tuning_f:
     epochs_f: [50, 200]             # arm F: epochs on the residual of the plant runs
   # From the artifact of --stage tuning-f, entered before --stage training-ef:
   # {sizes/gru: {epochs_f}, sizes/lstm, inline/gru, inline/lstm}
+  # Entered on 2026-12-05 WITHOUT a stage tuning-f (artifact: null): the star design on the
+  # plans of PP, which the tuning of F needs, does not fit the budget of 24 h of Dyssol work
+  # after the star design on the main plants (design, section 26). By setting 42 of section 17
+  # arm F then takes the epochs of arm C selected on PP (tuning.selected, epochs_c).
   artifact: null
-  selected: null
+  selected:
+    sizes/gru: {epochs_f: 50}
+    sizes/lstm: {epochs_f: 50}
+    inline/gru: {epochs_f: 200}
+    inline/lstm: {epochs_f: 200}
