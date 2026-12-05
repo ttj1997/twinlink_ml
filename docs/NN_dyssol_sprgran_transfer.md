@@ -2022,6 +2022,318 @@ most 0.00047 g/s at the calibrated constants of this check.
 the 24 h. No further Dyssol run is planned: the star design on the plans of PP is not run (section
 26), and the stages that follow (`training-ef`, analysis) start no `DyssolC`.
 
+## 28. Training of arms E and F (2026-12-05)
+
+Stage `training-ef` of `scripts/run_dyssol_sprgran_transfer_training.py` on the runs of
+`data_v1` and the star design `design_v1` with its four replaced runs (section 27); no
+`DyssolC` is started. Per unit (cell and seed, 60 units) and n: the calibration of E on the n
+plant runs from nine starts, E anchored and not anchored and the inline targets of E on the test
+pool, the uncalibrated simulation E0, and arm F (GRU and LSTM on the residual, sizes and inline
+targets). **Epochs of arm F: those of arm C selected on PP** (50 for the sizes, 200 for the
+inline targets), entered without a stage `tuning-f` (setting 42, section 26).
+
+| Run | Commit | Units | Failed | Workers | Wall time [s] | Largest unit [s] | Peak memory of a worker [MB] |
+|---|---|---|---|---|---|---|---|
+| dry run (every unit, one epoch) | 3b238d9 | 60 | 0 | 8 | 152 | 25.7 | 1016 |
+| probe (one unit, full size) | 3b238d9 | 1 | 0 | 1 | 484 | 480.5 | 1037 |
+| main run | b673711 | 60 | 0 | 8 | 5613 | 789.9 | 1117 |
+
+Worker count from the probe: 8 x 1.01 GB, below 80 % of the memory (26.8 GB). All
+runs with a clean tree. Artifact `artifacts/runs/dyssol_sprgran_transfer_training_ef_v1.json.gz`;
+it names the replaced runs of the star design. Median training time of a network of arm F at
+n = 8: 22.5 s (sizes, GRU), 26.5 s (sizes, LSTM), 129.3 s and 161.7 s (inline targets).
+
+## 29. Result: analysis over all arms and the reading (2026-12-05)
+
+**Analysis** (`scripts/analyze_dyssol_sprgran_transfer.py` at b631cad, clean tree; artifact
+`artifacts/runs/dyssol_sprgran_transfer_analysis_v2.json`, from the training artifacts of sections
+22 and 28, the pre-check artifact of section 19 and the artifact of the check of the surface of
+section 27). The script joined the units of the two training artifacts cell by cell and seed by
+seed, checked that the epochs of arm F are those of the YAML and that the calibrations of the
+check of the surface are those of the training artifact. **d50 is read in 12 of 12 cells; no cell
+drops out. E is evaluated in all cells** (section 27). The number read is the one of section 23:
+d50 predicted 2 h ahead against the true size on the test pool of the plant, per run the root mean
+square, the median over the 8 test runs, then the median over the 5 seeds. For E it is the
+anchored prediction. The gate is not read again (setting 49); it stayed open (section 23).
+
+**n\* per arm and cell** (d50, 2 h ahead; "none": the threshold is not met up to n = 8 from any n
+on; a range where a median of arm D lies within its reproduction noise of the threshold). The last
+column is the n\* of the cell from section 23, over arms A to D alone:
+
+| Cell | A (ARX) | A2 | C GRU | C LSTM | D GRU | D LSTM | E | F GRU | F LSTM | n\* of the cell | arms A to D alone |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| P-large/15min/1% | 1 | 8 | none | none | 1 | 1 | none | 2 | 2 | **1** | 1 |
+| P-large/15min/2% | 1 | 4 | none | none | 4 | 4 to 8 | none | 2 | 2 | **1** | 1 |
+| P-large/30min/1% | 1 | 8 | 4 | none | 2 | 2 | none | 2 | 8 | **1** | 1 |
+| P-large/30min/2% | 4 | none | none | none | 8 | none | none | 4 | 4 | **4** | 4 |
+| P-large/60min/1% | 4 | none | none | none | 2 | 2 | none | 2 | 2 | **2** | 2 |
+| P-large/60min/2% | 8 | 8 | none | none | none | none | 4 | 2 | 8 | **2** | 8 |
+| P-small/15min/1% | 8 | 8 | none | 8 | 1 | 1 | none | 2 | 2 | **1** | 1 |
+| P-small/15min/2% | 2 | 8 | none | none | 4 | 4 to 8 | 8 | 2 | 2 | **2** | 2 |
+| P-small/30min/1% | 8 | none | none | 8 | 1 | 2 | none | 2 | 4 | **1** | 1 |
+| P-small/30min/2% | none | none | 8 | none | 4 | 8 | 8 | 4 | 4 | **4** | 4 |
+| P-small/60min/1% | none | none | 4 | 4 | 2 | 2 | none | 2 | 2 | **2** | 2 |
+| P-small/60min/2% | 4 | none | none | none | 8 | none | 2 | 4 | 8 | **2** | 4 |
+
+An n\* exists in every cell: 5 cells with 1, 5 with 2, 2 with 4 plant runs. With E and F the n\*
+of the cell is smaller than with arms A to D alone in 2 cells (`P-large/60min/2%`,
+`P-small/60min/2%`); it is larger in none. Cells in which an arm has an n\* (upper end), and in
+which it is at most 2: ARX of A 10 and 4, ARX of A2 6 and 0, C GRU 3 and 0, C LSTM 3 and 0, D GRU
+11 and 6, D LSTM 9 and 6, **E 4 and 1, F GRU 12 and 9, F LSTM 12 and 6**. E has an n\* in 4 cells,
+all with a sampling error of 2 % (`P-large/60min/2%`, `P-small/15min/2%`, `P-small/30min/2%`,
+`P-small/60min/2%`); in the six cells with a sampling error of 1 % it has none.
+
+**Point 2, growth: G1**, with the lower and with the upper ends of the n\* (they are equal in the
+n\* of every cell). An n\* exists in all twelve cells and is larger in the stronger cell in 6
+comparisons: in 3 of the 4 comparisons of 60 min with 15 min and in 3 of the 6 comparisons of 2 %
+with 1 %. **In none of the 6 comparisons of P-large with P-small is the n\* larger at P-large**;
+in 1 it is smaller (`P-large/15min/2%`: 1 against 2). With arms A to D alone the code was G1 as
+well (artifact of section 23).
+
+| Factor | Weaker cell | Stronger cell | n\* |
+|---|---|---|---|
+| sampling interval | P-large/15min/1% | P-large/60min/1% | 1 -> 2 |
+| sampling interval | P-large/15min/2% | P-large/60min/2% | 1 -> 2 |
+| sampling interval | P-small/15min/1% | P-small/60min/1% | 1 -> 2 |
+| sampling error | P-large/30min/1% | P-large/30min/2% | 1 -> 4 |
+| sampling error | P-small/15min/1% | P-small/15min/2% | 1 -> 2 |
+| sampling error | P-small/30min/1% | P-small/30min/2% | 1 -> 4 |
+
+**Point 3, which arm, per cell** (codes of section 10 as read by setting 47: all codes that hold
+are listed; they are the same with the lower and with the upper ends in every cell):
+
+| Cell | n\* of the cell (lower, upper) | E | F GRU | F LSTM | Point 3 | with lower ends | with upper ends |
+|---|---|---|---|---|---|---|---|
+| P-large/15min/1% | 1, 1 | none | 2 | 2 | M-ml | M-ml | M-ml |
+| P-large/15min/2% | 1, 1 | none | 2 | 2 | M-ml, M-hyb | M-ml, M-hyb | M-ml, M-hyb |
+| P-large/30min/1% | 1, 1 | none | 2 | 8 | M-ml | M-ml | M-ml |
+| P-large/30min/2% | 4, 4 | none | 4 | 4 | M-ml | M-ml | M-ml |
+| P-large/60min/1% | 2, 2 | none | 2 | 2 | M-ml | M-ml | M-ml |
+| P-large/60min/2% | 2, 2 | 4 | 2 | 8 | M-open | M-open | M-open |
+| P-small/15min/1% | 1, 1 | none | 2 | 2 | M-ml | M-ml | M-ml |
+| P-small/15min/2% | 2, 2 | 8 | 2 | 2 | M-open | M-open | M-open |
+| P-small/30min/1% | 1, 1 | none | 2 | 4 | M-ml | M-ml | M-ml |
+| P-small/30min/2% | 4, 4 | 8 | 4 | 4 | M-open | M-open | M-open |
+| P-small/60min/1% | 2, 2 | none | 2 | 2 | M-ml | M-ml | M-ml |
+| P-small/60min/2% | 2, 2 | 2 | 4 | 8 | M-phys | M-phys | M-phys |
+
+**M-ml in 8 cells** (`P-large/15min/1%`, `P-large/15min/2%`, `P-large/30min/1%`,
+`P-large/30min/2%`, `P-large/60min/1%`, `P-small/15min/1%`, `P-small/30min/1%`,
+`P-small/60min/1%`), in every one of them by the second clause of the code: D or C has an n\*
+where E has none. In `P-large/15min/2%` **M-hyb** holds as well: F with the GRU has an n\* of 2
+and is resolved better than E and than D with the GRU there. **M-open in 3 cells**
+(`P-large/60min/2%`, `P-small/15min/2%`, `P-small/30min/2%`): several arms have an n\*, E among
+them, and no rank that a code asks for is resolved. **M-phys in 1 cell** (`P-small/60min/2%`): E
+has the smallest n\* (2) and no ML arm is resolved better than E at that n. M-none holds in no
+cell. The code M-ml does not say that D or C gives the n\* of the cell: in 3 of the 8 cells
+(`P-large/15min/2%`, `P-large/30min/1%`, `P-large/30min/2%`) neither has the n\* of the cell;
+there it is the ARX of arm A that has it (in `P-large/30min/2%` together with F).
+
+**Families of paired tests on d50** (18 families of one pair of arms per network, 12 cells, 4
+values of n; labels of the artifact: `arx` the ARX of arm A, `arx2` that of A2; "better": the
+first arm has the smaller error, resolved and with a Holm-adjusted p below 0.05; the two last
+columns are the same tests on the logarithm of the errors):
+
+| Family | Cells x n tested | better | worse | unresolved | better (log) | worse (log) |
+|---|---|---|---|---|---|---|
+| D_gru against C_gru | 48 of 48 | 3 | 0 | 45 | 7 | 0 |
+| D_gru against arx | 48 of 48 | 10 | 0 | 38 | 10 | 0 |
+| C_gru against arx | 48 of 48 | 0 | 5 | 43 | 0 | 5 |
+| D_gru against arx2 | 48 of 48 | 15 | 0 | 33 | 16 | 0 |
+| C_gru against arx2 | 48 of 48 | 0 | 1 | 47 | 1 | 1 |
+| D_gru against E | 48 of 48 | 15 | 3 | 30 | 15 | 2 |
+| C_gru against E | 48 of 48 | 0 | 4 | 44 | 0 | 6 |
+| F_gru against E | 48 of 48 | 18 | 0 | 30 | 19 | 0 |
+| F_gru against D_gru | 48 of 48 | 8 | 0 | 40 | 5 | 0 |
+| D_lstm against C_lstm | 48 of 48 | 2 | 0 | 46 | 4 | 0 |
+| D_lstm against arx | 48 of 48 | 10 | 0 | 38 | 12 | 0 |
+| C_lstm against arx | 48 of 48 | 0 | 6 | 42 | 0 | 7 |
+| D_lstm against arx2 | 48 of 48 | 17 | 0 | 31 | 18 | 0 |
+| C_lstm against arx2 | 48 of 48 | 0 | 0 | 48 | 0 | 0 |
+| D_lstm against E | 48 of 48 | 13 | 3 | 32 | 13 | 2 |
+| C_lstm against E | 48 of 48 | 0 | 3 | 45 | 0 | 3 |
+| F_lstm against E | 48 of 48 | 11 | 0 | 37 | 11 | 0 |
+| F_lstm against D_lstm | 48 of 48 | 3 | 1 | 44 | 3 | 1 |
+
+F against E: F is resolved better in 18 (GRU) and 11 (LSTM) of 48 tests and worse in none. F
+against D: better in 8 and 3, worse in 0 and 1. D against E: better in 15 and 13, worse in 3 and 3
+(the tests in which D is worse are at n = 1 or 2 in cells with a sampling error of 2 %). C against
+E: better in none, worse in 4 and 3. The other tests are unresolved; the artifact holds every
+test.
+
+**Reading (points 1 to 4 of section 10).** (1) The gate stayed open: in four cells, those with a
+sampling error of 2 % and a sampling interval of 30 or 60 min on both plants, neither ARX nor arm
+D has an n\* of at most 2. (2) **G1**: with all arms a number of plant runs that meets the
+threshold exists in every cell, between 1 and 4; it grows with the sampling interval and with the
+sampling error and, in this study, not with the strength of the deviation of the plant. (3) Per
+cell: **M-ml in 8 cells, M-open in 3, M-phys in 1** (M-hyb in one of the M-ml cells as well). **E,
+the calibration of the three constants, has an n\* in 4 of 12 cells**, in none with a sampling
+error of 1 %. **The hybrid arm F is the only arm with an n\* in all twelve cells**; with the GRU
+it is at most 2 in 9 cells and 4 in the other 3. The code M-hyb asks for F resolved better than
+both E and D at its n\* and holds in one cell only: against D, F is resolved better in 8 (GRU) and
+3 (LSTM) of 48 tests. (4) **The number of plant runs is a lower bound for the laboratory**: the
+plant is the simulation's own unit with changed constants, sand, synthetic disturbance and noise,
+and the start bed is known. What is carried to the experiment plan is how the number grows with
+the sampling interval and the sampling error, not the number itself. No statement holds for a real
+granulator.
+
+**What the reading of E and F rests on** (settings made without the project lead; section 17). (a)
+The calibration of E weighs every observation with its error (setting 39). The cost is then
+carried by the exhaust humidity and the exhaust temperature (median share at n = 8: 0.79 to 0.80
+and 0.17 to 0.18); the three sizes together carry at most 0.0041 of it. An E calibrated on the
+sizes alone was not run and is no part of the design; whether it would meet the threshold is not
+known. (b) Arm F ran with the epochs of arm C, without a tuning of its own on PP (section 26). (c)
+Four of the 112 runs of the star design were replaced by runs at points moved by 0.02 or 0.04 in
+the coordinates of the box (setting 50, section 27). (d) The check of the surface was made on
+P-large only, as designed, and stands for all cells.
+
+**Reported without a reading.**
+
+*Median over the threshold of d50 for E, E not anchored and the uncalibrated simulation E0* (E0:
+the surface at the constants of S, on the edge of the box, approximate; n = 1 / 2 / 4 / 8):
+
+| Cell | E (anchored) | E not anchored | E0 (n = 0) | F GRU | F LSTM |
+|---|---|---|---|---|---|
+| P-large/15min/1% | 1.31 / 1.15 / 1.19 / 1.07 | 2.78 / 2.33 / 2.46 / 2.07 | 1.71 | 1.06 / 0.74 / 0.75 / 0.74 | 1.19 / 0.86 / 0.83 / 0.79 |
+| P-large/15min/2% | 1.11 / 1.08 / 1.06 / 1.00 | 1.89 / 1.60 / 1.69 / 1.45 | 1.35 | 1.04 / 0.77 / 0.70 / 0.68 | 1.09 / 0.83 / 0.77 / 0.73 |
+| P-large/30min/1% | 1.34 / 1.19 / 1.24 / 1.11 | 2.85 / 2.40 / 2.53 / 2.16 | 1.74 | 1.13 / 0.82 / 0.75 / 0.77 | 1.31 / 1.19 / 1.03 / 0.81 |
+| P-large/30min/2% | 1.12 / 1.04 / 1.07 / 1.01 | 1.94 / 1.64 / 1.73 / 1.49 | 1.41 | 0.95 / 1.03 / 0.82 / 0.70 | 1.44 / 1.04 / 0.84 / 0.73 |
+| P-large/60min/1% | 1.12 / 1.10 / 1.01 / 1.09 | 2.97 / 2.51 / 2.64 / 2.27 | 1.84 | 1.56 / 0.85 / 0.90 / 0.79 | 1.12 / 0.99 / 0.98 / 0.85 |
+| P-large/60min/2% | 1.01 / 1.01 / 0.97 / 0.99 | 2.00 / 1.69 / 1.79 / 1.54 | 1.41 | 1.65 / 0.94 / 0.89 / 0.68 | 1.10 / 0.99 / 1.03 / 0.79 |
+| P-small/15min/1% | 2.08 / 1.15 / 1.23 / 1.01 | 4.88 / 2.31 / 2.49 / 1.94 | 0.78 | 1.12 / 0.75 / 0.73 / 0.70 | 1.03 / 0.91 / 0.73 / 0.79 |
+| P-small/15min/2% | 1.61 / 1.09 / 1.10 / 0.98 | 3.53 / 1.69 / 1.81 / 1.41 | 0.89 | 1.13 / 0.73 / 0.72 / 0.70 | 1.46 / 0.93 / 0.83 / 0.72 |
+| P-small/30min/1% | 2.13 / 1.18 / 1.30 / 1.05 | 5.07 / 2.41 / 2.59 / 2.02 | 0.79 | 1.12 / 0.75 / 0.82 / 0.73 | 1.46 / 1.19 / 0.97 / 0.76 |
+| P-small/30min/2% | 1.60 / 1.12 / 1.11 / 1.00 | 3.61 / 1.73 / 1.85 / 1.44 | 0.95 | 1.48 / 1.04 / 0.85 / 0.73 | 1.66 / 1.12 / 0.86 / 0.78 |
+| P-small/60min/1% | 1.99 / 1.16 / 1.09 / 1.02 | 5.32 / 2.54 / 2.72 / 2.13 | 0.80 | 1.54 / 0.78 / 0.89 / 0.77 | 1.32 / 0.96 / 0.89 / 0.85 |
+| P-small/60min/2% | 1.40 / 0.98 / 0.94 / 0.98 | 3.76 / 1.80 / 1.92 / 1.51 | 0.94 | 1.75 / 1.03 / 0.98 / 0.72 | 1.54 / 1.13 / 1.08 / 0.75 |
+
+On P-small the uncalibrated simulation, anchored at the last sample, meets the threshold without a
+plant run in all six cells (0.78 to 0.95 of the threshold; arm B is at 0.79 to 1.06 there, section
+23); E calibrated on one plant run is at 1.40 to 2.13 there, and at n = 8 at 0.98 to 1.05. On
+P-large E0 is at 1.35 to 1.84 and E at n = 8 at 0.99 to 1.11. At n = 8 F is at 0.68 to 0.79 (GRU)
+and 0.72 to 0.85 (LSTM) of the threshold in the twelve cells, D at 0.72 to 0.77 and 0.73 to 0.80
+in the cells with a sampling error of 1 % and at 0.91 to 1.01 and 0.92 to 1.04 in those with 2 %.
+Observation, no reading.
+
+*Feasibility* (point 0 of section 10): seeds, of 5, at or below the threshold (n = 1 / 2 / 4 / 8);
+arms A to D in section 23:
+
+| Cell | E | F GRU | F LSTM |
+|---|---|---|---|
+| P-large/15min/1% | 1 / 1 / 1 / 0 | 2 / 5 / 5 / 5 | 2 / 3 / 4 / 5 |
+| P-large/15min/2% | 1 / 1 / 2 / 2 | 2 / 5 / 5 / 5 | 2 / 5 / 5 / 5 |
+| P-large/30min/1% | 1 / 1 / 1 / 1 | 2 / 4 / 4 / 5 | 1 / 1 / 2 / 5 |
+| P-large/30min/2% | 1 / 1 / 2 / 1 | 3 / 1 / 4 / 5 | 1 / 1 / 4 / 5 |
+| P-large/60min/1% | 1 / 2 / 2 / 2 | 1 / 4 / 4 / 4 | 1 / 3 / 3 / 4 |
+| P-large/60min/2% | 2 / 2 / 3 / 3 | 1 / 3 / 4 / 5 | 1 / 3 / 2 / 5 |
+| P-small/15min/1% | 1 / 1 / 1 / 1 | 2 / 5 / 5 / 5 | 2 / 4 / 4 / 5 |
+| P-small/15min/2% | 1 / 1 / 2 / 3 | 2 / 4 / 4 / 5 | 1 / 3 / 4 / 5 |
+| P-small/30min/1% | 1 / 1 / 2 / 1 | 1 / 3 / 5 / 5 | 1 / 2 / 3 / 5 |
+| P-small/30min/2% | 1 / 1 / 2 / 3 | 1 / 1 / 4 / 5 | 1 / 1 / 4 / 5 |
+| P-small/60min/1% | 1 / 1 / 2 / 2 | 1 / 4 / 3 / 5 | 1 / 3 / 3 / 4 |
+| P-small/60min/2% | 1 / 3 / 3 / 4 | 1 / 2 / 3 / 5 | 1 / 1 / 1 / 5 |
+
+*Calibrated constants of E* (n = 8; median and range over the 5 seeds; a constant counts as at a
+bound within 1e-9 of it in the coordinates of the box):
+
+| Cell | K_os: true | median (min to max) | seeds at a bound | a_elu [1e-5 1/s]: true | median (min to max) | seeds at a bound | heat loss [W/(m2 K)]: true | median (min to max) | seeds at a bound |
+|---|---|---|---|---|---|---|---|---|---|
+| P-large/15min/1% | 0.150 | 0.223 (0.223 to 0.223) | 0 | 3.00 | 2.62 (2.62 to 2.63) | 0 | 9.00 | 11.56 (11.53 to 11.56) | 0 |
+| P-large/15min/2% | 0.150 | 0.225 (0.225 to 0.226) | 0 | 3.00 | 2.61 (2.61 to 2.61) | 0 | 9.00 | 11.66 (11.63 to 11.66) | 0 |
+| P-large/30min/1% | 0.150 | 0.224 (0.224 to 0.225) | 0 | 3.00 | 2.61 (2.61 to 2.62) | 0 | 9.00 | 11.62 (11.59 to 11.63) | 0 |
+| P-large/30min/2% | 0.150 | 0.226 (0.225 to 0.226) | 0 | 3.00 | 2.61 (2.61 to 2.61) | 0 | 9.00 | 11.67 (11.65 to 11.68) | 0 |
+| P-large/60min/1% | 0.150 | 0.225 (0.225 to 0.225) | 0 | 3.00 | 2.61 (2.61 to 2.61) | 0 | 9.00 | 11.65 (11.63 to 11.66) | 0 |
+| P-large/60min/2% | 0.150 | 0.226 (0.225 to 0.226) | 0 | 3.00 | 2.61 (2.60 to 2.61) | 0 | 9.00 | 11.68 (11.66 to 11.69) | 0 |
+| P-small/15min/1% | 0.050 | 0.121 (0.120 to 0.121) | 0 | 1.50 | 1.12 (1.12 to 1.12) | 0 | 3.00 | 5.69 (5.67 to 5.69) | 0 |
+| P-small/15min/2% | 0.050 | 0.123 (0.123 to 0.123) | 0 | 1.50 | 1.11 (1.11 to 1.11) | 0 | 3.00 | 5.77 (5.75 to 5.78) | 0 |
+| P-small/30min/1% | 0.050 | 0.122 (0.122 to 0.122) | 0 | 1.50 | 1.11 (1.11 to 1.12) | 0 | 3.00 | 5.74 (5.72 to 5.75) | 0 |
+| P-small/30min/2% | 0.050 | 0.123 (0.123 to 0.124) | 0 | 1.50 | 1.11 (1.11 to 1.11) | 0 | 3.00 | 5.79 (5.77 to 5.79) | 0 |
+| P-small/60min/1% | 0.050 | 0.123 (0.122 to 0.123) | 0 | 1.50 | 1.11 (1.11 to 1.11) | 0 | 3.00 | 5.77 (5.75 to 5.77) | 0 |
+| P-small/60min/2% | 0.050 | 0.123 (0.123 to 0.124) | 0 | 1.50 | 1.11 (1.11 to 1.11) | 0 | 3.00 | 5.79 (5.78 to 5.80) | 0 |
+
+At n = 8 the constants are the same over the seeds within the ranges of the table and are not
+those of the plant: the overspray is 0.071 to 0.076 above, the elutriation share 0.38e-5 to
+0.39e-5 1/s below and the heat loss 2.56 to 2.79 W/(m2 K) above the value of the plant, by nearly
+the same amount on both plants. The plant differs from the simulation in more than the three
+constants (drifts of the gas moisture and of the solid fraction, ambient temperature per run, lag
+and noise of the sensors; section 3.2), and E, which knows none of these, fits the measured
+exhaust signals with the three constants. Constants at a bound of the box, of the 180 calibrated
+values per n (12 cells, 3 constants, 5 seeds): 48 at n = 1, 24 at n = 2, 18 at n = 4, 0 at n = 8.
+Observation, no reading.
+
+*Other targets* (thresholds and n\* by the same rules). d10 and d90:
+
+`bed_d10_m`:
+
+| Cell | A (ARX) | A2 | C GRU | C LSTM | D GRU | D LSTM | E | F GRU | F LSTM |
+|---|---|---|---|---|---|---|---|---|---|
+| P-large/15min/1% | 1 | 2 | 8 | none | 2 | 1 to 2 | none | 2 | 2 |
+| P-large/15min/2% | 2 | 8 | none | none | 2 | 2 | none | 1 | 1 |
+| P-large/30min/1% | 1 | 4 | none | 8 | 2 | 2 | none | 2 | 4 |
+| P-large/30min/2% | 1 | 2 | none | none | none | 2 | none | 2 | 4 |
+| P-large/60min/1% | 4 | none | none | none | 2 to 4 | 4 | none | 4 | 8 |
+| P-large/60min/2% | 2 | 8 | none | none | 8 | none | none | 1 | 4 |
+| P-small/15min/1% | 1 | 2 | none | 8 | 2 | 1 | none | 1 | 2 |
+| P-small/15min/2% | 2 | 4 | none | none | 2 | 2 | 8 | 1 | 2 |
+| P-small/30min/1% | 1 | 8 | 8 | none | 2 | 2 | none | 2 | 2 |
+| P-small/30min/2% | 2 | 4 | none | none | none | none | none | 2 | 4 |
+| P-small/60min/1% | 1 | 4 | 8 | 8 | 4 | 2 | 8 | 1 | 4 |
+| P-small/60min/2% | 2 | 8 | none | none | none | 8 | 8 | 2 | 8 |
+
+`bed_d90_m`:
+
+| Cell | A (ARX) | A2 | C GRU | C LSTM | D GRU | D LSTM | E | F GRU | F LSTM |
+|---|---|---|---|---|---|---|---|---|---|
+| P-large/15min/1% | 1 | 1 | 8 | 8 | 1 | 1 | none | 1 | 4 |
+| P-large/15min/2% | 1 | 2 | none | none | 2 | 2 | none | 1 | 4 |
+| P-large/30min/1% | 1 | 2 | none | none | 2 | 1 to 2 | none | 2 | 2 |
+| P-large/30min/2% | 1 | none | none | none | none | 2 | 8 | 2 | 2 |
+| P-large/60min/1% | 1 | 4 | none | 8 | 2 | 2 | none | 2 | 8 |
+| P-large/60min/2% | 2 | 4 | none | none | none | none | none | 4 | 4 |
+| P-small/15min/1% | 1 | 1 | 8 | none | 1 | 1 | 8 | 1 | 4 |
+| P-small/15min/2% | 1 | 2 | none | none | 2 | 2 | 8 | 2 | 4 |
+| P-small/30min/1% | 1 | 2 | none | 2 | 1 | 1 to 2 | 8 | 2 | 2 |
+| P-small/30min/2% | 4 | none | none | none | 4 | 2 | 8 | 2 | 2 |
+| P-small/60min/1% | 1 | 4 | 8 | none | 2 | 2 | none | 2 | 4 |
+| P-small/60min/2% | 4 | 8 | none | none | 4 | none | none | 2 | 4 |
+
+Inline targets: the exhaust temperature has an n\* of 1 in every cell for every arm (A (ARX), C
+GRU, D GRU, D LSTM, E, F GRU, F LSTM) except C LSTM (4 in every cell); the exhaust humidity has no
+n\* in any cell for any arm, E and F included; the solids flow of the product has an n\* for arm F
+only (F GRU in 9 cells, F LSTM in 9), for no other arm in any cell. The artifact holds the tables,
+the prediction of the next sample, the errors against the sampled and the measured values and the
+numbers of the solids flow of the product with all runs of the test pool.
+
+**Independent recomputation** (`scripts/verify/recompute_dyssol_sprgran_transfer.py` at 4a9d313,
+with numpy and scipy only, from the errors per test run in the two training artifacts; output seen
+in the session, in no artifact): the 52 920 medians per seed (largest relative deviation 0.0), the
+900 n\* ranges, the feasibility counts, the reproduction noise, the gate per cell, the n\* of the
+cells, the growth code with both ends, the 4608 paired tests of the 18 families (mean differences
+0.0, p values within 4.4e-16, Holm values 0.0, resolved and verdict equal in all), the codes of
+point 3 in the 12 cells and the 144 entries of the calibrated constants agree with the artifact of
+the analysis. **Calibrations of E checked on a grid**
+(`scripts/verify/check_dyssol_transfer_calibration.py`, artifact
+`dyssol_sprgran_transfer_calibration_check_v1`): the cost of the 240 calibrations, recomputed as a
+quadratic form, agrees with the stored cost within 2.1e-15 (relative); on a grid of 101 points per
+constant no point lies below the stored cost in any calibration; the grid minimum is at most 0.023
+from the stored constants in the coordinates of the box (grid step 0.02; 9 calibrations further
+than one step).
+
+**Observations named elsewhere and belonging to the result.** The inline networks reached the cap
+of the epochs in the pretraining (section 20; `max_epochs` was not changed). The reproduction
+noise of arm D is at rounding level in 54 of the 96 values of section 23. In the runs of the star
+design at the upper bound of the elutriation share the solids flow of the product is zero during
+9.8 % to 25.0 % of the run (section 26); at the calibrated constants of the check the surface
+differs from the direct run by at most 0.00047 g/s in this target (section 27). In
+`p_large_test_6003` the dust discharge exceeds the solids fed at the lowest spray rate and a high
+elutriation share (section 18): a hint at a minimum spray rate as an operating limit for the
+experiment plan.
+
+**Open for the project lead.** The settings 28 to 52 of section 17 were made without the project
+lead under the rules of 2026-12-04 (section 2.5) and can be overturned; those the reading of E and
+F rests on are named above. Not run: the star design on the plans of PP and the stage `tuning-f`
+(section 26). The branch is not merged; document number and finding number are open.
+
 ## Appendix A. Proposed note for docs/02 (handed to the managing session on 2026-12-02)
 
 docs/02 records the laboratory as a batch operation in three places: the legend of the status
