@@ -1,0 +1,2351 @@
+{
+ "provenance": {
+  "git/commit": "715bda4f857cadf36d1c019de6780a5a5b934231",
+  "git/dirty": false,
+  "python": "3.14.2",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "code/package_dir": "src/twinlink_ml",
+  "code/interpreter": "twinlink_venv/Scripts/python.exe",
+  "code/root_checked": true,
+  "preset/new_study_version": 2,
+  "solver/bed_temperature_bracket": "T_amb+10 K; fallback [T_amb+0.5 K, T_amb+10 K] iff the residual at T_amb+10 K is negative",
+  "heatnetwork/approach_check": "not used",
+  "heatnetwork/fingerprint": "not used",
+  "git/dirty_ignored_paths": [
+   "C:\\twinlink_work\\sprgran-transfer\\artifacts\\runs\\dyssol_sprgran_transfer_surface_check_v1.json"
+  ]
+ },
+ "runs_folder": "C:\\twinlink_runs\\dyssol-sprgran-transfer\\surface_check_v1",
+ "design_folder": "C:\\twinlink_runs\\dyssol-sprgran-transfer\\design_v1",
+ "design_replacements": {
+  "star_test_6002_centre": {
+   "run": "star_test_6002_centre_r1",
+   "unit": [
+    0.02,
+    0.0,
+    0.0
+   ],
+   "constants": {
+    "overspray": 0.1275,
+    "elutriation_share_per_s": 2.25e-05,
+    "heat_loss_gas_w_per_m2_k": 6.0
+   },
+   "candidate": 1,
+   "wall_limit_s": 2496.15398610002
+  },
+  "star_calibration_5000_heat_loss_gas_w_per_m2_k_high": {
+   "run": "star_calibration_5000_heat_loss_gas_w_per_m2_k_high_r1",
+   "unit": [
+    0.0,
+    0.0,
+    0.98
+   ],
+   "constants": {
+    "overspray": 0.125,
+    "elutriation_share_per_s": 2.25e-05,
+    "heat_loss_gas_w_per_m2_k": 11.879999999999999
+   },
+   "candidate": 1,
+   "wall_limit_s": 7200.0
+  },
+  "star_calibration_5008_elutriation_share_per_s_low": {
+   "run": "star_calibration_5008_elutriation_share_per_s_low_r1",
+   "unit": [
+    0.0,
+    -0.98,
+    0.0
+   ],
+   "constants": {
+    "overspray": 0.125,
+    "elutriation_share_per_s": 5.350000000000001e-06,
+    "heat_loss_gas_w_per_m2_k": 6.0
+   },
+   "candidate": 1,
+   "wall_limit_s": 7200.0
+  },
+  "star_calibration_5000_overspray_high": {
+   "run": "star_calibration_5000_overspray_high_r2",
+   "unit": [
+    0.96,
+    0.0,
+    0.0
+   ],
+   "constants": {
+    "overspray": 0.245,
+    "elutriation_share_per_s": 2.25e-05,
+    "heat_loss_gas_w_per_m2_k": 6.0
+   },
+   "candidate": 2,
+   "wall_limit_s": 7200.0
+  }
+ },
+ "check_replacements": {},
+ "data_folder": "data_v1",
+ "settings": {
+  "duration_s": 28800.0,
+  "class_width_m": 2.5e-05,
+  "test_form": "fast",
+  "wall_limit_s": 7200.0
+ },
+ "plant": "P-large",
+ "seed": 1,
+ "error": 0.02,
+ "n": 8,
+ "share_of_threshold": 0.3333333333333333,
+ "criterion": "median over the test plans of the root mean square, over the anchors, of the difference between surface and direct run in the change of d50 over 2 h",
+ "calibrations": {
+  "15min": {
+   "constants": {
+    "overspray": 0.22527019383125269,
+    "elutriation_share_per_s": 2.6093566694820934e-05,
+    "heat_loss_gas_w_per_m2_k": 11.660688392917642
+   },
+   "unit": [
+    0.8021615506500214,
+    0.20534666827548181,
+    0.9434480654862737
+   ],
+   "cost": 568010.763476316,
+   "residuals": 27576,
+   "at_bound": [
+    false,
+    false,
+    false
+   ],
+   "best_start": 5,
+   "start_costs": [
+    568010.763476346,
+    568010.7634763429,
+    568010.7634765373,
+    568010.7634763164,
+    568010.7634764033,
+    568010.763476316,
+    568010.7634763701,
+    568010.763476316,
+    568010.7634763486
+   ],
+   "cost_by_target": {
+    "bed_d10_m": 256.43849419620733,
+    "bed_d50_m": 323.0961698521587,
+    "bed_d90_m": 287.56940031596105,
+    "exhaust_temperature_kelvin": 97109.68638666483,
+    "exhaust_humidity_kg_per_kg": 454083.2044623151,
+    "product_solids_kg_per_s": 15950.768562971869
+   }
+  },
+  "30min": {
+   "constants": {
+    "overspray": 0.2256493084623356,
+    "elutriation_share_per_s": 2.607117464235282e-05,
+    "heat_loss_gas_w_per_m2_k": 11.677257973361838
+   },
+   "unit": [
+    0.805194467698685,
+    0.20406712242016106,
+    0.9462096622269731
+   ],
+   "cost": 567577.6377920354,
+   "residuals": 27192,
+   "at_bound": [
+    false,
+    false,
+    false
+   ],
+   "best_start": 7,
+   "start_costs": [
+    567577.6377920941,
+    567577.6377920879,
+    567577.6377920355,
+    567577.6377920358,
+    567577.6377921908,
+    567577.6377920355,
+    567577.637792149,
+    567577.6377920354,
+    567577.6377921016
+   ],
+   "cost_by_target": {
+    "bed_d10_m": 129.85287624497195,
+    "bed_d50_m": 158.13489779556247,
+    "bed_d90_m": 149.7982237470922,
+    "exhaust_temperature_kelvin": 97231.71627800737,
+    "exhaust_humidity_kg_per_kg": 453941.811351532,
+    "product_solids_kg_per_s": 15966.324164708365
+   }
+  },
+  "60min": {
+   "constants": {
+    "overspray": 0.2258226375001832,
+    "elutriation_share_per_s": 2.6060943392746065e-05,
+    "heat_loss_gas_w_per_m2_k": 11.68483520587582
+   },
+   "unit": [
+    0.8065811000014655,
+    0.20348247958548923,
+    0.9474725343126366
+   ],
+   "cost": 567369.3093488952,
+   "residuals": 27000,
+   "at_bound": [
+    false,
+    false,
+    false
+   ],
+   "best_start": 2,
+   "start_costs": [
+    567369.3093489769,
+    567369.3093489682,
+    567369.3093488952,
+    567369.309348896,
+    567369.309349101,
+    567369.3093488952,
+    567369.3093490578,
+    567369.3093488952,
+    567369.3093489885
+   ],
+   "cost_by_target": {
+    "bed_d10_m": 59.80847802421276,
+    "bed_d50_m": 87.10018949075325,
+    "bed_d90_m": 83.45661479017615,
+    "exhaust_temperature_kelvin": 97287.6970369141,
+    "exhaust_humidity_kg_per_kg": 453877.78457382,
+    "product_solids_kg_per_s": 15973.462455856006
+   }
+  }
+ },
+ "intervals": {
+  "15min": {
+   "cell": "P-large/15min/2%",
+   "limit_m": 3.854433908980192e-06,
+   "difference_m": 8.905373757796205e-08,
+   "difference_over_limit": 0.023104232600922692,
+   "evaluated": true,
+   "over_runs": {
+    "bed_d10_m": {
+     "anchored_2h": {
+      "median": 5.886474270640613e-07,
+      "max": 6.951418888158616e-07
+     },
+     "free": {
+      "median": 3.832589945484573e-07,
+      "max": 4.23357254878293e-07
+     }
+    },
+    "bed_d50_m": {
+     "anchored_2h": {
+      "median": 8.905373757796205e-08,
+      "max": 1.0930073156631998e-07
+     },
+     "free": {
+      "median": 1.2780738452609695e-07,
+      "max": 1.590733490848177e-07
+     }
+    },
+    "bed_d90_m": {
+     "anchored_2h": {
+      "median": 5.686555884927462e-07,
+      "max": 7.31091565892075e-07
+     },
+     "free": {
+      "median": 4.46365970329395e-07,
+      "max": 4.649204197650132e-07
+     }
+    },
+    "exhaust_temperature_kelvin": {
+     "free": {
+      "median": 0.07124757953049671,
+      "max": 0.07260652161940033
+     }
+    },
+    "exhaust_humidity_kg_per_kg": {
+     "free": {
+      "median": 1.6050816107944763e-06,
+      "max": 1.8120640119829595e-06
+     }
+    },
+    "product_solids_kg_per_s": {
+     "free": {
+      "median": 3.889955440046599e-07,
+      "max": 4.7145787770829333e-07
+     }
+    }
+   },
+   "runs": {
+    "check_15min_6000": {
+     "bed_d10_m": {
+      "anchored_2h": 6.951418888158616e-07,
+      "free": 4.23357254878293e-07
+     },
+     "bed_d50_m": {
+      "anchored_2h": 8.398306534271972e-08,
+      "free": 1.0645094498182638e-07
+     },
+     "bed_d90_m": {
+      "anchored_2h": 5.49819496431295e-07,
+      "free": 4.3781783945047635e-07
+     },
+     "exhaust_temperature_kelvin": {
+      "free": 0.0696523069787898
+     },
+     "exhaust_humidity_kg_per_kg": {
+      "free": 1.4927571155061548e-06
+     },
+     "product_solids_kg_per_s": {
+      "free": 4.0372133326134734e-07
+     }
+    },
+    "check_15min_6001": {
+     "bed_d10_m": {
+      "anchored_2h": 6.802318666661938e-07,
+      "free": 3.8804307966239287e-07
+     },
+     "bed_d50_m": {
+      "anchored_2h": 6.511336394484336e-08,
+      "free": 6.673492804152596e-08
+     },
+     "bed_d90_m": {
+      "anchored_2h": 7.31091565892075e-07,
+      "free": 4.649204197650132e-07
+     },
+     "exhaust_temperature_kelvin": {
+      "free": 0.06780285486615509
+     },
+     "exhaust_humidity_kg_per_kg": {
+      "free": 1.531022591483162e-06
+     },
+     "product_solids_kg_per_s": {
+      "free": 3.7426975474797243e-07
+     }
+    },
+    "check_15min_6002": {
+     "bed_d10_m": {
+      "anchored_2h": 6.218748302554128e-07,
+      "free": 3.9125961855608985e-07
+     },
+     "bed_d50_m": {
+      "anchored_2h": 9.60124400146152e-08,
+      "free": 1.40562331928799e-07
+     },
+     "bed_d90_m": {
+      "anchored_2h": 4.862902239984896e-07,
+      "free": 3.906161776279649e-07
+     },
+     "exhaust_temperature_kelvin": {
+      "free": 0.07078867913576262
+     },
+     "exhaust_humidity_kg_per_kg": {
+      "free": 1.5259220541121186e-06
+     },
+     "product_solids_kg_per_s": {
+      "free": 4.0497929745681753e-07
+     }
+    },
+    "check_15min_6003": {
+     "bed_d10_m": {
+      "anchored_2h": 5.933077997422263e-07,
+      "free": 3.6319318241573527e-07
+     },
+     "bed_d50_m": {
+      "anchored_2h": 8.537314346014532e-08,
+      "free": 1.2339700155055133e-07
+     },
+     "bed_d90_m": {
+      "anchored_2h": 6.268754946369579e-07,
+      "free": 4.426889843639356e-07
+     },
+     "exhaust_temperature_kelvin": {
+      "free": 0.07260652161940033
+     },
+     "exhaust_humidity_kg_per_kg": {
+      "free": 1.6338742844736314e-06
+     },
+     "product_solids_kg_per_s": {
+      "free": 3.5405932497779426e-07
+     }
+    },
+    "check_15min_6004": {
+     "bed_d10_m": {
+      "anchored_2h": 5.436511015783556e-07,
+      "free": 3.5630524839274664e-07
+     },
+     "bed_d50_m": {
+      "anchored_2h": 9.273433169577879e-08,
+      "free": 1.3221776750164259e-07
+     },
+     "bed_d90_m": {
+      "anchored_2h": 4.479684214800145e-07,
+      "free": 4.6115080925623794e-07
+     },
+     "exhaust_temperature_kelvin": {
+      "free": 0.0721455683889238
+     },
+     "exhaust_humidity_kg_per_kg": {
+      "free": 1.7559193438620745e-06
+     },
+     "product_solids_kg_per_s": {
+      "free": 3.471530856518193e-07
+     }
+    },
+    "check_15min_6005": {
+     "bed_d10_m": {
+      "anchored_2h": 5.839870543858961e-07,
+      "free": 3.784749094345217e-07
+     },
+     "bed_d50_m": {
+      "anchored_2h": 1.0930073156631998e-07,
+      "free": 1.590733490848177e-07
+     },
+     "bed_d90_m": {
+      "anchored_2h": 6.519783283995684e-07,
+      "free": 4.5765894962989995e-07
+     },
+     "exhaust_temperature_kelvin": {
+      "free": 0.06925538130331693
+     },
+     "exhaust_humidity_kg_per_kg": {
+      "free": 1.6335519743413276e-06
+     },
+     "product_solids_kg_per_s": {
+      "free": 4.7145787770829333e-07
+     }
+    },
+    "check_15min_6006": {
+     "bed_d10_m": {
+      "anchored_2h": 5.726637466616385e-07,
+      "free": 3.902582958866419e-07
+     },
+     "bed_d50_m": {
+      "anchored_2h": 1.0009014385918006e-07,
+      "free": 1.3728283764423906e-07
+     },
+     "bed_d90_m": {
+      "anchored_2h": 5.042108944611889e-07,
+      "free": 4.4520045737297746e-07
+     },
+     "exhaust_temperature_kelvin": {
+      "free": 0.07170647992523078
+     },
+     "exhaust_humidity_kg_per_kg": {
+      "free": 1.8120640119829595e-06
+     },
+     "product_solids_kg_per_s": {
+      "free": 4.376832772412576e-07
+     }
+    },
+    "check_15min_6007": {
+     "bed_d10_m": {
+      "anchored_2h": 5.52607890520236e-07,
+      "free": 3.4348262888659977e-07
+     },
+     "bed_d50_m": {
+      "anchored_2h": 6.640760153826272e-08,
+      "free": 6.828673168846573e-08
+     },
+     "bed_d90_m": {
+      "anchored_2h": 5.874916805541973e-07,
+      "free": 4.4753148328581254e-07
+     },
+     "exhaust_temperature_kelvin": {
+      "free": 0.07173347097116146
+     },
+     "exhaust_humidity_kg_per_kg": {
+      "free": 1.5766112472476253e-06
+     },
+     "product_solids_kg_per_s": {
+      "free": 3.1413536697294826e-07
+     }
+    }
+   }
+  },
+  "30min": {
+   "cell": "P-large/30min/2%",
+   "limit_m": 3.874393108557131e-06,
+   "difference_m": 9.04745324503267e-08,
+   "difference_over_limit": 0.02335192375045816,
+   "evaluated": true,
+   "over_runs": {
+    "bed_d10_m": {
+     "anchored_2h": {
+      "median": 5.982315237442008e-07,
+      "max": 7.184164886881624e-07
+     },
+     "free": {
+      "median": 3.6851339529937447e-07,
+      "max": 4.2881305344079467e-07
+     }
+    },
+    "bed_d50_m": {
+     "anchored_2h": {
+      "median": 9.04745324503267e-08,
+      "max": 1.1353356397064791e-07
+     },
+     "free": {
+      "median": 1.328925527817481e-07,
+      "max": 1.662892169489599e-07
+     }
+    },
+    "bed_d90_m": {
+     "anchored_2h": {
+      "median": 5.71862359761685e-07,
+      "max": 6.930641633478502e-07
+     },
+     "free": {
+      "median": 4.542532347508436e-07,
+      "max": 5.045262116809226e-07
+     }
+    },
+    "exhaust_temperature_kelvin": {
+     "free": {
+      "median": 0.07196476188080152,
+      "max": 0.07308579667892312
+     }
+    },
+    "exhaust_humidity_kg_per_kg": {
+     "free": {
+      "median": 1.5962465995178173e-06,
+      "max": 1.8130635353454732e-06
+     }
+    },
+    "product_solids_kg_per_s": {
+     "free": {
+      "median": 3.8601962914243287e-07,
+      "max": 4.682896638323709e-07
+     }
+    }
+   },
+   "runs": {
+    "check_30min_6000": {
+     "bed_d10_m": {
+      "anchored_2h": 7.184164886881624e-07,
+      "free": 4.2881305344079467e-07
+     },
+     "bed_d50_m": {
+      "anchored_2h": 9.05758656190972e-08,
+      "free": 1.1000766184889779e-07
+     },
+     "bed_d90_m": {
+      "anchored_2h": 5.953369514305157e-07,
+      "free": 4.6812125638914863e-07
+     },
+     "exhaust_temperature_kelvin": {
+      "free": 0.07024877044187725
+     },
+     "exhaust_humidity_kg_per_kg": {
+      "free": 1.538661728838422e-06
+     },
+     "product_solids_kg_per_s": {
+      "free": 4.0038866043507234e-07
+     }
+    },
+    "check_30min_6001": {
+     "bed_d10_m": {
+      "anchored_2h": 6.494242988697344e-07,
+      "free": 3.7760758597772365e-07
+     },
+     "bed_d50_m": {
+      "anchored_2h": 7.272280252649563e-08,
+      "free": 7.195193590982764e-08
+     },
+     "bed_d90_m": {
+      "anchored_2h": 6.930641633478502e-07,
+      "free": 4.6252761104527424e-07
+     },
+     "exhaust_temperature_kelvin": {
+      "free": 0.06831454802708155
+     },
+     "exhaust_humidity_kg_per_kg": {
+      "free": 1.5573741242079092e-06
+     },
+     "product_solids_kg_per_s": {
+      "free": 3.7165059784979345e-07
+     }
+    },
+    "check_30min_6002": {
+     "bed_d10_m": {
+      "anchored_2h": 6.402532872398026e-07,
+      "free": 4.0743830218962414e-07
+     },
+     "bed_d50_m": {
+      "anchored_2h": 9.772385664404796e-08,
+      "free": 1.4997792379004995e-07
+     },
+     "bed_d90_m": {
+      "anchored_2h": 4.959723399679241e-07,
+      "free": 4.2329344135594115e-07
+     },
+     "exhaust_temperature_kelvin": {
+      "free": 0.07147999204808657
+     },
+     "exhaust_humidity_kg_per_kg": {
+      "free": 1.53620050869756e-06
+     },
+     "product_solids_kg_per_s": {
+      "free": 4.020247828902692e-07
+     }
+    },
+    "check_30min_6003": {
+     "bed_d10_m": {
+      "anchored_2h": 5.297428146416959e-07,
+      "free": 3.3769653324944965e-07
+     },
+     "bed_d50_m": {
+      "anchored_2h": 8.937478737590262e-08,
+      "free": 1.3154034531162838e-07
+     },
+     "bed_d90_m": {
+      "anchored_2h": 5.525151562037965e-07,
+      "free": 4.338955389440734e-07
+     },
+     "exhaust_temperature_kelvin": {
+      "free": 0.07308579667892312
+     },
+     "exhaust_humidity_kg_per_kg": {
+      "free": 1.6273654201843074e-06
+     },
+     "product_solids_kg_per_s": {
+      "free": 3.5140743781944536e-07
+     }
+    },
+    "check_30min_6004": {
+     "bed_d10_m": {
+      "anchored_2h": 5.993330502986995e-07,
+      "free": 3.747227223100178e-07
+     },
+     "bed_d50_m": {
+      "anchored_2h": 9.03731992815562e-08,
+      "free": 1.342447602518678e-07
+     },
+     "bed_d90_m": {
+      "anchored_2h": 4.4206204804106436e-07,
+      "free": 4.81327599900054e-07
+     },
+     "exhaust_temperature_kelvin": {
+      "free": 0.07291879816234964
+     },
+     "exhaust_humidity_kg_per_kg": {
+      "free": 1.7774608412015842e-06
+     },
+     "product_solids_kg_per_s": {
+      "free": 3.4452985733937173e-07
+     }
+    },
+    "check_30min_6005": {
+     "bed_d10_m": {
+      "anchored_2h": 5.225718377954347e-07,
+      "free": 3.3084401084582863e-07
+     },
+     "bed_d50_m": {
+      "anchored_2h": 1.1353356397064791e-07,
+      "free": 1.662892169489599e-07
+     },
+     "bed_d90_m": {
+      "anchored_2h": 6.869466043140041e-07,
+      "free": 5.045262116809226e-07
+     },
+     "exhaust_temperature_kelvin": {
+      "free": 0.06979878942168086
+     },
+     "exhaust_humidity_kg_per_kg": {
+      "free": 1.6120075013596207e-06
+     },
+     "product_solids_kg_per_s": {
+      "free": 4.682896638323709e-07
+     }
+    },
+    "check_30min_6006": {
+     "bed_d10_m": {
+      "anchored_2h": 5.029483638613327e-07,
+      "free": 3.6230406828873113e-07
+     },
+     "bed_d50_m": {
+      "anchored_2h": 1.0402281199268224e-07,
+      "free": 1.441936949743568e-07
+     },
+     "bed_d90_m": {
+      "anchored_2h": 4.6709571476427916e-07,
+      "free": 4.4597885845641286e-07
+     },
+     "exhaust_temperature_kelvin": {
+      "free": 0.07244953171351647
+     },
+     "exhaust_humidity_kg_per_kg": {
+      "free": 1.8130635353454732e-06
+     },
+     "product_solids_kg_per_s": {
+      "free": 4.345473383131715e-07
+     }
+    },
+    "check_30min_6007": {
+     "bed_d10_m": {
+      "anchored_2h": 5.971299971897022e-07,
+      "free": 3.599260215955293e-07
+     },
+     "bed_d50_m": {
+      "anchored_2h": 6.28730002820823e-08,
+      "free": 6.789249735776686e-08
+     },
+     "bed_d90_m": {
+      "anchored_2h": 5.912095633195734e-07,
+      "free": 4.2789935059381905e-07
+     },
+     "exhaust_temperature_kelvin": {
+      "free": 0.0726251602244849
+     },
+     "exhaust_humidity_kg_per_kg": {
+      "free": 1.580485697676014e-06
+     },
+     "product_solids_kg_per_s": {
+      "free": 3.1189836173256964e-07
+     }
+    }
+   }
+  },
+  "60min": {
+   "cell": "P-large/60min/2%",
+   "limit_m": 3.950881901009139e-06,
+   "difference_m": 9.845709917296652e-08,
+   "difference_over_limit": 0.024920284037803938,
+   "evaluated": true,
+   "over_runs": {
+    "bed_d10_m": {
+     "anchored_2h": {
+      "median": 6.084716052245781e-07,
+      "max": 7.600097842329603e-07
+     },
+     "free": {
+      "median": 3.372124083590713e-07,
+      "max": 4.065836782447472e-07
+     }
+    },
+    "bed_d50_m": {
+     "anchored_2h": {
+      "median": 9.845709917296652e-08,
+      "max": 1.1807355575144796e-07
+     },
+     "free": {
+      "median": 1.3769410648192535e-07,
+      "max": 1.6386625237634987e-07
+     }
+    },
+    "bed_d90_m": {
+     "anchored_2h": {
+      "median": 5.688609113315968e-07,
+      "max": 7.87503613977321e-07
+     },
+     "free": {
+      "median": 4.721175838641939e-07,
+      "max": 5.428165917371297e-07
+     }
+    },
+    "exhaust_temperature_kelvin": {
+     "free": {
+      "median": 0.072026512262748,
+      "max": 0.07320354832841336
+     }
+    },
+    "exhaust_humidity_kg_per_kg": {
+     "free": {
+      "median": 1.6402527670338816e-06,
+      "max": 1.8530797051894017e-06
+     }
+    },
+    "product_solids_kg_per_s": {
+     "free": {
+      "median": 3.8488683349296163e-07,
+      "max": 4.669536197794856e-07
+     }
+    }
+   },
+   "runs": {
+    "check_60min_6000": {
+     "bed_d10_m": {
+      "anchored_2h": 7.600097842329603e-07,
+      "free": 3.9411752780422826e-07
+     },
+     "bed_d50_m": {
+      "anchored_2h": 1.0985660186578583e-07,
+      "free": 1.1715664864911814e-07
+     },
+     "bed_d90_m": {
+      "anchored_2h": 4.1109626327038246e-07,
+      "free": 3.042425913846068e-07
+     },
+     "exhaust_temperature_kelvin": {
+      "free": 0.07029730543352458
+     },
+     "exhaust_humidity_kg_per_kg": {
+      "free": 1.5618500571329757e-06
+     },
+     "product_solids_kg_per_s": {
+      "free": 3.9918013232988705e-07
+     }
+    },
+    "check_60min_6001": {
+     "bed_d10_m": {
+      "anchored_2h": 6.362097910012743e-07,
+      "free": 3.4221627545978663e-07
+     },
+     "bed_d50_m": {
+      "anchored_2h": 8.745271952434975e-08,
+      "free": 6.780161096845647e-08
+     },
+     "bed_d90_m": {
+      "anchored_2h": 7.069475986299425e-07,
+      "free": 4.281726866207637e-07
+     },
+     "exhaust_temperature_kelvin": {
+      "free": 0.0686634596318431
+     },
+     "exhaust_humidity_kg_per_kg": {
+      "free": 1.5433655840157967e-06
+     },
+     "product_solids_kg_per_s": {
+      "free": 3.7059353465603617e-07
+     }
+    },
+    "check_60min_6002": {
+     "bed_d10_m": {
+      "anchored_2h": 7.300513236916176e-07,
+      "free": 3.983202269577713e-07
+     },
+     "bed_d50_m": {
+      "anchored_2h": 8.824898615766641e-08,
+      "free": 1.4744902138549066e-07
+     },
+     "bed_d90_m": {
+      "anchored_2h": 6.02654191181335e-07,
+      "free": 5.202092385002447e-07
+     },
+     "exhaust_temperature_kelvin": {
+      "free": 0.0715278218708543
+     },
+     "exhaust_humidity_kg_per_kg": {
+      "free": 1.5013281227704596e-06
+     },
+     "product_solids_kg_per_s": {
+      "free": 4.0075410299439507e-07
+     }
+    },
+    "check_60min_6003": {
+     "bed_d10_m": {
+      "anchored_2h": 5.792322811115397e-07,
+      "free": 3.098202492522238e-07
+     },
+     "bed_d50_m": {
+      "anchored_2h": 9.200010483758824e-08,
+      "free": 1.2961455796527702e-07
+     },
+     "bed_d90_m": {
+      "anchored_2h": 5.350676314818588e-07,
+      "free": 3.767007917986349e-07
+     },
+     "exhaust_temperature_kelvin": {
+      "free": 0.07320354832841336
+     },
+     "exhaust_humidity_kg_per_kg": {
+      "free": 1.6595122797842002e-06
+     },
+     "product_solids_kg_per_s": {
+      "free": 3.5013114403003456e-07
+     }
+    },
+    "check_60min_6004": {
+     "bed_d10_m": {
+      "anchored_2h": 5.56049822843573e-07,
+      "free": 3.295872004983986e-07
+     },
+     "bed_d50_m": {
+      "anchored_2h": 1.0491409350834481e-07,
+      "free": 1.457736549985737e-07
+     },
+     "bed_d90_m": {
+      "anchored_2h": 4.158211182318636e-07,
+      "free": 5.428165917371297e-07
+     },
+     "exhaust_temperature_kelvin": {
+      "free": 0.07276858958398164
+     },
+     "exhaust_humidity_kg_per_kg": {
+      "free": 1.7888894502859994e-06
+     },
+     "product_solids_kg_per_s": {
+      "free": 3.434216010288925e-07
+     }
+    },
+    "check_60min_6005": {
+     "bed_d10_m": {
+      "anchored_2h": 5.807334194478817e-07,
+      "free": 3.32208541258356e-07
+     },
+     "bed_d50_m": {
+      "anchored_2h": 1.1807355575144796e-07,
+      "free": 1.6386625237634987e-07
+     },
+     "bed_d90_m": {
+      "anchored_2h": 7.87503613977321e-07,
+      "free": 5.397627203211303e-07
+     },
+     "exhaust_temperature_kelvin": {
+      "free": 0.06993231471793315
+     },
+     "exhaust_humidity_kg_per_kg": {
+      "free": 1.661066921262113e-06
+     },
+     "product_solids_kg_per_s": {
+      "free": 4.669536197794856e-07
+     }
+    },
+    "check_60min_6006": {
+     "bed_d10_m": {
+      "anchored_2h": 5.53489403738131e-07,
+      "free": 3.102592432405295e-07
+     },
+     "bed_d50_m": {
+      "anchored_2h": 1.1750848623948892e-07,
+      "free": 1.5542071772214229e-07
+     },
+     "bed_d90_m": {
+      "anchored_2h": 4.551178460791427e-07,
+      "free": 3.998579506594579e-07
+     },
+     "exhaust_temperature_kelvin": {
+      "free": 0.0725252026546417
+     },
+     "exhaust_humidity_kg_per_kg": {
+      "free": 1.8530797051894017e-06
+     },
+     "product_solids_kg_per_s": {
+      "free": 4.32924223442015e-07
+     }
+    },
+    "check_60min_6007": {
+     "bed_d10_m": {
+      "anchored_2h": 6.944859808983115e-07,
+      "free": 4.065836782447472e-07
+     },
+     "bed_d50_m": {
+      "anchored_2h": 8.030734305225257e-08,
+      "free": 7.868150038806145e-08
+     },
+     "bed_d90_m": {
+      "anchored_2h": 7.286555576768639e-07,
+      "free": 5.160624811076241e-07
+     },
+     "exhaust_temperature_kelvin": {
+      "free": 0.07257835425673809
+     },
+     "exhaust_humidity_kg_per_kg": {
+      "free": 1.620993254283563e-06
+     },
+     "product_solids_kg_per_s": {
+      "free": 3.1060558192720775e-07
+     }
+    }
+   }
+  }
+ },
+ "intervals_not_evaluated": [],
+ "run_records": {
+  "check_15min_6000": {
+   "duration_s": 28800.0,
+   "commit": "715bda4f857cadf36d1c019de6780a5a5b934231",
+   "dirty": false,
+   "returncode": 0,
+   "wall_s": 437.30021989997476,
+   "simulation_s": 331.393,
+   "job_s": 434.922,
+   "peak_bytes": 941461504,
+   "result_bytes": 1316031968,
+   "export_bytes": 104294626,
+   "wall_limit_s": 7200.0,
+   "stopped_at_wall_limit": false,
+   "logged_times": 65,
+   "last_logged_process_s": 28787.816036,
+   "times_the_last_one_was_logged": 1,
+   "stuck": false,
+   "saved_points": 10621,
+   "messages": 0,
+   "failure": null,
+   "top_class_share_at_end": 8.514864582697914e-23,
+   "feed_compositions": {
+    "gas_vapour_fraction_in": {
+     "planned_min_max": [
+      0.01,
+      0.01
+     ],
+     "exported_min_max": [
+      0.01,
+      0.01
+     ],
+     "max_abs_deviation_on_1s_grid": 0.0
+    },
+    "suspension_solid_fraction_in": {
+     "planned_min_max": [
+      0.3,
+      0.3
+     ],
+     "exported_min_max": [
+      0.3,
+      0.3
+     ],
+     "max_abs_deviation_on_1s_grid": 0.0
+    }
+   },
+   "plan_applied_max_abs_deviation_on_1s_grid": {
+    "gas_temperature_kelvin": 4.996536517865025e-10,
+    "gas_mass_flow_kg_per_s": 4.984207491176562e-14,
+    "spray_rate_kg_per_s": 4.95371972608627e-16
+   },
+   "balance_residuals_native": {
+    "solids": -9.634397370997866e-08,
+    "water": 6.290342184015712e-07,
+    "dry_gas": -1.0644755990487569e-08,
+    "heat": 0.0562643779057719
+   }
+  },
+  "check_15min_6001": {
+   "duration_s": 28800.0,
+   "commit": "715bda4f857cadf36d1c019de6780a5a5b934231",
+   "dirty": false,
+   "returncode": 0,
+   "wall_s": 362.5991447000124,
+   "simulation_s": 252.133,
+   "job_s": 360.505,
+   "peak_bytes": 929759232,
+   "result_bytes": 1285335268,
+   "export_bytes": 101136956,
+   "wall_limit_s": 7200.0,
+   "stopped_at_wall_limit": false,
+   "logged_times": 49,
+   "last_logged_process_s": 28443.541436,
+   "times_the_last_one_was_logged": 1,
+   "stuck": false,
+   "saved_points": 10352,
+   "messages": 0,
+   "failure": null,
+   "top_class_share_at_end": -3.8665456831444623e-23,
+   "feed_compositions": {
+    "gas_vapour_fraction_in": {
+     "planned_min_max": [
+      0.01,
+      0.01
+     ],
+     "exported_min_max": [
+      0.01,
+      0.01
+     ],
+     "max_abs_deviation_on_1s_grid": 0.0
+    },
+    "suspension_solid_fraction_in": {
+     "planned_min_max": [
+      0.3,
+      0.3
+     ],
+     "exported_min_max": [
+      0.3,
+      0.3
+     ],
+     "max_abs_deviation_on_1s_grid": 0.0
+    }
+   },
+   "plan_applied_max_abs_deviation_on_1s_grid": {
+    "gas_temperature_kelvin": 4.986873136658687e-10,
+    "gas_mass_flow_kg_per_s": 4.9845544358717575e-14,
+    "spray_rate_kg_per_s": 4.984077386915864e-16
+   },
+   "balance_residuals_native": {
+    "solids": -3.7572690151679515e-07,
+    "water": 3.2746454399883503e-07,
+    "dry_gas": 6.199388751271442e-09,
+    "heat": 0.056401828803756694
+   }
+  },
+  "check_15min_6002": {
+   "duration_s": 28800.0,
+   "commit": "715bda4f857cadf36d1c019de6780a5a5b934231",
+   "dirty": false,
+   "returncode": 0,
+   "wall_s": 401.9056558999873,
+   "simulation_s": 291.309,
+   "job_s": 399.273,
+   "peak_bytes": 941948928,
+   "result_bytes": 1316790712,
+   "export_bytes": 104054880,
+   "wall_limit_s": 7200.0,
+   "stopped_at_wall_limit": false,
+   "logged_times": 57,
+   "last_logged_process_s": 28541.458275,
+   "times_the_last_one_was_logged": 1,
+   "stuck": false,
+   "saved_points": 10635,
+   "messages": 0,
+   "failure": null,
+   "top_class_share_at_end": -2.2583010217358274e-20,
+   "feed_compositions": {
+    "gas_vapour_fraction_in": {
+     "planned_min_max": [
+      0.01,
+      0.01
+     ],
+     "exported_min_max": [
+      0.01,
+      0.01
+     ],
+     "max_abs_deviation_on_1s_grid": 0.0
+    },
+    "suspension_solid_fraction_in": {
+     "planned_min_max": [
+      0.3,
+      0.3
+     ],
+     "exported_min_max": [
+      0.3,
+      0.3
+     ],
+     "max_abs_deviation_on_1s_grid": 0.0
+    }
+   },
+   "plan_applied_max_abs_deviation_on_1s_grid": {
+    "gas_temperature_kelvin": 4.955040822096635e-10,
+    "gas_mass_flow_kg_per_s": 4.99184027447086e-14,
+    "spray_rate_kg_per_s": 4.967814354328581e-16
+   },
+   "balance_residuals_native": {
+    "solids": -1.8113591757815777e-07,
+    "water": 2.3023056290845167e-07,
+    "dry_gas": -1.0056358046654061e-08,
+    "heat": 0.0572208614907993
+   }
+  },
+  "check_15min_6003": {
+   "duration_s": 28800.0,
+   "commit": "715bda4f857cadf36d1c019de6780a5a5b934231",
+   "dirty": false,
+   "returncode": 0,
+   "wall_s": 536.8665944999957,
+   "simulation_s": 425.572,
+   "job_s": 533.821,
+   "peak_bytes": 959520768,
+   "result_bytes": 1364192184,
+   "export_bytes": 108746450,
+   "wall_limit_s": 7200.0,
+   "stopped_at_wall_limit": false,
+   "logged_times": 83,
+   "last_logged_process_s": 28462.474997,
+   "times_the_last_one_was_logged": 1,
+   "stuck": false,
+   "saved_points": 11096,
+   "messages": 0,
+   "failure": null,
+   "top_class_share_at_end": -1.0390693384933057e-25,
+   "feed_compositions": {
+    "gas_vapour_fraction_in": {
+     "planned_min_max": [
+      0.01,
+      0.01
+     ],
+     "exported_min_max": [
+      0.01,
+      0.01
+     ],
+     "max_abs_deviation_on_1s_grid": 0.0
+    },
+    "suspension_solid_fraction_in": {
+     "planned_min_max": [
+      0.3,
+      0.3
+     ],
+     "exported_min_max": [
+      0.3,
+      0.3
+     ],
+     "max_abs_deviation_on_1s_grid": 0.0
+    }
+   },
+   "plan_applied_max_abs_deviation_on_1s_grid": {
+    "gas_temperature_kelvin": 4.992557478544768e-10,
+    "gas_mass_flow_kg_per_s": 4.97241137153992e-14,
+    "spray_rate_kg_per_s": 4.956430231517484e-16
+   },
+   "balance_residuals_native": {
+    "solids": -1.469829054135203e-07,
+    "water": 1.945498106656246e-07,
+    "dry_gas": -1.1578426044394904e-08,
+    "heat": 0.057429198936461694
+   }
+  },
+  "check_15min_6004": {
+   "duration_s": 28800.0,
+   "commit": "715bda4f857cadf36d1c019de6780a5a5b934231",
+   "dirty": false,
+   "returncode": 0,
+   "wall_s": 497.4321376000007,
+   "simulation_s": 386.457,
+   "job_s": 495.145,
+   "peak_bytes": 964734976,
+   "result_bytes": 1376319088,
+   "export_bytes": 109974662,
+   "wall_limit_s": 7200.0,
+   "stopped_at_wall_limit": false,
+   "logged_times": 75,
+   "last_logged_process_s": 28411.471743,
+   "times_the_last_one_was_logged": 1,
+   "stuck": false,
+   "saved_points": 11163,
+   "messages": 0,
+   "failure": null,
+   "top_class_share_at_end": -3.735658599661332e-19,
+   "feed_compositions": {
+    "gas_vapour_fraction_in": {
+     "planned_min_max": [
+      0.01,
+      0.01
+     ],
+     "exported_min_max": [
+      0.01,
+      0.01
+     ],
+     "max_abs_deviation_on_1s_grid": 0.0
+    },
+    "suspension_solid_fraction_in": {
+     "planned_min_max": [
+      0.3,
+      0.3
+     ],
+     "exported_min_max": [
+      0.3,
+      0.3
+     ],
+     "max_abs_deviation_on_1s_grid": 0.0
+    }
+   },
+   "plan_applied_max_abs_deviation_on_1s_grid": {
+    "gas_temperature_kelvin": 4.981757228961214e-10,
+    "gas_mass_flow_kg_per_s": 4.997391389593986e-14,
+    "spray_rate_kg_per_s": 4.895172808772053e-16
+   },
+   "balance_residuals_native": {
+    "solids": 1.797644074770651e-07,
+    "water": 9.886713586520459e-08,
+    "dry_gas": -1.2893197161967144e-08,
+    "heat": 0.05688651872593441
+   }
+  },
+  "check_15min_6005": {
+   "duration_s": 28800.0,
+   "commit": "715bda4f857cadf36d1c019de6780a5a5b934231",
+   "dirty": false,
+   "returncode": 0,
+   "wall_s": 537.937416700006,
+   "simulation_s": 425.351,
+   "job_s": 534.892,
+   "peak_bytes": 956276736,
+   "result_bytes": 1353675304,
+   "export_bytes": 107731808,
+   "wall_limit_s": 7200.0,
+   "stopped_at_wall_limit": false,
+   "logged_times": 83,
+   "last_logged_process_s": 28668.55947,
+   "times_the_last_one_was_logged": 1,
+   "stuck": false,
+   "saved_points": 10978,
+   "messages": 0,
+   "failure": null,
+   "top_class_share_at_end": -2.2531254331549715e-25,
+   "feed_compositions": {
+    "gas_vapour_fraction_in": {
+     "planned_min_max": [
+      0.01,
+      0.01
+     ],
+     "exported_min_max": [
+      0.01,
+      0.01
+     ],
+     "max_abs_deviation_on_1s_grid": 0.0
+    },
+    "suspension_solid_fraction_in": {
+     "planned_min_max": [
+      0.3,
+      0.3
+     ],
+     "exported_min_max": [
+      0.3,
+      0.3
+     ],
+     "max_abs_deviation_on_1s_grid": 0.0
+    }
+   },
+   "plan_applied_max_abs_deviation_on_1s_grid": {
+    "gas_temperature_kelvin": 4.986304702470079e-10,
+    "gas_mass_flow_kg_per_s": 4.975186929101483e-14,
+    "spray_rate_kg_per_s": 4.993835206468233e-16
+   },
+   "balance_residuals_native": {
+    "solids": -2.2133830803147548e-07,
+    "water": -2.8134214546954663e-07,
+    "dry_gas": 2.7118494048790067e-09,
+    "heat": 0.05678523245617648
+   }
+  },
+  "check_15min_6006": {
+   "duration_s": 28800.0,
+   "commit": "715bda4f857cadf36d1c019de6780a5a5b934231",
+   "dirty": false,
+   "returncode": 0,
+   "wall_s": 348.8860323999834,
+   "simulation_s": 236.542,
+   "job_s": 345.7,
+   "peak_bytes": 925204480,
+   "result_bytes": 1282116460,
+   "export_bytes": 101602151,
+   "wall_limit_s": 7200.0,
+   "stopped_at_wall_limit": false,
+   "logged_times": 46,
+   "last_logged_process_s": 28454.435785,
+   "times_the_last_one_was_logged": 1,
+   "stuck": false,
+   "saved_points": 10323,
+   "messages": 0,
+   "failure": null,
+   "top_class_share_at_end": 9.092675049837395e-21,
+   "feed_compositions": {
+    "gas_vapour_fraction_in": {
+     "planned_min_max": [
+      0.01,
+      0.01
+     ],
+     "exported_min_max": [
+      0.01,
+      0.01
+     ],
+     "max_abs_deviation_on_1s_grid": 0.0
+    },
+    "suspension_solid_fraction_in": {
+     "planned_min_max": [
+      0.3,
+      0.3
+     ],
+     "exported_min_max": [
+      0.3,
+      0.3
+     ],
+     "max_abs_deviation_on_1s_grid": 0.0
+    }
+   },
+   "plan_applied_max_abs_deviation_on_1s_grid": {
+    "gas_temperature_kelvin": 4.995968083676416e-10,
+    "gas_mass_flow_kg_per_s": 4.984207491176562e-14,
+    "spray_rate_kg_per_s": 4.942877704361415e-16
+   },
+   "balance_residuals_native": {
+    "solids": 1.6884961844390072e-07,
+    "water": 7.458017313735493e-07,
+    "dry_gas": -7.314322968883241e-10,
+    "heat": 0.055997824594071065
+   }
+  },
+  "check_15min_6007": {
+   "duration_s": 28800.0,
+   "commit": "715bda4f857cadf36d1c019de6780a5a5b934231",
+   "dirty": false,
+   "returncode": 0,
+   "wall_s": 330.26681659999304,
+   "simulation_s": 219.528,
+   "job_s": 327.781,
+   "peak_bytes": 934793216,
+   "result_bytes": 1307498368,
+   "export_bytes": 103546706,
+   "wall_limit_s": 7200.0,
+   "stopped_at_wall_limit": false,
+   "logged_times": 43,
+   "last_logged_process_s": 28569.417635,
+   "times_the_last_one_was_logged": 1,
+   "stuck": false,
+   "saved_points": 10523,
+   "messages": 0,
+   "failure": null,
+   "top_class_share_at_end": -8.669879262362435e-19,
+   "feed_compositions": {
+    "gas_vapour_fraction_in": {
+     "planned_min_max": [
+      0.01,
+      0.01
+     ],
+     "exported_min_max": [
+      0.01,
+      0.01
+     ],
+     "max_abs_deviation_on_1s_grid": 0.0
+    },
+    "suspension_solid_fraction_in": {
+     "planned_min_max": [
+      0.3,
+      0.3
+     ],
+     "exported_min_max": [
+      0.3,
+      0.3
+     ],
+     "max_abs_deviation_on_1s_grid": 0.0
+    }
+   },
+   "plan_applied_max_abs_deviation_on_1s_grid": {
+    "gas_temperature_kelvin": 4.981188794772606e-10,
+    "gas_mass_flow_kg_per_s": 4.9835136017861714e-14,
+    "spray_rate_kg_per_s": 4.975945870622223e-16
+   },
+   "balance_residuals_native": {
+    "solids": -1.9669498579021564e-08,
+    "water": 6.602328366032554e-07,
+    "dry_gas": 2.8536954105153627e-09,
+    "heat": 0.05616721189749997
+   }
+  },
+  "check_30min_6000": {
+   "duration_s": 28800.0,
+   "commit": "715bda4f857cadf36d1c019de6780a5a5b934231",
+   "dirty": false,
+   "returncode": 0,
+   "wall_s": 518.9030975999776,
+   "simulation_s": 433.3,
+   "job_s": 516.835,
+   "peak_bytes": 953548800,
+   "result_bytes": 1344962888,
+   "export_bytes": 107686114,
+   "wall_limit_s": 7200.0,
+   "stopped_at_wall_limit": false,
+   "logged_times": 84,
+   "last_logged_process_s": 28784.350319,
+   "times_the_last_one_was_logged": 1,
+   "stuck": false,
+   "saved_points": 10946,
+   "messages": 0,
+   "failure": null,
+   "top_class_share_at_end": 5.641301244278167e-23,
+   "feed_compositions": {
+    "gas_vapour_fraction_in": {
+     "planned_min_max": [
+      0.01,
+      0.01
+     ],
+     "exported_min_max": [
+      0.01,
+      0.01
+     ],
+     "max_abs_deviation_on_1s_grid": 0.0
+    },
+    "suspension_solid_fraction_in": {
+     "planned_min_max": [
+      0.3,
+      0.3
+     ],
+     "exported_min_max": [
+      0.3,
+      0.3
+     ],
+     "max_abs_deviation_on_1s_grid": 0.0
+    }
+   },
+   "plan_applied_max_abs_deviation_on_1s_grid": {
+    "gas_temperature_kelvin": 4.996536517865025e-10,
+    "gas_mass_flow_kg_per_s": 4.984207491176562e-14,
+    "spray_rate_kg_per_s": 4.95371972608627e-16
+   },
+   "balance_residuals_native": {
+    "solids": 2.3277680687291516e-08,
+    "water": 4.561961120302905e-07,
+    "dry_gas": 9.717846846616302e-09,
+    "heat": 0.056344613149828054
+   }
+  },
+  "check_30min_6001": {
+   "duration_s": 28800.0,
+   "commit": "715bda4f857cadf36d1c019de6780a5a5b934231",
+   "dirty": false,
+   "returncode": 0,
+   "wall_s": 367.957825599995,
+   "simulation_s": 287.8,
+   "job_s": 365.972,
+   "peak_bytes": 921456640,
+   "result_bytes": 1265380284,
+   "export_bytes": 99752326,
+   "wall_limit_s": 7200.0,
+   "stopped_at_wall_limit": false,
+   "logged_times": 56,
+   "last_logged_process_s": 28578.482542,
+   "times_the_last_one_was_logged": 1,
+   "stuck": false,
+   "saved_points": 10194,
+   "messages": 0,
+   "failure": null,
+   "top_class_share_at_end": 7.185481948187711e-21,
+   "feed_compositions": {
+    "gas_vapour_fraction_in": {
+     "planned_min_max": [
+      0.01,
+      0.01
+     ],
+     "exported_min_max": [
+      0.01,
+      0.01
+     ],
+     "max_abs_deviation_on_1s_grid": 0.0
+    },
+    "suspension_solid_fraction_in": {
+     "planned_min_max": [
+      0.3,
+      0.3
+     ],
+     "exported_min_max": [
+      0.3,
+      0.3
+     ],
+     "max_abs_deviation_on_1s_grid": 0.0
+    }
+   },
+   "plan_applied_max_abs_deviation_on_1s_grid": {
+    "gas_temperature_kelvin": 4.986873136658687e-10,
+    "gas_mass_flow_kg_per_s": 4.9845544358717575e-14,
+    "spray_rate_kg_per_s": 4.984077386915864e-16
+   },
+   "balance_residuals_native": {
+    "solids": -9.557132149000585e-08,
+    "water": -6.865993679149662e-07,
+    "dry_gas": 1.1383238849212e-08,
+    "heat": 0.056482639348379084
+   }
+  },
+  "check_30min_6002": {
+   "duration_s": 28800.0,
+   "commit": "715bda4f857cadf36d1c019de6780a5a5b934231",
+   "dirty": false,
+   "returncode": 0,
+   "wall_s": 606.3182922000124,
+   "simulation_s": 518.807,
+   "job_s": 604.524,
+   "peak_bytes": 962117632,
+   "result_bytes": 1365020208,
+   "export_bytes": 114832888,
+   "wall_limit_s": 7200.0,
+   "stopped_at_wall_limit": false,
+   "logged_times": 101,
+   "last_logged_process_s": 28645.976649,
+   "times_the_last_one_was_logged": 1,
+   "stuck": false,
+   "saved_points": 11694,
+   "messages": 0,
+   "failure": null,
+   "top_class_share_at_end": -1.7851230391064238e-25,
+   "feed_compositions": {
+    "gas_vapour_fraction_in": {
+     "planned_min_max": [
+      0.01,
+      0.01
+     ],
+     "exported_min_max": [
+      0.01,
+      0.01
+     ],
+     "max_abs_deviation_on_1s_grid": 0.0
+    },
+    "suspension_solid_fraction_in": {
+     "planned_min_max": [
+      0.3,
+      0.3
+     ],
+     "exported_min_max": [
+      0.3,
+      0.3
+     ],
+     "max_abs_deviation_on_1s_grid": 0.0
+    }
+   },
+   "plan_applied_max_abs_deviation_on_1s_grid": {
+    "gas_temperature_kelvin": 4.955040822096635e-10,
+    "gas_mass_flow_kg_per_s": 4.99184027447086e-14,
+    "spray_rate_kg_per_s": 4.967814354328581e-16
+   },
+   "balance_residuals_native": {
+    "solids": -7.537708005078484e-08,
+    "water": -6.339666670169615e-07,
+    "dry_gas": 1.6120768855222652e-10,
+    "heat": 0.05730445135937967
+   }
+  },
+  "check_30min_6003": {
+   "duration_s": 28800.0,
+   "commit": "715bda4f857cadf36d1c019de6780a5a5b934231",
+   "dirty": false,
+   "returncode": 0,
+   "wall_s": 397.19158149999566,
+   "simulation_s": 312.496,
+   "job_s": 395.381,
+   "peak_bytes": 946089984,
+   "result_bytes": 1325982304,
+   "export_bytes": 105151455,
+   "wall_limit_s": 7200.0,
+   "stopped_at_wall_limit": false,
+   "logged_times": 61,
+   "last_logged_process_s": 28735.680932,
+   "times_the_last_one_was_logged": 1,
+   "stuck": false,
+   "saved_points": 10748,
+   "messages": 0,
+   "failure": null,
+   "top_class_share_at_end": 2.4194969532234065e-23,
+   "feed_compositions": {
+    "gas_vapour_fraction_in": {
+     "planned_min_max": [
+      0.01,
+      0.01
+     ],
+     "exported_min_max": [
+      0.01,
+      0.01
+     ],
+     "max_abs_deviation_on_1s_grid": 0.0
+    },
+    "suspension_solid_fraction_in": {
+     "planned_min_max": [
+      0.3,
+      0.3
+     ],
+     "exported_min_max": [
+      0.3,
+      0.3
+     ],
+     "max_abs_deviation_on_1s_grid": 0.0
+    }
+   },
+   "plan_applied_max_abs_deviation_on_1s_grid": {
+    "gas_temperature_kelvin": 4.992557478544768e-10,
+    "gas_mass_flow_kg_per_s": 4.97241137153992e-14,
+    "spray_rate_kg_per_s": 4.956430231517484e-16
+   },
+   "balance_residuals_native": {
+    "solids": 3.6915381293516197e-07,
+    "water": 1.1172338882327066e-06,
+    "dry_gas": -2.22374922785175e-09,
+    "heat": 0.05750974879041717
+   }
+  },
+  "check_30min_6004": {
+   "duration_s": 28800.0,
+   "commit": "715bda4f857cadf36d1c019de6780a5a5b934231",
+   "dirty": false,
+   "returncode": 0,
+   "wall_s": 633.6070749000064,
+   "simulation_s": 546.468,
+   "job_s": 631.962,
+   "peak_bytes": 971894784,
+   "result_bytes": 1393748716,
+   "export_bytes": 118222368,
+   "wall_limit_s": 7200.0,
+   "stopped_at_wall_limit": false,
+   "logged_times": 107,
+   "last_logged_process_s": 28773.89869,
+   "times_the_last_one_was_logged": 1,
+   "stuck": false,
+   "saved_points": 11986,
+   "messages": 0,
+   "failure": null,
+   "top_class_share_at_end": -3.3128320225765876e-19,
+   "feed_compositions": {
+    "gas_vapour_fraction_in": {
+     "planned_min_max": [
+      0.01,
+      0.01
+     ],
+     "exported_min_max": [
+      0.01,
+      0.01
+     ],
+     "max_abs_deviation_on_1s_grid": 0.0
+    },
+    "suspension_solid_fraction_in": {
+     "planned_min_max": [
+      0.3,
+      0.3
+     ],
+     "exported_min_max": [
+      0.3,
+      0.3
+     ],
+     "max_abs_deviation_on_1s_grid": 0.0
+    }
+   },
+   "plan_applied_max_abs_deviation_on_1s_grid": {
+    "gas_temperature_kelvin": 4.981757228961214e-10,
+    "gas_mass_flow_kg_per_s": 4.997391389593986e-14,
+    "spray_rate_kg_per_s": 4.895172808772053e-16
+   },
+   "balance_residuals_native": {
+    "solids": 2.910818901189971e-08,
+    "water": -1.651553704842945e-07,
+    "dry_gas": 5.22632981398313e-09,
+    "heat": 0.056971953099207405
+   }
+  },
+  "check_30min_6005": {
+   "duration_s": 28800.0,
+   "commit": "715bda4f857cadf36d1c019de6780a5a5b934231",
+   "dirty": false,
+   "returncode": 0,
+   "wall_s": 455.8840857000032,
+   "simulation_s": 369.268,
+   "job_s": 454.94,
+   "peak_bytes": 958889984,
+   "result_bytes": 1360558728,
+   "export_bytes": 107930158,
+   "wall_limit_s": 7200.0,
+   "stopped_at_wall_limit": false,
+   "logged_times": 72,
+   "last_logged_process_s": 28425.181155,
+   "times_the_last_one_was_logged": 1,
+   "stuck": false,
+   "saved_points": 11023,
+   "messages": 0,
+   "failure": null,
+   "top_class_share_at_end": -8.14515723851091e-20,
+   "feed_compositions": {
+    "gas_vapour_fraction_in": {
+     "planned_min_max": [
+      0.01,
+      0.01
+     ],
+     "exported_min_max": [
+      0.01,
+      0.01
+     ],
+     "max_abs_deviation_on_1s_grid": 0.0
+    },
+    "suspension_solid_fraction_in": {
+     "planned_min_max": [
+      0.3,
+      0.3
+     ],
+     "exported_min_max": [
+      0.3,
+      0.3
+     ],
+     "max_abs_deviation_on_1s_grid": 0.0
+    }
+   },
+   "plan_applied_max_abs_deviation_on_1s_grid": {
+    "gas_temperature_kelvin": 4.986304702470079e-10,
+    "gas_mass_flow_kg_per_s": 4.975186929101483e-14,
+    "spray_rate_kg_per_s": 4.993835206468233e-16
+   },
+   "balance_residuals_native": {
+    "solids": 4.6885948478592505e-08,
+    "water": -1.6366167601274765e-07,
+    "dry_gas": 1.0546127002078053e-09,
+    "heat": 0.05686789752644379
+   }
+  },
+  "check_30min_6006": {
+   "duration_s": 28800.0,
+   "commit": "715bda4f857cadf36d1c019de6780a5a5b934231",
+   "dirty": false,
+   "returncode": 0,
+   "wall_s": 345.744465900003,
+   "simulation_s": 260.947,
+   "job_s": 343.713,
+   "peak_bytes": 937148416,
+   "result_bytes": 1310303752,
+   "export_bytes": 103739890,
+   "wall_limit_s": 7200.0,
+   "stopped_at_wall_limit": false,
+   "logged_times": 51,
+   "last_logged_process_s": 28489.963553,
+   "times_the_last_one_was_logged": 1,
+   "stuck": false,
+   "saved_points": 10569,
+   "messages": 0,
+   "failure": null,
+   "top_class_share_at_end": -1.3644874463508316e-21,
+   "feed_compositions": {
+    "gas_vapour_fraction_in": {
+     "planned_min_max": [
+      0.01,
+      0.01
+     ],
+     "exported_min_max": [
+      0.01,
+      0.01
+     ],
+     "max_abs_deviation_on_1s_grid": 0.0
+    },
+    "suspension_solid_fraction_in": {
+     "planned_min_max": [
+      0.3,
+      0.3
+     ],
+     "exported_min_max": [
+      0.3,
+      0.3
+     ],
+     "max_abs_deviation_on_1s_grid": 0.0
+    }
+   },
+   "plan_applied_max_abs_deviation_on_1s_grid": {
+    "gas_temperature_kelvin": 4.995968083676416e-10,
+    "gas_mass_flow_kg_per_s": 4.984207491176562e-14,
+    "spray_rate_kg_per_s": 4.942877704361415e-16
+   },
+   "balance_residuals_native": {
+    "solids": -2.9726851111131285e-07,
+    "water": 4.778135605938192e-07,
+    "dry_gas": -9.142563642792168e-09,
+    "heat": 0.05608249025130715
+   }
+  },
+  "check_30min_6007": {
+   "duration_s": 28800.0,
+   "commit": "715bda4f857cadf36d1c019de6780a5a5b934231",
+   "dirty": false,
+   "returncode": 0,
+   "wall_s": 438.2815847999882,
+   "simulation_s": 347.204,
+   "job_s": 436.82,
+   "peak_bytes": 960364544,
+   "result_bytes": 1367520184,
+   "export_bytes": 109538885,
+   "wall_limit_s": 7200.0,
+   "stopped_at_wall_limit": false,
+   "logged_times": 68,
+   "last_logged_process_s": 28659.336818,
+   "times_the_last_one_was_logged": 1,
+   "stuck": false,
+   "saved_points": 11121,
+   "messages": 0,
+   "failure": null,
+   "top_class_share_at_end": 1.9504345728930824e-19,
+   "feed_compositions": {
+    "gas_vapour_fraction_in": {
+     "planned_min_max": [
+      0.01,
+      0.01
+     ],
+     "exported_min_max": [
+      0.01,
+      0.01
+     ],
+     "max_abs_deviation_on_1s_grid": 0.0
+    },
+    "suspension_solid_fraction_in": {
+     "planned_min_max": [
+      0.3,
+      0.3
+     ],
+     "exported_min_max": [
+      0.3,
+      0.3
+     ],
+     "max_abs_deviation_on_1s_grid": 0.0
+    }
+   },
+   "plan_applied_max_abs_deviation_on_1s_grid": {
+    "gas_temperature_kelvin": 4.981188794772606e-10,
+    "gas_mass_flow_kg_per_s": 4.9835136017861714e-14,
+    "spray_rate_kg_per_s": 4.975945870622223e-16
+   },
+   "balance_residuals_native": {
+    "solids": 2.1261229708449475e-09,
+    "water": -3.2096485086731907e-07,
+    "dry_gas": -2.238680875226353e-08,
+    "heat": 0.05625175211035077
+   }
+  },
+  "check_60min_6000": {
+   "duration_s": 28800.0,
+   "commit": "715bda4f857cadf36d1c019de6780a5a5b934231",
+   "dirty": false,
+   "returncode": 0,
+   "wall_s": 462.677380499983,
+   "simulation_s": 382.375,
+   "job_s": 461.12,
+   "peak_bytes": 951750656,
+   "result_bytes": 1342959720,
+   "export_bytes": 106532445,
+   "wall_limit_s": 7200.0,
+   "stopped_at_wall_limit": false,
+   "logged_times": 74,
+   "last_logged_process_s": 28783.088245,
+   "times_the_last_one_was_logged": 1,
+   "stuck": false,
+   "saved_points": 10856,
+   "messages": 0,
+   "failure": null,
+   "top_class_share_at_end": 9.954206066371271e-21,
+   "feed_compositions": {
+    "gas_vapour_fraction_in": {
+     "planned_min_max": [
+      0.01,
+      0.01
+     ],
+     "exported_min_max": [
+      0.01,
+      0.01
+     ],
+     "max_abs_deviation_on_1s_grid": 0.0
+    },
+    "suspension_solid_fraction_in": {
+     "planned_min_max": [
+      0.3,
+      0.3
+     ],
+     "exported_min_max": [
+      0.3,
+      0.3
+     ],
+     "max_abs_deviation_on_1s_grid": 0.0
+    }
+   },
+   "plan_applied_max_abs_deviation_on_1s_grid": {
+    "gas_temperature_kelvin": 4.996536517865025e-10,
+    "gas_mass_flow_kg_per_s": 4.984207491176562e-14,
+    "spray_rate_kg_per_s": 4.95371972608627e-16
+   },
+   "balance_residuals_native": {
+    "solids": -3.179270007530248e-08,
+    "water": 1.1535892888666152e-06,
+    "dry_gas": -3.524187736960769e-09,
+    "heat": 0.05637899028590981
+   }
+  },
+  "check_60min_6001": {
+   "duration_s": 28800.0,
+   "commit": "715bda4f857cadf36d1c019de6780a5a5b934231",
+   "dirty": false,
+   "returncode": 0,
+   "wall_s": 331.9004158000171,
+   "simulation_s": 249.62,
+   "job_s": 330.126,
+   "peak_bytes": 925110272,
+   "result_bytes": 1277830812,
+   "export_bytes": 100797374,
+   "wall_limit_s": 7200.0,
+   "stopped_at_wall_limit": false,
+   "logged_times": 49,
+   "last_logged_process_s": 28632.716247,
+   "times_the_last_one_was_logged": 1,
+   "stuck": false,
+   "saved_points": 10292,
+   "messages": 0,
+   "failure": null,
+   "top_class_share_at_end": 3.476829596058306e-21,
+   "feed_compositions": {
+    "gas_vapour_fraction_in": {
+     "planned_min_max": [
+      0.01,
+      0.01
+     ],
+     "exported_min_max": [
+      0.01,
+      0.01
+     ],
+     "max_abs_deviation_on_1s_grid": 0.0
+    },
+    "suspension_solid_fraction_in": {
+     "planned_min_max": [
+      0.3,
+      0.3
+     ],
+     "exported_min_max": [
+      0.3,
+      0.3
+     ],
+     "max_abs_deviation_on_1s_grid": 0.0
+    }
+   },
+   "plan_applied_max_abs_deviation_on_1s_grid": {
+    "gas_temperature_kelvin": 4.986873136658687e-10,
+    "gas_mass_flow_kg_per_s": 4.9845544358717575e-14,
+    "spray_rate_kg_per_s": 4.984077386915864e-16
+   },
+   "balance_residuals_native": {
+    "solids": 1.783739171309544e-10,
+    "water": -6.094976641531382e-07,
+    "dry_gas": -3.5823850417409587e-09,
+    "heat": 0.05652078734296946
+   }
+  },
+  "check_60min_6002": {
+   "duration_s": 28800.0,
+   "commit": "715bda4f857cadf36d1c019de6780a5a5b934231",
+   "dirty": false,
+   "returncode": 0,
+   "wall_s": 385.8667076000129,
+   "simulation_s": 311.115,
+   "job_s": 384.155,
+   "peak_bytes": 948994048,
+   "result_bytes": 1345560256,
+   "export_bytes": 106168127,
+   "wall_limit_s": 7200.0,
+   "stopped_at_wall_limit": false,
+   "logged_times": 61,
+   "last_logged_process_s": 28733.916072,
+   "times_the_last_one_was_logged": 1,
+   "stuck": false,
+   "saved_points": 10851,
+   "messages": 0,
+   "failure": null,
+   "top_class_share_at_end": 1.5441984606750344e-26,
+   "feed_compositions": {
+    "gas_vapour_fraction_in": {
+     "planned_min_max": [
+      0.01,
+      0.01
+     ],
+     "exported_min_max": [
+      0.01,
+      0.01
+     ],
+     "max_abs_deviation_on_1s_grid": 0.0
+    },
+    "suspension_solid_fraction_in": {
+     "planned_min_max": [
+      0.3,
+      0.3
+     ],
+     "exported_min_max": [
+      0.3,
+      0.3
+     ],
+     "max_abs_deviation_on_1s_grid": 0.0
+    }
+   },
+   "plan_applied_max_abs_deviation_on_1s_grid": {
+    "gas_temperature_kelvin": 4.955040822096635e-10,
+    "gas_mass_flow_kg_per_s": 4.99184027447086e-14,
+    "spray_rate_kg_per_s": 4.967814354328581e-16
+   },
+   "balance_residuals_native": {
+    "solids": -3.633133399992922e-07,
+    "water": 1.0460756045812127e-06,
+    "dry_gas": -1.1307040881294998e-08,
+    "heat": 0.057339741840580064
+   }
+  },
+  "check_60min_6003": {
+   "duration_s": 28800.0,
+   "commit": "715bda4f857cadf36d1c019de6780a5a5b934231",
+   "dirty": false,
+   "returncode": 0,
+   "wall_s": 391.2819588999846,
+   "simulation_s": 319.996,
+   "job_s": 389.575,
+   "peak_bytes": 940306432,
+   "result_bytes": 1307507696,
+   "export_bytes": 103603975,
+   "wall_limit_s": 7200.0,
+   "stopped_at_wall_limit": false,
+   "logged_times": 62,
+   "last_logged_process_s": 28154.907117,
+   "times_the_last_one_was_logged": 1,
+   "stuck": false,
+   "saved_points": 10622,
+   "messages": 0,
+   "failure": null,
+   "top_class_share_at_end": -2.9218712202999782e-27,
+   "feed_compositions": {
+    "gas_vapour_fraction_in": {
+     "planned_min_max": [
+      0.01,
+      0.01
+     ],
+     "exported_min_max": [
+      0.01,
+      0.01
+     ],
+     "max_abs_deviation_on_1s_grid": 0.0
+    },
+    "suspension_solid_fraction_in": {
+     "planned_min_max": [
+      0.3,
+      0.3
+     ],
+     "exported_min_max": [
+      0.3,
+      0.3
+     ],
+     "max_abs_deviation_on_1s_grid": 0.0
+    }
+   },
+   "plan_applied_max_abs_deviation_on_1s_grid": {
+    "gas_temperature_kelvin": 4.992557478544768e-10,
+    "gas_mass_flow_kg_per_s": 4.97241137153992e-14,
+    "spray_rate_kg_per_s": 4.956430231517484e-16
+   },
+   "balance_residuals_native": {
+    "solids": -4.423245035828933e-08,
+    "water": 2.04853429641183e-07,
+    "dry_gas": 5.992284150779608e-09,
+    "heat": 0.05754698888047916
+   }
+  },
+  "check_60min_6004": {
+   "duration_s": 28800.0,
+   "commit": "715bda4f857cadf36d1c019de6780a5a5b934231",
+   "dirty": false,
+   "returncode": 0,
+   "wall_s": 944.3222951999924,
+   "simulation_s": 878.953,
+   "job_s": 942.616,
+   "peak_bytes": 1066590208,
+   "result_bytes": 1404707416,
+   "export_bytes": 129380981,
+   "wall_limit_s": 7200.0,
+   "stopped_at_wall_limit": false,
+   "logged_times": 172,
+   "last_logged_process_s": 28702.334623,
+   "times_the_last_one_was_logged": 1,
+   "stuck": false,
+   "saved_points": 13141,
+   "messages": 0,
+   "failure": null,
+   "top_class_share_at_end": 6.647517234466701e-19,
+   "feed_compositions": {
+    "gas_vapour_fraction_in": {
+     "planned_min_max": [
+      0.01,
+      0.01
+     ],
+     "exported_min_max": [
+      0.01,
+      0.01
+     ],
+     "max_abs_deviation_on_1s_grid": 0.0
+    },
+    "suspension_solid_fraction_in": {
+     "planned_min_max": [
+      0.3,
+      0.3
+     ],
+     "exported_min_max": [
+      0.3,
+      0.3
+     ],
+     "max_abs_deviation_on_1s_grid": 0.0
+    }
+   },
+   "plan_applied_max_abs_deviation_on_1s_grid": {
+    "gas_temperature_kelvin": 4.981757228961214e-10,
+    "gas_mass_flow_kg_per_s": 4.997391389593986e-14,
+    "spray_rate_kg_per_s": 4.895172808772053e-16
+   },
+   "balance_residuals_native": {
+    "solids": 2.992107396081709e-07,
+    "water": 5.283375128857425e-07,
+    "dry_gas": -1.612971527660119e-08,
+    "heat": 0.05700390829405015
+   }
+  },
+  "check_60min_6005": {
+   "duration_s": 28800.0,
+   "commit": "715bda4f857cadf36d1c019de6780a5a5b934231",
+   "dirty": false,
+   "returncode": 0,
+   "wall_s": 529.5680244999821,
+   "simulation_s": 462.279,
+   "job_s": 527.862,
+   "peak_bytes": 975622144,
+   "result_bytes": 1419039072,
+   "export_bytes": 112173134,
+   "wall_limit_s": 7200.0,
+   "stopped_at_wall_limit": false,
+   "logged_times": 90,
+   "last_logged_process_s": 28203.487048,
+   "times_the_last_one_was_logged": 1,
+   "stuck": false,
+   "saved_points": 11432,
+   "messages": 0,
+   "failure": null,
+   "top_class_share_at_end": 2.9280910071106146e-23,
+   "feed_compositions": {
+    "gas_vapour_fraction_in": {
+     "planned_min_max": [
+      0.01,
+      0.01
+     ],
+     "exported_min_max": [
+      0.01,
+      0.01
+     ],
+     "max_abs_deviation_on_1s_grid": 0.0
+    },
+    "suspension_solid_fraction_in": {
+     "planned_min_max": [
+      0.3,
+      0.3
+     ],
+     "exported_min_max": [
+      0.3,
+      0.3
+     ],
+     "max_abs_deviation_on_1s_grid": 0.0
+    }
+   },
+   "plan_applied_max_abs_deviation_on_1s_grid": {
+    "gas_temperature_kelvin": 4.986304702470079e-10,
+    "gas_mass_flow_kg_per_s": 4.975186929101483e-14,
+    "spray_rate_kg_per_s": 4.993835206468233e-16
+   },
+   "balance_residuals_native": {
+    "solids": 1.6345115244280717e-07,
+    "water": 2.9015513222883063e-07,
+    "dry_gas": -2.9519105063276906e-08,
+    "heat": 0.05690280668981367
+   }
+  },
+  "check_60min_6006": {
+   "duration_s": 28800.0,
+   "commit": "715bda4f857cadf36d1c019de6780a5a5b934231",
+   "dirty": false,
+   "returncode": 0,
+   "wall_s": 369.30613260000246,
+   "simulation_s": 304.548,
+   "job_s": 367.669,
+   "peak_bytes": 934350848,
+   "result_bytes": 1296552528,
+   "export_bytes": 102332540,
+   "wall_limit_s": 7200.0,
+   "stopped_at_wall_limit": false,
+   "logged_times": 59,
+   "last_logged_process_s": 28419.051235,
+   "times_the_last_one_was_logged": 1,
+   "stuck": false,
+   "saved_points": 10440,
+   "messages": 0,
+   "failure": null,
+   "top_class_share_at_end": 4.110854245010191e-21,
+   "feed_compositions": {
+    "gas_vapour_fraction_in": {
+     "planned_min_max": [
+      0.01,
+      0.01
+     ],
+     "exported_min_max": [
+      0.01,
+      0.01
+     ],
+     "max_abs_deviation_on_1s_grid": 0.0
+    },
+    "suspension_solid_fraction_in": {
+     "planned_min_max": [
+      0.3,
+      0.3
+     ],
+     "exported_min_max": [
+      0.3,
+      0.3
+     ],
+     "max_abs_deviation_on_1s_grid": 0.0
+    }
+   },
+   "plan_applied_max_abs_deviation_on_1s_grid": {
+    "gas_temperature_kelvin": 4.995968083676416e-10,
+    "gas_mass_flow_kg_per_s": 4.984207491176562e-14,
+    "spray_rate_kg_per_s": 4.942877704361415e-16
+   },
+   "balance_residuals_native": {
+    "solids": 1.0206334202885853e-07,
+    "water": 1.0068150780884846e-06,
+    "dry_gas": -5.860938645113211e-10,
+    "heat": 0.05611630209313007
+   }
+  },
+  "check_60min_6007": {
+   "duration_s": 28800.0,
+   "commit": "715bda4f857cadf36d1c019de6780a5a5b934231",
+   "dirty": false,
+   "returncode": 0,
+   "wall_s": 365.4486976999906,
+   "simulation_s": 298.69,
+   "job_s": 363.618,
+   "peak_bytes": 953978880,
+   "result_bytes": 1349156416,
+   "export_bytes": 106716373,
+   "wall_limit_s": 7200.0,
+   "stopped_at_wall_limit": false,
+   "logged_times": 58,
+   "last_logged_process_s": 28216.343885,
+   "times_the_last_one_was_logged": 1,
+   "stuck": false,
+   "saved_points": 10885,
+   "messages": 0,
+   "failure": null,
+   "top_class_share_at_end": -5.636110015167668e-20,
+   "feed_compositions": {
+    "gas_vapour_fraction_in": {
+     "planned_min_max": [
+      0.01,
+      0.01
+     ],
+     "exported_min_max": [
+      0.01,
+      0.01
+     ],
+     "max_abs_deviation_on_1s_grid": 0.0
+    },
+    "suspension_solid_fraction_in": {
+     "planned_min_max": [
+      0.3,
+      0.3
+     ],
+     "exported_min_max": [
+      0.3,
+      0.3
+     ],
+     "max_abs_deviation_on_1s_grid": 0.0
+    }
+   },
+   "plan_applied_max_abs_deviation_on_1s_grid": {
+    "gas_temperature_kelvin": 4.981188794772606e-10,
+    "gas_mass_flow_kg_per_s": 4.9835136017861714e-14,
+    "spray_rate_kg_per_s": 4.975945870622223e-16
+   },
+   "balance_residuals_native": {
+    "solids": -2.168877605299971e-07,
+    "water": -4.1957384093218856e-07,
+    "dry_gas": 1.3957874220697202e-08,
+    "heat": 0.056286322746612064
+   }
+  }
+ },
+ "groups": {
+  "check_round_1": {
+   "group": "check_round_1",
+   "workers": 8,
+   "runs": [
+    "check_15min_6000",
+    "check_15min_6001",
+    "check_15min_6002",
+    "check_15min_6003",
+    "check_15min_6004",
+    "check_15min_6005",
+    "check_15min_6006",
+    "check_15min_6007",
+    "check_30min_6000",
+    "check_30min_6001",
+    "check_30min_6002",
+    "check_30min_6003",
+    "check_30min_6004",
+    "check_30min_6005",
+    "check_30min_6006",
+    "check_30min_6007",
+    "check_60min_6000",
+    "check_60min_6001",
+    "check_60min_6002",
+    "check_60min_6003",
+    "check_60min_6004",
+    "check_60min_6005",
+    "check_60min_6006",
+    "check_60min_6007"
+   ],
+   "wall_s": 1920.9592130999954,
+   "resumed": true
+  }
+ }
+}
