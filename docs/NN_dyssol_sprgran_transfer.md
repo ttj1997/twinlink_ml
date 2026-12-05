@@ -1,7 +1,9 @@
 # NN -- Calibration and transfer on the stock spray granulator: how many "plant" runs?
 
-Status: **design, revision 2, approved by the project lead on 2026-12-02 with the supplements of
-section 2.3; no run of the study has taken place.** Revision 1
+Status: **study run to its end on 2026-12-05, from 2026-12-04 on without the project lead under
+the rules of section 2.5; result and reading in section 29, settings made alone in section 17
+(28 to 52), all of it waiting for the project lead; not merged.** The design is revision 2,
+approved by the project lead on 2026-12-02 with the supplements of section 2.3. Revision 1
 (a3e576d) was returned by the project lead on 2026-12-02 with the changes of section 2.2; they
 are worked in here. Sections 1 to 13 are the design and the pre-registered reading and are
 committed before any Dyssol run of the study. Numbers the design leaves open by rule (run length,
