@@ -1950,6 +1950,78 @@ takes the epochs of arm C selected on PP (`tuning.selected` of the YAML: 50 for 
 for the inline targets), entered as `tuning_f.selected` before the stage `training-ef`; no
 stage `tuning-f` is run, and the result section says so.
 
+## 27. Replacements of the star design and check of the surface: runs and outcome (2026-12-05)
+
+Numbers from the records of the folders `design_v1` and `surface_check_v1`
+(`C:/twinlink_runs/dyssol-sprgran-transfer/`), the logs of the chains and the artifact
+`dyssol_sprgran_transfer_surface_check_v1`.
+
+**Replacements** (stage `design-replace`, setting 50). Dry run: the first candidate of each of
+the four runs, cut to 150 s of process time, 4 of 4 with return code 0, 21.0 s of wall
+time. Main run at commit 715bda4, clean tree, started 2026-12-05 04:31:48, 4 processes;
+no start hung.
+
+| Run of the design | Replaced by | Candidate | Point in the coordinates of the box | Wall time [s] |
+|---|---|---|---|---|
+| `star_test_6002_centre` | `_r1` | 1 | (0.02, 0, 0) | 300.5 |
+| `star_calibration_5000_overspray_high` | `_r2` | 2 | (0.96, 0, 0) | 4473.3 |
+| `star_calibration_5000_heat_loss_gas_w_per_m2_k_high` | `_r1` | 1 | (0, 0, 0.98) | 1783.9 |
+| `star_calibration_5008_elutriation_share_per_s_low` | `_r1` | 1 | (0, -0.98, 0) | 1033.5 |
+
+One candidate failed: `star_calibration_5000_overspray_high_r1` at (0.98, 0, 0) stood still at
+24972.72 s of process time and was stopped by the rule of setting 52 after 1557.6 s of wall time
+(its last process time printed 61 times). This was the first use of that rule; the second
+candidate of that run, one step further inwards, finished. Wall time of the rounds 1793.1 s and
+4487.0 s, of the stage 6281.6 s. No run is left without a replacement (`design_replacements.json`,
+`not_replaced` empty). The surfaces of the plans concerned (test plan 6002; calibration plans
+5000, with two moved points, and 5008) are solved from their seven points as they are; the other
+13 plans of each pool keep the closed form.
+
+**Check of the surface** (section 6, point 5; settings 44 and 45; stage `surface-check`). Dry
+run over all 24 direct runs, cut to 150 s: all with return code 0, 125.0 s of wall time. Main
+run at commit 715bda4, clean tree, started 2026-12-05 06:19:51, 8 processes: 24 of 24 runs
+finished in the first attempt, none stood still, none was replaced (setting 51 was not
+needed); no start hung. Wall time of a run 330.3 / 419.6 / 944.3 s (min / median / max), of
+the stage 1922.6 s; peak memory of a run 0.99 GB; largest deviation of an applied plan
+5.0e-10; all values finite.
+
+Outcome (plant P-large, n = 8, seed 1, sampling error 2 %; difference between surface and
+direct run in the change of d50 over 2 h, root mean square over the anchors, over the 8 test
+plans; limit = a third of the threshold of d50 of the cell):
+
+| Sampling interval [min] | Calibrated constants in the coordinates of the box | Limit [um] | Difference, median [um] | Difference, largest [um] | Median / limit |
+|---|---|---|---|---|---|
+| 15 | (0.802, 0.205, 0.943) | 3.854 | 0.0891 | 0.1093 | 2.3 % |
+| 30 | (0.805, 0.204, 0.946) | 3.874 | 0.0905 | 0.1135 | 2.3 % |
+| 60 | (0.807, 0.203, 0.947) | 3.951 | 0.0985 | 0.1181 | 2.5 % |
+
+**No interval is excluded**: the difference is 2.3 % to 2.5 % of the limit, so arms E and F are
+evaluated in all cells. The calibrated constants are at no bound of the box. They are not
+those of the plant ((0.2, 0.429, 0.5) in the same coordinates); the plant differs from the
+simulator in more than these three constants (section 3.2), and the result section holds the
+constants of all cells. Observation, no reading.
+
+Difference between surface and direct run without the anchor, root mean square over a run
+(the artifact holds every run), over the three sampling intervals:
+
+| Target | Unit | Median over the test plans | Largest |
+|---|---|---|---|
+| `bed_d10_m` | um | 0.337 to 0.383 | 0.429 |
+| `bed_d50_m` | um | 0.128 to 0.138 | 0.166 |
+| `bed_d90_m` | um | 0.446 to 0.472 | 0.543 |
+| `exhaust_temperature_kelvin` | K | 0.0712 to 0.072 | 0.0732 |
+| `exhaust_humidity_kg_per_kg` | g/kg | 0.0016 to 0.00164 | 0.00185 |
+| `product_solids_kg_per_s` | g/s | 0.000385 to 0.000389 | 0.000471 |
+
+The solids flow of the product, for which section 26 names the kink of the surface towards the
+upper bound of the elutriation share, differs by 0.00038 to 0.00039 g/s in the median and by at
+most 0.00047 g/s at the calibrated constants of this check.
+
+**Budget.** Dyssol work after the star design 19.14 h (section 26); dry run of the replacements
+0.01 h, replacements 1.74 h, dry run of the check 0.03 h, check of the surface 0.53 h: 21.46 h of
+the 24 h. No further Dyssol run is planned: the star design on the plans of PP is not run (section
+26), and the stages that follow (`training-ef`, analysis) start no `DyssolC`.
+
 ## Appendix A. Proposed note for docs/02 (handed to the managing session on 2026-12-02)
 
 docs/02 records the laboratory as a batch operation in three places: the legend of the status
