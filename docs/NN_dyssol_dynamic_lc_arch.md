@@ -289,6 +289,10 @@ relative deviation 0) although commit, interpreter and build of the operating sy
 Every N of arm V is N training runs plus 16 validation runs. A run contributes 5400 s (217
 steps, 19 windows).
 
+Full suite on the commit of the results (a5d35e2: document, lab-book entry, tests and all
+artifacts of this study), started detached after the re-measurement and the second timing run:
+1948 passed, 6 skipped, 1 deselected (the test of section 10); log local.
+
 ## 13. Limit of the statements (addition of the project lead, 2026-12-15)
 
 Every statement of this study on the five networks holds **under the protocol of Befund 94:
