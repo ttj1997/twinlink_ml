@@ -1003,3 +1003,412 @@ def test_artifacts_hold_the_numbers_of_the_document_and_of_the_lab_book_entry() 
     timing = art["dyssol_dynamic_lc_v1_timing"]["models"]
     per_window = {m: 1e3 * timing[m]["one_window_36_steps"]["median_s"] for m in timing}
     assert [f"{per_window[m]:.3g}" for m in ("arx", "gru", "lstm")] == ["0.164", "6.54", "8.8"]
+
+
+def _fits_at_cap(training: dict, label: str, target: str = "", n: int = 0) -> tuple[int, int]:
+    """(fits that ran all epochs, fits) of a label; a fit is one target of one cell."""
+    fits = [
+        epochs
+        for cell in training["cells"].values()
+        if cell["label"] == label and n in (0, cell["cell"]["n_train"])
+        for key, epochs in cell["training"].items()
+        if key.startswith("epochs_run/") and key.endswith(target)
+    ]
+    return sum(1 for epochs in fits if epochs == training["max_epochs"]), len(fits)
+
+
+def _timings(models: dict, model: str) -> list[float]:
+    """Window [ms], rollout over a run [ms], batch per window [us] of a timing artifact."""
+    node = models[model]
+    return [
+        1e3 * node["one_window_36_steps"]["median_s"],
+        1e3 * node["one_run_rollout"]["median_s"],
+        1e6 * node["batch_of_all_windows"]["median_s"] / node["windows_in_batch"],
+    ]
+
+
+def test_extension_artifacts_hold_the_numbers_of_the_document_and_of_the_lab_book_entry() -> None:
+    moisture = "product_moisture_kg_per_kg"
+    sizes = ("1", "2", "4", "8", "16", "32", "64")
+    new = ("xlstm", "mamba", "transformer")
+    names = (
+        "dyssol_dynamic_lc_v1_training.json.gz",
+        "dyssol_dynamic_lc_v1_timing.json",
+        "dyssol_dynamic_lc_precheck_v1.json",
+        "dyssol_dynamic_lc_arch_v1_training.json.gz",
+        "dyssol_dynamic_lc_arch_v1_timing.json",
+        "dyssol_dynamic_lc_arch_v1_timing_ref.json",
+        "dyssol_dynamic_lc_arch_v1_analysis.json",
+        "dyssol_dynamic_lc_arch_v1_single_worker.json",
+    )
+    art = {name.split(".")[0]: _artifact(name) for name in names}
+    for record in art.values():
+        assert record["provenance"]["git/dirty"] is False
+        assert record["provenance"]["code/root_checked"] is True
+        assert record["provenance"]["preset/new_study_version"] == 2
+    base = art["dyssol_dynamic_lc_v1_training"]
+    training = art["dyssol_dynamic_lc_arch_v1_training"]
+    analysis = art["dyssol_dynamic_lc_arch_v1_analysis"]
+    single = art["dyssol_dynamic_lc_arch_v1_single_worker"]
+    commits = {name: record["provenance"]["git/commit"][:7] for name, record in art.items()}
+    assert commits["dyssol_dynamic_lc_arch_v1_training"] == "c6fa316"
+    assert commits["dyssol_dynamic_lc_arch_v1_timing"] == "9c325dd"
+    assert commits["dyssol_dynamic_lc_arch_v1_analysis"] == "1103337"
+    assert commits["dyssol_dynamic_lc_arch_v1_timing_ref"] == "30cdd8c"
+    assert commits["dyssol_dynamic_lc_arch_v1_single_worker"] == "4fb87b7"
+
+    # main run: all cells on the data of Befund 136, the cost
+    assert len(training["cells"]) == 280 and training["failed"] == []
+    assert (training["workers"], training["max_epochs"], training["dry_run"]) == (8, 200, False)
+    assert (training["networks"], training["arms"]) == (list(new), ["V", "R"])
+    assert training["data"]["packed_grid_sha256"] == base["data"]["packed_grid_sha256"]
+    assert round(training["wall_s_this_invocation"]) == 18572
+    assert f"{training['wall_s_this_invocation'] / 3600:.2f}" == "5.16"
+    assert f"{training['cell_wall_s_sum'] / 3600:.1f}" == "41.0"
+    assert round(training["cell_wall_s_max"]) == 3948
+    assert round(training["peak_bytes_worker_max"] / 2**20) == 1029
+
+    # limit of the statements: parameters and fits at the cap of 200 epochs
+    parameters = {
+        cell["cell"]["model"]: cell["model"]["n_parameters"]
+        for payload in (base, training)
+        for cell in payload["cells"].values()
+        if cell["label"].endswith("_V")
+    }
+    assert parameters == {
+        "gru": 54020,
+        "lstm": 71940,
+        "xlstm": 7436,
+        "mamba": 9812,
+        "transformer": 31108,
+    }
+    assert f"{parameters['lstm'] / parameters['xlstm']:.1f}" == "9.7"
+    assert [f"{parameters[n] / parameters['gru']:.3g}" for n in ("lstm", *new)] == [
+        "1.33",
+        "0.138",
+        "0.182",
+        "0.576",
+    ]
+    capped = {
+        network: (
+            _fits_at_cap(payload, f"{network}_V"),
+            _fits_at_cap(payload, f"{network}_V", moisture),
+            _fits_at_cap(payload, f"{network}_V", moisture, 64),
+        )
+        for payload, networks in ((base, ("gru", "lstm")), (training, new))
+        for network in networks
+    }
+    assert capped == {
+        "gru": ((93, 140), (19, 35), (3, 5)),
+        "lstm": ((80, 140), (10, 35), (0, 5)),
+        "xlstm": ((38, 140), (7, 35), (3, 5)),
+        "mamba": ((72, 140), (8, 35), (2, 5)),
+        "transformer": ((105, 140), (18, 35), (2, 5)),
+    }
+
+    # the two checks and the reading
+    assert analysis["extension_training_commit"] == training["provenance"]["git/commit"]
+    assert analysis["base_training_commit"] == base["provenance"]["git/commit"]
+    gate = analysis["identity_gate"]
+    assert gate["passed"] and (gate["cells_compared"], gate["values_compared"]) == (70, 15680)
+    assert gate["largest_relative_deviation"] == 0.0 and gate["n_mismatches"] == 0
+    reproduction = analysis["reproduction_of_befund_136"]
+    assert reproduction["passed"] and reproduction["n_mismatches"] == 0
+    assert analysis["cells"] == 420
+    reading = analysis["reading"]
+    assert reading["reading"] == "E-" and reading["within"] == 16
+    for network in new:
+        assert reading["per_network"][network] == {"data_need": "beyond", "rank": "behind"}
+        assert reading["n_star_ranges"][network] == [None, None]
+        assert reading["code_of_befund_136"][network] == "L2"
+    codes = analysis["codes_by_the_rule_of_befund_136"]
+    assert (codes["reading"], codes["per_network"]["gru"], codes["per_network"]["lstm"]) == (
+        "L0",
+        "LA",
+        "L0",
+    )
+
+    # product moisture, excited test set, h = 36
+    curve = analysis["curves"]["excited"][moisture]["h36"]
+    medians = {n: [f"{curve[f'{n}_V'][s]['median']:.3g}" for s in sizes] for n in new}
+    assert medians == {
+        "xlstm": ["0.00132", "0.0011", "0.00112", "0.000735", "0.000525", "0.000257", "0.000161"],
+        "mamba": ["0.00125", "0.000707", "0.000854", "0.000635", "0.000508", "0.000479", "0.00043"],
+        "transformer": [
+            "0.000698",
+            "0.000523",
+            "0.000376",
+            "0.00027",
+            "0.000193",
+            "0.000188",
+            "0.000143",
+        ],
+    }
+    feasible = analysis["feasibility_seeds_at_or_below_threshold"]["excited"][moisture]
+    assert list(feasible["xlstm_V"].values()) == [0, 0, 0, 0, 0, 0, 1]
+    assert list(feasible["transformer_V"].values()) == [0, 0, 0, 0, 0, 0, 1]
+    assert set(feasible["mamba_V"].values()) == {0}
+    last = {n: curve[f"{n}_V"]["64"]["median"] for n in new}
+    threshold = analysis["thresholds"][moisture]
+    assert [f"{last[n] / threshold:.2f}" for n in new] == ["1.18", "3.16", "1.05"]
+    assert [f"{last[n] / curve['gru_V']['64']['median']:.1f}" for n in new] == ["2.4", "6.4", "2.1"]
+    assert [f"{last[n] / curve['arx']['64']['median']:.3f}" for n in new] == [
+        "0.163",
+        "0.436",
+        "0.145",
+    ]
+    noise = analysis["reproduction_noise_of_median"]["excited"][moisture]
+    assert max(noise["xlstm_V"], key=noise["xlstm_V"].get) == "16"
+    assert f"{noise['xlstm_V']['16']:.2g}" == "7.6e-05"
+    assert f"{noise['xlstm_V']['16'] / threshold:.2f}" == "0.56"
+    assert max(noise["transformer_V"], key=noise["transformer_V"].get) == "32"
+    assert f"{noise['transformer_V']['32']:.2g}" == "1.7e-05"
+    assert f"{noise['transformer_V']['32'] / threshold:.2f}" == "0.12"
+    assert max(noise["mamba_V"].values()) < 1e-10
+
+    # rank claims: resolved leads of GRU and LSTM, and the cells that are not resolved
+    families = analysis["families"]
+
+    def verdicts(family: str, key: str = "verdict") -> list[str]:
+        return [families[family]["excited"][moisture]["h36"][s][key] for s in sizes]
+
+    def holm(family: str, n: str) -> float:
+        return families[family]["excited"][moisture]["h36"][n]["p_holm"]
+
+    worse_from_8 = ["unresolved"] * 3 + ["worse"] * 4
+    worse_at_2_8_64 = (
+        ["unresolved", "worse", "unresolved", "worse"] + ["unresolved"] * 2 + ["worse"]
+    )
+    assert verdicts("xlstm_V_vs_gru_V") == verdicts("xlstm_V_vs_lstm_V") == worse_at_2_8_64
+    assert verdicts("mamba_V_vs_gru_V") == verdicts("mamba_V_vs_lstm_V") == worse_from_8
+    assert verdicts("transformer_V_vs_gru_V") == worse_from_8
+    assert verdicts("transformer_V_vs_lstm_V") == ["unresolved"] * 4 + ["worse"] * 3
+    assert [f"{holm('mamba_V_vs_gru_V', '16'):.3g}", f"{holm('mamba_V_vs_lstm_V', '8'):.3g}"] == [
+        "0.000282",
+        "0.0208",
+    ]
+    assert [f"{holm('transformer_V_vs_gru_V', n):.3g}" for n in ("16", "64")] == [
+        "0.00688",
+        "0.00136",
+    ]
+    assert [f"{holm('transformer_V_vs_lstm_V', n):.3g}" for n in ("8", "16", "64")] == [
+        "0.0759",
+        "0.0326",
+        "0.00774",
+    ]
+    assert [f"{holm(f'xlstm_V_vs_{r}_V', n):.3g}" for r, n in (("gru", "2"), ("lstm", "64"))] == [
+        "0.0276",
+        "0.0346",
+    ]
+    for reference in ("gru", "lstm"):
+        for n in ("16", "32"):
+            cell = families[f"xlstm_V_vs_{reference}_V"]["excited"][moisture]["h36"][n]
+            assert 0.066 < cell["p_holm"] < 0.0705 and cell["seeds_candidate_lower"] == 0
+    better_than_arx = {n: [s for s in sizes if reading["better_than_arx"][n][s]] for n in new}
+    assert better_than_arx == {
+        "xlstm": ["32", "64"],
+        "mamba": ["32", "64"],
+        "transformer": ["16", "32", "64"],
+    }
+    assert verdicts("transformer_V_vs_persistence") == ["better"] * 7
+    assert verdicts("mamba_V_vs_persistence") == ["unresolved"] + ["better"] * 6
+    assert verdicts("xlstm_V_vs_persistence") == ["unresolved"] * 3 + ["better"] * 4
+    assert verdicts("mamba_V_vs_transformer_V") == ["unresolved"] * 2 + ["worse"] * 5
+    assert (
+        verdicts("xlstm_V_vs_transformer_V") == ["unresolved"] + ["worse"] * 3 + ["unresolved"] * 3
+    )
+    between = verdicts("xlstm_V_vs_mamba_V")
+    assert (between[1], between[6]) == ("worse", "better") and between.count("unresolved") == 5
+    # no cell of any target, test set or number in which a new network is the better one
+    assert not [
+        (family, test, target, number, n)
+        for family, node in families.items()
+        if family.split("_vs_")[0].removesuffix("_V") in new
+        and family.split("_vs_")[1] in ("gru_V", "lstm_V")
+        for test, by_target in node.items()
+        for target, by_number in by_target.items()
+        for number, cells in by_number.items()
+        for n, cell in cells.items()
+        if cell["verdict"] == "better"
+    ]
+
+    # the other targets and the constant-run test set: N* as (lower, upper)
+    def stars(test: str) -> dict[str, list[tuple[int | None, int | None]]]:
+        node = analysis["n_star"][test]
+        return {
+            n: [(node[t][f"{n}_V"]["lower"], node[t][f"{n}_V"]["upper"]) for t in TARGET_NAMES]
+            for n in new
+        }
+
+    none = (None, None)
+    assert stars("excited") == {
+        "xlstm": [none, (32, 64), (16, None), none],
+        "mamba": [none, none, none, none],
+        "transformer": [none, (16, 16), (8, 8), none],
+    }
+    assert stars("constant") == {
+        "xlstm": [(32, 32), (16, 16), (16, 64), none],
+        "mamba": [none, (4, 4), (4, 4), (8, 8)],
+        "transformer": [(16, 16), (2, 2), (2, 2), (2, 2)],
+    }
+    temperature_noise = analysis["reproduction_noise_of_median"]["excited"]
+    assert f"{max(temperature_noise[TARGET_NAMES[1]]['xlstm_V'].values()):.2g}" == "0.5"
+    assert f"{max(temperature_noise[TARGET_NAMES[2]]['xlstm_V'].values()):.2g}" == "1.1"
+    excited = analysis["curves"]["excited"]
+
+    def at_64(number: str, label: str) -> list[str]:
+        return [f"{excited[t][number][label]['64']['median']:.3g}" for t in TARGET_NAMES]
+
+    assert at_64("h1", "arx")[:3] == ["5.45e-05", "0.263", "0.263"]
+    assert at_64("h1", "xlstm_V") == ["8.12e-05", "0.432", "0.539", "0.00127"]
+    assert at_64("h1", "mamba_V") == ["0.000124", "0.534", "0.579", "0.000603"]
+    assert at_64("h1", "transformer_V") == ["0.000108", "0.499", "0.496", "0.000389"]
+    assert at_64("full_run", "transformer_V") == ["0.00127", "7.85", "5.67", "0.00351"]
+    assert at_64("full_run", "arx") == ["0.00131", "1.54", "1.54", "0.00106"]
+    assert at_64("full_run", "xlstm_V")[0] == "0.000175"
+    assert at_64("full_run", "mamba_V")[0] == "0.000453"
+    assert at_64("h36", "transformer_V")[3] == "0.000427"
+    constant = analysis["curves"]["constant"][moisture]["h36"]
+    assert f"{constant['mamba_V']['64']['median']:.3g}" == "0.000456"
+
+    # epochs and training time in the main run (reported, not compared)
+    epochs = analysis["training_epochs"]
+    run = {n: [epochs[f"{n}_V"]["epochs_run"][s]["median"] for s in sizes] for n in new}
+    assert run == {
+        "xlstm": [51, 89, 76, 104.5, 154, 193.5, 165],
+        "mamba": [98, 198, 200, 200, 177.5, 200, 200],
+        "transformer": [162, 200, 200, 200, 200, 200, 200],
+    }
+    assert epochs["transformer_V"]["epochs_run"]["8"]["min"] == 200
+    best = {n: [epochs[f"{n}_V"]["best_epoch"][s]["median"] for s in sizes] for n in new}
+    assert (min(best["transformer"][1:]), max(best["transformer"][1:])) == (191, 197.5)
+    assert best["xlstm"] == [30, 68, 55, 83.5, 133, 180, 144]
+    elapsed = analysis["training_elapsed_s_median"]
+    assert {n: [f"{elapsed[f'{n}_V'][s]:.0f}" for s in sizes] for n in new} == {
+        "xlstm": ["63", "117", "107", "270", "516", "1102", "1908"],
+        "mamba": ["42", "64", "90", "136", "219", "385", "746"],
+        "transformer": ["274", "380", "421", "716", "1173", "2091", "3887"],
+    }
+    loaded = analysis["inference_us_per_window_under_load_median"]
+    assert [f"{loaded[f'{n}_V']['64']:.3g}" for n in ("gru", "lstm", *new)] == [
+        "238",
+        "159",
+        "3.08e+03",
+        "929",
+        "4.77e+03",
+    ]
+
+    # training time alone in one worker: the comparison between networks
+    conditions = single["conditions"]
+    assert conditions["git/commit"] == training["provenance"]["git/commit"]
+    assert conditions["code/interpreter"] == training["provenance"]["code/interpreter"]
+    assert conditions["platform"] == training["provenance"]["platform"]
+    assert (conditions["workers"], conditions["n_train"], conditions["seed"]) == (1, 64, 1)
+    assert single["rule"]["reference"] == "gru" and single["rule"]["arm"] == "V"
+    alone = single["networks"]
+    assert [alone[n]["n_measurements"] for n in ("gru", "lstm", *new)] == [2, 2, 1, 1, 1]
+    assert [alone[n]["epochs_run_sum"] for n in ("gru", "lstm", *new)] == [645, 698, 782, 642, 762]
+    assert [f"{w:.1f}" for n in ("gru", "lstm", *new) for w in alone[n]["wall_s"]] == [
+        "104.5",
+        "105.1",
+        "130.7",
+        "132.4",
+        "907.4",
+        "331.4",
+        "1926.3",
+    ]
+    assert [f"{v:.4f}" for n in ("gru", "lstm") for v in alone[n]["fit_s_per_epoch"]] == [
+        "0.1618",
+        "0.1627",
+        "0.1870",
+        "0.1894",
+    ]
+    assert [f"{alone[n]['fit_s_per_epoch'][0]:.3f}" for n in new] == ["1.160", "0.516", "2.523"]
+    assert [f"{v:.3f}" for n in ("gru", "lstm") for v in alone[n]["relative_to_reference"]] == [
+        "0.997",
+        "1.003",
+        "1.153",
+        "1.168",
+    ]
+    assert [f"{alone[n]['relative_to_reference_mean']:.3g}" for n in ("lstm", *new)] == [
+        "1.16",
+        "7.15",
+        "3.18",
+        "15.6",
+    ]
+    assert [f"{alone[n]['repeat_spread']:.3f}" for n in ("gru", "lstm")] == ["1.005", "1.013"]
+    assert all(alone[n]["repeat_spread"] is None for n in new)
+    probe_epochs = {
+        entry["network"]: [entry["epochs_run"][t] for t in TARGET_NAMES]
+        for entry in single["measurements"]
+        if entry["network"] in new
+    }
+    assert probe_epochs == {
+        "xlstm": [182, 200, 200, 200],
+        "mamba": [97, 145, 200, 200],
+        "transformer": [162, 200, 200, 200],
+    }
+    reported = {entry["cell"]: entry for entry in single["reported_not_used"]}
+    assert {
+        key: (f"{entry['wall_s']:.1f}", f"{entry['wall_s_over_arm_v_of_the_record']:.3f}")
+        for key, entry in reported.items()
+    } == {
+        "xlstm_R_n64_s1": ("922.5", "1.017"),
+        "mamba_R_n64_s1": ("364.4", "1.100"),
+        "transformer_R_n64_s1": ("2099.5", "1.090"),
+    }
+    # the same cell in the main run (eight workers) against the cell alone
+    assert [
+        f"{training['cells'][f'{n}_V_n64_s1']['wall_s'] / alone[n]['wall_s'][0]:.2f}" for n in new
+    ] == ["3.24", "2.13", "1.95"]
+
+    # inference: the new networks, and GRU and LSTM measured again on the same day
+    timing = art["dyssol_dynamic_lc_arch_v1_timing"]["models"]
+    again = art["dyssol_dynamic_lc_arch_v1_timing_ref"]["models"]
+    earlier = art["dyssol_dynamic_lc_v1_timing"]["models"]
+    today = {**timing, **again}
+    assert {m: [f"{v:.3g}" for v in _timings(today, m)] for m in ("gru", "lstm", *new)} == {
+        "gru": ["6.4", "26.1", "133"],
+        "lstm": ["8.69", "42", "86.3"],
+        "xlstm": ["27.3", "90.1", "558"],
+        "mamba": ["19.3", "64.7", "440"],
+        "transformer": ["33.9", "247", "2.9e+03"],
+    }
+    gru = _timings(today, "gru")
+    assert {
+        m: [f"{v / g:.3g}" for v, g in zip(_timings(today, m), gru, strict=True)]
+        for m in ("lstm", *new)
+    } == {
+        "lstm": ["1.36", "1.61", "0.648"],
+        "xlstm": ["4.26", "3.45", "4.19"],
+        "mamba": ["3.02", "2.48", "3.31"],
+        "transformer": ["5.3", "9.44", "21.8"],
+    }
+    assert 900.0 / (1e-3 * _timings(today, "transformer")[0]) > 1e4
+    repeat_arx = [
+        a / b for a, b in zip(_timings(again, "arx"), _timings(timing, "arx"), strict=True)
+    ]
+    assert (f"{min(repeat_arx):.3f}", f"{max(repeat_arx):.3f}") == ("0.994", "1.008")
+    repeat_persistence = [
+        a / b
+        for a, b in zip(
+            _timings(again, "persistence"), _timings(timing, "persistence"), strict=True
+        )
+    ]
+    assert all(abs(ratio - 1.0) < 0.05 for ratio in repeat_persistence)
+    against_136 = [
+        a / b
+        for m in ("gru", "lstm")
+        for a, b in zip(_timings(again, m), _timings(earlier, m), strict=True)
+    ]
+    assert (f"{min(against_136):.3f}", f"{max(against_136):.3f}") == ("0.978", "1.006")
+
+    # the target lies close to a constant (caveat taken over from Befund 136)
+    spread = art["dyssol_dynamic_lc_precheck_v1"]["spread"]["test_excited"][moisture]
+    assert [f"{spread['run_mean'][k]:.3g}" for k in ("min", "median", "max")] == [
+        "0.0107",
+        "0.0112",
+        "0.0125",
+    ]
+    assert (f"{spread['min']:.3g}", f"{spread['max']:.3g}") == ("0.0101", "0.0231")
+    assert f"{spread['run_std']['median']:.3g}" == "0.00136"
