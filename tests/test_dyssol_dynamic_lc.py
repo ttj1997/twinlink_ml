@@ -777,6 +777,94 @@ def test_extension_analysis_gives_no_reading_when_a_check_fails() -> None:
         script.merged_training(base, {**extension, "dry_run": True})
 
 
+def _probe_record(cells: dict[str, tuple[str, str, float, int]], **changes: object) -> dict:
+    """A probe record with the fields the collection reads: key -> (network, arm, fit, epochs)."""
+    record = {
+        "probe": True,
+        "dry_run": False,
+        "workers": 1,
+        "failed": [],
+        "provenance": {
+            "git/commit": "abc",
+            "git/dirty": False,
+            "code/interpreter": "venv",
+            "platform": "os",
+            "python": "3",
+        },
+        "max_epochs": 200,
+        "patience": 20,
+        "sizes": [1, 64],
+        "seeds": [1, 2],
+        "thresholds": {"t": 1.0},
+        "data": {"packed_grid_sha256": "d", "start_up_s": 1800.0},
+        "cells": {
+            key: {
+                "cell": {"model": network, "arm": arm, "n_train": 64, "seed": 1},
+                "model": {"model": f"composite_{network}", "n_parameters": 10},
+                "n_train_windows": 1216,
+                "wall_s": fit + 1.0,
+                "peak_bytes_worker": 1,
+                "training": {"elapsed_s": fit, "epochs_run/a": epochs, "epochs_run/b": epochs},
+            }
+            for key, (network, arm, fit, epochs) in cells.items()
+        },
+    }
+    return {**record, **changes}
+
+
+def test_single_worker_times_use_arm_v_and_the_mean_of_the_reference() -> None:
+    script = _load_script("collect_dyssol_dynamic_lc_single_worker")
+    gru = {"gru_V_n64_s1": ("gru", "V", 100.0, 50)}
+    new = {
+        "mamba_V_n64_s1": ("mamba", "V", 420.0, 100),
+        "mamba_R_n64_s1": ("mamba", "R", 630.0, 100),
+    }
+    records = {
+        "gru_1": _probe_record(gru),
+        "gru_2": _probe_record({"gru_V_n64_s1": ("gru", "V", 110.0, 50)}),
+        "new": _probe_record(new),
+    }
+    out = script.summarise(records)
+    node = out["networks"]["gru"]
+    # fit time over the epochs of both targets; the reference is the mean of the two
+    assert node["fit_s_per_epoch"] == [1.0, 1.1] and node["n_measurements"] == 2
+    assert node["relative_to_reference"] == pytest.approx([1.0 / 1.05, 1.1 / 1.05])
+    assert node["relative_to_reference_mean"] == pytest.approx(1.0)
+    assert node["repeat_spread"] == pytest.approx(1.1)
+    mamba = out["networks"]["mamba"]
+    assert mamba["relative_to_reference"] == pytest.approx([2.1 / 1.05])
+    assert mamba["repeat_spread"] is None and mamba["epochs_run_sum"] == 200
+    # arm R is reported next to its twin and enters no ratio
+    assert [entry["cell"] for entry in out["reported_not_used"]] == ["mamba_R_n64_s1"]
+    assert out["reported_not_used"][0]["wall_s_over_arm_v_of_the_record"] == pytest.approx(
+        631.0 / 421.0
+    )
+    assert [entry["record"] for entry in out["measurements"]] == ["gru_1", "gru_2", "new"]
+    assert out["conditions"]["workers"] == 1 and out["conditions"]["n_train"] == 64
+    assert out["rule"]["reference"] == "gru" and out["rule"]["arm"] == "V"
+    json.dumps(out)  # the artifact is serialisable
+
+    # records that are not comparable stop the collection
+    other = {**_probe_record(gru)["provenance"], "git/commit": "other"}
+    dirty = {**_probe_record(gru)["provenance"], "git/dirty": True}
+    small = _probe_record(gru)
+    small["cells"]["gru_V_n64_s1"]["cell"]["n_train"] = 1
+    for changed, match in (
+        ({**records, "gru_2": _probe_record(gru, provenance=other)}, "git/commit"),
+        ({**records, "gru_2": _probe_record(gru, patience=10)}, "patience"),
+        ({**records, "gru_2": _probe_record(gru, workers=8)}, "one worker"),
+        ({**records, "gru_2": _probe_record(gru, probe=False)}, "probe record"),
+        ({**records, "gru_2": _probe_record(gru, provenance=dirty)}, "dirty tree"),
+        ({**records, "gru_2": _probe_record(gru, failed=["x"])}, "failed cells"),
+        ({**records, "gru_2": _probe_record({"gru_V_n64_s1": ("gru", "V", 9.0, 40)})}, "same ep"),
+        ({**records, "gru_2": small}, "N = 64, seed 1"),
+        ({"new": records["new"]}, "reference network"),
+        ({}, "no record"),
+    ):
+        with pytest.raises(SystemExit, match=match):
+            script.summarise(changed)
+
+
 RUNS = ROOT / "artifacts" / "runs"
 
 
