@@ -700,6 +700,8 @@ On this study:
 4. **The spray granulator** follows by the task of the project lead ("later"); not started.
 5. **Left to the merge:** document and finding number (`NN` in the name of this file, in the
    docstrings of `scripts/analyze_dyssol_dynamic_lc_arch.py`,
-   `scripts/collect_dyssol_dynamic_lc_single_worker.py` and
-   `src/twinlink_ml/dyssol_dynamic/learning_curve.py`, in the tests and in the lab-book entry),
-   the row of docs/12 and the README sentence.
+   `scripts/collect_dyssol_dynamic_lc_single_worker.py`, `scripts/run_dyssol_dynamic_lc.py` and
+   `src/twinlink_ml/dyssol_dynamic/learning_curve.py`, and in the lab-book entry with its
+   addendum), the row of docs/12 and the README sentence. The branch `dyssol-sprgran-transfer`
+   (not merged either) also appends an entry at the end of `docs/04_stand_ap1.md`; the second of
+   the two merges has to keep both entries.
