@@ -100,7 +100,20 @@ def finite(value: float) -> float | None:
     return value if math.isfinite(value) else None
 
 
-def analyse(training: dict[str, Any], precheck: dict[str, Any], config: dict[str, Any]) -> dict:
+def analyse(
+    training: dict[str, Any],
+    precheck: dict[str, Any],
+    config: dict[str, Any],
+    *,
+    labels: tuple[str, ...] = LABELS,
+    pairs: tuple[tuple[str, str], ...] = PAIRS,
+    networks: tuple[str, ...] = lc.NETWORKS,
+) -> dict:
+    """The evaluation; ``labels``, ``pairs`` and ``networks`` default to those of Befund 136.
+
+    The extension by the other architectures (``scripts/analyze_dyssol_dynamic_lc_arch.py``)
+    passes its own methods, families and networks and reads the result by its own reading.
+    """
     rule = config["reading"]
     sizes, seeds = training["sizes"], training["seeds"]
     thresholds = training["thresholds"]
@@ -135,7 +148,7 @@ def analyse(training: dict[str, Any], precheck: dict[str, Any], config: dict[str
         for target in TARGET_NAMES:
             for number in horizons:
                 node = curves.setdefault(test, {}).setdefault(target, {}).setdefault(number, {})
-                for label in LABELS:
+                for label in labels:
                     per_n = values(label, test, target, number)
                     node[label] = {
                         str(n): {
@@ -154,7 +167,7 @@ def analyse(training: dict[str, Any], precheck: dict[str, Any], config: dict[str
     for test in lc.TEST_SETS:
         for target in TARGET_NAMES:
             threshold = thresholds[target]
-            for label in LABELS:
+            for label in labels:
                 per_n = values(label, test, target, number)
                 med = medians(per_n)
                 cell_noise = dict.fromkeys(sizes, 0.0)
@@ -179,7 +192,7 @@ def analyse(training: dict[str, Any], precheck: dict[str, Any], config: dict[str
                 }
 
     families: dict[str, Any] = {}
-    for candidate, reference in PAIRS:
+    for candidate, reference in pairs:
         for test in lc.TEST_SETS:
             for target in TARGET_NAMES:
                 for name in horizons:
@@ -198,7 +211,7 @@ def analyse(training: dict[str, Any], precheck: dict[str, Any], config: dict[str
     target, test, arm = rule["target"], rule["test_set"], rule["arm"]
     ranges = {}
     better = {}
-    for network in lc.NETWORKS:
+    for network in networks:
         label = f"{network}_{arm}"
         star = n_stars[test][target][label]
         ranges[network] = (star["lower"], star["upper"])
@@ -209,7 +222,7 @@ def analyse(training: dict[str, Any], precheck: dict[str, Any], config: dict[str
     epochs: dict[str, Any] = {}
     elapsed: dict[str, Any] = {}
     inference: dict[str, Any] = {}
-    for label in (*LABELS, "gru_R", "lstm_R"):
+    for label in (*labels, *(f"{network}_{lc.ARM_REPRODUCTION}" for network in networks)):
         for n in sizes:
             records = [
                 r for r in cells.values() if r["label"] == label and r["cell"]["n_train"] == n

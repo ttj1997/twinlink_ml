@@ -404,11 +404,16 @@ def _load_script(name: str):
     return module
 
 
-def _fake_training(level: dict[str, float], thresholds: dict[str, float]) -> dict:
+def _fake_training(
+    level: dict[str, float],
+    thresholds: dict[str, float],
+    networks: tuple[str, ...] = lc.NETWORKS,
+    arms: tuple[str, ...] = lc.ARMS,
+) -> dict:
     """A training artifact whose errors are ``level[label] / sqrt(N)`` with a small seed effect."""
     sizes, seeds, full = [1, 2, 4, 8, 16, 32, 64], [1, 2, 3, 4, 5], 209
     cells = {}
-    for cell in lc.all_cells(sizes, seeds):
+    for cell in lc.all_cells(sizes, seeds, arms, networks):
         metrics = {"excited/inference_us_per_window": 10.0}
         for test in lc.TEST_SETS:
             for target in TARGET_NAMES:
@@ -424,6 +429,10 @@ def _fake_training(level: dict[str, float], thresholds: dict[str, float]) -> dic
             "full_horizon": full,
             "metrics": metrics,
             "training": {"elapsed_s": 1.0, "epochs_run/a": 30, "best_epoch/a": 9},
+            "train_runs": [f"train_{i}" for i in range(cell.n_train)],
+            "scaler/digest": f"digest_{cell.n_train}_{cell.seed}",
+            "fingerprints": {"split/digest": f"split_{cell.seed}"},
+            "n_train_windows": 19 * cell.n_train,
         }
     return {
         "sizes": sizes,
@@ -433,6 +442,17 @@ def _fake_training(level: dict[str, float], thresholds: dict[str, float]) -> dic
         "cells": cells,
         "dry_run": False,
         "probe": False,
+        "networks": list(networks),
+        "arms": list(arms),
+        "max_epochs": 200,
+        "patience": 20,
+        "data": {
+            "packed_grid_sha256": "abc",
+            "source_fingerprint": "source",
+            "start_up_s": 1800.0,
+            "n_steps": 217,
+            "spec": {"horizon": 36},
+        },
     }
 
 
@@ -488,6 +508,273 @@ def test_analysis_reads_the_curves_as_pre_registered() -> None:
         analysis.analyse(_fake_training(slow, thresholds), precheck, config)["reading"]["reading"]
         == "L2"
     )
+
+
+# --------------------------------------------------- extension by the other architectures
+
+
+def test_extension_adds_cells_and_leaves_those_of_befund_136() -> None:
+    sizes, seeds = (1, 2, 4, 8, 16, 32, 64), (1, 2, 3, 4, 5)
+    assert lc.NETWORKS == ("gru", "lstm") and lc.ARMS == ("V", "F", "R")
+    assert lc.EXTENSION_NETWORKS == ("xlstm", "mamba", "transformer")
+    assert lc.EXTENSION_ARMS == ("V", "R")
+    assert set(lc.ALL_NETWORKS) == {"gru", "lstm", "xlstm", "mamba", "transformer"}
+    assert lc.ALL_NETWORKS[:2] == lc.NETWORKS and lc.ALL_NETWORKS[2:] == lc.EXTENSION_NETWORKS
+    cells = lc.all_cells(sizes, seeds, lc.EXTENSION_ARMS, lc.EXTENSION_NETWORKS)
+    assert len(cells) == 2 * 35 + 2 * 3 * 35
+    assert len({c.key for c in cells}) == len(cells)
+    assert {c.label for c in cells} == {
+        "persistence",
+        "arx",
+        *(f"{n}_{a}" for n in lc.EXTENSION_NETWORKS for a in lc.EXTENSION_ARMS),
+    }
+    # the baseline cells are those of Befund 136 (the identity gate pairs them by key)
+    base = {c.key for c in lc.all_cells(sizes, seeds) if c.model in lc.BASELINES}
+    assert base == {c.key for c in cells if c.model in lc.BASELINES}
+    assert not {c.key for c in cells if c.model not in lc.BASELINES} & {
+        c.key for c in lc.all_cells(sizes, seeds)
+    }
+    with pytest.raises(ValueError, match="unknown model"):
+        lc.Cell("slstm", "V", 1, 1)
+
+
+def test_extension_networks_have_the_configuration_of_befund_94() -> None:
+    pytest.importorskip("torch")
+    from twinlink_ml.models.torch_sequence import TorchSequenceConfig
+
+    settings = lc.TrainingSettings()
+    # the networks of Befund 136 are built as before
+    for network in lc.NETWORKS:
+        for arm, patience in (("V", 20), ("F", 0), ("R", 20)):
+            model = lc.build_model(lc.Cell(network, arm, 1, 1), settings)
+            assert model.config == TorchSequenceConfig(
+                core=network, max_epochs=200, patience=patience
+            )
+            assert model.config == dataclasses.replace(
+                lc.network_config(network), patience=patience
+            )
+    expected = {
+        "xlstm": TorchSequenceConfig(core="xlstm"),
+        "mamba": TorchSequenceConfig(core="mamba", hidden_size=16, state_size=16, num_layers=1),
+        "transformer": TorchSequenceConfig(
+            core="transformer", hidden_size=16, num_heads=2, num_layers=1
+        ),
+    }
+    for network, config in expected.items():
+        assert lc.network_config(network) == config
+        assert lc.build_model(lc.Cell(network, "V", 1, 1), settings).config == config
+        short = lc.build_model(lc.Cell(network, "F", 1, 1), lc.TrainingSettings(max_epochs=3))
+        assert short.config == dataclasses.replace(config, max_epochs=3, patience=0)
+    assert expected["xlstm"].hidden_size == 64 and expected["xlstm"].max_epochs == 200
+    with pytest.raises(ValueError, match="unknown network"):
+        lc.network_config("slstm")
+
+
+@pytest.mark.parametrize("network", lc.EXTENSION_NETWORKS)
+def test_extension_network_cells_run(network: str) -> None:
+    pytest.importorskip("torch")
+    data = _small_data()
+    settings = lc.TrainingSettings(max_epochs=1, patience=20)
+    record = lc.evaluate_cell(data, lc.Cell(network, "V", 2, 1), settings)
+    assert record["label"] == f"{network}_V" and record["n_val"] == 2
+    assert record["model"]["net_core"] == network
+    assert record["model"]["net_hidden_size"] == (64 if network == "xlstm" else 16)
+    assert record["model"]["composite/n_submodels"] == 4
+    for test in ("excited", "constant"):
+        for target in TARGET_NAMES:
+            for horizon, full in ((1, False), (6, False), (93, True)):
+                value = record["metrics"][lc.metric_key(test, target, horizon, full=full)]
+                assert value is not None and math.isfinite(value)
+
+
+def test_extension_reading_names_every_outcome() -> None:
+    sizes = (1, 2, 4, 8, 16, 32, 64)
+
+    def verdicts(at: dict[int, str] | None = None) -> dict[int, str]:
+        return {n: (at or {}).get(n, "unresolved") for n in sizes}
+
+    none = {"gru": verdicts(), "lstm": verdicts()}
+    ahead = {"gru": verdicts({8: "better"}), "lstm": verdicts({4: "better", 8: "better"})}
+    partly = {"gru": verdicts(), "lstm": verdicts({8: "better"})}
+    behind = {"gru": verdicts({16: "worse"}), "lstm": verdicts()}
+    mixed = {"gru": verdicts({1: "worse"}), "lstm": verdicts({8: "better"})}
+
+    def read(ranges, rank):
+        return lc.extension_reading(ranges, rank)
+
+    one = read({"xlstm": (8, 8)}, {"xlstm": ahead})
+    assert one == {
+        "reading": "E+",
+        "per_network": {"xlstm": {"data_need": "within", "rank": "ahead"}},
+        "within": 16,
+    }
+    ranks = {"xlstm": none, "mamba": partly, "transformer": behind}
+    result = read({"xlstm": (16, 16), "mamba": (4, 8), "transformer": (2, 2)}, ranks)
+    assert result["reading"] == "E0"
+    assert [result["per_network"][n]["rank"] for n in ranks] == [
+        "not distinguishable",
+        "partly ahead",
+        "behind",
+    ]
+    assert read({"xlstm": (2, 2)}, {"xlstm": mixed})["per_network"]["xlstm"]["rank"] == "mixed"
+    # ahead only counts together with a need within 16 runs
+    late = read({"xlstm": (32, 32), "mamba": (16, 16)}, {"xlstm": ahead, "mamba": none})
+    assert late["reading"] == "E0"
+    assert late["per_network"]["xlstm"] == {"data_need": "beyond", "rank": "ahead"}
+    spanning = read({"xlstm": (16, 32), "mamba": (None, None)}, {"xlstm": ahead, "mamba": none})
+    assert spanning["reading"] == "E0/E-"
+    assert spanning["per_network"]["xlstm"]["data_need"] == "within/beyond"
+    beyond = read(
+        {"xlstm": (32, 32), "mamba": (None, None), "transformer": (64, None)},
+        {"xlstm": ahead, "mamba": none, "transformer": none},
+    )
+    assert beyond["reading"] == "E-"
+    assert {e["data_need"] for e in beyond["per_network"].values()} == {"beyond"}
+    assert (
+        read(
+            {"xlstm": (8, 8)},
+            {"xlstm": none},
+        )["reading"]
+        == "E0"
+    )
+    assert lc.extension_reading({"xlstm": (32, 32)}, {"xlstm": none}, within=32)["reading"] == "E0"
+    with pytest.raises(ValueError, match="no network"):
+        read({}, {})
+
+
+_BASE_LEVEL = {
+    "persistence": 40.0,
+    "arx": 6.0,
+    "gru_V": 2.0,
+    "gru_R": 2.0,
+    "gru_F": 3.0,
+    "lstm_V": 9.0,
+    "lstm_R": 9.0,
+    "lstm_F": 9.0,
+}
+
+
+def _extension_inputs(new: dict[str, float]) -> tuple[dict, dict, dict, dict, dict, object]:
+    """Base and extension training, pre-check, stored base analysis, config, the script."""
+    base_script = _load_script("analyze_dyssol_dynamic_lc")
+    script = _load_script("analyze_dyssol_dynamic_lc_arch")
+    config = yaml.safe_load(base_script.CONFIG.read_text(encoding="utf-8"))
+    thresholds = dict.fromkeys(TARGET_NAMES, 1.0)
+    precheck = {"grid_loss_25s_against_1s": {}, "persistence": {}}
+    base = _fake_training(_BASE_LEVEL, thresholds)
+    level = {"persistence": 40.0, "arx": 6.0}
+    for network, value in new.items():
+        level[f"{network}_V"] = level[f"{network}_R"] = value
+    extension = _fake_training(level, thresholds, lc.EXTENSION_NETWORKS, lc.EXTENSION_ARMS)
+    stored = json.loads(json.dumps(base_script.analyse(base, precheck, config)))
+    return base, extension, precheck, stored, config, script
+
+
+def test_extension_analysis_gates_reproduces_and_reads() -> None:
+    moisture = "product_moisture_kg_per_kg"
+    new = {"xlstm": 1.0, "mamba": 2.0, "transformer": 30.0}
+    base, extension, precheck, stored, config, script = _extension_inputs(new)
+    result = script.analyse_extension(base, extension, precheck, stored, config)
+    gate = result["identity_gate"]
+    assert gate["passed"] and gate["cells_compared"] == 70 and gate["n_mismatches"] == 0
+    assert gate["values_compared"] == 70 * 24 and gate["largest_relative_deviation"] == 0.0
+    assert result["reproduction_of_befund_136"]["passed"]
+    # 70 baseline cells, GRU and LSTM in the arms V and R, the three new networks in V and R
+    assert result["cells"] == 70 + 2 * 2 * 35 + 3 * 2 * 35
+    stars = result["n_star"]["excited"][moisture]
+    # 1 / sqrt(N) * 1.015 <= 1 from N = 2; 2 / sqrt(N) * 1.015 <= 1 from N = 8
+    assert (stars["xlstm_V"]["lower"], stars["xlstm_V"]["upper"]) == (2, 2)
+    assert stars["mamba_V"]["plain"] == 8 and stars["transformer_V"]["plain"] is None
+    assert stars["gru_V"]["plain"] == 8 and "gru_F" not in stars
+    reading = result["reading"]
+    assert reading["reading"] == "E+" and reading["within"] == 16
+    assert reading["per_network"] == {
+        "xlstm": {"data_need": "within", "rank": "ahead"},
+        # the same curve as the GRU (degenerate pairs), better than the LSTM
+        "mamba": {"data_need": "within", "rank": "partly ahead"},
+        "transformer": {"data_need": "beyond", "rank": "behind"},
+    }
+    assert reading["n_star_ranges"] == {
+        "xlstm": (2, 2),
+        "mamba": (8, 8),
+        "transformer": (None, None),
+    }
+    assert set(reading["rank_verdicts"]["xlstm"]) == {"gru", "lstm"}
+    assert set(reading["rank_verdicts"]["xlstm"]["gru"].values()) == {"better"}
+    assert set(reading["rank_verdicts"]["mamba"]["gru"].values()) == {"unresolved"}
+    assert reading["code_of_befund_136"] == {"xlstm": "L0", "mamba": "L0", "transformer": "L2"}
+    assert result["codes_by_the_rule_of_befund_136"]["per_network"]["gru"] == "L0"
+    between = result["families"]["xlstm_V_vs_transformer_V"]["excited"][moisture]["h36"]
+    assert all(cell["verdict"] == "better" for cell in between.values())
+    assert set(result["families"]) == {f"{c}_vs_{r}" for c, r in script.PAIRS}
+    assert len(script.PAIRS) == 3 + 3 * 4 + 3
+    json.dumps(result)  # the artifact is serialisable
+
+    slow = dict.fromkeys(lc.EXTENSION_NETWORKS, 30.0)
+    base, extension, precheck, stored, config, script = _extension_inputs(slow)
+    result = script.analyse_extension(base, extension, precheck, stored, config)
+    assert result["reading"]["reading"] == "E-"
+    same = {"xlstm": 2.0, "mamba": 30.0, "transformer": 30.0}
+    base, extension, precheck, stored, config, script = _extension_inputs(same)
+    result = script.analyse_extension(base, extension, precheck, stored, config)
+    assert result["reading"]["reading"] == "E0"
+
+
+def test_extension_analysis_gives_no_reading_when_a_check_fails() -> None:
+    new = {"xlstm": 1.0, "mamba": 2.0, "transformer": 30.0}
+    base, extension, precheck, stored, config, script = _extension_inputs(new)
+    key = lc.metric_key("excited", TARGET_NAMES[0], 36)
+
+    # a baseline of the extension that is not the baseline of Befund 136
+    moved = json.loads(json.dumps(extension))
+    moved["cells"]["arx_none_n08_s3"]["metrics"][key] *= 1.0 + 1e-6
+    result = script.analyse_extension(base, moved, precheck, stored, config)
+    assert result["reading"] is None and not result["identity_gate"]["passed"]
+    assert result["identity_gate"]["n_mismatches"] == 1
+    assert "arx_none_n08_s3" in result["identity_gate"]["mismatches"][0]
+    assert "curves" not in result and "reproduction_of_befund_136" not in result
+    # inside the tolerance, and timings do not count
+    close = json.loads(json.dumps(extension))
+    close["cells"]["arx_none_n08_s3"]["metrics"][key] *= 1.0 + 1e-11
+    close["cells"]["arx_none_n08_s3"]["metrics"]["excited/inference_us_per_window"] = 99.0
+    assert script.analyse_extension(base, close, precheck, stored, config)["reading"] is not None
+    other_runs = json.loads(json.dumps(extension))
+    other_runs["cells"]["persistence_none_n01_s1"]["train_runs"] = ["train_9"]
+    gate = script.identity_gate(base["cells"], other_runs["cells"])
+    assert not gate["passed"] and "train_runs" in gate["mismatches"][0]
+    missing = {k: v for k, v in extension["cells"].items() if k != "arx_none_n64_s5"}
+    assert not script.identity_gate(base["cells"], missing)["passed"]
+
+    # the stored analysis of Befund 136 is not reproduced
+    changed = json.loads(json.dumps(stored))
+    changed["n_star"]["excited"][TARGET_NAMES[0]]["gru_V"]["upper"] = 16
+    result = script.analyse_extension(base, extension, precheck, changed, config)
+    assert result["reading"] is None and result["identity_gate"]["passed"]
+    assert not result["reproduction_of_befund_136"]["passed"]
+    assert "n_star" in result["reproduction_of_befund_136"]["mismatches"][0]
+    drifted = json.loads(json.dumps(stored))
+    drifted["curves"]["excited"][TARGET_NAMES[0]]["h36"]["lstm_V"]["4"]["median"] *= 1.0 + 1e-9
+    assert not script.reproduction_check(
+        script._base_script().analyse(
+            script.merged_training(base, extension),
+            precheck,
+            config,
+            labels=script.LABELS,
+            pairs=script.PAIRS,
+            networks=lc.ALL_NETWORKS,
+        ),
+        drifted,
+    )["passed"]
+
+    # the two artifacts must be on the same data and settings
+    for field, value in (("sizes", [1, 2]), ("max_epochs", 100), ("networks", ["xlstm"])):
+        with pytest.raises(SystemExit, match=field.replace("_", ".")):
+            script.merged_training(base, {**extension, field: value})
+    with pytest.raises(SystemExit, match="packed_grid_sha256"):
+        other = {**extension, "data": {**extension["data"], "packed_grid_sha256": "xyz"}}
+        script.merged_training(base, other)
+    with pytest.raises(SystemExit, match="dry run"):
+        script.merged_training(base, {**extension, "dry_run": True})
 
 
 RUNS = ROOT / "artifacts" / "runs"
