@@ -9,8 +9,11 @@ section 32. Point 3 of the reading was read again with a calibration on the size
 3'); point 3 of section 29 stays, labelled as the reading for E with the weighting of the
 design. The settings 53 to 59 of the addendum were decided by the project lead on 2026-12-16
 (section 2.7: 53 and 56 to 59 confirmed, 54 confirmed with a duty, 55 replaced by a check of
-the surface at the constants of E_g, section 33, whose rule is committed before any of its
-runs); not merged.** The design is revision 2,
+the surface at the constants of E_g, section 33, whose rule was committed before any of its
+runs). The check was run on the same day (section 34): 64 direct runs at eight sets of
+constants of E_g, the difference is 0.9 % to 22.3 % of the limit, no set fails in a cell and
+E_g and F_g carry no mark; settings 60 to 66 of the check are not confirmed; not merged.** The
+design is revision 2,
 approved by the project lead on 2026-12-02 with the supplements of section 2.3. Revision 1
 (a3e576d) was returned by the project lead on 2026-12-02 with the changes of section 2.2; they
 are worked in here. Sections 1 to 13 are the design and the pre-registered reading and are
@@ -268,7 +271,9 @@ outside the repository) and decided as follows.
    does both).
 
 Carried out on 2026-12-16: points 1, 2 and 4 and the rule of the check of point 3 (section 33)
-are entered with the commit that adds this section, before any direct run of the check.
+are entered with the commit that adds this section, before any direct run of the check. The
+check of point 3 was run afterwards on the same day; runs and outcome are in section 34 (no
+set fails in a cell, no cell is marked; 23.82 h of the 27 h used).
 
 ## 3. Simulation and plant
 
@@ -2906,6 +2911,10 @@ section 2.7).
   for those of E_g; in the unit of that check the constants of E_g lie 0.94, 0.95 and 2.17 away
   from the checked points in the coordinates of the box (table below). **Replaced on
   2026-12-16 (section 2.7): the check is made at constants of E_g by the rule of section 33.**
+  **Outcome (section 34): at the eight sets of constants of E_g the difference between surface
+  and direct run is 0.9 % to 22.3 % of the limit; no set fails in a cell, and E_g and F_g
+  carry the mark "not reliable" in no cell.** The check covers the constants of E_g by eight
+  sets, not every calibration (section 34, "What the sets cover").
 * (d) **On P-small no plant run is needed for the size** (restriction (b) of section 29): the
   uncalibrated simulation E0 meets the threshold there at n = 0 (0.78 to 0.95). The n\* of 1 of
   E_g on P-small is the smallest n of the grid, not a need. On P-large E0 does not meet the
@@ -3086,7 +3095,8 @@ confirmed, 54 confirmed with a duty, 55 replaced. (2) The check is released with
 own: coverage by sets of constants, section 33. (3) The growth is not read again; that the
 n\* of every cell is 1 and the code G0 with E_g and F_g is named explicitly, without a reading.
 (4) Restriction (c) of section 29 is supplemented, with an observation for the experiment
-plan. (5) stays open.
+plan. (5) stays open. The check of (2) was run on 2026-12-16 (section 34): no set fails, no
+cell is marked; what is open after it is listed at the end of section 34.
 
 ## 33. Check of the surface at the constants of E_g: rule, committed before any of its runs (2026-12-16)
 
@@ -3196,6 +3206,147 @@ elutriation share and the heat loss (section 32, item (a)), so the calibrations 
 over the whole range of these two constants; the sets hold two values of the elutriation share
 (the upper bound and about -0.5) and heat losses between 0.104 and 1.000 in the coordinates of
 the box.
+
+## 34. Check of the surface at the constants of E_g: runs and outcome (2026-12-16)
+
+Numbers from the records of the folders `surface_check_efg_v1_dry` and `surface_check_efg_v1`
+(`C:/twinlink_runs/dyssol-sprgran-transfer/`), the logs of the chains and the artifact
+`dyssol_sprgran_transfer_surface_check_efg_v1` (written at d532620 with a clean tree,
+committed at b1d3f0c). The rule is that of section 33, committed at 80d4404 before the stage
+existed and before any of these runs; section 33 is unchanged.
+
+**Runs** (stage `surface-check-efg`; settings 62, 65 and 66). The stage chose the sets from the
+artifact `dyssol_sprgran_transfer_training_efg_v1` and wrote them down before the first run;
+they are the eight sets of the table of section 33. Dry run at commit bcef6cf, clean tree,
+started 2026-12-16 12:41:32, 4 processes, every run cut to 150 s of process time: 64 of 64 runs
+with return code 0, 366.0 s of wall time, peak memory of a cut run 0.26 GiB. Main run at commit
+d532620, clean tree, started 2026-12-16 12:48:13 detached from the session, 4 processes: 64 of
+64 runs finished in the first attempt, none stood still, none reached its wall-time limit, none
+was replaced (settings 51 and 65 were not needed; `check_replacements` is empty); **no start
+hung**. Wall time of a run 323.2 / 445.4 / 1538.4 s (min / median / max), of the stage
+8140.4 s; peak memory of a run 1.01 GiB (4 processes stay far below the limit of 24.9 GiB);
+largest deviation of an applied plan 5.0e-10; all values finite.
+
+**Outcome per set** (difference between surface and direct run in the change of d50 over 2 h,
+root mean square over the anchors; median over the 8 test plans, the largest of the 8 in
+brackets; last column: the largest ratio of the median to the limit over the six cells of the
+plant of the set):
+
+| Plant | Set | Calibration (cell, seed, n) | Constants in the coordinates of the box | Difference, median (largest) [um]: 15 min | 30 min | 60 min | Largest median / limit |
+|---|---|---|---|---|---|---|---|
+| P-small | lowest | P-small/15min/2%, seed 4, n = 1 | (-0.764, 1.000, 1.000) | 0.4461 (0.5774) | 0.4642 (0.5866) | 0.4841 (0.6144) | 16.5 % |
+| P-small | middle | P-small/30min/2%, seed 2, n = 4 | (-0.554, 1.000, 0.462) | 0.3466 (0.4718) | 0.3535 (0.4787) | 0.3652 (0.5012) | 12.4 % |
+| P-small | highest | P-small/30min/2%, seed 1, n = 1 | (-0.167, 1.000, 0.139) | 0.1228 (0.1773) | 0.1253 (0.1802) | 0.1300 (0.1836) | 4.4 % |
+| P-small | inner | P-small/60min/2%, seed 5, n = 8 | (-0.569, -0.484, 0.241) | 0.0976 (0.1163) | 0.1021 (0.1220) | 0.1096 (0.1332) | 3.7 % |
+| P-large | lowest | P-large/15min/2%, seed 4, n = 1 | (0.043, 1.000, 1.000) | 0.0328 (0.0557) | 0.0330 (0.0573) | 0.0342 (0.0601) | 1.3 % |
+| P-large | middle | P-large/30min/2%, seed 2, n = 4 | (0.243, 1.000, 0.522) | 0.2046 (0.3025) | 0.2083 (0.3089) | 0.2246 (0.3282) | 8.4 % |
+| P-large | highest | P-large/30min/2%, seed 1, n = 1 | (0.607, 1.000, 0.104) | 0.5550 (0.7667) | 0.5749 (0.7874) | 0.5941 (0.8230) | 22.3 % |
+| P-large | inner | P-large/30min/1%, seed 5, n = 8 | (0.227, -0.500, 0.238) | 0.0985 (0.1217) | 0.0986 (0.1238) | 0.1008 (0.1345) | 3.8 % |
+
+**Outcome per cell** (limit = a third of the threshold of d50 of the cell; per set of the plant
+the median at the sampling interval of the cell as a share of the limit; setting 63):
+
+| Cell | Limit [um] | lowest | middle | highest | inner | Concerned |
+|---|---|---|---|---|---|---|
+| P-small/15min/1% | 2.888 | 15.4 % | 12.0 % | 4.3 % | 3.4 % | no |
+| P-small/15min/2% | 4.084 | 10.9 % | 8.5 % | 3.0 % | 2.4 % | no |
+| P-small/30min/1% | 2.906 | 16.0 % | 12.2 % | 4.3 % | 3.5 % | no |
+| P-small/30min/2% | 4.131 | 11.2 % | 8.6 % | 3.0 % | 2.5 % | no |
+| P-small/60min/1% | 2.939 | 16.5 % | 12.4 % | 4.4 % | 3.7 % | no |
+| P-small/60min/2% | 4.191 | 11.5 % | 8.7 % | 3.1 % | 2.6 % | no |
+| P-large/15min/1% | 2.624 | 1.3 % | 7.8 % | 21.2 % | 3.8 % | no |
+| P-large/15min/2% | 3.854 | 0.9 % | 5.3 % | 14.4 % | 2.6 % | no |
+| P-large/30min/1% | 2.629 | 1.3 % | 7.9 % | 21.9 % | 3.8 % | no |
+| P-large/30min/2% | 3.874 | 0.9 % | 5.4 % | 14.8 % | 2.5 % | no |
+| P-large/60min/1% | 2.664 | 1.3 % | 8.4 % | 22.3 % | 3.8 % | no |
+| P-large/60min/2% | 3.951 | 0.9 % | 5.7 % | 15.0 % | 2.6 % | no |
+
+**No set fails in a cell, and no cell is concerned.** Over the 48 pairs of set and cell the
+number is 0.9 % to 22.3 % of the limit (P-small 2.4 % to 16.5 %, P-large 0.9 % to 22.3 %); the
+largest is that of the set `large-highest` in the cell P-large/60min/1% (0.594 um against
+2.664 um). The largest over the eight test plans, for which the rule has no criterion, stays
+below the limit in every cell as well (at most 0.823 um against 2.664 um, 30.9 %, same set and
+cell). **E_g and F_g carry no mark** (setting 64): the n\* of the two arms, their tests and
+point 3' of section 32 stay as they are in all twelve cells; nothing was computed again and no
+analysis artifact was written again.
+
+*Next to the check of section 27* (observation, no reading). At the constants of E the
+difference was 0.089 to 0.098 um (2.3 % to 2.5 % of the limit). At the constants of E_g it is
+0.033 to 0.594 um: about the same at the two inner sets (0.098 to 0.110 um), smaller at
+`large-lowest` and larger at the other five. Among the six sets with the elutriation share at
+the upper bound the difference is the smallest where the overspray is nearest the centre of
+the box (0.043: 0.033 to 0.034 um) and grows on either side of the centre with the distance of
+the overspray from it (0.243: 0.205 to 0.225 um, 0.607: 0.555 to 0.594 um; -0.167: 0.123 to
+0.130 um, -0.554: 0.347 to 0.365 um, -0.764: 0.446 to 0.484 um). The surface has no
+interaction terms (section 6) and its seven points lie on the axes of the box; the six sets
+differ in the heat loss as well, so the check does not separate the causes.
+
+Difference between surface and direct run without the anchor, root mean square over a run
+(the artifact holds every run), over the eight sets and the three sampling intervals; no
+criterion:
+
+| Target | Unit | Median over the test plans | Largest |
+|---|---|---|---|
+| `bed_d10_m` | um | 0.0618 to 1.05 | 1.44 |
+| `bed_d50_m` | um | 0.0521 to 0.964 | 1.44 |
+| `bed_d90_m` | um | 0.133 to 1.34 | 1.85 |
+| `exhaust_temperature_kelvin` | K | 0.00545 to 0.0741 | 0.0762 |
+| `exhaust_humidity_kg_per_kg` | g/kg | 0.0007 to 0.00216 | 0.00238 |
+| `product_solids_kg_per_s` | g/s | 0.000183 to 0.00286 | 0.00315 |
+
+The solids flow of the product, for which section 26 names the kink of the surface towards the
+upper bound of the elutriation share, differs by 0.00018 to 0.00286 g/s in the median at the
+six sets at that bound and by 0.00039 g/s at the two inner sets (section 27: 0.00038 to
+0.00039 g/s). It is not a target of this check.
+
+**What the sets cover** (counted in the session from the artifact
+`dyssol_sprgran_transfer_training_efg_v1` and the sets of the check artifact, in no artifact;
+descriptive, no reading). By construction the sets span the calibrated overspray of each plant
+(P-small -0.764 to -0.167, P-large 0.043 to 0.607 in the coordinates of the box). The
+elutriation share of the 120 calibrations of a plant spans the whole box; the sets hold the
+upper bound and about -0.5, and no set holds the lower bound (1 and 2 calibrations, setting
+61). The heat loss of the calibrations spans the whole box too (median 0.427 and 0.429); the
+sets hold 0.139 to 1.000 on P-small and 0.104 to 1.000 on P-large, so **33 (P-small) and 32
+(P-large) of the 120 calibrations have a heat loss below that of every set of their plant**, 3
+on each plant at the lower bound. The distance of a calibration from the nearest set of its
+plant in the coordinates of the box is 0.30 and 0.29 in the median and at most 1.26 and 1.29
+(the farthest calibration of each plant has the heat loss at the lower bound); in overspray
+and elutriation share alone it is 0.07 in the median and at most 0.67 and 0.77. The constants
+of E_g of the unit of the check of section 27 lay 0.94 to 2.17 from the points checked there
+(section 32). The cut of the project lead is coverage instead of completeness: the outcome
+says that the surface holds at the eight sets, and for the calibrations between them by
+nearness only (section 33, "What the check does not say").
+
+**Independent recomputation**
+(`scripts/verify/recompute_dyssol_transfer_surface_check.py`, numpy only, committed at d532620
+before the main run). It chooses the sets from the training artifact, solves the surface of
+each test plan from the seven points of the design (with the replaced points), forms the number
+of each run, the medians and the largest, the limits from the pre-check artifact, the ratios,
+the sets that fail and the cells concerned, and **agrees with the artifact**: the 192 numbers
+of the runs within 3.9e-12 (relative), the medians and the ratios within 6.7e-13, the limits
+exactly, the constants of the sets within 2.2e-16; no set fails, no cell is concerned. A trial
+of the same functions on the folder of the check of section 27 gave its 24 numbers within
+1.3e-12 (seen in the session, in no artifact).
+
+**Checks.** Four tests of the two stages were added
+(`tests/test_dyssol_transfer_surface_check.py`: the choice of the sets; the stage runs every
+set and names the cells of a set that is bent on purpose; what the stage refuses, and the dry
+run; the replacement of a direct run that failed twice). Full suite on b1d3f0c (the code of the
+stages, the recomputation script and the artifact; clean tree), started detached when no other
+suite and no Dyssol run was running: 2074 passed, 6 skipped, 1 deselected (the one test that
+starts `DyssolC`), in 2288.22 s (log `sprgran_transfer_suite_5.log`).
+
+**Budget.** Dyssol work up to section 27: 21.46 h. Dry run of this check 0.10 h, main run
+2.26 h: **23.82 h of the 27 h** (raised by the project lead on 2026-12-16, section 2.7). The
+projection of setting 66 was 1.86 h to 4.20 h for the main run. No further Dyssol run is
+planned.
+
+**Open for the project lead.** (1) Settings 60 to 66 (section 33) were made by the session
+within the cut of the project lead and are not confirmed. Setting 61 goes beyond the sets
+named: a fourth set per plant, 64 direct runs instead of 48. (2) Whether the coverage is
+enough: no set has a heat loss below 0.104 in the coordinates of the box or the elutriation
+share at the lower bound (paragraph "What the sets cover"). (3) The branch is not merged;
+document number and finding number are open.
 
 ## Appendix A. Proposed note for docs/02 (handed to the managing session on 2026-12-02)
 
