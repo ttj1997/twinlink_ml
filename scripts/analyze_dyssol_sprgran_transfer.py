@@ -85,8 +85,33 @@ before the first fit of arm F on the main plants:
   cell and n (median and range over the seeds, how often a constant ends at a bound of the box,
   the share of each observed quantity in the cost).
 
+**Addendum Phase C** (``--training-efg``, with the two options above; section 30 of the design
+document, committed on 2026-12-16 before any computation of the addendum). ``E_g`` is arm E
+calibrated on the size samples alone, ``F_g`` arm F on the residual of ``E_g`` with the epochs
+of F; cells, seeds, n, test pools, thresholds and the number read are unchanged. Everything
+above is computed as before and stays as it is. Reading C:
+
+* **Feasibility first**, then the **n\*** of ``E_g`` and ``F_g`` per cell by the rule above (no
+  reproduction noise), next to those of E and F; per arm the number of cells with an n\* and
+  with an n\* of at most 2.
+* **Families**, per network: D against ``E_g``, ``F_g`` against D and ``F_g`` against F (named
+  by the project lead), and C against ``E_g`` and ``F_g`` against ``E_g`` (setting 53: the codes
+  of point 3 ask for them). Paired over the seeds, Holm per family, as above.
+* **Point 3' per cell**: point 3 with ``E_g`` in the place of E and ``F_g`` in the place of F
+  (``transfer_reading.which_arm`` with ``physical="E_g"``, ``hybrid="F_g"``); E and F take no
+  part in it. The original point 3 stays, labelled "E with the weighting of the design,
+  dominated by the exhaust signals".
+* **Not read again:** the gate, and the growth (setting 54).
+* Reported without a reading: per cell the error of ``E_g`` (and of E) at n = 1 against that of
+  the uncalibrated simulation E0, with the number of seeds in which it lies above E0;
+  ``E_g`` not anchored; the calibrated constants of ``E_g`` against those of the plant and
+  their distance from those of E in the coordinates of the box; the n\* of a cell with ``E_g``
+  and ``F_g`` added and the growth code it would give; the constants of ``E_g`` in the unit of
+  the check of the surface against the points at which the surface was checked (setting 55:
+  the check is not repeated at the constants of ``E_g``).
+
     tools/run_here.sh scripts/analyze_dyssol_sprgran_transfer.py --training <t> --precheck <p> \
-        [--training-ef <e> --surface-check <s>] --name <n>
+        [--training-ef <e> --surface-check <s> [--training-efg <g>]] --name <n>
 """
 
 from __future__ import annotations
@@ -145,6 +170,9 @@ ARX = {"sizes": ("arx", "arx2"), "inline": ("arx",)}
 
 EF_ARMS = ("E", *(f"F_{core}" for core in NETWORKS))
 """Labels of arms E and F (they run only if the gate stays open)."""
+G_ARMS = ("E_g", *(f"F_g_{core}" for core in NETWORKS))
+"""Labels of arms E_g and F_g of the addendum Phase C (calibration on the sizes alone)."""
+PHYSICAL_G, HYBRID_G = "E_g", "F_g"
 E_NOT_EVALUATED = "E not evaluated"
 CHECK_UNIT = ("P-large", "2%", 1, 8)
 """Plant, sampling error, seed and n of the calibrations of the check of the surface."""
@@ -154,6 +182,25 @@ UNIT_TOLERANCE = 1e-9
 def plant_arms(task: str, with_ef: bool = False) -> tuple[str, ...]:
     """Labels of the arms of a task that use plant runs (n = 1, 2, 4, 8)."""
     return (*ARX[task], *NETWORK_ARMS, *(EF_ARMS if with_ef else ()))
+
+
+def pairs_g() -> tuple[tuple[str, str], ...]:
+    """(candidate, reference) of the families of the addendum Phase C.
+
+    D against E_g, F_g against D and F_g against F are named by the project lead; C against E_g
+    and F_g against E_g are added because the codes of point 3 ask for them (setting 53).
+    """
+    return tuple(
+        pair
+        for core in NETWORKS
+        for pair in (
+            (f"D_{core}", PHYSICAL_G),
+            (f"C_{core}", PHYSICAL_G),
+            (f"{HYBRID_G}_{core}", PHYSICAL_G),
+            (f"{HYBRID_G}_{core}", f"D_{core}"),
+            (f"{HYBRID_G}_{core}", f"F_{core}"),
+        )
+    )
 
 
 def pairs(task: str, with_ef: bool = False) -> tuple[tuple[str, str], ...]:
@@ -178,14 +225,24 @@ def pairs(task: str, with_ef: bool = False) -> tuple[tuple[str, str], ...]:
     )
 
 
-def joined(training: dict[str, Any], training_ef: dict[str, Any]) -> dict[str, Any]:
-    """The training artifact with the results of arms E and F joined into its units."""
+def joined(
+    training: dict[str, Any],
+    training_ef: dict[str, Any],
+    *,
+    arms: str = "arms E and F",
+    calibration: str = "calibration",
+) -> dict[str, Any]:
+    """The training artifact with the results of arms E and F joined into its units.
+
+    For the addendum Phase C the artifact of arms E_g and F_g is joined the same way, its
+    calibrations under ``calibration_g`` (``arms`` names the artifact in a refusal).
+    """
     if training_ef["failed"]:
-        raise SystemExit(f"the artifact of arms E and F has failed units: {training_ef['failed']}")
+        raise SystemExit(f"the artifact of {arms} has failed units: {training_ef['failed']}")
     if sorted(training_ef["units"]) != sorted(training["units"]):
-        raise SystemExit("the units of arms E and F are not those of arms A to D")
+        raise SystemExit(f"the units of {arms} are not those of arms A to D")
     if training_ef["seeds"] != training["seeds"]:
-        raise SystemExit("the seeds of arms E and F are not those of arms A to D")
+        raise SystemExit(f"the seeds of {arms} are not those of arms A to D")
     units = {}
     for key, unit in training["units"].items():
         other = training_ef["units"][key]
@@ -197,7 +254,7 @@ def joined(training: dict[str, Any], training_ef: dict[str, Any]) -> dict[str, A
         units[key] = {
             **unit,
             "results": {**unit["results"], **other["results"]},
-            "calibration": other["calibration"],
+            calibration: other["calibration"],
         }
     return {**training, "units": units}
 
@@ -229,14 +286,19 @@ def check_calibrations(training: dict[str, Any], surface: dict[str, Any]) -> Non
             raise SystemExit(f"{label}: the calibration of the check is not that of the training")
 
 
-def calibrated_constants(units: list[dict[str, Any]], cells: list[str]) -> dict[str, Any]:
-    """Per cell and n: the calibrated constants of E over the seeds, against those of the plant."""
+def calibrated_constants(
+    units: list[dict[str, Any]], cells: list[str], key: str = "calibration"
+) -> dict[str, Any]:
+    """Per cell and n: the calibrated constants of E over the seeds, against those of the plant.
+
+    ``key``: where a unit holds the calibrations (``calibration_g`` for arm E_g).
+    """
     out: dict[str, Any] = {}
     for cell in cells:
         true = PLANTS[cell_factors(cell)["plant"]]
         per_n: dict[str, Any] = {}
         for n in N_GRID:
-            fits = [unit["calibration"][str(n)] for unit in units if unit["cell"] == cell]
+            fits = [unit[key][str(n)] for unit in units if unit["cell"] == cell]
             entry: dict[str, Any] = {}
             for position, name in enumerate(STAR_BOX):
                 found = [fit["constants"][name] for fit in fits]
@@ -253,6 +315,138 @@ def calibrated_constants(units: list[dict[str, Any]], cells: list[str]) -> dict[
             }
             per_n[str(n)] = entry
         out[cell] = per_n
+    return out
+
+
+def distance_from_e(units: list[dict[str, Any]], cells: list[str]) -> dict[str, Any]:
+    """Per cell and n: how far the constants of E_g lie from those of E, seed by seed.
+
+    The Euclidean distance in the coordinates of the box (each constant from -1 to 1); median
+    and range over the seeds.
+    """
+    out: dict[str, Any] = {}
+    for cell in cells:
+        per_n: dict[str, Any] = {}
+        for n in N_GRID:
+            found = [
+                math.dist(
+                    unit["calibration_g"][str(n)]["unit"], unit["calibration"][str(n)]["unit"]
+                )
+                for unit in units
+                if unit["cell"] == cell
+            ]
+            per_n[str(n)] = {
+                "median": statistics.median(found),
+                "min": min(found),
+                "max": max(found),
+            }
+        out[cell] = per_n
+    return out
+
+
+def one_plant_run_against_e0(
+    curves: dict[str, Any], thresholds: dict[str, Any], cells: list[str], labels: tuple[str, ...]
+) -> dict[str, Any]:
+    """Per cell: a calibration on one plant run against the uncalibrated simulation E0.
+
+    For every label (E, E_g) its median over the threshold at n = 1 next to that of E0 and the
+    number of seeds in which its error lies above that of E0. Reported without a reading.
+    """
+    out: dict[str, Any] = {}
+    for cell in cells:
+        node = curves[cell][READ_TARGET][NUMBERS["sizes"][0]]
+        threshold = float(thresholds[cell][READ_TARGET]["threshold"])
+        e0 = node["E0"]["0"]
+        entry: dict[str, Any] = {
+            "E0_median_over_threshold": None if e0["median"] is None else e0["median"] / threshold
+        }
+        for label in labels:
+            first = node[label]["1"]
+            pairs_of_seeds = [(first["by_seed"][s], e0["by_seed"][s]) for s in first["by_seed"]]
+            complete = all(a is not None and b is not None for a, b in pairs_of_seeds)
+            entry[label] = {
+                "median_over_threshold_at_n1": None
+                if first["median"] is None
+                else first["median"] / threshold,
+                "seeds_above_E0": sum(a > b for a, b in pairs_of_seeds) if complete else None,
+                "seeds": len(pairs_of_seeds),
+            }
+        out[cell] = entry
+    return out
+
+
+def cells_with_n_star(
+    n_stars: dict[str, Any], cells: list[str], without_e: list[str], labels: tuple[str, ...]
+) -> dict[str, Any]:
+    """Per arm: the number of cells in which it has an n* of d50, and one of at most 2.
+
+    ``cells``: those in which d50 is read; an arm built on the surface (E, F, E_g, F_g) is
+    counted over those of them in which the surface is evaluated (not in ``without_e``).
+    """
+    out: dict[str, Any] = {}
+    for label in labels:
+        on_surface = label in (*EF_ARMS, *G_ARMS)
+        counted = [cell for cell in cells if not (on_surface and cell in without_e)]
+        upper = [n_stars[cell][READ_TARGET][label]["upper"] for cell in counted]
+        lower = [n_stars[cell][READ_TARGET][label]["lower"] for cell in counted]
+        out[label] = {
+            "cells": len(counted),
+            "with_n_star": sum(value is not None for value in upper),
+            "with_n_star_at_most_2": sum(value is not None and value <= 2 for value in upper),
+            "with_n_star_lower_end": sum(value is not None for value in lower),
+            "with_n_star_at_most_2_lower_end": sum(
+                value is not None and value <= 2 for value in lower
+            ),
+        }
+    return out
+
+
+def families_on_the_read_target(families: dict[str, Any], cells: list[str]) -> dict[str, Any]:
+    """Per family: the verdicts of its tests on d50 counted over the cells and the grid of n."""
+    out: dict[str, Any] = {}
+    for family, by_cell in families.items():
+        tests = [by_cell[cell][READ_TARGET][str(n)] for cell in cells for n in N_GRID]
+        out[family] = {
+            "tests": len(tests),
+            "tested": sum(bool(test["tested"]) for test in tests),
+            **{
+                verdict: sum(test["verdict"] == verdict for test in tests)
+                for verdict in ("better", "worse", "unresolved")
+            },
+            "better_log": sum(test["verdict_log"] == "better" for test in tests),
+            "worse_log": sum(test["verdict_log"] == "worse" for test in tests),
+        }
+    return out
+
+
+def check_unit_of_e_g(training: dict[str, Any], surface: dict[str, Any]) -> dict[str, Any]:
+    """The constants of E_g in the unit of the check of the surface against the checked points.
+
+    The check of the surface was made at the constants of E (P-large, seed 1, 2 %, n = 8, per
+    sampling interval); it is not repeated at those of E_g (setting 55). Distances in the
+    coordinates of the box.
+    """
+    plant, error, seed, n = CHECK_UNIT
+    out: dict[str, Any] = {}
+    for label, entry in surface["calibrations"].items():
+        cell = f"{plant}/{label}/{error}"
+        (unit,) = [
+            unit
+            for unit in training["units"].values()
+            if unit["cell"] == cell and unit["seed"] == seed
+        ]
+        fit = unit["calibration_g"][str(n)]
+        difference = [a - b for a, b in zip(fit["unit"], entry["unit"], strict=True)]
+        out[label] = {
+            "cell": cell,
+            "seed": seed,
+            "n": n,
+            "unit_at_which_the_surface_was_checked": list(entry["unit"]),
+            "unit_of_E_g": list(fit["unit"]),
+            "E_g_at_bound": list(fit["at_bound"]),
+            "distance": math.hypot(*difference),
+            "largest_difference_in_one_constant": max(abs(value) for value in difference),
+        }
     return out
 
 
@@ -296,13 +490,17 @@ def analyse(
     *,
     with_ef: bool = False,
     not_evaluated: list[str] | None = None,
+    with_g: bool = False,
 ) -> dict[str, Any]:
     """Curves, feasibility, n*, gate, growth and families from the records of the units.
 
     ``dropped``: run -> targets that are not evaluated in this run. ``with_ef``: the units hold
     arms E and F (:func:`joined`). ``not_evaluated``: sampling intervals (``60min``) for which
-    the check of the surface failed.
+    the check of the surface failed. ``with_g``: the units hold arms E_g and F_g of the addendum
+    Phase C as well; what is computed without them stays as it is.
     """
+    if with_g and not with_ef:
+        raise SystemExit("arms E_g and F_g are analysed together with arms E and F")
     if training["failed"]:
         raise SystemExit(f"the training artifact has failed units: {training['failed']}")
     seeds = training["seeds"]
@@ -359,6 +557,10 @@ def analyse(
             labels["E0"] = (0,)
             if task == "sizes":
                 labels.update({"E_free": N_GRID, "E0_free": (0,)})
+        if with_g:
+            labels.update(dict.fromkeys(G_ARMS, N_GRID))
+            if task == "sizes":
+                labels[f"{PHYSICAL_G}_free"] = N_GRID
         return labels
 
     curves: dict[str, Any] = {}
@@ -412,7 +614,7 @@ def analyse(
                         str(n): sum(v is not None and v <= threshold for v in per_n[n].values())
                         for n in sizes
                     }
-                for candidate, reference in pairs(task, with_ef):
+                for candidate, reference in (*pairs(task, with_ef), *(pairs_g() if with_g else ())):
                     tests = lc.family_tests(
                         values(cell, task, candidate, target, read_number, N_GRID),  # type: ignore[arg-type]
                         values(cell, task, reference, target, read_number, N_GRID),  # type: ignore[arg-type]
@@ -429,6 +631,8 @@ def analyse(
     gate_network: dict[str, str | None] = {}
     cell_ranges: dict[str, tuple[int | None, int | None]] = {}
     which: dict[str, Any] = {}
+    cell_ranges_g: dict[str, tuple[int | None, int | None]] = {}
+    which_g: dict[str, Any] = {}
     without_e = cells_not_evaluated(cells, not_evaluated or []) if with_ef else []
     read_cells = [cell for cell in cells if thresholds[cell][READ_TARGET]["read"]]
     if not read_cells:
@@ -450,15 +654,26 @@ def analyse(
             for label in plant_arms("sizes", with_ef and cell not in without_e)
         }
         cell_ranges[cell] = cell_n_star(ranges)
+
+        def better(candidate: str, reference: str, n: int, cell: str = cell) -> bool:
+            test = families[f"{candidate}_vs_{reference}"][cell][READ_TARGET][str(n)]
+            return test["verdict"] == "better"
+
         if with_ef and cell in without_e:
             which[cell] = {"reading": E_NOT_EVALUATED}
         elif with_ef:
-
-            def better(candidate: str, reference: str, n: int, cell: str = cell) -> bool:
-                test = families[f"{candidate}_vs_{reference}"][cell][READ_TARGET][str(n)]
-                return test["verdict"] == "better"
-
             which[cell] = which_arm(ranges, better)
+        if with_g and cell in without_e:  # E_g and F_g are built on the same surface
+            which_g[cell] = {"reading": E_NOT_EVALUATED}
+            cell_ranges_g[cell] = cell_ranges[cell]
+        elif with_g:
+            ranges_g = {label: (stars[label]["lower"], stars[label]["upper"]) for label in G_ARMS}
+            cell_ranges_g[cell] = cell_n_star({**ranges, **ranges_g})
+            # point 3': E_g in the place of E, F_g in the place of F; E and F take no part
+            arms_of_cell = {label: ranges[label] for label in plant_arms("sizes")}
+            which_g[cell] = which_arm(
+                {**arms_of_cell, **ranges_g}, better, physical=PHYSICAL_G, hybrid=HYBRID_G
+            )
     not_read = [cell for cell in cells if cell not in read_cells]
     gate_result = gate(gate_input)
     for cell, entry in gate_result["cells"].items():  # type: ignore[union-attr]
@@ -467,6 +682,8 @@ def analyse(
 
     elapsed: dict[str, Any] = {}
     f_arms = tuple(label for label in EF_ARMS if label != "E") if with_ef else ()
+    if with_g:
+        f_arms += tuple(label for label in G_ARMS if label != PHYSICAL_G)
     for label in (*NETWORK_ARMS, *(f"R_{core}" for core in NETWORKS), *f_arms):
         for task in TARGETS:
             for n in N_GRID:
@@ -507,6 +724,27 @@ def analyse(
                 "calibrated_constants": calibrated_constants(units, cells),
             }
             if with_ef
+            else {}
+        ),
+        **(
+            {
+                "arms_e_g_and_f_g": True,
+                "which_arm_with_e_g": which_g,
+                "cells_with_n_star": cells_with_n_star(
+                    n_stars, read_cells, without_e, (*plant_arms("sizes", True), *G_ARMS)
+                ),
+                "families_on_the_read_target": families_on_the_read_target(families, read_cells),
+                "one_plant_run_against_e0": one_plant_run_against_e0(
+                    curves, thresholds, cells, ("E", PHYSICAL_G)
+                ),
+                "calibrated_constants_e_g": calibrated_constants(units, cells, "calibration_g"),
+                "distance_of_e_g_from_e": distance_from_e(units, cells),
+                "without_a_reading_n_star_of_cell_with_e_g_and_f_g": {
+                    cell: list(value) for cell, value in cell_ranges_g.items()
+                },
+                "without_a_reading_growth_with_e_g_and_f_g": growth(cell_ranges_g),
+            }
+            if with_g
             else {}
         ),
     }
@@ -554,10 +792,13 @@ def main() -> None:
     parser.add_argument("--precheck", required=True)
     parser.add_argument("--training-ef", help="artifact of --stage training-ef (arms E and F)")
     parser.add_argument("--surface-check", help="artifact of --stage surface-pack")
+    parser.add_argument("--training-efg", help="artifact of --stage training-efg (arms E_g, F_g)")
     parser.add_argument("--name", required=True)
     args = parser.parse_args()
     if bool(args.training_ef) != bool(args.surface_check):
         raise SystemExit("--training-ef and --surface-check are given together")
+    if args.training_efg and not args.training_ef:
+        raise SystemExit("--training-efg needs --training-ef and --surface-check")
     require_clean_tree()
     config = yaml.safe_load(CONFIG.read_text(encoding="utf-8"))
     training, precheck = read(args.training), read(args.precheck)
@@ -606,6 +847,36 @@ def main() -> None:
                 for label, entry in surface["intervals"].items()
             },
         }
+        if args.training_efg:
+            training_efg = read(args.training_efg)
+            if (
+                training_efg["dry_run"]
+                or training_efg["probe"]
+                or training_efg["stage"] != "training-efg"
+            ):
+                raise SystemExit(
+                    "the artifact of arms E_g and F_g is not that of a full training-efg stage"
+                )
+            if training_efg["tuning_f"]["selected"] != config["tuning_f"]["selected"]:
+                raise SystemExit("the epochs of arm F_g of the artifact are not those of the YAML")
+            for field in ("data_folder", "design_folder", "design_replacements"):
+                if training_efg[field] != training_ef[field]:
+                    raise SystemExit(f"{field} of arms E_g and F_g is not that of arms E and F")
+            observed = {tuple(unit["calibrated_on"]) for unit in training_efg["units"].values()}
+            if observed != {tuple(SIZE_TARGETS)}:
+                raise SystemExit(f"arm E_g is not calibrated on the sizes alone: {observed}")
+            training = joined(
+                training, training_efg, arms="arms E_g and F_g", calibration="calibration_g"
+            )
+            options["with_g"] = True
+            extra.update(
+                {
+                    "training_efg_artifact": args.training_efg,
+                    "training_efg_commit": training_efg["provenance"]["git/commit"],
+                    "e_g_calibrated_on": list(SIZE_TARGETS),
+                    "check_of_the_surface_and_e_g": check_unit_of_e_g(training, surface),
+                }
+            )
     payload = {
         "_provenance": provenance(NO_HEAT_NETWORK, ignore_paths=[RUNS_DIR / f"{args.name}.json"]),
         "training_artifact": args.training,
@@ -621,6 +892,10 @@ def main() -> None:
     if args.training_ef:
         shown["which_arm"] = {
             cell: entry["reading"] for cell, entry in payload["which_arm"].items()
+        }
+    if args.training_efg:
+        shown["which_arm_with_e_g"] = {
+            cell: entry["reading"] for cell, entry in payload["which_arm_with_e_g"].items()
         }
     print(json.dumps(shown, indent=1))
 

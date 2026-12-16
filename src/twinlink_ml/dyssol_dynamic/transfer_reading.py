@@ -33,6 +33,11 @@ The codes of the design do not exclude each other and do not cover every case: a
 listed, and a cell in which exactly one arm has an n* and no code holds has an empty list (the
 table then names that arm). As for the growth, the codes are read with the lower and with the
 upper ends of the n*; if the two lists differ the cell is ``undecided``.
+
+Point 3' of the addendum Phase C (section 30 of the design document) is the same reading with
+the calibration on the sizes alone in the place of E and the hybrid built on it in the place of
+F: :func:`which_arm` with ``physical="E_g"`` and ``hybrid="F_g"`` (labels ``E_g``,
+``F_g_gru``, ``F_g_lstm``; the arms E and F are then not among the arms of the cell).
 """
 
 from __future__ import annotations
@@ -145,61 +150,91 @@ Better = Callable[[str, str, int], bool]
 n (uncorrected test resolved and Holm-adjusted p value below the level, in its family)."""
 
 
-def _arm(label: str) -> str:
-    return label.split("_", 1)[0]
+HYBRID: Final = "F"
 
 
-def which_arm_codes(n_star: Mapping[str, int | None], better: Better) -> dict[str, object]:
-    """Point 3 of the reading for one n* per arm of a cell."""
-    if PHYSICAL not in n_star:
+def which_arm_codes(
+    n_star: Mapping[str, int | None],
+    better: Better,
+    *,
+    physical: str = PHYSICAL,
+    hybrid: str = HYBRID,
+) -> dict[str, object]:
+    """Point 3 of the reading for one n* per arm of a cell.
+
+    ``physical``: label of the calibrated simulation; ``hybrid``: label of the hybrid arm without
+    its network (``<hybrid>_<core>``). The defaults are arms E and F of the design.
+    """
+    if physical not in n_star:
         raise ValueError("point 3 is read only where arm E ran")
+
+    def arm(label: str) -> str:
+        """``C``, ``D`` or ``F`` (the hybrid) for a network arm, else the label itself."""
+        if label.startswith(hybrid + "_"):
+            return "F"
+        prefix = label.split("_", 1)[0]
+        return prefix if prefix in ("C", "D") else label
+
     known = {label: value for label, value in n_star.items() if value is not None}
-    physical = n_star[PHYSICAL]
+    at_physical = n_star[physical]
     codes: list[str] = []
     detail: dict[str, object] = {}
     if not known:
         return {"codes": ["M-none"], "arms_with_n_star": [], "detail": detail}
-    if physical is not None and physical == min(known.values()):
+    if at_physical is not None and at_physical == min(known.values()):
         beaten_by = [
             label
             for label in n_star
-            if _arm(label) in ML_ARMS and better(label, PHYSICAL, physical)
+            if arm(label) in ML_ARMS and better(label, physical, at_physical)
         ]
         detail["ml_arms_resolved_better_than_E_at_its_n_star"] = beaten_by
         if not beaten_by:
             codes.append("M-phys")
     ml = {
         label: "has an n* where E has none"
-        if physical is None
+        if at_physical is None
         else "resolved better than E at its n*"
         for label, value in known.items()
-        if _arm(label) in ("C", "D") and (physical is None or better(label, PHYSICAL, value))
+        if arm(label) in ("C", "D") and (at_physical is None or better(label, physical, value))
     }
     if ml:
         codes.append("M-ml")
         detail["M-ml"] = ml
-    hybrid = [
+    hybrids = [
         label
         for label, value in known.items()
-        if _arm(label) == "F"
-        and better(label, PHYSICAL, value)
-        and better(label, "D_" + label.split("_", 1)[1], value)
+        if arm(label) == "F"
+        and better(label, physical, value)
+        and better(label, "D_" + label.rsplit("_", 1)[1], value)
     ]
-    if hybrid:
+    if hybrids:
         codes.append("M-hyb")
-        detail["M-hyb"] = hybrid
+        detail["M-hyb"] = hybrids
     if not codes and len(known) > 1:
         codes.append("M-open")
     return {"codes": codes, "arms_with_n_star": sorted(known), "detail": detail}
 
 
-def which_arm(ranges: Mapping[str, Range], better: Better) -> dict[str, object]:
+def which_arm(
+    ranges: Mapping[str, Range],
+    better: Better,
+    *,
+    physical: str = PHYSICAL,
+    hybrid: str = HYBRID,
+) -> dict[str, object]:
     """Point 3 of the reading for a cell from the n* ranges of its arms.
 
     The reading is the list of codes, or ``undecided`` if the lower and the upper ends of the n*
-    give different lists.
+    give different lists. ``physical`` and ``hybrid`` as in :func:`which_arm_codes`.
     """
-    lower = which_arm_codes({label: value[0] for label, value in ranges.items()}, better)
-    upper = which_arm_codes({label: value[1] for label, value in ranges.items()}, better)
+    lower, upper = (
+        which_arm_codes(
+            {label: value[end] for label, value in ranges.items()},
+            better,
+            physical=physical,
+            hybrid=hybrid,
+        )
+        for end in (0, 1)
+    )
     reading = lower["codes"] if lower["codes"] == upper["codes"] else "undecided"
     return {"reading": reading, "with_lower_ends": lower, "with_upper_ends": upper}

@@ -32,6 +32,11 @@ Stages
     Arms E (with E0) and F in the twelve cells of the two plants, five seeds: 60 units,
     collected into ``artifacts/runs/<artifact>.json.gz``. The response surfaces come from the
     folder of ``--stage design`` of the Dyssol driver (plans of the main plants).
+``--stage training-efg --data-name <folder> --design-name <folder> --artifact <name>``
+    Addendum Phase C (section 30 of the design document): arms E_g and F_g in the same 60 units.
+    E_g is arm E calibrated on the size samples alone; F_g is arm F on the residual of E_g with
+    the epochs of F (``tuning_f.selected``). The same runs, surfaces, seeds and n; E0 is not
+    computed again.
 
 ``--dry-run`` runs every unit of a stage with one epoch (own ``--name``; the dry run of
 ``tuning`` and ``training`` needs the folder of a dry ``pretrain``). ``--probe`` runs the one
@@ -406,6 +411,7 @@ def _training_ef(
     interval_s: float,
     error: float,
     seed: int,
+    variant: ef.Variant = ef.DESIGN,
 ) -> dict[str, Any]:
     del key, folder
     out, summary = _WORKER["data"]
@@ -418,8 +424,24 @@ def _training_ef(
         _WORKER["settings"],
         product_scale(config, plant, interval_s, error),
         sizes=_WORKER["sizes"],
+        variant=variant,
     )
     return {"cell": cell_key(plant, interval_s, error), "plant": plant, **record}
+
+
+def _training_efg(
+    key: str,
+    folder: Path,
+    design_folder: str,
+    plant: str,
+    interval_s: float,
+    error: float,
+    seed: int,
+) -> dict[str, Any]:
+    """Arms E_g and F_g of a unit (addendum Phase C): the calibration on the sizes alone."""
+    return _training_ef(
+        key, folder, design_folder, plant, interval_s, error, seed, variant=ef.SIZES_ONLY
+    )
 
 
 # ------------------------------------------------------------------------------------------ units
@@ -814,12 +836,14 @@ def main() -> None:
     parser.add_argument(
         "--stage",
         required=True,
-        choices=("pretrain", "tuning", "training", "tuning-f", "training-ef"),
+        choices=("pretrain", "tuning", "training", "tuning-f", "training-ef", "training-efg"),
     )
     parser.add_argument("--name", required=True, help="output folder below the runs folder")
     parser.add_argument("--data-name", required=True, help="folder of the data stage")
     parser.add_argument("--pretrain-name", help="tuning, training: folder of the pretrain stage")
-    parser.add_argument("--design-name", help="tuning-f, training-ef: folder of the design stage")
+    parser.add_argument(
+        "--design-name", help="tuning-f, training-ef, training-efg: folder of the design stage"
+    )
     parser.add_argument("--artifact", help="every stage but pretrain: name of the artifact")
     parser.add_argument("--workers", type=int, default=8)
     parser.add_argument("--resume", action="store_true")
@@ -833,7 +857,7 @@ def main() -> None:
     out_data, summary = load_members(args.data_name)
     folder = runs_dir() / args.name / "units"
     test_run = args.dry_run or args.probe
-    with_surface = args.stage in ("tuning-f", "training-ef")
+    with_surface = args.stage in ("tuning-f", "training-ef", "training-efg")
     design_folder = ""
     if with_surface:
         if not args.design_name:
@@ -872,12 +896,12 @@ def main() -> None:
             key = file_key(f"{cell_key('PP', SAMPLE_INTERVALS_S[0], SAMPLING_ERRORS[0])}_s1")
             units = {key: units[key]}
         work = _tuning_f
-    elif args.stage == "training-ef":
+    elif args.stage in ("training-ef", "training-efg"):
         units = {k: (design_folder, *v) for k, v in training_units().items()}
         if args.probe:
             key = file_key(f"{cell_key('P-large', SAMPLE_INTERVALS_S[0], SAMPLING_ERRORS[1])}_s1")
             units = {key: units[key]}
-        work = _training_ef
+        work = _training_ef if args.stage == "training-ef" else _training_efg
         selected_epochs_f(config, test_run)  # refuses early if the tuning of F is not entered
     else:
         units = {k: (pretrain_folder, *v) for k, v in training_units().items()}

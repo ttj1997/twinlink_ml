@@ -16,7 +16,9 @@ works on arrays that are already on the model grid; nothing starts Dyssol and no
   observations of those runs (the size samples, the measured exhaust temperature and exhaust
   humidity, the solids flow of the product), each divided by its error, over the three constants
   within the box. The objective is a polynomial of degree four in ``x``; it is minimised from a
-  fixed set of starts (:data:`STARTS`) and the lowest minimum is taken.
+  fixed set of starts (:data:`STARTS`) and the lowest minimum is taken. The calibration can be
+  restricted to a part of the observed quantities (``quantities``): arm E_g of the addendum
+  Phase C (section 30 of the design document) observes the three sizes alone.
 * **Prediction.** The surface at the calibrated constants gives a whole run from its start. For
   the sizes the prediction of the reading is **anchored** like that of the other arms: the last
   sample plus the change the surface gives over the horizon; the prediction that is not anchored
@@ -47,6 +49,7 @@ from twinlink_ml.dyssol_dynamic.transfer_plant import (
 )
 
 __all__ = [
+    "OBSERVED",
     "PARAMETERS",
     "REPLACEMENT_STEP",
     "STARTS",
@@ -393,9 +396,29 @@ def _stack(
     )
 
 
-def calibrate(surfaces: Sequence[PlanSurface], observed: Sequence[Observations]) -> Calibration:
-    """Least squares of the surfaces against the observations of the plant runs, within the box."""
+def calibrate(
+    surfaces: Sequence[PlanSurface],
+    observed: Sequence[Observations],
+    quantities: Sequence[str] = OBSERVED,
+) -> Calibration:
+    """Least squares of the surfaces against the observations of the plant runs, within the box.
+
+    ``quantities``: the observed quantities that enter the sum of squares (names of
+    :data:`OBSERVED`); all of them for arm E, the three sizes alone for arm E_g. The residuals
+    of the other quantities are left out; scales, starts and box are the same.
+    """
+    names = tuple(quantities)
+    if not names or len(set(names)) != len(names) or not set(names) <= set(OBSERVED):
+        raise ValueError(f"the observed quantities are a part of {OBSERVED}, each named once")
     constant, linear, quadratic, kind = _stack(surfaces, observed)
+    if set(names) != set(OBSERVED):
+        used = np.isin(kind, [OBSERVED.index(name) for name in names])
+        constant, linear, quadratic, kind = (
+            constant[used],
+            linear[:, used],
+            quadratic[:, used],
+            kind[used],
+        )
     if not np.all(np.isfinite(constant)):
         raise ValueError("an observation or its scale is not finite")
 
@@ -422,7 +445,9 @@ def calibrate(surfaces: Sequence[PlanSurface], observed: Sequence[Observations])
         best_start=best,
         start_costs=costs,
         cost_by_target={
-            name: 0.5 * float(squares[kind == column].sum()) for column, name in enumerate(OBSERVED)
+            name: 0.5 * float(squares[kind == column].sum())
+            for column, name in enumerate(OBSERVED)
+            if name in names
         },
     )
 
@@ -433,12 +458,16 @@ def calibrate_views(
     interval_s: float,
     error: float,
     product_scale: float,
+    quantities: Sequence[str] = OBSERVED,
 ) -> Calibration:
-    """Arm E calibrated on plant runs given as views, in the sampling of one cell."""
+    """Arm E calibrated on plant runs given as views, in the sampling of one cell.
+
+    ``quantities``: the observed quantities that enter (:func:`calibrate`).
+    """
     observed = [
         observations(view, view.samples(interval_s, error), error, product_scale) for view in views
     ]
-    return calibrate(surfaces, observed)
+    return calibrate(surfaces, observed, quantities)
 
 
 # ------------------------------------------------------------------------------------ predictions

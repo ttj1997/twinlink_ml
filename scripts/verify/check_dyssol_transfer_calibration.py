@@ -18,6 +18,14 @@ lowest cost on the grid against the stored cost (a solver that found the minimum
 is not above any grid point), and the distance between the grid point of the lowest cost and
 the stored constants. Writes ``artifacts/runs/<name>.json``. No Dyssol run, no fit of a network.
 
+The artifact of the stage ``training-efg`` (addendum Phase C, section 30 of the design document)
+is checked the same way: arm E_g is calibrated on the size samples alone, so the residuals of
+the measured signals and of the product flow are left out of the inner products (the units of
+the artifact name what was observed, ``calibrated_on``). Per calibration the check also reports
+how far the cost rises along each constant when the two others are held at the stored values
+(largest rise over the grid of the box, relative to the stored cost): a constant along which
+the cost hardly rises is not determined by the observations.
+
     tools/run_here.sh scripts/verify/check_dyssol_transfer_calibration.py --training-ef <e> \
         --name <n>
 """
@@ -44,7 +52,12 @@ from _common import (
     write_artifact,
 )
 
-from twinlink_ml.dyssol_dynamic.transfer_plant import INLINE_TARGETS, exact_view, plant_view
+from twinlink_ml.dyssol_dynamic.transfer_plant import (
+    INLINE_TARGETS,
+    SIZE_TARGETS,
+    exact_view,
+    plant_view,
+)
 from twinlink_ml.dyssol_dynamic.transfer_surface import (
     PlanSurface,
     observations,
@@ -79,14 +92,18 @@ def sampling_of(cell: str) -> tuple[float, float]:
     return 60.0 * float(interval[:-3]), float(error[:-1]) / 100.0
 
 
-def gram(surfaces: list[PlanSurface], observed: list[Any]) -> np.ndarray:
-    """Inner products of ``c - y``, ``b_j`` and ``q_j`` over the scaled residuals of the runs."""
+def gram(surfaces: list[PlanSurface], observed: list[Any], with_inline: bool = True) -> np.ndarray:
+    """Inner products of ``c - y``, ``b_j`` and ``q_j`` over the scaled residuals of the runs.
+
+    ``with_inline``: whether the measured signals and the product flow are observed (arm E);
+    without them the size samples alone (arm E_g).
+    """
     total = np.zeros((BASIS, BASIS))
     for surface, obs in zip(surfaces, observed, strict=True):
-        for part, steps, values, scale in (
-            (surface.sizes, obs.sample_steps, obs.sizes, obs.size_scale),
-            (surface.inline, obs.inline_steps, obs.inline, obs.inline_scale),
-        ):
+        parts = [(surface.sizes, obs.sample_steps, obs.sizes, obs.size_scale)]
+        if with_inline:
+            parts.append((surface.inline, obs.inline_steps, obs.inline, obs.inline_scale))
+        for part, steps, values, scale in parts:
             rows = np.stack(
                 [
                     ((part.centre[steps] - values) / scale).ravel(),
@@ -108,10 +125,42 @@ def cost(matrix: np.ndarray, points: np.ndarray) -> np.ndarray:
     return 0.5 * np.einsum("ni,ij,nj->n", v, matrix, v)
 
 
+def rise_along_each_constant(
+    matrix: np.ndarray, stored: list[float], axis: np.ndarray
+) -> list[float]:
+    """Largest rise of the cost over the grid of one constant, the two others at the stored values.
+
+    Relative to the cost at the stored constants, per constant.
+    """
+    at_stored = float(cost(matrix, np.asarray([stored]))[0])
+    out = []
+    for position in range(3):
+        line = np.tile(np.asarray(stored, dtype=float), (axis.size, 1))
+        line[:, position] = axis
+        out.append(float((cost(matrix, line).max() - at_stored) / at_stored))
+    return out
+
+
+def observed_quantities(training_ef: dict[str, Any]) -> tuple[str, ...]:
+    """What the calibrations of the artifact observe: everything (arm E) or the sizes (E_g)."""
+    found = {
+        tuple(unit.get("calibrated_on") or (*SIZE_TARGETS, *INLINE_TARGETS))
+        for unit in training_ef["units"].values()
+    }
+    if len(found) != 1:
+        raise SystemExit(f"the units of the artifact observe different quantities: {found}")
+    (names,) = found
+    if set(names) not in ({*SIZE_TARGETS, *INLINE_TARGETS}, set(SIZE_TARGETS)):
+        raise SystemExit(f"the check knows all quantities or the sizes alone, not {names}")
+    return names
+
+
 def check(training_ef: dict[str, Any], points: int) -> dict[str, Any]:
     data = Path(training_ef["data_folder"])
     design = Path(training_ef["design_folder"])
     replaced = training_ef.get("design_replacements") or {}
+    quantities = observed_quantities(training_ef)
+    with_inline = set(quantities) != set(SIZE_TARGETS)
     axis = np.linspace(-1.0, 1.0, points)
     box = np.array(list(itertools.product(axis, repeat=3)))
     surfaces: dict[str, PlanSurface] = {}
@@ -144,7 +193,7 @@ def check(training_ef: dict[str, Any], points: int) -> dict[str, Any]:
                 for run in chosen
             ]
             planes = [surfaces[f"star_calibration_{run.rsplit('_', 1)[1]}"] for run in chosen]
-            matrix = gram(planes, observed)
+            matrix = gram(planes, observed, with_inline)
             at_stored = float(cost(matrix, np.asarray([stored["unit"]]))[0])
             on_grid = cost(matrix, box)
             best = int(np.argmin(on_grid))
@@ -155,6 +204,9 @@ def check(training_ef: dict[str, Any], points: int) -> dict[str, Any]:
                 "grid_point": box[best].tolist(),
                 "stored_point": stored["unit"],
                 "largest_distance": float(np.abs(box[best] - np.asarray(stored["unit"])).max()),
+                "rise_of_cost_along_each_constant": rise_along_each_constant(
+                    matrix, stored["unit"], axis
+                ),
             }
     relative = [
         abs(r["cost_of_stored_constants_recomputed"] - r["cost_stored"]) / r["cost_stored"]
@@ -164,11 +216,18 @@ def check(training_ef: dict[str, Any], points: int) -> dict[str, Any]:
         (r["cost_stored"] - r["lowest_cost_on_grid"]) / r["cost_stored"] for r in records.values()
     ]
     distance = [r["largest_distance"] for r in records.values()]
+    rise = np.asarray([r["rise_of_cost_along_each_constant"] for r in records.values()])
     return {
         "points_per_constant": points,
         "grid_step": float(axis[1] - axis[0]),
         "calibrations": len(records),
         "inline_targets": list(INLINE_TARGETS),
+        "observed_quantities": list(quantities),
+        "rise_of_cost_along_each_constant": {
+            "median": np.median(rise, axis=0).tolist(),
+            "min": rise.min(axis=0).tolist(),
+            "max": rise.max(axis=0).tolist(),
+        },
         "largest_relative_deviation_of_the_stored_cost": max(relative),
         "largest_share_by_which_a_grid_point_lies_below_the_stored_cost": max(below),
         "calibrations_with_a_grid_point_below_the_stored_cost": sum(b > 1e-9 for b in below),
@@ -188,8 +247,9 @@ def main() -> None:
     args = parser.parse_args()
     require_clean_tree()
     training_ef = read(args.training_ef)
-    if training_ef["dry_run"] or training_ef["probe"] or training_ef["stage"] != "training-ef":
-        raise SystemExit("the artifact is not that of a full training-ef stage")
+    stages = ("training-ef", "training-efg")
+    if training_ef["dry_run"] or training_ef["probe"] or training_ef["stage"] not in stages:
+        raise SystemExit("the artifact is not that of a full training-ef or training-efg stage")
     payload = {
         "_provenance": provenance(NO_HEAT_NETWORK, ignore_paths=[RUNS_DIR / f"{args.name}.json"]),
         "training_ef_artifact": args.training_ef,

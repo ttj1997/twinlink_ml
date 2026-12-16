@@ -202,3 +202,49 @@ def test_a_replaced_run_of_the_star_design_gives_the_surface_of_its_plan(study) 
         ):
             for x in ((0.0, 0.0, 0.0), (0.4, -0.3, 0.6)):
                 assert part.at(x) == pytest.approx(reference.at(x), rel=1e-9)
+
+
+def test_training_of_arms_e_g_and_f_g_of_one_unit(study) -> None:  # noqa: F811
+    """Stage ``training-efg`` of the addendum Phase C: the unit of ``training-ef``, other arms."""
+    module, tmp_path = study
+    write_designs(tmp_path)
+    config = module._WORKER["config"]
+    config["precheck"] = {
+        "thresholds": {
+            module.cell_key(plant, interval, error): {
+                "product_solids_kg_per_s": {"threshold": 3.0e-6}
+            }
+            for plant in module.MAIN_PLANTS
+            for interval in (900.0, 1800.0, 3600.0)
+            for error in (0.01, 0.02)
+        }
+    }
+    selected = {
+        f"{task}/{core}": {"epochs_f": 2}
+        for task in ("sizes", "inline")
+        for core in ("gru", "lstm")
+    }
+    config["tuning_f"] = {"n": 2, "seeds": [1], "grid": {"epochs_f": [2, 1]}, "selected": selected}
+    folder = tmp_path / "units"
+    arguments = (str(tmp_path / "design_v1"), "P-large", 900.0, 0.01, 1)
+    record = module._training_efg("key", folder, *arguments)
+    assert record["cell"] == "P-large/15min/1%" and record["plant"] == "P-large"
+    assert record["test_runs"] == ["p_large_test_6000", "p_large_test_6001"]
+    assert {key.split("/")[1] for key in record["results"]} == {
+        "E_g",
+        "E_g_free",
+        "F_g_gru",
+        "F_g_lstm",
+    }
+    assert {key.split("/")[2] for key in record["results"]} == {"n1"}
+    assert record["calibrated_on"] == list(SIZE_TARGETS)
+    assert set(record["calibration"]["1"]["cost_by_target"]) == set(SIZE_TARGETS)
+    # the epochs are those of arm F
+    assert record["epochs_f"] == dict.fromkeys(selected, 2)
+    trained = record["results"]["inline/F_g_lstm/n1"]["training"]["epochs"]
+    assert trained == dict.fromkeys(INLINE_TARGETS, 2)
+    # the same unit of the stage of arms E and F: the same runs, the other calibration
+    design = module._training_ef("key", folder, *arguments)
+    assert design["plant_runs"] == record["plant_runs"] and design["seed"] == record["seed"]
+    assert design["calibrated_on"] == [*SIZE_TARGETS, *INLINE_TARGETS]
+    assert not set(design["results"]) & set(record["results"])

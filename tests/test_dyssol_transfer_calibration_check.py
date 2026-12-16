@@ -15,7 +15,11 @@ import check_dyssol_transfer_calibration as script  # noqa: E402
 
 from test_dyssol_transfer_surface import PRODUCT_SCALE, TRUE, star_grid, star_surface  # noqa: E402
 from twinlink_ml.dyssol_dynamic.spray_transfer import star_points  # noqa: E402
-from twinlink_ml.dyssol_dynamic.transfer_plant import plant_view  # noqa: E402
+from twinlink_ml.dyssol_dynamic.transfer_plant import (  # noqa: E402
+    INLINE_TARGETS,
+    SIZE_TARGETS,
+    plant_view,
+)
 from twinlink_ml.dyssol_dynamic.transfer_surface import (  # noqa: E402
     calibrate_views,
     to_unit,
@@ -27,8 +31,12 @@ INTERVAL_S = 1800.0
 ERROR = 0.02
 
 
-def artifact(tmp_path: Path) -> dict:
-    """Folders of a data stage and of a star design on synthetic runs, and their record."""
+def artifact(tmp_path: Path, quantities: tuple[str, ...] | None = None) -> dict:
+    """Folders of a data stage and of a star design on synthetic runs, and their record.
+
+    ``quantities``: what the calibrations observe (arm E_g: the sizes); ``None`` is the record
+    of arm E as the stage wrote it before the addendum (no ``calibrated_on``).
+    """
     data, design = tmp_path / "data", tmp_path / "design"
     runs = [f"p_large_calibration_{s}" for s in SEEDS]
     for run, s in zip(runs, SEEDS, strict=True):
@@ -46,6 +54,7 @@ def artifact(tmp_path: Path) -> dict:
             INTERVAL_S,
             ERROR,
             PRODUCT_SCALE,
+            *(() if quantities is None else (quantities,)),
         )
         calibration[str(n)] = fit.record()
     unit = {
@@ -54,6 +63,7 @@ def artifact(tmp_path: Path) -> dict:
         "plant_runs": runs,
         "product_scale": PRODUCT_SCALE,
         "calibration": calibration,
+        **({} if quantities is None else {"calibrated_on": list(quantities)}),
     }
     return {"data_folder": str(data), "design_folder": str(design), "units": {"u": unit}}
 
@@ -95,3 +105,36 @@ def test_a_calibration_off_the_minimum_is_found(tmp_path: Path) -> None:
     out = script.check(training_ef, points=21)
     assert out["calibrations_with_a_grid_point_below_the_stored_cost"] == 1
     assert out["calibrations_further_than_one_grid_step"] == 1
+
+
+def test_calibrations_on_the_sizes_alone_are_checked_without_the_other_residuals(
+    tmp_path: Path,
+) -> None:
+    """Arm E_g of the addendum Phase C: the inner products hold the size samples alone."""
+    training_efg = artifact(tmp_path, SIZE_TARGETS)
+    out = script.check(training_efg, points=21)
+    assert out["observed_quantities"] == list(SIZE_TARGETS) and out["calibrations"] == 2
+    assert out["largest_relative_deviation_of_the_stored_cost"] < 1e-9
+    assert out["calibrations_with_a_grid_point_below_the_stored_cost"] == 0
+    # the sizes of the synthetic unit do not depend on the third constant: the cost does not
+    # rise along it, while it rises along the two others
+    rise = out["rise_of_cost_along_each_constant"]
+    assert rise["max"][2] == pytest.approx(0.0, abs=1e-9)
+    assert min(rise["min"][:2]) > 1e-3
+    # read with every residual the stored cost of E_g is not reproduced
+    del training_efg["units"]["u"]["calibrated_on"]
+    as_e = script.check(training_efg, points=21)
+    assert as_e["largest_relative_deviation_of_the_stored_cost"] > 1e-3
+
+    # with every quantity named the check is that of arm E
+    named = script.check(artifact(tmp_path / "e", (*SIZE_TARGETS, *INLINE_TARGETS)), points=21)
+    plain = script.check(artifact(tmp_path / "plain"), points=21)
+    assert named["observed_quantities"] == [*SIZE_TARGETS, *INLINE_TARGETS]
+    assert {key: value for key, value in named.items() if key != "records"} == {
+        key: value for key, value in plain.items() if key != "records"
+    }
+    assert min(named["rise_of_cost_along_each_constant"]["min"]) > 1e-3
+    partly = artifact(tmp_path / "partly", SIZE_TARGETS)
+    partly["units"]["u"]["calibrated_on"] = [SIZE_TARGETS[1]]
+    with pytest.raises(SystemExit, match="all quantities or the sizes alone"):
+        script.check(partly, points=21)

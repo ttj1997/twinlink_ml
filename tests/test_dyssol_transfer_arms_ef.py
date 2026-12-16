@@ -11,7 +11,10 @@ from test_dyssol_transfer_data import pool
 from test_dyssol_transfer_surface import PRODUCT_SCALE, TRUE, plant_run, star_surface
 from twinlink_ml.dyssol_dynamic.transfer_arms import INLINE, SIZES, TrainingSettings, yardsticks
 from twinlink_ml.dyssol_dynamic.transfer_arms_ef import (
+    DESIGN,
     E0_UNIT,
+    SIZES_ONLY,
+    Variant,
     _f_errors,
     arm_e,
     calibration,
@@ -27,7 +30,7 @@ from twinlink_ml.dyssol_dynamic.transfer_plant import (
     SIZE_TARGETS,
     inline_origins,
 )
-from twinlink_ml.dyssol_dynamic.transfer_surface import PlanSurface
+from twinlink_ml.dyssol_dynamic.transfer_surface import OBSERVED, PlanSurface
 
 SETTINGS = TrainingSettings(max_epochs=2, patience=1, device="cpu")
 CALIBRATION_SEEDS = range(5000, 5008)
@@ -201,3 +204,53 @@ def test_arms_e_and_f_of_a_cell_are_scored_on_the_test_pool() -> None:
         evaluate_cell_ef(data, surfaces, epochs, SETTINGS, PRODUCT_SCALE, arms=("G",))
     with pytest.raises(ValueError, match="no surface for the runs"):
         evaluate_cell_ef(data, {}, epochs, SETTINGS, PRODUCT_SCALE)
+
+
+def test_arms_e_g_and_f_g_are_built_on_a_calibration_on_the_sizes_alone() -> None:
+    """Addendum Phase C: the same cell, the calibration observes the size samples alone."""
+    assert (DESIGN.e, DESIGN.f, DESIGN.quantities, DESIGN.uncalibrated) == (
+        "E",
+        "F",
+        OBSERVED,
+        True,
+    )
+    assert Variant("E_g", "F_g", SIZE_TARGETS, False) == SIZES_ONLY
+    data, surfaces = star_cell(3600.0)
+    epochs = {(task, "gru"): 1 for task in (SIZES, INLINE)}
+    record = evaluate_cell_ef(
+        data,
+        surfaces,
+        epochs,
+        SETTINGS,
+        PRODUCT_SCALE,
+        sizes=(2,),
+        networks=("gru",),
+        variant=SIZES_ONLY,
+    )
+    # the labels of the addendum; the uncalibrated simulation is not scored again
+    assert set(record["results"]) == {
+        "sizes/E_g/n2",
+        "sizes/E_g_free/n2",
+        "inline/E_g/n2",
+        "sizes/F_g_gru/n2",
+        "inline/F_g_gru/n2",
+    }
+    assert record["calibrated_on"] == list(SIZE_TARGETS)
+    fit = record["calibration"]["2"]
+    assert tuple(fit["cost_by_target"]) == SIZE_TARGETS and fit["residuals"] == 2 * 8 * 3
+    assert fit == calibration(data, surfaces, 2, PRODUCT_SCALE, SIZE_TARGETS).record()
+    # the scale of the product flow has no effect on E_g
+    other, errors = arm_e(data, surfaces, 2, 10.0 * PRODUCT_SCALE, SIZES_ONLY)
+    assert list(other.unit) == fit["unit"]
+    assert set(errors) == {"sizes/E_g", "sizes/E_g_free", "inline/E_g"}
+    d50 = record["results"]["sizes/E_g/n2"]["bed_d50_m"]["2h_true"]
+    assert d50 == errors["sizes/E_g"]["bed_d50_m"]["2h_true"]
+    assert d50["median"] < float(np.median(yardsticks(data)["bed_d50_m"]["persistence"]))
+    trained = record["results"]["sizes/F_g_gru/n2"]["training"]
+    assert trained["epochs"] == dict.fromkeys(SIZE_TARGETS, 1) and trained["windows"] == 2 * 6
+    # arm E of the design is another calibration and keeps its labels and its record
+    design = evaluate_cell_ef(data, surfaces, {}, SETTINGS, PRODUCT_SCALE, sizes=(2,), arms=("E",))
+    assert design["calibrated_on"] == list(OBSERVED)
+    assert design["calibration"]["2"]["unit"] != fit["unit"]
+    assert tuple(design["calibration"]["2"]["cost_by_target"]) == OBSERVED
+    assert "sizes/E0/n0" in design["results"] and "sizes/E/n2" in design["results"]

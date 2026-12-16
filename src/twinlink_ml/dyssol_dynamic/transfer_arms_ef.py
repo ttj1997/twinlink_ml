@@ -18,6 +18,14 @@ arms A to D stays open.
 
 Errors are those of section 8, per run of the test pool of the plant, in physical units, against
 the plant (for ``F``: the predicted residual plus ``E``).
+
+**Addendum Phase C** (section 30 of the design document; :data:`SIZES_ONLY`):
+
+``E_g`` arm ``E`` with its three constants calibrated on the size samples alone (d10, d50, d90,
+        each divided by the sampling error times the sample); the measured exhaust signals and
+        the solids flow of the product are not observed. Everything else as ``E`` (surfaces,
+        box, starts, anchored and not anchored, the inline targets of the surface).
+``F_g`` arm ``F`` built on ``E_g``: the same networks and epochs on plant minus ``E_g``.
 """
 
 from __future__ import annotations
@@ -25,6 +33,7 @@ from __future__ import annotations
 import dataclasses
 import time
 from collections.abc import Mapping, Sequence
+from dataclasses import dataclass
 from typing import Any, Final
 
 import numpy as np
@@ -64,6 +73,7 @@ from twinlink_ml.dyssol_dynamic.transfer_plant import (
     inline_origins,
 )
 from twinlink_ml.dyssol_dynamic.transfer_surface import (
+    OBSERVED,
     Calibration,
     PlanSurface,
     calibrate_views,
@@ -76,6 +86,9 @@ from twinlink_ml.utils.seeding import SeedBundle
 
 __all__ = [
     "ARMS_EF",
+    "DESIGN",
+    "SIZES_ONLY",
+    "Variant",
     "arm_e",
     "arm_f",
     "calibration",
@@ -89,6 +102,26 @@ E0_UNIT: Final = to_unit(PLANTS["S"])
 """The constants of S in the coordinates of the box (on its edge)."""
 
 
+@dataclass(frozen=True)
+class Variant:
+    """What the calibrated simulation of arms E and F observes, and the labels of the results."""
+
+    e: str
+    """Label of the calibrated simulation (``<e>``, ``<e>_free``)."""
+    f: str
+    """Label of the hybrid arm (``<f>_<core>``)."""
+    quantities: tuple[str, ...]
+    """The observed quantities of the calibration (names of ``transfer_surface.OBSERVED``)."""
+    uncalibrated: bool
+    """Whether the uncalibrated simulation (``E0``) is scored next to it."""
+
+
+DESIGN: Final = Variant("E", "F", OBSERVED, True)
+"""Arms E and F of the design: every observation, each divided by its error."""
+SIZES_ONLY: Final = Variant("E_g", "F_g", SIZE_TARGETS, False)
+"""Arms E_g and F_g of the addendum Phase C: the calibration observes the size samples alone."""
+
+
 def _sample_steps(samples: SizeSamples, time_s: NDArray[np.float64]) -> NDArray[np.int64]:
     step = float(time_s[1] - time_s[0])
     steps = np.rint(samples.time_s / step).astype(np.int64)
@@ -98,9 +131,16 @@ def _sample_steps(samples: SizeSamples, time_s: NDArray[np.float64]) -> NDArray[
 
 
 def calibration(
-    data: CellData, surfaces: Mapping[str, PlanSurface], n: int, product_scale: float
+    data: CellData,
+    surfaces: Mapping[str, PlanSurface],
+    n: int,
+    product_scale: float,
+    quantities: Sequence[str] = OBSERVED,
 ) -> Calibration:
-    """Arm E calibrated on the first n plant runs of the cell (order of the seed)."""
+    """Arm E calibrated on the first n plant runs of the cell (order of the seed).
+
+    ``quantities``: the observed quantities that enter (all of them for arm E).
+    """
     runs = data.plant_runs(n)
     return calibrate_views(
         [data.runs[run_id].view for run_id in runs],
@@ -108,6 +148,7 @@ def calibration(
         data.interval_s,
         data.error,
         product_scale,
+        quantities,
     )
 
 
@@ -142,11 +183,15 @@ def e_errors(
 
 
 def arm_e(
-    data: CellData, surfaces: Mapping[str, PlanSurface], n: int, product_scale: float
+    data: CellData,
+    surfaces: Mapping[str, PlanSurface],
+    n: int,
+    product_scale: float,
+    variant: Variant = DESIGN,
 ) -> tuple[Calibration, dict[str, dict[str, Any]]]:
-    """Arm E at n plant runs: the calibration and the errors on the test pool."""
-    fit = calibration(data, surfaces, n, product_scale)
-    return fit, e_errors(data, surfaces, fit.unit, "E")
+    """Arm E (or E_g) at n plant runs: the calibration and the errors on the test pool."""
+    fit = calibration(data, surfaces, n, product_scale, variant.quantities)
+    return fit, e_errors(data, surfaces, fit.unit, variant.e)
 
 
 # ------------------------------------------------------------------------------------------ arm F
@@ -281,13 +326,16 @@ def evaluate_cell_ef(
     networks: Sequence[str] = NETWORKS,
     arms: Sequence[str] = ARMS_EF,
     tasks: Sequence[str] = TASKS,
+    variant: Variant = DESIGN,
 ) -> dict[str, Any]:
     """Arms E (with E0) and F of one cell under one seed.
 
     ``surfaces``: plant run of the cell (calibration and test pool) -> the surfaces of its plan.
     ``epochs_f[(task, core)]``: epochs of the residual networks. The result maps
     ``<task>/<label>/n<n>`` to the errors per target; labels are ``E``, ``E_free`` (sizes only),
-    ``E0``, ``E0_free`` (n = 0) and ``F_<core>``.
+    ``E0``, ``E0_free`` (n = 0) and ``F_<core>``. ``variant``: what the calibration observes and
+    the labels; with :data:`SIZES_ONLY` the labels are ``E_g``, ``E_g_free`` and ``F_g_<core>``
+    and ``E0`` is not scored (``arms`` still names the two kinds of arm as ``E`` and ``F``).
     """
     unknown = set(arms) - set(ARMS_EF)
     if unknown:
@@ -302,11 +350,11 @@ def evaluate_cell_ef(
         raise ValueError(f"no surface for the runs {missing}")
     results: dict[str, Any] = {}
     calibrations: dict[str, Any] = {}
-    if "E" in arms:
+    if "E" in arms and variant.uncalibrated:
         for key, errors in e_errors(data, surfaces, E0_UNIT, "E0").items():
             results[f"{key}/n0"] = errors
     for n in sizes:
-        fit, errors = arm_e(data, surfaces, n, product_scale)
+        fit, errors = arm_e(data, surfaces, n, product_scale, variant)
         calibrations[str(n)] = fit.record()
         if "E" in arms:
             for key, value in errors.items():
@@ -317,7 +365,7 @@ def evaluate_cell_ef(
             residual = residual_cell(data, e_sizes, e_inline)
             for task in tasks:
                 for core in networks:
-                    results[f"{task}/F_{core}/n{n}"] = arm_f(
+                    results[f"{task}/{variant.f}_{core}/n{n}"] = arm_f(
                         data,
                         residual,
                         e_sizes,
@@ -336,6 +384,7 @@ def evaluate_cell_ef(
         "plant_runs": list(data.roles[CALIBRATION]),
         "test_runs": list(data.roles[TEST]),
         "product_scale": product_scale,
+        "calibrated_on": list(variant.quantities),
         "epochs_f": {f"{task}/{core}": epochs for (task, core), epochs in epochs_f.items()},
         "calibration": calibrations,
         "results": results,

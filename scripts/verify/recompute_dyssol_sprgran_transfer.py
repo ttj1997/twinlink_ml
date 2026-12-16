@@ -7,10 +7,20 @@ the analysis script), and compares them with the analysis artifact. With the art
 and F and that of the check of the surface, the same over all arms, with point 3 per cell and
 the calibrated constants.
 
+With the artifact of arms E_g and F_g (addendum Phase C, section 30 of the design document) and
+the analysis artifact that preceded it: the same for these arms (curves, feasibility, n*, the
+five families of the addendum), point 3' per cell (the codes of point 3 with E_g in the place
+of E and F_g in the place of F), the numbers of cells with an n*, the verdicts of every family
+counted on d50, a calibration on one plant run against the uncalibrated simulation, the
+constants of E_g and their distance from those of E and from the points at which the surface
+was checked; and a comparison of the new analysis artifact with the earlier one, value by value
+(every value of the earlier artifact must be in the new one, unchanged).
+
 No artifact is written; the comparison is printed.
 
     tools/run_here.sh scripts/verify/recompute_dyssol_sprgran_transfer.py <training .json.gz> \
-        <precheck .json> <analysis .json> [<training-ef .json.gz> <surface check .json>]
+        <precheck .json> <analysis .json> [<training-ef .json.gz> <surface check .json> \
+        [<training-efg .json.gz> <earlier analysis .json>]]
 """
 
 from __future__ import annotations
@@ -106,8 +116,11 @@ def holm(p: np.ndarray) -> np.ndarray:
     return adjusted
 
 
-def join(training: Js, extra: Js) -> Js:
-    """The units of arms A to D with the results of arms E and F of the same cell and seed."""
+def join(training: Js, extra: Js, calibration: str = "calibration") -> Js:
+    """The units of arms A to D with the results of arms E and F of the same cell and seed.
+
+    ``calibration``: the key under which the calibrations of ``extra`` are kept.
+    """
     assert not extra["failed"] and sorted(extra["units"]) == sorted(training["units"])
     units = {}
     for key, unit in training["units"].items():
@@ -120,15 +133,24 @@ def join(training: Js, extra: Js) -> Js:
         ), key
         assert not set(unit["results"]) & set(other["results"])
         units[key] = dict(
-            unit, results={**unit["results"], **other["results"]}, calibration=other["calibration"]
+            unit,
+            results={**unit["results"], **other["results"]},
+            **{calibration: other["calibration"]},
         )
     return dict(training, units=units)
 
 
-def codes_of(star: Star, verdicts: Mapping[tuple[str, str], Mapping[int, bool]]) -> list[str]:
+def codes_of(
+    star: Star,
+    verdicts: Mapping[tuple[str, str], Mapping[int, bool]],
+    simulation: str = "E",
+    hybrid: str = "F",
+) -> list[str]:
     """Point 3 for one n* per arm: the list of the codes that hold.
 
     ``verdicts[candidate, reference][n]`` is True where the candidate is resolved better.
+    ``simulation`` and ``hybrid``: the calibrated simulation and the hybrid arm (``E_g`` and
+    ``F_g`` for point 3' of the addendum).
     """
     known = {arm: n for arm, n in star.items() if n is not None}
     if not known:
@@ -137,22 +159,24 @@ def codes_of(star: Star, verdicts: Mapping[tuple[str, str], Mapping[int, bool]])
     def wins(a: str, b: str, n: int) -> bool:
         return bool(verdicts.get((a, b), {}).get(n, False))
 
-    e = star["E"]
-    networks = [arm for arm in star if arm[0] in "CDF" and "_" in arm]
+    def fine_tuned(arm: str) -> str:
+        return "D_" + arm[len(hybrid) + 1 :]
+
+    e = star[simulation]
+    pure = [arm for arm in star if arm[:2] in ("C_", "D_")]
+    hybrids = [arm for arm in star if arm.startswith(hybrid + "_")]
+    assert len(pure) + len(hybrids) + 3 == len(star), sorted(star)  # arx, arx2, the simulation
     found = []
     if (
         e is not None
         and all(e <= n for n in known.values())
-        and not any(wins(arm, "E", e) for arm in networks)
+        and not any(wins(arm, simulation, e) for arm in (*pure, *hybrids))
     ):
         found.append("M-phys")
-    if any(
-        arm[0] in "CD" and "_" in arm and (e is None or wins(arm, "E", n))
-        for arm, n in known.items()
-    ):
+    if any(arm in pure and (e is None or wins(arm, simulation, n)) for arm, n in known.items()):
         found.append("M-ml")
     if any(
-        arm.startswith("F_") and wins(arm, "E", n) and wins(arm, "D_" + arm[2:], n)
+        arm in hybrids and wins(arm, simulation, n) and wins(arm, fine_tuned(arm), n)
         for arm, n in known.items()
     ):
         found.append("M-hyb")
@@ -167,7 +191,9 @@ def recompute(
     dropped: Mapping[str, Sequence[str]],
     with_ef: bool = False,
     failed_intervals: Sequence[str] = (),
+    with_g: bool = False,
 ) -> Js:
+    assert with_ef or not with_g
     units = list(training["units"].values())
     seeds = sorted(training["seeds"])
     cells = sorted({u["cell"] for u in units})
@@ -199,6 +225,10 @@ def recompute(
                 if task == "sizes":
                     extra_grid = ["E_free"]
                     at_zero += ["E0_free"]
+            if with_g:
+                arms += ["E_g", *(f"F_g_{c}" for c in NETS)]
+                if task == "sizes":
+                    extra_grid += ["E_g_free"]
             for target in targets:
                 threshold = thresholds[cell][target]["threshold"]
                 read = thresholds[cell][target]["read"]
@@ -257,6 +287,18 @@ def recompute(
                             (f"F_{c}", f"D_{c}"),
                         )
                     ]
+                if with_g:
+                    pairs += [
+                        pair
+                        for c in NETS
+                        for pair in (
+                            (f"D_{c}", "E_g"),
+                            (f"C_{c}", "E_g"),
+                            (f"F_g_{c}", "E_g"),
+                            (f"F_g_{c}", f"D_{c}"),
+                            (f"F_g_{c}", f"F_{c}"),
+                        )
+                    ]
                 for candidate, reference in pairs:
                     rows = {}
                     for n in GRID:
@@ -283,13 +325,26 @@ def recompute(
 
     read_cells = [c for c in cells if thresholds[c][D50]["read"]]
     gate, ranges, stars = {}, {}, {}
+    stars_g, ranges_g = {}, {}
     without_e = [c for c in cells if with_ef and c.split("/")[1] in failed_intervals]
     for cell in read_cells:
         labels = ["arx", "arx2", "C_gru", "C_lstm", "D_gru", "D_lstm"]
+        if with_g and cell not in without_e:
+            # point 3': the arms of the plant with E_g and F_g, without E and F
+            stars_g[cell] = {
+                label: out["n_star"][cell, D50, label]
+                for label in (*labels, "E_g", "F_g_gru", "F_g_lstm")
+            }
         if with_ef and cell not in without_e:
             labels += ["E", "F_gru", "F_lstm"]
         star = {label: out["n_star"][cell, D50, label] for label in labels}
         stars[cell] = star
+        if with_g:
+            every = dict(star, **stars_g.get(cell, {}))
+            ranges_g[cell] = []
+            for end in (0, 1):
+                known = [v[end] for v in every.values() if v[end] is not None]
+                ranges_g[cell].append(min(known) if known else None)
         d = [star[f"D_{c}"][1] for c in NETS if star[f"D_{c}"][1] is not None]
         gate[cell] = {"arx": star["arx"][1], "arx2": star["arx2"][1], "D": min(d) if d else None}
         ends = []
@@ -310,6 +365,8 @@ def recompute(
     out["read_cells"] = read_cells
     out["without_e"] = without_e
     out["stars"] = stars
+    out["stars_g"], out["ranges_g"] = stars_g, ranges_g
+    out["thresholds_d50"] = {cell: thresholds[cell][D50]["threshold"] for cell in cells}
     return out
 
 
@@ -329,7 +386,9 @@ def verdicts_of(mine: Js, cell: str) -> dict[tuple[str, str], dict[int, bool]]:
     return out
 
 
-def which_arm(mine: Js) -> dict[str, list[str] | str]:
+def which_arm(
+    mine: Js, stars: str = "stars", simulation: str = "E", hybrid: str = "F"
+) -> dict[str, list[str] | str]:
     out = {}
     for cell in mine["read_cells"]:
         if cell in mine["without_e"]:
@@ -337,19 +396,23 @@ def which_arm(mine: Js) -> dict[str, list[str] | str]:
             continue
         verdicts = verdicts_of(mine, cell)
         ends = [
-            codes_of({arm: v[end] for arm, v in mine["stars"][cell].items()}, verdicts)
+            codes_of(
+                {arm: v[end] for arm, v in mine[stars][cell].items()}, verdicts, simulation, hybrid
+            )
             for end in (0, 1)
         ]
         out[cell] = ends[0] if ends[0] == ends[1] else "undecided"
     return out
 
 
-def constants(training: Js) -> dict[tuple[str, int, str], tuple[float, float, float, int]]:
+def constants(
+    training: Js, key: str = "calibration"
+) -> dict[tuple[str, int, str], tuple[float, float, float, int]]:
     """(cell, n, constant) -> (median, min, max over the seeds, seeds at a bound)."""
     out = {}
     cells = sorted({u["cell"] for u in training["units"].values()})
     for cell in cells:
-        fits = [u["calibration"] for u in training["units"].values() if u["cell"] == cell]
+        fits = [u[key] for u in training["units"].values() if u["cell"] == cell]
         for n in GRID:
             for position, name in enumerate(CONSTANTS):
                 values = np.asarray([fit[str(n)]["constants"][name] for fit in fits])
@@ -487,9 +550,184 @@ def compare_ef(mine: Js, training: Js, analysis: Js) -> tuple[Js, dict[str, list
     return report, readings
 
 
+def contained(old: Any, new: Any, path: str, differing: list[str]) -> int:
+    """Number of values of ``old`` compared; a value that ``new`` lacks or holds changed is named."""
+    if isinstance(old, dict):
+        if not isinstance(new, dict):
+            differing.append(path)
+            return 1
+        count = 0
+        for key, value in old.items():
+            if key not in new:
+                differing.append(f"{path}/{key} (missing)")
+                count += 1
+            else:
+                count += contained(value, new[key], f"{path}/{key}", differing)
+        return count
+    if isinstance(old, list):
+        if not isinstance(new, list) or len(new) != len(old):
+            differing.append(path)
+            return 1
+        return sum(
+            contained(a, b, f"{path}[{i}]", differing)
+            for i, (a, b) in enumerate(zip(old, new, strict=True))
+        )
+    if old != new or type(old) is not type(new):
+        differing.append(path)
+    return 1
+
+
+def leaves(node: Any) -> int:
+    if isinstance(node, dict):
+        return sum(leaves(value) for value in node.values())
+    if isinstance(node, list):
+        return sum(leaves(value) for value in node)
+    return 1
+
+
+def compare_g(mine: Js, training: Js, analysis: Js, surface: Js) -> tuple[Js, Js]:
+    """The parts of the analysis artifact that the addendum Phase C adds, recomputed."""
+    report: Js = {}
+    readings = which_arm(mine, "stars_g", "E_g", "F_g")
+    stored = {cell: entry["reading"] for cell, entry in analysis["which_arm_with_e_g"].items()}
+    report["point_3_prime_cells"] = len(readings)
+    report["point_3_prime_cells_equal"] = sorted(readings) == sorted(stored)
+    report["point_3_prime_differ"] = [
+        (cell, readings[cell], stored.get(cell))
+        for cell in readings
+        if readings[cell] != stored.get(cell)
+    ]
+
+    # cells with an n*, and with one of at most 2, per arm (upper and lower ends)
+    differ: list[Any] = []
+    for label, other in analysis["cells_with_n_star"].items():
+        on_surface = label[0] in "EF"
+        cells = [c for c in mine["read_cells"] if not (on_surface and c in mine["without_e"])]
+        ends = [[mine["n_star"][c, D50, label][end] for c in cells] for end in (0, 1)]
+        counted = {
+            "cells": len(cells),
+            "with_n_star": sum(v is not None for v in ends[1]),
+            "with_n_star_at_most_2": sum(v is not None and v <= 2 for v in ends[1]),
+            "with_n_star_lower_end": sum(v is not None for v in ends[0]),
+            "with_n_star_at_most_2_lower_end": sum(v is not None and v <= 2 for v in ends[0]),
+        }
+        if counted != other:
+            differ.append((label, counted, other))
+    report["cells_with_n_star"] = {"arms": len(analysis["cells_with_n_star"]), "differ": differ}
+
+    # the verdicts of every family on d50, counted over the cells and the grid of n
+    differ, counts = [], {}
+    for family, other in analysis["families_on_the_read_target"].items():
+        counted = {"better": 0, "worse": 0, "unresolved": 0}
+        for cell in mine["read_cells"]:
+            rows = mine["families"][family, cell, D50]
+            # as in the analysis: an n without a test, or a degenerate one, enters Holm with p = 1
+            p = np.asarray(
+                [
+                    rows[n]["p"] if rows[n] is not None and math.isfinite(rows[n]["p"]) else 1.0
+                    for n in GRID
+                ]
+            )
+            adjusted = holm(p)
+            for position, n in enumerate(GRID):
+                verdict = "unresolved"
+                if rows[n] is not None and rows[n]["resolved"] and adjusted[position] < 0.05:
+                    verdict = "better" if rows[n]["mean_difference"] > 0 else "worse"
+                counted[verdict] += 1
+        counts[family] = counted
+        if any(counted[key] != other[key] for key in counted):
+            differ.append((family, counted, {key: other[key] for key in counted}))
+    report["families_on_d50"] = {"families": len(counts), "differ": differ}
+
+    # a calibration on one plant run against the uncalibrated simulation
+    worst, seeds_differ = 0.0, 0
+    for cell, other in analysis["one_plant_run_against_e0"].items():
+        threshold = mine["thresholds_d50"][cell]
+        e0 = mine["curves"][cell, D50, "2h_true", "E0", 0]
+        ratio = seed_median(e0) / threshold
+        worst = max(worst, abs(ratio - other["E0_median_over_threshold"]))
+        for label in ("E", "E_g"):
+            first = mine["curves"][cell, D50, "2h_true", label, 1]
+            ratio = seed_median(first) / threshold
+            worst = max(worst, abs(ratio - other[label]["median_over_threshold_at_n1"]))
+            above = sum(a > b for a, b in zip(first, e0, strict=True))
+            seeds_differ += above != other[label]["seeds_above_E0"]
+    report["one_plant_run_against_e0"] = {
+        "cells": len(analysis["one_plant_run_against_e0"]),
+        "largest_deviation_of_a_ratio": worst,
+        "seed_counts_differ": seeds_differ,
+    }
+
+    worst, bounds, count = 0.0, 0, 0
+    for (cell, n, name), (median, low, high, bound) in constants(training, "calibration_g").items():
+        other = analysis["calibrated_constants_e_g"][cell][str(n)][name]
+        count += 1
+        for value, key in ((median, "median"), (low, "min"), (high, "max")):
+            worst = max(worst, abs(value - other[key]) / max(abs(other[key]), 1e-300))
+        bounds += bound != other["seeds_at_a_bound"]
+    report["constants_e_g"] = {
+        "entries": count,
+        "largest_relative_deviation": worst,
+        "bounds_differ": bounds,
+    }
+
+    worst, count = 0.0, 0
+    units = list(training["units"].values())
+    for cell, per_n in analysis["distance_of_e_g_from_e"].items():
+        for n, other in per_n.items():
+            found = [
+                float(
+                    np.linalg.norm(
+                        np.asarray(u["calibration_g"][n]["unit"])
+                        - np.asarray(u["calibration"][n]["unit"])
+                    )
+                )
+                for u in units
+                if u["cell"] == cell
+            ]
+            count += 1
+            for value, key in (
+                (float(np.median(found)), "median"),
+                (min(found), "min"),
+                (max(found), "max"),
+            ):
+                worst = max(worst, abs(value - other[key]))
+    report["distance_of_e_g_from_e"] = {"entries": count, "largest_deviation": worst}
+
+    worst = 0.0
+    for label, other in analysis["check_of_the_surface_and_e_g"].items():
+        (unit,) = [u for u in units if u["cell"] == f"P-large/{label}/2%" and u["seed"] == 1]
+        difference = np.asarray(unit["calibration_g"]["8"]["unit"]) - np.asarray(
+            surface["calibrations"][label]["unit"]
+        )
+        worst = max(
+            worst,
+            abs(float(np.linalg.norm(difference)) - other["distance"]),
+            abs(float(np.abs(difference).max()) - other["largest_difference_in_one_constant"]),
+        )
+    report["check_unit_of_e_g"] = {
+        "intervals": len(analysis["check_of_the_surface_and_e_g"]),
+        "largest_deviation": worst,
+    }
+
+    report["n_star_of_cell_with_e_g_and_f_g_equal"] = {
+        c: list(v) for c, v in mine["ranges_g"].items()
+    } == analysis["without_a_reading_n_star_of_cell_with_e_g_and_f_g"]
+    codes = [growth_code({c: r[end] for c, r in mine["ranges_g"].items()}) for end in (0, 1)]
+    stored_growth = analysis["without_a_reading_growth_with_e_g_and_f_g"]
+    report["growth_with_e_g_and_f_g"] = (
+        codes[0] if codes[0] == codes[1] else "undecided",
+        stored_growth["reading"],
+        codes,
+        [stored_growth["with_lower_ends"]["code"], stored_growth["with_upper_ends"]["code"]],
+    )
+    return report, {"point_3_prime": readings, "families_on_d50": counts}
+
+
 def main() -> None:
     training, precheck, analysis = (load(p) for p in sys.argv[1:4])
     with_ef = len(sys.argv) > 4
+    with_g = len(sys.argv) > 6
     failed: tuple[str, ...] = ()
     if with_ef:
         extra, surface = load(sys.argv[4]), load(sys.argv[5])
@@ -507,8 +745,15 @@ def main() -> None:
             "stored:",
             surface["intervals_not_evaluated"],
         )
+    if with_g:
+        training = join(training, load(sys.argv[6]), "calibration_g")
     mine = recompute(
-        training, precheck["thresholds"], precheck.get("dropped_targets", {}), with_ef, failed
+        training,
+        precheck["thresholds"],
+        precheck.get("dropped_targets", {}),
+        with_ef,
+        failed,
+        with_g,
     )
     print(json.dumps(compare(mine, analysis), indent=1, default=str))
     print("gate closed", mine["gate_closed"], "growth", mine["growth"], mine["growth_ends"])
@@ -519,6 +764,33 @@ def main() -> None:
         print(json.dumps(report, indent=1, default=str))
         for cell, value in readings.items():
             print(cell, value)
+    if with_g:
+        report, shown = compare_g(mine, training, analysis, surface)
+        print(json.dumps(report, indent=1, default=str))
+        for cell, value in shown["point_3_prime"].items():
+            print("point 3'", cell, value)
+        for family, counted in shown["families_on_d50"].items():
+            print("d50", family, counted)
+        earlier = load(sys.argv[7])
+        differing: list[str] = []
+        compared = sum(
+            contained(value, analysis.get(key), key, differing)
+            for key, value in earlier.items()
+            if key != "_provenance"
+        )
+        print(
+            json.dumps(
+                {
+                    "earlier_analysis_values_compared": compared,
+                    "values_missing_or_changed_in_the_new_analysis": len(differing),
+                    "first_of_them": differing[:20],
+                    "values_of_the_new_analysis": leaves(
+                        {k: v for k, v in analysis.items() if k != "_provenance"}
+                    ),
+                },
+                indent=1,
+            )
+        )
 
 
 if __name__ == "__main__":

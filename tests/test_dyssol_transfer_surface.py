@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import dataclasses
+
 import numpy as np
 import pytest
 from numpy.typing import ArrayLike
@@ -17,6 +19,7 @@ from twinlink_ml.dyssol_dynamic.transfer_plant import (
     inline_origins,
 )
 from twinlink_ml.dyssol_dynamic.transfer_surface import (
+    OBSERVED,
     PARAMETERS,
     REPLACEMENT_STEP,
     STARTS,
@@ -297,3 +300,45 @@ def test_the_points_one_step_beside_a_point_stay_in_the_box() -> None:
     assert len(edge) == 4 and all(abs(v) <= 1.0 for x in edge for v in x)
     with pytest.raises(ValueError, match="three coordinates"):
         moved_candidates((0.0, 0.0))
+
+
+def test_a_calibration_on_the_sizes_alone_leaves_the_other_observations_out() -> None:
+    """Arm E_g of the addendum Phase C: the sum of squares holds the size samples alone."""
+    assert (*SIZE_TARGETS, *INLINE_TARGETS) == OBSERVED
+    seeds = (5000, 5001)
+    surfaces = [star_surface(s, "training") for s in seeds]
+    runs = [plant_run(f"p_{s}", s, "training", TRUE) for s in seeds]
+    observed = [observations(r.view, r.samples(1800.0, 0.02), 0.02, PRODUCT_SCALE) for r in runs]
+    full = calibrate(surfaces, observed)
+    # every quantity named, in any order: the calibration of arm E, bit for bit
+    assert calibrate(surfaces, observed, OBSERVED) == full
+    assert calibrate(surfaces, observed, tuple(reversed(OBSERVED))) == full
+    assert set(full.cost_by_target) == set(OBSERVED)
+
+    sizes = calibrate(surfaces, observed, SIZE_TARGETS)
+    assert sizes.residuals == 2 * 16 * 3 and len(sizes.start_costs) == len(STARTS)
+    assert tuple(sizes.cost_by_target) == SIZE_TARGETS
+    assert sum(sizes.cost_by_target.values()) == pytest.approx(sizes.cost)
+    assert sizes.cost == min(sizes.start_costs) and np.all(np.abs(sizes.unit) <= 1.0)
+    # the measured signals and the product flow do not enter: change them, the same constants
+    changed = [dataclasses.replace(o, inline=o.inline + 5.0) for o in observed]
+    assert calibrate(surfaces, changed, SIZE_TARGETS) == sizes
+    assert calibrate(surfaces, changed).unit != full.unit
+    # ... and neither does their scale
+    scaled = [dataclasses.replace(o, inline_scale=10.0 * o.inline_scale) for o in observed]
+    assert calibrate(surfaces, scaled, SIZE_TARGETS) == sizes
+
+    # without noise the surface at the calibrated constants gives the sizes of the plant; the
+    # sizes of the synthetic unit do not depend on the third constant, which stays undetermined
+    exact = [plant_run(f"p_{s}", s, "training", TRUE, seed=None) for s in seeds]
+    observed = [observations(r.view, r.samples(1800.0, 0.02), 0.02, PRODUCT_SCALE) for r in exact]
+    fit = calibrate(surfaces, observed, SIZE_TARGETS)
+    assert fit.cost == pytest.approx(0.0, abs=1e-9)
+    for surface in surfaces:
+        assert surface.sizes.at(fit.unit) == pytest.approx(surface.sizes.at(TRUE), rel=1e-6)
+    one = calibrate(surfaces, observed, ("bed_d50_m",))
+    assert one.residuals == 2 * 16 and tuple(one.cost_by_target) == ("bed_d50_m",)
+
+    for wrong in ((), ("bed_d50_m", "bed_d50_m"), ("bed_mass_kg",)):
+        with pytest.raises(ValueError, match="observed quantities"):
+            calibrate(surfaces, observed, wrong)
