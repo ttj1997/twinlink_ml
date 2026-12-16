@@ -691,8 +691,8 @@ On this study:
 
 ## 20. Open for the project lead; left to the merge
 
-*Note of 2026-12-16: items 1, 3 and 4 are decided (section 21); item 2 is not addressed by that
-decision. The list below is kept as it was reported.*
+*Note of 2026-12-16: items 1, 3 and 4 are decided and item 2 (a, b and c) is confirmed (section
+21). The list below is kept as it was reported.*
 
 1. **Acceptance of E- as worded in section 15.**
 2. **Taken without asking after the decisions of section 9**, to be confirmed or reverted:
@@ -740,6 +740,16 @@ decision. The list below is kept as it was reported.*
    before the study session received these decisions. The rewording of section 15, this section
    and the lab-book addendum of 2026-12-16 are documentation-only commits on top of 003bb11 on
    the branch `dyssol-dynamic-lc-arch`; they are not merged and not pushed by the study session.
+6. **The three steps taken without asking are confirmed** (item 2 of section 20; decision of the
+   project lead of 2026-12-16, given separately after the decisions 1 to 5, which did not address
+   them): (a) the inference time of GRU and LSTM measured again under the conditions of the
+   timing stage of this study (`dyssol_dynamic_lc_arch_v1_timing_ref`, table of section 18.4);
+   (b) the single-worker training times collected into an artifact by a new script
+   (`dyssol_dynamic_lc_arch_v1_single_worker`, ratios of section 18.2); (c) the form of the
+   re-measurement (four processes in the order GRU, GRU, LSTM, LSTM, the worktree at c6fa316
+   while they ran, a free machine as "no Python or DyssolC process and a mean processor load
+   below 5 %"). The confirmation changes nothing: the two artifacts and sections 18.2 and 18.4
+   stand as reported.
 
-Not addressed by these decisions: item 2 of section 20 (three steps taken without asking). The
-steps and their two artifacts stand as reported.
+With this the branch is closed for the study session; the managing session fast-forwards `master`
+and pushes.
