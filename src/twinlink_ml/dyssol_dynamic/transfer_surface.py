@@ -23,6 +23,9 @@ works on arrays that are already on the model grid; nothing starts Dyssol and no
   the sizes the prediction of the reading is **anchored** like that of the other arms: the last
   sample plus the change the surface gives over the horizon; the prediction that is not anchored
   is the surface itself.
+* **Check of the surface.** :func:`surface_difference` compares the surface with a direct run
+  at the same constants; :func:`coverage_sets` chooses the calibrations at whose constants
+  the surface of arm E_g is checked (section 33 of the design document).
 """
 
 from __future__ import annotations
@@ -49,6 +52,7 @@ from twinlink_ml.dyssol_dynamic.transfer_plant import (
 )
 
 __all__ = [
+    "COVERAGE_SETS",
     "OBSERVED",
     "PARAMETERS",
     "REPLACEMENT_STEP",
@@ -59,6 +63,7 @@ __all__ = [
     "Surface",
     "calibrate",
     "calibrate_views",
+    "coverage_sets",
     "from_unit",
     "inline_predictions",
     "moved_candidates",
@@ -532,4 +537,54 @@ def surface_difference(
     for column, name in enumerate(INLINE_TARGETS):
         true = direct.inline[name].true[INLINE_FIRST_ORIGIN:]
         out[name] = {"free": float(rms(inline[:, column] - true, axis=None))}
+    return out
+
+
+COVERAGE_SETS: Final[tuple[str, ...]] = ("lowest", "middle", "highest", "inner")
+"""The sets of the check of the surface at the constants of arm E_g (settings 60 and 61)."""
+_ELUTRIATION: Final = PARAMETERS.index("elutriation_share_per_s")
+
+
+def coverage_sets(calibrations: Sequence[Mapping[str, Any]]) -> dict[str, dict[str, Any]]:
+    """Calibrations that stand for the range of the calibrated overspray of one plant.
+
+    ``calibrations``: entries with ``cell``, ``seed``, ``n`` and ``fit``, the stored record of a
+    calibration (``constants``, ``unit``, ``at_bound``). They are put in ascending order of the
+    calibrated overspray, ties by cell, seed and n. ``lowest`` is the first, ``highest`` the
+    last, ``middle`` the one in the middle (of an even number the lower of the two); ``inner``
+    is the middle one among the calibrations whose elutriation share is at no bound of the box.
+    Each set names its calibration, its rank in the order it was taken from and the size of
+    that order.
+    """
+    if not calibrations:
+        raise ValueError("no calibration to choose from")
+
+    def key(entry: Mapping[str, Any]) -> tuple[float, str, int, int]:
+        overspray = float(entry["fit"]["constants"]["overspray"])
+        return (overspray, str(entry["cell"]), int(entry["seed"]), int(entry["n"]))
+
+    ordered = sorted(calibrations, key=key)
+    inner = [entry for entry in ordered if not entry["fit"]["at_bound"][_ELUTRIATION]]
+    if not inner:
+        raise ValueError("every calibration has the elutriation share at a bound")
+    picks = {
+        "lowest": (ordered, 0),
+        "middle": (ordered, (len(ordered) - 1) // 2),
+        "highest": (ordered, len(ordered) - 1),
+        "inner": (inner, (len(inner) - 1) // 2),
+    }
+    out = {}
+    for name in COVERAGE_SETS:
+        pool, index = picks[name]
+        entry = pool[index]
+        out[name] = {
+            "cell": entry["cell"],
+            "seed": int(entry["seed"]),
+            "n": int(entry["n"]),
+            "rank": index + 1,
+            "of": len(pool),
+            "constants": dict(entry["fit"]["constants"]),
+            "unit": [float(value) for value in entry["fit"]["unit"]],
+            "at_bound": [bool(value) for value in entry["fit"]["at_bound"]],
+        }
     return out

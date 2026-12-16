@@ -1,12 +1,14 @@
 """Transfer study: the check of the response surface of arm E and what it needs.
 
 Runs at explicit constants, the star design on the plans of the pilot plant, the stages
-``surface-check`` and ``surface-pack``. No test here starts Dyssol; the runs are replaced by
-records and synthetic grids.
+``surface-check`` and ``surface-pack``, and the check at the constants of arm E_g (stages
+``surface-check-efg`` and ``surface-pack-efg``). No test here starts Dyssol; the runs are
+replaced by records and synthetic grids.
 """
 
 from __future__ import annotations
 
+import gzip
 import json
 from dataclasses import asdict
 from typing import Any
@@ -27,7 +29,9 @@ from twinlink_ml.dyssol_dynamic.spray_transfer import (
 )
 from twinlink_ml.dyssol_dynamic.transfer_plant import INLINE_TARGETS, SIZE_TARGETS, exact_view
 from twinlink_ml.dyssol_dynamic.transfer_surface import (
+    COVERAGE_SETS,
     calibrate_views,
+    coverage_sets,
     from_unit,
     surface_difference,
     to_unit,
@@ -330,3 +334,252 @@ def test_a_direct_run_that_failed_twice_is_replaced_by_a_run_one_step_beside(
     # a second call starts nothing
     module.stage_surface_check_replace(out, "data", 4, None)
     assert calls[-1] == [f"{failed}_r1"] and len(calls) == 2
+
+
+# ------------------------------------------- check of the surface at the constants of arm E_g
+
+EFG_UNITS = (
+    # overspray, elutriation share, heat loss in the coordinates of the box; the second and the
+    # third calibration of a unit differ in the overspray alone
+    ((-0.8, 1.0, 0.5), (-0.6, -0.5, 0.2)),
+    ((-0.5, 1.0, 0.0), (-0.4, -0.5, 0.9)),
+    ((-0.3, -0.4, -0.2), (-0.1, 1.0, 0.3)),
+)
+EFG_SHIFT = {"P-small": 0.0, "P-large": 0.8}
+EFG_LABELS = [
+    f"{plant}-{name}"
+    for plant in ("small", "large")
+    for name in ("lowest", "middle", "highest", "inner")
+]
+
+
+def efg_fit(unit: tuple[float, float, float]) -> dict[str, Any]:
+    return {
+        "constants": asdict(from_unit(unit)),
+        "unit": list(unit),
+        "at_bound": [bool(abs(abs(value) - 1.0) <= 1e-9) for value in unit],
+    }
+
+
+def efg_training(tmp_path: Any, **changed: Any) -> dict[str, Any]:
+    """A training artifact of arms E_g and F_g with six calibrations per plant."""
+    units = {}
+    for plant, shift in EFG_SHIFT.items():
+        for seed, pair in enumerate(EFG_UNITS, 1):
+            key = f"{plant}_15min_1pct_s{seed}"
+            units[key] = {
+                "key": key,
+                "cell": f"{plant}/15min/1%",
+                "plant": plant,
+                "seed": seed,
+                "calibrated_on": list(SIZE_TARGETS),
+                "calibration": {
+                    str(n): efg_fit((unit[0] + shift, unit[1], unit[2]))
+                    for n, unit in zip((1, 8), pair, strict=True)
+                },
+            }
+    return {
+        "stage": "training-efg",
+        "dry_run": False,
+        "probe": False,
+        "failed": [],
+        "data_folder": str(tmp_path / "data"),
+        "design_folder": str(tmp_path / "design"),
+        "design_replacements": {},
+        "units": units,
+        **changed,
+    }
+
+
+def write_training(tmp_path: Any, name: str, training: dict[str, Any]) -> None:
+    folder = tmp_path / "artifacts"
+    folder.mkdir(exist_ok=True)
+    with gzip.open(folder / f"{name}.json.gz", "wt", encoding="utf-8") as handle:
+        json.dump(training, handle)
+
+
+def test_the_sets_of_the_coverage_are_chosen_by_the_calibrated_overspray() -> None:
+    found = [
+        {"cell": "c", "seed": seed, "n": n, "fit": efg_fit(unit)}
+        for seed, pair in enumerate(EFG_UNITS, 1)
+        for n, unit in zip((1, 8), pair, strict=True)
+    ]
+    sets = coverage_sets(list(reversed(found)))
+    assert tuple(sets) == COVERAGE_SETS == ("lowest", "middle", "highest", "inner")
+    assert [sets[name]["unit"][0] for name in COVERAGE_SETS] == [-0.8, -0.5, -0.1, -0.4]
+    # the middle of an even number is the lower of the two; the inner one is taken among the
+    # calibrations whose elutriation share is at no bound
+    assert (sets["middle"]["rank"], sets["middle"]["of"]) == (3, 6)
+    assert (sets["inner"]["rank"], sets["inner"]["of"]) == (2, 3)
+    assert (sets["lowest"]["seed"], sets["lowest"]["n"]) == (1, 1)
+    assert (sets["highest"]["seed"], sets["highest"]["n"]) == (3, 8)
+    assert sets["lowest"]["at_bound"] == [False, True, False] and not any(sets["inner"]["at_bound"])
+    assert to_unit(UnitConstants(**sets["inner"]["constants"])) == pytest.approx(
+        sets["inner"]["unit"]
+    )
+    # equal oversprays are ordered by cell, seed and n
+    same = [{"cell": "c", "seed": seed, "n": 1, "fit": efg_fit((0.2, 0.0, 0.0))} for seed in (3, 1)]
+    assert (
+        coverage_sets(same)["lowest"]["seed"] == 1 and coverage_sets(same)["highest"]["seed"] == 3
+    )
+    with pytest.raises(ValueError, match="at a bound"):
+        coverage_sets([found[0]])
+    with pytest.raises(ValueError, match="no calibration"):
+        coverage_sets([])
+
+
+def test_the_check_at_the_constants_of_e_g_runs_every_set_and_names_the_cells(
+    tmp_path, monkeypatch
+) -> None:
+    module = driver()
+    calls = prepare(module, monkeypatch, tmp_path, {"large-highest": 4e-5})
+    monkeypatch.setattr(module, "RUNS_DIR", tmp_path / "artifacts")
+    write_training(tmp_path, "training", efg_training(tmp_path))
+    out = tmp_path / "check_efg"
+    out.mkdir()
+    with pytest.raises(SystemExit, match="at most 4"):
+        module.stage_surface_check_efg(out, "data", "design", "training", 5, False, None)
+    module.stage_surface_check_efg(out, "data", "design", "training", 4, False, None)
+    assert len(calls) == 1 and len(calls[0]) == 64
+    assert calls[0][0] == "check_small-lowest_6000" and calls[0][-1] == "check_large-inner_6007"
+    stored = json.loads((out / "calibration.json").read_text(encoding="utf-8"))
+    assert list(stored["sets"]) == EFG_LABELS == list(stored["calibrations"])
+    assert stored["sets"]["small-middle"]["unit"] == [-0.5, 1.0, 0.0]
+    assert stored["sets"]["large-inner"]["unit"] == pytest.approx([0.4, -0.5, 0.9])
+    assert stored["sets"]["large-inner"]["plant"] == "P-large"
+    assert stored["calibrations_of_a_plant"]["P-small"] == {
+        "calibrations": 6,
+        "elutriation_share_at_the_upper_bound": 3,
+        "elutriation_share_at_the_lower_bound": 0,
+        "elutriation_share_at_no_bound": 3,
+        "median_in_the_box_of_those_at_no_bound": -0.5,
+    }
+    made = json.loads((out / "surface_check_members.json").read_text(encoding="utf-8"))
+    assert made["failed"] == [] and made["test_seeds"] == MEMBERS["p_large_test"]
+    assert made["sets"] == EFG_LABELS and made["workers"] == 4 and len(made["runs"]) == 64
+    # a second call: refused without --resume, nothing left to run with it
+    with pytest.raises(SystemExit, match="--resume"):
+        module.stage_surface_check_efg(out, "data", "design", "training", 4, False, None)
+    module.stage_surface_check_efg(out, "data", "design", "training", 4, True, None)
+    assert len(calls) == 1
+    # another training artifact would choose other sets: refused
+    other = efg_training(tmp_path)
+    other["units"]["P-small_15min_1pct_s1"]["calibration"]["1"] = efg_fit((-0.9, 1.0, 0.5))
+    write_training(tmp_path, "other", other)
+    with pytest.raises(SystemExit, match="other sets"):
+        module.stage_surface_check_efg(out, "data", "design", "other", 4, True, None)
+
+    written: dict[str, Any] = {}
+    monkeypatch.setattr(module, "provenance", lambda *_args, **_kwargs: {})
+    monkeypatch.setattr(
+        module, "write_artifact", lambda name, payload: written.update({name: payload})
+    )
+    module.stage_surface_pack_efg("check_efg", "design", "artifact")
+    payload = written["artifact"]
+    assert payload["sets_that_fail"] == ["large-highest"]
+    assert payload["cells_concerned"] and "P-large/60min/2%" in payload["cells_concerned"]
+    assert all(cell.startswith("P-large/") for cell in payload["cells_concerned"])
+    assert len(payload["cells"]) == 12 and len(payload["run_records"]) == 64
+    for label, chosen in payload["sets"].items():
+        assert set(chosen["intervals"]) == {"15min", "30min", "60min"}
+        for entry in chosen["intervals"].values():
+            assert len(entry["runs"]) == 8 and len(entry["cells"]) == 2
+            if label != "large-highest":
+                assert entry["difference_m"] < 1e-12
+                assert all(cell["within_limit"] for cell in entry["cells"].values())
+        assert bool(chosen["fails_in"]) == (label == "large-highest")
+    cell = payload["cells"]["P-large/60min/2%"]
+    assert cell["concerned"] and cell["sets_that_fail"] == ["large-highest"]
+    assert list(cell["sets"]) == EFG_LABELS[4:]
+    assert cell["largest_difference_over_limit"] == cell["sets"]["large-highest"] > 1.0
+    bent = payload["sets"]["large-highest"]["intervals"]["60min"]
+    assert cell["limit_m"] == pytest.approx(bent["difference_m"] / cell["sets"]["large-highest"])
+    assert bent["largest_over_the_test_plans_m"] >= bent["difference_m"]
+    small = payload["cells"]["P-small/30min/1%"]
+    assert not small["concerned"] and list(small["sets"]) == EFG_LABELS[:4]
+    # the limit of a cell depends on its sampling error, the number on its sampling interval
+    one, two = (payload["cells"][f"P-large/60min/{error}"] for error in ("1%", "2%"))
+    assert one["limit_m"] != two["limit_m"]
+    assert one["sets"]["large-highest"] * one["limit_m"] == pytest.approx(bent["difference_m"])
+    with pytest.raises(SystemExit, match="belongs to the design folder"):
+        module.stage_surface_pack_efg("check_efg", "other", "artifact")
+
+
+def test_the_check_at_the_constants_of_e_g_refuses_what_does_not_belong_to_it(
+    tmp_path, monkeypatch
+) -> None:
+    module = driver()
+    calls = prepare(module, monkeypatch, tmp_path, {})
+    monkeypatch.setattr(module, "RUNS_DIR", tmp_path / "artifacts")
+    out = tmp_path / "check_efg"
+    out.mkdir()
+    refused = {
+        "no_file": (None, "no artifact"),
+        "stage": (efg_training(tmp_path, stage="training-ef"), "not the artifact of a full run"),
+        "dry": (efg_training(tmp_path, dry_run=True), "not the artifact of a full run"),
+        "failed": (efg_training(tmp_path, failed=["a"]), "units that failed"),
+        "data": (efg_training(tmp_path, data_folder=str(tmp_path / "x")), "data_folder"),
+        "design": (efg_training(tmp_path, design_folder=str(tmp_path / "x")), "design_folder"),
+        "replaced": (efg_training(tmp_path, design_replacements={"r": {}}), "other replaced runs"),
+    }
+    all_signals = efg_training(tmp_path)
+    all_signals["units"]["P-large_15min_1pct_s2"]["calibrated_on"] = [*SIZE_TARGETS, "other"]
+    refused["signals"] = (all_signals, "not calibrated on the sizes alone")
+    for name, (training, message) in refused.items():
+        if training is not None:
+            write_training(tmp_path, name, training)
+        with pytest.raises(SystemExit, match=message):
+            module.stage_surface_check_efg(out, "data", "design", name, 4, False, None)
+    assert calls == [] and not (out / "calibration.json").exists()
+    # a dry run cuts every run; its folder is not packed
+    write_training(tmp_path, "training", efg_training(tmp_path))
+    module.stage_surface_check_efg(out, "data", "design", "training", 4, False, 150.0)
+    record = json.loads((out / "check_small-inner_6003.json").read_text(encoding="utf-8"))
+    assert record["spec"]["duration_s"] == 150.0
+    with pytest.raises(SystemExit, match="dry run"):
+        module.stage_surface_pack_efg("check_efg", "design", "artifact")
+    # the folder of the check at the constants of E is not one of this check
+    old = tmp_path / "check"
+    old.mkdir()
+    (old / "surface_check_members.json").write_text(
+        json.dumps({"dry_seconds": None, "failed": []}), encoding="utf-8"
+    )
+    (old / "calibration.json").write_text(json.dumps({"calibrations": {}}), encoding="utf-8")
+    with pytest.raises(SystemExit, match="not the folder of the check at the constants of arm E_g"):
+        module.stage_surface_pack_efg("check", "design", "artifact")
+
+
+def test_a_direct_run_at_the_constants_of_e_g_that_failed_twice_is_replaced(
+    tmp_path, monkeypatch
+) -> None:
+    module = driver()
+    calls = prepare(module, monkeypatch, tmp_path, {})
+    monkeypatch.setattr(module, "RUNS_DIR", tmp_path / "artifacts")
+    write_training(tmp_path, "training", efg_training(tmp_path))
+    out = tmp_path / "check_efg"
+    out.mkdir()
+    module.stage_surface_check_efg(out, "data", "design", "training", 4, False, None)
+    failed = "check_small-inner_6003"
+    record = json.loads((out / f"{failed}.json").read_text(encoding="utf-8"))
+    record["run"]["stuck"] = True
+    (out / f"{failed}.json").write_text(json.dumps(record), encoding="utf-8")
+    summary = json.loads((out / "surface_check_members.json").read_text(encoding="utf-8"))
+    summary["failed"] = [failed]
+    (out / "surface_check_members.json").write_text(json.dumps(summary), encoding="utf-8")
+    written: dict[str, Any] = {}
+    monkeypatch.setattr(module, "provenance", lambda *_args, **_kwargs: {})
+    monkeypatch.setattr(
+        module, "write_artifact", lambda name, payload: written.update({name: payload})
+    )
+    with pytest.raises(SystemExit, match="have no replacement"):
+        module.stage_surface_pack_efg("check_efg", "design", "artifact")
+    module.stage_surface_check_replace(out, "data", 4, None)
+    assert calls[-1] == [f"{failed}_r1"]
+    stored = json.loads((out / module.CHECK_REPLACEMENTS_FILE).read_text(encoding="utf-8"))
+    assert stored["replaced"][failed]["unit"] == pytest.approx([-0.4 + 0.02, -0.5, 0.9])
+    module.stage_surface_pack_efg("check_efg", "design", "artifact")
+    payload = written["artifact"]
+    assert payload["check_replacements"] == stored["replaced"]
+    assert len(payload["run_records"]) == 65 and payload["cells_concerned"] == []
+    runs = payload["sets"]["small-inner"]["intervals"]["30min"]["runs"]
+    assert runs[failed]["bed_d50_m"]["anchored_2h"] < 1e-12

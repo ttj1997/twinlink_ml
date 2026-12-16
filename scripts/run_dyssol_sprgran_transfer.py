@@ -86,6 +86,19 @@ Stages
     evaluated for an interval: it is not where the median over the test plans of the difference
     in d50, taken on the change over 2 h from every anchor (the anchored prediction of the
     reading), exceeds a third of the threshold of d50 of the cell.
+``--stage surface-check-efg --data-name <folder> --design-name <folder> --training-artifact <name> [--resume] [--dry-seconds s]``
+    The check of the surface at the constants of arm E_g (section 33 of the design, settings 60
+    to 66). No fit: per plant four calibrations are taken from the training artifact of the
+    stage ``training-efg`` (the lowest, the middle and the highest calibrated overspray, and the
+    middle one among those with the elutriation share at no bound) and written to
+    ``calibration.json``. Then the simulation is run directly at the constants of each set on
+    the 8 test plans (64 runs, no disturbances, at most 4 ``DyssolC`` processes). Failed runs
+    as in ``surface-check``; ``surface-check-replace`` works on the folder as it is.
+``--stage surface-pack-efg --design-name <folder> --artifact <name>``
+    No Dyssol run. Surface minus direct run per set, sampling interval, test plan and target.
+    Each set is compared in the six cells of its plant with a third of the threshold of d50 of
+    the cell (the number of ``surface-pack`` at the sampling interval of the cell); a cell in
+    which a set of its plant fails is named as concerned.
 ``--stage precheck --artifact <name>``
     No Dyssol run, no fit. From the test pools of the two plants in the folder of the data
     stage: floor, persistence and threshold of every target in the twelve cells (section 9.2 of
@@ -110,6 +123,7 @@ import argparse
 import ctypes
 import gzip
 import hashlib
+import json
 import math
 import re
 import shutil
@@ -188,10 +202,12 @@ from twinlink_ml.dyssol_dynamic.transfer_plant import (  # noqa: E402
     run_yardsticks,
 )
 from twinlink_ml.dyssol_dynamic.transfer_surface import (  # noqa: E402
+    PARAMETERS,
     REPLACEMENT_STEP,
     Calibration,
     PlanSurface,
     calibrate_views,
+    coverage_sets,
     from_unit,
     moved_candidates,
     plan_surface,
@@ -1713,6 +1729,20 @@ def stage_surface_check_replace(
     )
 
 
+def over_test_plans(per_run: dict[str, dict[str, dict[str, float]]]) -> dict[str, Any]:
+    """Median and largest value over the test plans, per target and kind of difference."""
+    over_runs: dict[str, Any] = {}
+    for name in (*SIZE_TARGETS, *INLINE_TARGETS):
+        over_runs[name] = {}
+        for kind in next(iter(per_run.values()))[name]:
+            values = [run[name][kind] for run in per_run.values()]
+            over_runs[name][kind] = {
+                "median": float(np.median(values)),
+                "max": float(np.max(values)),
+            }
+    return over_runs
+
+
 def surface_check(
     out: Path,
     design: Path,
@@ -1741,15 +1771,7 @@ def surface_check(
                 exact_view(load_grid(out, entry["run"], "1s")),
                 interval,
             )
-        over_runs: dict[str, Any] = {}
-        for name in (*SIZE_TARGETS, *INLINE_TARGETS):
-            over_runs[name] = {}
-            for kind in next(iter(per_run.values()))[name]:
-                values = [run[name][kind] for run in per_run.values()]
-                over_runs[name][kind] = {
-                    "median": float(np.median(values)),
-                    "max": float(np.max(values)),
-                }
+        over_runs = over_test_plans(per_run)
         number = over_runs[READ_TARGET]["anchored_2h"]["median"]
         result[label] = {
             "cell": cell_key(CHECK_PLANT, interval, CHECK_ERROR),
@@ -1814,6 +1836,284 @@ def stage_surface_pack(name: str, design_name: str, artifact: str) -> None:
     }
     write_artifact(artifact, payload)
     print(f"intervals for which E is not evaluated: {payload['intervals_not_evaluated']}")
+
+
+# ------------------------------------------- check of the surface at the constants of arm E_g
+
+EFG_PLANTS = {"P-small": "small", "P-large": "large"}
+"""Plant -> the prefix of its sets in the names of the direct runs. No underscore: a run is named
+``check_<set>_<seed>`` and the replacement stage reads the set from that name."""
+EFG_STAGE = "training-efg"
+EFG_CHECK = "coverage of the constants of arm E_g (settings 60 to 66)"
+ELUTRIATION = PARAMETERS.index("elutriation_share_per_s")
+
+
+def read_training_efg(name: str, source: Path, design: Path) -> dict[str, Any]:
+    """The training artifact of arms E_g and F_g, checked against the folders of the check."""
+    path = RUNS_DIR / f"{name}.json.gz"
+    if not path.exists():
+        raise SystemExit(f"no artifact {path}")
+    with gzip.open(path, "rt", encoding="utf-8") as handle:
+        training = json.load(handle)
+    if training.get("stage") != EFG_STAGE or training.get("dry_run") or training.get("probe"):
+        raise SystemExit(f"{path} is not the artifact of a full run of the stage {EFG_STAGE}")
+    if training.get("failed"):
+        raise SystemExit(f"{path} has units that failed: {training['failed']}")
+    for key, folder in (("data_folder", source), ("design_folder", design)):
+        if Path(training[key]).resolve() != folder.resolve():
+            raise SystemExit(f"{path} belongs to the {key} {training[key]!r}")
+    if training["design_replacements"] != design_replacements(design):
+        raise SystemExit(f"{path} was made with other replaced runs of the star design")
+    for unit in training["units"].values():
+        if tuple(unit["calibrated_on"]) != SIZE_TARGETS:
+            raise SystemExit(f"unit {unit['key']} of {path} was not calibrated on the sizes alone")
+    return training
+
+
+def efg_sets(
+    training: dict[str, Any],
+) -> tuple[dict[str, dict[str, Any]], dict[str, dict[str, Any]]]:
+    """Label of a set -> the set (settings 60 and 61), and per plant where its calibrations lie.
+
+    The second part counts the calibrations of a plant by their elutriation share: at the upper
+    bound of the box, at the lower bound, at no bound (and the median of the last ones in the
+    coordinates of the box).
+    """
+    sets: dict[str, dict[str, Any]] = {}
+    spread: dict[str, dict[str, Any]] = {}
+    for plant, prefix in EFG_PLANTS.items():
+        found = [
+            {"cell": unit["cell"], "seed": int(unit["seed"]), "n": int(n), "fit": fit}
+            for unit in training["units"].values()
+            if unit["plant"] == plant
+            for n, fit in unit["calibration"].items()
+        ]
+        for name, entry in coverage_sets(found).items():
+            sets[f"{prefix}-{name}"] = {"plant": plant, "set": name, **entry}
+        share = [float(entry["fit"]["unit"][ELUTRIATION]) for entry in found]
+        at_bound = [bool(entry["fit"]["at_bound"][ELUTRIATION]) for entry in found]
+        inner = [value for value, at in zip(share, at_bound, strict=True) if not at]
+        spread[plant] = {
+            "calibrations": len(found),
+            "elutriation_share_at_the_upper_bound": sum(
+                at and value > 0.0 for value, at in zip(share, at_bound, strict=True)
+            ),
+            "elutriation_share_at_the_lower_bound": sum(
+                at and value < 0.0 for value, at in zip(share, at_bound, strict=True)
+            ),
+            "elutriation_share_at_no_bound": len(inner),
+            "median_in_the_box_of_those_at_no_bound": float(np.median(inner)),
+        }
+    return sets, spread
+
+
+def stage_surface_check_efg(
+    out: Path,
+    data_name: str,
+    design_name: str,
+    training_name: str,
+    workers: int,
+    resume: bool,
+    dry_seconds: float | None,
+) -> None:
+    """The direct runs of the check at the constants of E_g: every set on the 8 test plans."""
+    if workers > BATCH:
+        raise SystemExit(f"at most {BATCH} DyssolC processes at once")
+    settings = load_settings()
+    source, members = data_source(data_name, settings)
+    design = design_source(design_name, data_name)
+    pools = [[int(s) for s in members["members"][TEST_POOLS[plant]]] for plant in EFG_PLANTS]
+    if any(pool != pools[0] for pool in pools):
+        raise SystemExit("the test pools of the plants do not hold the same plans")
+    test_seeds = pools[0]
+    sets, spread = efg_sets(read_training_efg(training_name, source, design))
+    chosen = {
+        "check": EFG_CHECK,
+        "training_artifact": training_name,
+        "data_folder": data_name,
+        "design_folder": design_name,
+        "calibrations_of_a_plant": spread,
+        "sets": sets,
+        "calibrations": {
+            label: {key: entry[key] for key in ("constants", "unit", "at_bound")}
+            for label, entry in sets.items()
+        },
+    }
+    stored = out / CALIBRATION_FILE
+    if stored.exists():
+        if base.read_json(stored) != chosen:
+            raise SystemExit(f"{stored} holds other sets than those chosen now")
+    else:
+        chain.write_json(stored, chosen)
+    database = shared_database(out, source)
+    constants = {label: UnitConstants(**entry["constants"]) for label, entry in sets.items()}
+    runs = cut_for_dry_run(list(check_runs(settings, test_seeds, constants)), dry_seconds)
+    if not resume and list(out.glob("check_*.json")):
+        raise SystemExit(f"{out} holds records -- use --resume or another --name")
+    started = time.perf_counter()
+    failed = run_with_one_repetition(out, runs, "check", workers, dry_seconds)
+    summary = out / "surface_check_members.json"
+    if not summary.exists():
+        chain.write_json(
+            summary,
+            {
+                "check": EFG_CHECK,
+                "settings": asdict(settings),
+                "dry_seconds": dry_seconds,
+                "data_folder": data_name,
+                "design_folder": design_name,
+                "training_artifact": training_name,
+                "database_sha256": sha256_of(database),
+                "test_seeds": test_seeds,
+                "sets": list(sets),
+                "runs": [run.name for run in runs],
+                "failed": failed,
+                "workers": workers,
+                "wall_s_of_this_call": time.perf_counter() - started,
+                "resumed": resume,
+            },
+        )
+    if failed and dry_seconds is None:
+        raise SystemExit(f"runs of the check of the surface that failed twice: {failed}")
+
+
+def coverage_check(
+    out: Path,
+    design: Path,
+    test_seeds: list[int],
+    sets: dict[str, dict[str, Any]],
+    thresholds: dict[str, Any],
+) -> dict[str, Any]:
+    """Surface minus direct run per set and sampling interval, against the limits of the cells.
+
+    Every direct run of a set is sampled at each sampling interval; the number is that of
+    :func:`surface_check`. It is compared, in each cell of the plant of the set with that
+    sampling interval, with a third of the threshold of d50 of the cell. A direct run that
+    failed twice is taken from its replacement, and the surface at the point of that
+    replacement.
+    """
+    surfaces = star_surfaces(design, "test", test_seeds)
+    replaced = check_replacements(out)
+    result: dict[str, Any] = {}
+    for label, chosen in sets.items():
+        direct = {}
+        for seed in test_seeds:
+            name = f"check_{label}_{seed}"
+            entry = replaced.get(name, {"run": name, "unit": chosen["unit"]})
+            direct[name] = (seed, entry["unit"], exact_view(load_grid(out, entry["run"], "1s")))
+        intervals: dict[str, Any] = {}
+        fails_in: list[str] = []
+        for interval in SAMPLE_INTERVALS_S:
+            per_run = {
+                name: surface_difference(surfaces[seed], unit, view, interval)
+                for name, (seed, unit, view) in direct.items()
+            }
+            over_runs = over_test_plans(per_run)
+            number = over_runs[READ_TARGET]["anchored_2h"]["median"]
+            cells = {}
+            for error in SAMPLING_ERRORS:
+                cell = cell_key(chosen["plant"], interval, error)
+                limit = CHECK_SHARE * float(thresholds[cell][READ_TARGET]["threshold"])
+                within = bool(number <= limit)
+                cells[cell] = {
+                    "limit_m": limit,
+                    "difference_over_limit": number / limit,
+                    "within_limit": within,
+                }
+                if not within:
+                    fails_in.append(cell)
+            intervals[interval_label(interval)] = {
+                "difference_m": number,
+                "largest_over_the_test_plans_m": over_runs[READ_TARGET]["anchored_2h"]["max"],
+                "cells": cells,
+                "over_runs": over_runs,
+                "runs": per_run,
+            }
+        result[label] = {**chosen, "fails_in": fails_in, "intervals": intervals}
+    return result
+
+
+def cells_of_the_check(sets: dict[str, Any]) -> dict[str, dict[str, Any]]:
+    """Cell -> the sets of its plant, those that fail in it, and whether it is concerned.
+
+    A cell is concerned where at least one set of its plant fails in it (setting 64); arms E_g
+    and F_g are then marked as not reliable in that cell.
+    """
+    cells: dict[str, dict[str, Any]] = {}
+    for label, chosen in sets.items():
+        for interval in chosen["intervals"].values():
+            for cell, found in interval["cells"].items():
+                entry = cells.setdefault(
+                    cell,
+                    {
+                        "limit_m": found["limit_m"],
+                        "sets": {},
+                        "sets_that_fail": [],
+                        "largest_difference_over_limit": 0.0,
+                    },
+                )
+                entry["sets"][label] = found["difference_over_limit"]
+                if not found["within_limit"]:
+                    entry["sets_that_fail"].append(label)
+                entry["largest_difference_over_limit"] = max(
+                    entry["largest_difference_over_limit"], found["difference_over_limit"]
+                )
+    for entry in cells.values():
+        entry["concerned"] = bool(entry["sets_that_fail"])
+    return dict(sorted(cells.items()))
+
+
+def stage_surface_pack_efg(name: str, design_name: str, artifact: str) -> None:
+    out = base.output_dir(name)
+    summary = base.read_json(out / "surface_check_members.json")
+    if summary.get("dry_seconds") is not None:
+        raise SystemExit(f"{out} is the folder of a dry run")
+    stored = base.read_json(out / CALIBRATION_FILE)
+    if stored.get("check") != EFG_CHECK:
+        raise SystemExit(f"{out} is not the folder of the check at the constants of arm E_g")
+    replaced = check_replacements(out)
+    left = [run for run in summary["failed"] if run not in replaced]
+    if left:
+        raise SystemExit(f"{out} has runs that failed and have no replacement: {left}")
+    if summary["design_folder"] != design_name:
+        raise SystemExit(f"{out} belongs to the design folder {summary['design_folder']!r}")
+    design = design_source(design_name, summary["data_folder"])
+    thresholds = yaml.safe_load(CONFIG.read_text(encoding="utf-8"))["precheck"]["thresholds"]
+    sets = coverage_check(out, design, summary["test_seeds"], stored["sets"], thresholds)
+    cells = cells_of_the_check(sets)
+    payload = {
+        "_provenance": provenance(NO_HEAT_NETWORK, ignore_paths=[RUNS_DIR / f"{artifact}.json"]),
+        "check": EFG_CHECK,
+        "runs_folder": str(out),
+        "design_folder": str(design),
+        "design_replacements": design_replacements(design),
+        "check_replacements": replaced,
+        "data_folder": summary["data_folder"],
+        "training_artifact": stored["training_artifact"],
+        "settings": summary["settings"],
+        "test_seeds": summary["test_seeds"],
+        "share_of_threshold": CHECK_SHARE,
+        "criterion": (
+            "per set and sampling interval the median over the test plans of the root mean "
+            "square, over the anchors, of the difference between surface and direct run in the "
+            "change of d50 over 2 h; compared in each cell of the plant of the set with that "
+            "sampling interval with a third of the threshold of d50 of the cell"
+        ),
+        "calibrations_of_a_plant": stored["calibrations_of_a_plant"],
+        "calibrations": stored["calibrations"],
+        "sets": sets,
+        "sets_that_fail": [label for label, chosen in sets.items() if chosen["fails_in"]],
+        "cells": cells,
+        "cells_concerned": [cell for cell, entry in cells.items() if entry["concerned"]],
+        "run_records": {
+            run: short_record(base.read_json(out / f"{run}.json"))
+            for run in (*summary["runs"], *(entry["run"] for entry in replaced.values()))
+        },
+        "groups": group_records(out),
+    }
+    write_artifact(artifact, payload)
+    print(f"sets that fail in a cell: {payload['sets_that_fail']}")
+    print(f"cells in which E_g and F_g are marked as not reliable: {payload['cells_concerned']}")
 
 
 def group_records(out: Path) -> dict[str, dict[str, Any]]:
@@ -1889,6 +2189,8 @@ def main() -> None:
             "surface-check",
             "surface-check-replace",
             "surface-pack",
+            "surface-check-efg",
+            "surface-pack-efg",
             "precheck",
             "probe-pack",
         ),
@@ -1898,6 +2200,10 @@ def main() -> None:
     )
     parser.add_argument(
         "--design-name", help="surface-check, surface-pack: output folder of the design stage"
+    )
+    parser.add_argument(
+        "--training-artifact",
+        help="surface-check-efg: training artifact of arms E_g and F_g (.json.gz, without suffix)",
     )
     parser.add_argument(
         "--design-of",
@@ -1923,15 +2229,16 @@ def main() -> None:
     parser.add_argument("--dry-name", help="probe-pack: output folder of the dry run to include")
     args = parser.parse_args()
     require_clean_tree()
-    if args.stage in ("probe-pack", "precheck", "surface-pack"):
+    if args.stage in ("probe-pack", "precheck", "surface-pack", "surface-pack-efg"):
         if not args.artifact:
             raise SystemExit(f"--artifact is required for --stage {args.stage}")
         if args.stage == "precheck":
             stage_precheck(args.name, args.artifact)
-        elif args.stage == "surface-pack":
+        elif args.stage in ("surface-pack", "surface-pack-efg"):
             if not args.design_name:
-                raise SystemExit("--design-name is required for --stage surface-pack")
-            stage_surface_pack(args.name, args.design_name, args.artifact)
+                raise SystemExit(f"--design-name is required for --stage {args.stage}")
+            pack = stage_surface_pack if args.stage == "surface-pack" else stage_surface_pack_efg
+            pack(args.name, args.design_name, args.artifact)
         else:
             stage_probe_pack(args.name, args.artifact, args.dry_name)
         return
@@ -1961,6 +2268,21 @@ def main() -> None:
         if not args.data_name:
             raise SystemExit("--data-name is required for --stage surface-check-replace")
         stage_surface_check_replace(out, args.data_name, args.workers, args.dry_seconds)
+    elif args.stage == "surface-check-efg":
+        if not (args.data_name and args.design_name and args.training_artifact):
+            raise SystemExit(
+                "--data-name, --design-name and --training-artifact are required for "
+                "--stage surface-check-efg"
+            )
+        stage_surface_check_efg(
+            out,
+            args.data_name,
+            args.design_name,
+            args.training_artifact,
+            args.workers,
+            args.resume,
+            args.dry_seconds,
+        )
     elif args.stage == "surface-check":
         if not args.data_name or not args.design_name:
             raise SystemExit("--data-name and --design-name are required for --stage surface-check")
