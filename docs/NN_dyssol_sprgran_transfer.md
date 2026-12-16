@@ -2482,6 +2482,115 @@ note, 39 as conforming to the design with point 3 provisional); the star design 
 PP and the stage `tuning-f` are not made up; the reading carries the restrictions (a) to (c)
 above. Still open: the addendum Phase C, and document number and finding number at the merge.
 
+## 30. Addendum Phase C: calibration on the sizes alone (arms E_g and F_g) -- design and reading, committed before any computation (2026-12-16)
+
+Ordered by the project lead on 2026-12-16 (section 2.6, point 6). **This section is committed
+before any computation of the addendum**: at its commit no code of the two arms exists, no
+calibration on the sizes alone has been made, and no number of E_g or F_g is known (section 29:
+"An E calibrated on the sizes alone was not run"). No Dyssol run is made: the arms use the runs
+of the data stage (`data_v1`) and the response surfaces of the star design (`design_v1` with its
+four replaced runs, section 27).
+
+**Occasion.** The calibration of E weighs every observation with its error (setting 39,
+confirmed as conforming to the design). The cost is then carried by the exhaust humidity and the
+exhaust temperature (median share at n = 8: 0.79 to 0.80 and 0.17 to 0.18); the three sizes
+together carry at most 0.0041 of it (section 29). The number of the reading is a size. Point 3
+of the reading of section 29 ("which arm") is therefore provisional (section 2.6, point 3).
+
+**Arms.**
+
+* **E_g** is arm E (section 6, "Arm E in detail"; settings 39 and 40) with one change: the
+  least-squares problem of a cell holds the size samples alone. Observed are d10, d50 and d90 of
+  every sample of the cell after the one at the start of a run, in the n plant runs, each
+  divided by the sampling error of the cell times the sample (the sizes of setting 39,
+  unchanged). The measured exhaust temperature and exhaust humidity and the solids flow of the
+  product are not observed. The same three constants, the same box, the same response surfaces
+  per plan, the same nine starts with the lowest minimum taken, the same rule for a constant at
+  a bound. Prediction as for E: the surface at the calibrated constants; for the sizes anchored
+  at the last sample (the number that is read) and not anchored (reported).
+* **F_g** is arm F (setting 41) built on E_g instead of E: the residual is plant minus the
+  surface at the constants of E_g, in the n plant runs and in the test runs; the same networks
+  (GRU and LSTM, those of arm C), the same number of epochs as F (`tuning_f.selected` of the
+  YAML: 50 for the sizes, 200 for the inline targets), the same seeds of the networks.
+* **Unchanged:** the twelve cells, the seeds 1 to 5, n = 1, 2, 4, 8 (the first n runs of the
+  permutation of the seed), the sampling errors and the sensor noise a seed draws, the test
+  pool of the plant (8 runs with the other form of excitation), the thresholds
+  (`precheck.thresholds` of the YAML, section 19), and the number: d50 predicted 2 h ahead
+  against the true size, per run the root mean square over the anchors, the median over the 8
+  test runs, then the median over the 5 seeds.
+
+**Reading C, fixed beforehand.** On d50 predicted 2 h ahead, test pool of the plant, against the
+true size, in the twelve cells (d50 is read in all of them, section 19).
+
+0. **Feasibility first** (as point 0 of section 10): per arm, cell and n the number of seeds at
+   or below the threshold, for E_g and F_g.
+1. **n\* of E_g and of F_g (GRU, LSTM) per cell**, by the rule of section 9.3, set next to
+   those of E and F. Neither arm is repeated, so its n\* has no range. Stated per arm: in how
+   many of the twelve cells it has an n\*, and in how many an n\* of at most 2.
+2. **Families of paired tests**, named by the project lead: **D against E_g, F_g against D, F_g
+   against F**, per network (F_g against D and F_g against F: the same network). As before:
+   paired over the seeds (`evaluation/paired_resolution`), Holm per family; a family is one pair
+   of arms, d50 and one cell over the grid of n; a rank is claimed only where the uncorrected
+   test is resolved and the Holm-adjusted p value is below 0.05.
+3. **Point 3' per cell**: point 3 of section 10 as read by setting 47, with **E_g in the place
+   of E** (and F_g in the place of F, setting 53 below). Codes M-phys, M-ml, M-hyb, M-none,
+   M-open; all that hold are listed; read with the lower and with the upper ends of the n\*
+   (arm D has ranges) and "undecided" if the two lists differ. **The original point 3 of section
+   29 stays**, labelled **"E with the weighting of the design, dominated by the exhaust
+   signals"**.
+4. The wording of point 4 of section 10 holds unchanged: any number of plant runs is a lower
+   bound for the laboratory, and no statement holds for a real granulator.
+
+**Not read again: the gate** (decision of the project lead; it rests on arms A to D).
+
+**Reported without a reading:** the error of E_g at n = 1 against that of the uncalibrated
+simulation E0 on P-small (named by the project lead): per cell the two medians over the
+threshold and the number of seeds in which E_g at n = 1 lies above E0; the same for E, and both
+for P-large, next to it. Further: E_g not anchored; the calibrated constants of E_g against
+those of the plant and those of E, and how many end at a bound of the box; d10 and d90, the
+prediction of the next sample and the inline targets of E_g and F_g; training times.
+
+**Settings made while writing this addendum** (2026-12-16; the order does not rule them; the
+nearest reading is taken; **none is confirmed**):
+
+53. **Point 3' needs two families more: C against E_g and F_g against E_g.** The codes ask for
+    them (M-ml: "D or C ... is resolved better than E"; M-hyb: "F ... is resolved better than
+    both E and D"; M-phys: "no ML arm (C, D, F) is resolved better than E"), as setting 46 added
+    C against E. **In point 3' the hybrid is F_g**: the order names the family F_g against D,
+    which M-hyb asks for. E and F take no part in point 3'.
+54. **The growth (point 2) is not read again.** The order names the n\*, the families and point
+    3'. The n\* of a cell with E_g and F_g added, and the growth code it would give, are
+    reported without a reading.
+55. **The check of the surface is not repeated at the constants of E_g.** It would need direct
+    Dyssol runs at those constants (section 6, point 5: 24 runs), and the order excludes Dyssol
+    runs. E_g and F_g are evaluated in all cells on the strength of the check of section 27,
+    which was made at the constants of E (P-large, seed 1, sampling error 2 %, n = 8; no
+    interval excluded). Reported next to the reading: the constants of E_g in that unit, their
+    distance in the coordinates of the box from the points at which the surface was checked,
+    and how many calibrations of E_g end at a bound. Whether the check is made at the constants
+    of E_g is for the project lead to decide.
+56. **Labels, stage and artifacts.** Labels `E_g`, `E_g_free` (not anchored), `F_g_gru`,
+    `F_g_lstm`. Stage `training-efg` of `scripts/run_dyssol_sprgran_transfer_training.py` (60
+    units, as `training-ef`), artifact `dyssol_sprgran_transfer_training_efg_v1`. Analysis
+    artifact `dyssol_sprgran_transfer_analysis_v3`: everything `analysis_v2` holds, unchanged
+    (compared value by value by the independent recomputation), plus the arms of the addendum.
+    E0 is not computed again.
+57. **F_g fits both tasks**, the sizes and the inline targets, as F does. The inline targets are
+    reported without a reading, as for every arm.
+58. **The scale of the product flow** (setting 39) is still passed to the code and has no
+    effect on E_g: the product flow is not among its observations.
+
+**Stages and compute rules.** As for arms E and F (section 28): a dry run over all 60 units
+with one epoch; a probe of one unit at full size with one worker, whose peak memory fixes the
+number of workers (at most 8; workers times peak below 80 % of the memory); the main run
+detached from the session, resumable per unit, every unit written at once. Clean tree, scripts
+committed before they run, no existing artifact overwritten. Wall time expected from the main
+run of arms E and F (5613 s with eight workers, section 28): about 1.5 h. Then the analysis,
+the independent recomputation extended by E_g and F_g
+(`scripts/verify/recompute_dyssol_sprgran_transfer.py`), the full suite only while no other
+suite runs, ruff and the denylist test, the push of the branch to origin and a report in
+German. No merge, no push to master, no Dyssol run.
+
 ## Appendix A. Proposed note for docs/02 (handed to the managing session on 2026-12-02)
 
 docs/02 records the laboratory as a batch operation in three places: the legend of the status
