@@ -1,6 +1,6 @@
 r"""Single-worker training times of the networks on the Dyssol dryer data, as one artifact.
 
-Rule of the project lead of 2026-12-15 (``docs/NN_dyssol_dynamic_lc_arch.md``): compute times of
+Rule of the project lead of 2026-12-15 (``docs/58_dyssol_dynamic_lc_arch.md``): compute times of
 networks are compared only between measurements taken alone in one worker; times of a main run
 under load are reported, not compared. The measurements are local probe records (``--probe`` of
 ``scripts/run_dyssol_dynamic_lc.py``: the cells N = 64, seed 1 with the full settings, one worker,

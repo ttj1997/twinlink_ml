@@ -1,6 +1,6 @@
 r"""Evaluation of the architecture extension of the learning curves on dynamic Dyssol data.
 
-Design and pre-registered reading: ``docs/NN_dyssol_dynamic_lc_arch.md``. Reads
+Design and pre-registered reading: ``docs/58_dyssol_dynamic_lc_arch.md``. Reads
 
 * the training artifact of Befund 136 (``--base``): GRU and LSTM in the arms V and R and the
   baselines, as stored;

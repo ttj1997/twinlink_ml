@@ -18,7 +18,7 @@ Baselines have no training history and no arm (:data:`NO_ARM`).
 A seed permutes the training pool once (nested over ``n_train``, different between seeds) and
 initialises the networks.
 
-Extension by the other architectures of Befund 94 (``docs/NN_dyssol_dynamic_lc_arch.md``)
+Extension by the other architectures of Befund 94 (``docs/58_dyssol_dynamic_lc_arch.md``)
 -------------------------------------------------------------------------------------------
 :data:`EXTENSION_NETWORKS` (xLSTM, Mamba, Transformer) are trained on the same data, cells and
 seeds with their capacity defaults of Befund 94 (``models/composite.py``), in the arms
@@ -488,7 +488,7 @@ def extension_reading(
     *,
     within: int = 16,
 ) -> dict[str, Any]:
-    """The pre-registered reading of the extension (``docs/NN_dyssol_dynamic_lc_arch.md``).
+    """The pre-registered reading of the extension (``docs/58_dyssol_dynamic_lc_arch.md``).
 
     On the product moisture, arm ``V``, excited test set, h = 36, as the reading of Befund 136.
     ``ranges[network]`` is the N* of a new network as (lower, upper); ``rank[network][reference]

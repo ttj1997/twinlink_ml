@@ -42,7 +42,7 @@ Stages
 
 ``--networks`` and ``--arms`` (training, timing) choose the networks and arms; their defaults are
 those of Befund 136 (GRU and LSTM, arms V, F, R). The extension by the other architectures of
-Befund 94 (``docs/NN_dyssol_dynamic_lc_arch.md``) runs the training stage with
+Befund 94 (``docs/58_dyssol_dynamic_lc_arch.md``) runs the training stage with
 ``--networks xlstm,mamba,transformer --arms V,R``; the baselines are part of every set of cells
 and serve there as the identity gate against the records of Befund 136.
 

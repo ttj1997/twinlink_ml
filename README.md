@@ -222,6 +222,8 @@ replace a product-moisture measurement.
 
 **RL arm of the dynamic headroom problem (Befund 138; model against model, placeholder rate of 0.5 K/s).** SAC and TD3 keep the moisture limit in all five seeds but use more energy than the quasi-stationary set-point optimisation at the held constraint (median -1.69 % and -2.44 %, resolved), reaching 46 to 81 % of its saving (not to be multiplied with the 8.93 % of Befund 105); the RL line stays closed, no follow-up study.
 
+**xLSTM, Mamba and Transformer on dynamic Dyssol data (Befund 139; extension of Befund 136, stock unit, no process statement).** Under the protocol of Befund 94 (sizes not matched, cap of 200 epochs, not trained out) none of the three reaches the threshold of the product moisture with up to 64 training runs, where GRU and LSTM do from 8 and 16 runs; this is read as worse in this configuration under this budget, not as a property of the architecture.
+
 **One-step bandit (Befund 93, follow-up of Befund 68).** A residual action and a separated
 moisture cost lift SAC from a negative to a clearly positive closed-regret fraction, but no cell
 meets the feasibility gate; RL stays a diagnostic finding. **Citation rule:** the median 0.91 of

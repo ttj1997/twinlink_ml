@@ -1,4 +1,4 @@
-# NN -- xLSTM, Mamba and Transformer on the learning curves of the Dyssol dryer
+# 58 -- xLSTM, Mamba and Transformer on the learning curves of the Dyssol dryer
 
 Status: **results; pre-registered reading E-** (section 15): under the protocol of Befund 94
 (network sizes not matched, cap of 200 epochs, fits not trained out) none of the three networks
@@ -7,8 +7,7 @@ statement is section 13. Sections 1 to 8 were committed BEFORE any run of this s
 dry run, probe and main run came after it) and are unchanged. The results below section 8 take
 their numbers only from the artifacts named there; numbers from local logs and records are
 labelled as local. Branch `dyssol-dynamic-lc-arch` (from `master` d829fa9), worktree
-`C:/twinlink_work/dynlc-arch`. Not merged, not pushed; document and finding number are assigned at
-the merge. Task of the project lead (2026-12-15): add xLSTM, Mamba and the Transformer to the
+`C:/twinlink_work/dynlc-arch`. Merged into `master` on 2026-12-16 as document 58 and Befund 139. Task of the project lead (2026-12-15): add xLSTM, Mamba and the Transformer to the
 learning curves on dynamic Dyssol data, the dryer first, the spray granulator later.
 
 Code: `src/twinlink_ml/dyssol_dynamic/learning_curve.py` (networks and reading of the extension
@@ -698,7 +697,7 @@ On this study:
 3. **No follow-up is started.** Possible, if wanted: the Transformer with the cap lifted (its fits
    end at the cap and it misses the threshold by 5 % at 64 runs), or variants matched in size.
 4. **The spray granulator** follows by the task of the project lead ("later"); not started.
-5. **Left to the merge:** document and finding number (`NN` in the name of this file, in the
+5. **Left to the merge (done on 2026-12-16: document 58, Befund 139):** document and finding number (`NN` in the name of this file, in the
    docstrings of `scripts/analyze_dyssol_dynamic_lc_arch.py`,
    `scripts/collect_dyssol_dynamic_lc_single_worker.py`, `scripts/run_dyssol_dynamic_lc.py` and
    `src/twinlink_ml/dyssol_dynamic/learning_curve.py`, and in the lab-book entry with its
