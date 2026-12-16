@@ -12,7 +12,10 @@ design. The settings 53 to 59 of the addendum were decided by the project lead o
 the surface at the constants of E_g, section 33, whose rule was committed before any of its
 runs). The check was run on the same day (section 34): 64 direct runs at eight sets of
 constants of E_g, the difference is 0.9 % to 22.3 % of the limit, no set fails in a cell and
-E_g and F_g carry no mark; settings 60 to 66 of the check are not confirmed; not merged.** The
+E_g and F_g carry no mark. Settings 60 to 66 of the check were confirmed by the project lead
+on 2026-12-16 (section 2.8), without a further set and with a reservation: the surface holds
+at the constants of E_g with less reserve than at those of E (up to 22.3 % instead of 2.5 %
+of the limit). Released for the merge by the project lead on 2026-12-16; not merged.** The
 design is revision 2,
 approved by the project lead on 2026-12-02 with the supplements of section 2.3. Revision 1
 (a3e576d) was returned by the project lead on 2026-12-02 with the changes of section 2.2; they
@@ -274,6 +277,33 @@ Carried out on 2026-12-16: points 1, 2 and 4 and the rule of the check of point 
 are entered with the commit that adds this section, before any direct run of the check. The
 check of point 3 was run afterwards on the same day; runs and outcome are in section 34 (no
 set fails in a cell, no cell is marked; 23.82 h of the 27 h used).
+
+### 2.8 Decisions of 2026-12-16 on the check of the surface at the constants of E_g (settings 60 to 66 confirmed, no further set, a reservation; released for the merge)
+
+The project lead received the report on the check on 2026-12-16 (in `local/reports/`, outside
+the repository) and decided as follows.
+
+1. **Settings 60 to 66 are confirmed, the fourth set per plant (setting 61) included.**
+2. **No further set at a small heat loss is run.** The reason goes into section 34: in this
+   unit the heat loss does not act on the growth (section 3.2), and the cost rises along this
+   constant by 1e-4 only; the surface for d50 is practically flat in this direction, and the
+   gap concerns only the secondary targets, which have no reading.
+3. **The counts of the gap are entered with the origin "counted in the session"**: the
+   calibrations with a heat loss below that of the sets (33 and 32 of 120) and those with the
+   elutriation share at the lower bound (1 and 2).
+4. **A reservation is added:** the surface holds at the constants of E_g with less reserve
+   than at those of E (up to 22.3 % instead of 2.5 % of the limit, at the edge of the largest
+   overspray).
+5. **Order of the work:** documentation commit, ruff, the denylist test, push of the branch.
+   **With it the branch is released for the merge** (the managing session merges and assigns
+   the document number and the finding number).
+
+Carried out on 2026-12-16 with the commit that adds this section (documentation only):
+section 34, paragraphs "Decided by the project lead", "The counts of the gap" and
+"Reservation"; notes in sections 32 and 33; lab-book addendum. In point 3 the counts are
+entered with the value they refer to: 33 (P-small) and 32 (P-large) are below the smallest
+heat loss of the sets of their own plant (0.139 and 0.104 in the coordinates of the box); below
+0.104 there are 32 on each plant.
 
 ## 3. Simulation and plant
 
@@ -2915,6 +2945,10 @@ section 2.7).
   and direct run is 0.9 % to 22.3 % of the limit; no set fails in a cell, and E_g and F_g
   carry the mark "not reliable" in no cell.** The check covers the constants of E_g by eight
   sets, not every calibration (section 34, "What the sets cover").
+  **Reservation (project lead, 2026-12-16, section 2.8):** the surface holds at the
+  constants of E_g with less reserve than at those of E: the difference is up to 22.3 % of
+  the limit instead of up to 2.5 %, the largest at the set with the largest calibrated
+  overspray of P-large (section 34).
 * (d) **On P-small no plant run is needed for the size** (restriction (b) of section 29): the
   uncalibrated simulation E0 meets the threshold there at n = 0 (0.78 to 0.95). The n\* of 1 of
   E_g on P-small is the smallest n of the grid, not a need. On P-large E0 does not meet the
@@ -3113,7 +3147,8 @@ the range of the constants of E_g with a few sets; it does not check every calib
 the project lead: coverage instead of completeness).
 
 **Settings** (60 to 66; made by the session within the cut of the project lead; none is
-confirmed):
+confirmed at the time of writing; **confirmed by the project lead on 2026-12-16 after the
+runs, section 2.8**):
 
 60. **The three sets the project lead named.** Per plant the 120 calibrations of E_g (6 cells,
     5 seeds, n = 1, 2, 4, 8) are put in ascending order of the calibrated overspray; ties are
@@ -3213,7 +3248,8 @@ Numbers from the records of the folders `surface_check_efg_v1_dry` and `surface_
 (`C:/twinlink_runs/dyssol-sprgran-transfer/`), the logs of the chains and the artifact
 `dyssol_sprgran_transfer_surface_check_efg_v1` (written at d532620 with a clean tree,
 committed at b1d3f0c). The rule is that of section 33, committed at 80d4404 before the stage
-existed and before any of these runs; section 33 is unchanged.
+existed and before any of these runs; section 33 is unchanged but for the note of the
+confirmation of 2026-12-16 in the head of its settings.
 
 **Runs** (stage `surface-check-efg`; settings 62, 65 and 66). The stage chose the sets from the
 artifact `dyssol_sprgran_transfer_training_efg_v1` and wrote them down before the first run;
@@ -3347,6 +3383,39 @@ named: a fourth set per plant, 64 direct runs instead of 48. (2) Whether the cov
 enough: no set has a heat loss below 0.104 in the coordinates of the box or the elutriation
 share at the lower bound (paragraph "What the sets cover"). (3) The branch is not merged;
 document number and finding number are open.
+
+**Decided by the project lead on 2026-12-16 (section 2.8).** (1) **Settings 60 to 66 are
+confirmed, the fourth set per plant (setting 61) included.** (2) **No further set at a small
+heat loss is run.** Reason of the project lead: in this unit the heat loss does not act on the
+growth (section 3.2: the growth does not depend on moisture or temperature, and the heat loss
+acts on the secondary targets only), and the cost of a calibration of E_g, which is formed on
+the three sizes, rises along this constant by 1e-4 only (section 32, item (a): median 1.0e-4
+of the cost at the calibrated constants, range 6.8e-7 to 5.3e-4). The surface for d50 is
+practically flat in this direction; the gap of the coverage concerns only the secondary
+targets, which have no reading. (3) **The branch is released for the merge**; the merge, the
+document number and the finding number are with the managing session.
+
+*The counts of the gap, with their origin* (**counted in the session** from the artifact
+`dyssol_sprgran_transfer_training_efg_v1` and the sets of the check artifact; the first two
+rows are in no artifact, the third is also stored in the check artifact under
+`calibrations_of_a_plant`):
+
+| Count, of the 120 calibrations of a plant | P-small | P-large |
+|---|---|---|
+| heat loss below that of every set of the plant (0.139 on P-small, 0.104 on P-large, in the coordinates of the box) | 33 | 32 |
+| heat loss below 0.104, the smallest of all eight sets | 32 | 32 |
+| elutriation share at the lower bound of the box | 1 | 2 |
+
+No direct run was made in this gap: that the surface holds there for d50 rests on the reason
+above, not on a run.
+
+**Reservation (project lead, 2026-12-16).** The surface holds at the constants of E_g with
+less reserve than at those of E: the difference between surface and direct run is up to
+22.3 % of the limit at the constants of E_g, against up to 2.5 % at those of E (section 27).
+The largest value lies at the edge of the largest overspray: at the set with the largest
+calibrated overspray of P-large (0.607 in the coordinates of the box), in the cell
+P-large/60min/1%. The criterion (a difference of at most a third of the threshold) is met at
+every set.
 
 ## Appendix A. Proposed note for docs/02 (handed to the managing session on 2026-12-02)
 

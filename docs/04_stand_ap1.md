@@ -11548,3 +11548,13 @@ The entry above says that the full suite of the branch was not run. It was run a
 **Recomputation and budget.** The independent recomputation (`scripts/verify/recompute_dyssol_transfer_surface_check.py`, numpy only) agrees with the artifact (192 numbers of the runs within 3.9e-12, relative; the same sets, no set that fails, no cell concerned). Dyssol work: 21.46 h before the check, 0.10 h dry run, 2.26 h main run: 23.82 h of the 27 h.
 
 **Open.** Settings 60 to 66 (section 33) are not confirmed; setting 61 added a fourth set per plant (64 direct runs instead of the 48 named by the project lead). Not merged; document number and finding number stay open.
+
+### Addendum (2026-12-16) to Befund NN: settings 60 to 66 of the check of the surface at the constants of E_g confirmed by the project lead, no further set, a reservation added, released for the merge; the entries above are unchanged
+
+**Decisions of the project lead of 2026-12-16** (section 2.8 of `docs/NN_dyssol_sprgran_transfer.md`). Settings 60 to 66 are confirmed, the fourth set per plant (setting 61) included. No further set at a small heat loss is run. Reason of the project lead: in this unit the heat loss does not act on the growth (section 3.2), and the cost of a calibration of E_g rises along this constant by 1e-4 only (section 32, item (a): median 1.0e-4 of the cost at the calibrated constants, range 6.8e-7 to 5.3e-4); the surface for d50 is practically flat in this direction, and the gap concerns only the secondary targets, which have no reading.
+
+**Counts of the gap, counted in the session** (from the training artifact of E_g and the sets of the check artifact). Of the 120 calibrations of a plant, 33 (P-small) and 32 (P-large) have a heat loss below that of every set of their plant (0.139 and 0.104 in the coordinates of the box), and 32 on each plant one below 0.104, the smallest of all eight sets; 1 and 2 have the elutriation share at the lower bound of the box (this count is also stored in the check artifact). No direct run was made in this gap.
+
+**Reservation (project lead).** The surface holds at the constants of E_g with less reserve than at those of E: up to 22.3 % of the limit instead of up to 2.5 %, the largest at the set with the largest calibrated overspray of P-large (0.607 in the coordinates of the box).
+
+**State.** Documentation only; nothing was computed again. The branch is released for the merge by the project lead; the merge, the document number and the finding number are with the managing session.
