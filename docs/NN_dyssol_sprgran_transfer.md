@@ -3,9 +3,12 @@
 Status: **study run to its end on 2026-12-05, from 2026-12-04 on without the project lead under
 the rules of section 2.5; result and reading in section 29. The settings made alone (section 17,
 28 to 52) were confirmed by the project lead on 2026-12-16 (section 2.6), with restrictions on
-the reading (section 29); point 3 of the reading is provisional until it has been read again with
-a calibration on the sizes alone (addendum Phase C, ordered on 2026-12-16; its design and reading
-are committed before any computation); not merged.** The design is revision 2,
+the reading (section 29). The addendum Phase C, ordered on 2026-12-16, was run on the same day:
+design and reading committed before any computation (section 30), runs in section 31, result in
+section 32. Point 3 of the reading was read again with a calibration on the sizes alone (point
+3'); point 3 of section 29 stays, labelled as the reading for E with the weighting of the
+design. The settings 53 to 59 of the addendum are not confirmed; not merged.** The design is
+revision 2,
 approved by the project lead on 2026-12-02 with the supplements of section 2.3. Revision 1
 (a3e576d) was returned by the project lead on 2026-12-02 with the changes of section 2.2; they
 are worked in here. Sections 1 to 13 are the design and the pre-registered reading and are
@@ -224,6 +227,10 @@ worked on again: **no merge, no push to master, no Dyssol run.**
    corrections of point 7; the independent recomputation extended by E_g and F_g; the full
    suite only while no other suite runs; ruff and the denylist test; the branch pushed to
    origin; a report in German in `local/reports/`. No merge.
+
+Carried out on 2026-12-16: points 1 to 5 and 7 at 304071f; the design and the reading of point 6
+at c6162ca (section 30), before any code or number of the two arms; its runs in section 31 and
+its result in section 32.
 
 ## 3. Simulation and plant
 
@@ -2318,7 +2325,7 @@ the reading for **E with the weighting of the design, dominated by the exhaust s
 (setting 39, confirmed as conforming to the design; the shares of the cost are named below). It
 is read again with a calibration on the sizes alone (arms E_g and F_g of the addendum Phase C,
 ordered on 2026-12-16; design and reading are committed before any computation). The reading
-above stays as it is, under this label.
+above stays as it is, under this label. **Read again on 2026-12-16: point 3' in section 32.**
 
 **What the reading of E and F rests on** (settings made without the project lead; section 17). (a)
 The calibration of E weighs every observation with its error (setting 39). The cost is then
@@ -2481,6 +2488,7 @@ F rests on are named above. Not run: the star design on the plans of PP and the 
 note, 39 as conforming to the design with point 3 provisional); the star design on the plans of
 PP and the stage `tuning-f` are not made up; the reading carries the restrictions (a) to (c)
 above. Still open: the addendum Phase C, and document number and finding number at the merge.
+(The addendum Phase C was run on 2026-12-16: sections 30 to 32.)
 
 ## 30. Addendum Phase C: calibration on the sizes alone (arms E_g and F_g) -- design and reading, committed before any computation (2026-12-16)
 
@@ -2590,6 +2598,408 @@ the independent recomputation extended by E_g and F_g
 (`scripts/verify/recompute_dyssol_sprgran_transfer.py`), the full suite only while no other
 suite runs, ruff and the denylist test, the push of the branch to origin and a report in
 German. No merge, no push to master, no Dyssol run.
+
+## 31. Training of arms E_g and F_g (addendum Phase C, 2026-12-16)
+
+**Code** (commit 06d01c2, after the design and the reading of section 30 at c6162ca; no number
+of E_g or F_g was known before it ran). `transfer_surface.calibrate` takes the observed
+quantities: with all of them it stacks the rows of arm E as before, with the three sizes it is
+the calibration of E_g. `transfer_arms_ef` builds E and F or E_g and F_g from one variant; the
+stage `training-efg` of `scripts/run_dyssol_sprgran_transfer_training.py` runs the second one;
+the analysis takes the new artifact with `--training-efg`. Before the stage ran, the changed
+analysis code was run on the inputs of `dyssol_sprgran_transfer_analysis_v2` and reproduced
+every key of it (seen in the session, in no artifact; the comparison value by value of the two
+analysis artifacts is in section 32).
+
+**Stage `training-efg`** on the runs of `data_v1` and the star design `design_v1` with its four
+replaced runs (section 27); no `DyssolC` is started. Per unit (cell and seed, 60 units) and n:
+the calibration of E_g on the size samples of the n plant runs from nine starts, E_g anchored and
+not anchored and the inline targets of E_g on the test pool, and arm F_g (GRU and LSTM on the
+residual of E_g, sizes and inline targets) with the epochs of arm F (50 for the sizes, 200 for
+the inline targets). E0 is not computed again (setting 56).
+
+| Run | Commit | Units | Failed | Workers | Wall time [s] | Largest unit [s] | Peak memory of a worker [MiB] |
+|---|---|---|---|---|---|---|---|
+| dry run (every unit, one epoch) | 06d01c2 | 60 | 0 | 8 | 172 | 26.7 | 974 |
+| probe (one unit, full size) | 06d01c2 | 1 | 0 | 1 | 519 | 516.6 | 917 |
+| main run | 06d01c2 | 60 | 0 | 8 | 6549 | 885.2 | 1023 |
+
+Worker count from the probe: 8 x 0.90 GiB, below 80 % of the memory (24.9 GiB). All runs with a
+clean tree and detached from the session; before the main run no other Python process ran on the
+machine (seen in the session). The main run took 6549 s against the about 1.5 h expected in
+section 30. Artifact `artifacts/runs/dyssol_sprgran_transfer_training_efg_v1.json.gz` (committed
+at 43b5079); every unit names the three sizes as what the calibration observed
+(`calibrated_on`), and the artifact names the same data folder, design folder and replaced runs
+as that of arms E and F. Median training time of a network of arm F_g at n = 8: 25.4 s (sizes,
+GRU), 29.5 s (sizes, LSTM), 151.1 s and 177.7 s (inline targets).
+
+## 32. Result of the addendum Phase C: reading C (2026-12-16)
+
+**Analysis** (`scripts/analyze_dyssol_sprgran_transfer.py` at 43b5079, clean tree; artifact
+`artifacts/runs/dyssol_sprgran_transfer_analysis_v3.json`, from the training artifacts of
+sections 22, 28 and 31, the pre-check artifact of section 19 and the artifact of the check of
+the surface of section 27). The script joined the units of the three training artifacts cell by
+cell and seed by seed and checked that the artifact of E_g and F_g is of the stage
+`training-efg`, holds the epochs of arm F, names the data folder, the design folder and the
+replaced runs of the artifact of E and F, and that every unit was calibrated on the three sizes
+alone. **Every value of `analysis_v2` is in `analysis_v3`, unchanged** (independent
+recomputation below; the two values that differ are the commit and the artifact's own file name
+in the provenance). The number read is that of sections 23 and 29: d50 predicted 2 h ahead
+against the true size on the test pool of the plant, per run the root mean square, the median
+over the 8 test runs, then the median over the 5 seeds; for E_g the anchored prediction. **The
+gate is not read again** (decision of the project lead); **the growth is not read again**
+(setting 54, not confirmed). The reading of section 29 stays as it is; its point 3 is the
+reading for **E with the weighting of the design, dominated by the exhaust signals**.
+
+**Point 0, feasibility**: seeds, of 5, at or below the threshold of d50 (n = 1 / 2 / 4 / 8); E
+and F of section 29 next to it:
+
+| Cell | E_g | F_g GRU | F_g LSTM | E | F GRU | F LSTM |
+|---|---|---|---|---|---|---|
+| P-large/15min/1% | 5 / 5 / 5 / 5 | 3 / 5 / 5 / 5 | 3 / 5 / 5 / 5 | 1 / 1 / 1 / 0 | 2 / 5 / 5 / 5 | 2 / 3 / 4 / 5 |
+| P-large/15min/2% | 5 / 5 / 5 / 5 | 4 / 5 / 5 / 5 | 4 / 5 / 5 / 5 | 1 / 1 / 2 / 2 | 2 / 5 / 5 / 5 | 2 / 5 / 5 / 5 |
+| P-large/30min/1% | 5 / 5 / 5 / 5 | 2 / 5 / 5 / 5 | 3 / 5 / 5 / 5 | 1 / 1 / 1 / 1 | 2 / 4 / 4 / 5 | 1 / 1 / 2 / 5 |
+| P-large/30min/2% | 4 / 5 / 5 / 4 | 2 / 5 / 5 / 5 | 2 / 4 / 5 / 5 | 1 / 1 / 2 / 1 | 3 / 1 / 4 / 5 | 1 / 1 / 4 / 5 |
+| P-large/60min/1% | 5 / 5 / 5 / 5 | 3 / 5 / 5 / 5 | 3 / 5 / 5 / 5 | 1 / 2 / 2 / 2 | 1 / 4 / 4 / 4 | 1 / 3 / 3 / 4 |
+| P-large/60min/2% | 5 / 5 / 5 / 5 | 2 / 4 / 5 / 5 | 2 / 5 / 4 / 5 | 2 / 2 / 3 / 3 | 1 / 3 / 4 / 5 | 1 / 3 / 2 / 5 |
+| P-small/15min/1% | 5 / 5 / 5 / 5 | 3 / 5 / 5 / 5 | 3 / 5 / 5 / 5 | 1 / 1 / 1 / 1 | 2 / 5 / 5 / 5 | 2 / 4 / 4 / 5 |
+| P-small/15min/2% | 5 / 5 / 5 / 5 | 4 / 5 / 5 / 5 | 4 / 5 / 5 / 5 | 1 / 1 / 2 / 3 | 2 / 4 / 4 / 5 | 1 / 3 / 4 / 5 |
+| P-small/30min/1% | 5 / 5 / 5 / 5 | 3 / 4 / 5 / 5 | 3 / 5 / 5 / 5 | 1 / 1 / 2 / 1 | 1 / 3 / 5 / 5 | 1 / 2 / 3 / 5 |
+| P-small/30min/2% | 5 / 5 / 5 / 5 | 3 / 5 / 5 / 5 | 2 / 4 / 5 / 5 | 1 / 1 / 2 / 3 | 1 / 1 / 4 / 5 | 1 / 1 / 4 / 5 |
+| P-small/60min/1% | 5 / 5 / 5 / 5 | 3 / 5 / 5 / 5 | 3 / 5 / 5 / 5 | 1 / 1 / 2 / 2 | 1 / 4 / 3 / 5 | 1 / 3 / 3 / 4 |
+| P-small/60min/2% | 5 / 5 / 5 / 5 | 2 / 5 / 5 / 5 | 2 / 5 / 4 / 5 | 1 / 3 / 3 / 4 | 1 / 2 / 3 / 5 | 1 / 1 / 1 / 5 |
+| **all twelve cells (of 60)** | 59 / 60 / 60 / 59 | 34 / 58 / 60 / 60 | 34 / 58 / 58 / 60 | 13 / 16 / 23 / 23 | 19 / 41 / 50 / 59 | 15 / 30 / 39 / 58 |
+
+E_g is at or below the threshold in 59, 60, 60 and 59 of the 60 pairs of cell and seed at n = 1,
+2, 4 and 8 (the pairs above it are in `P-large/30min/2%`); E in 13, 16, 23 and 23. F_g in 34 and
+34 (GRU, LSTM) at n = 1 and in 58 to 60 from n = 2 on.
+
+**Point 1, n\* of E_g and F_g per cell** (d50, 2 h ahead; rule of section 9.3; "none": the
+threshold is not met up to n = 8 from any n on; E_g and F_g are not repeated and have no range;
+E and F of section 29 next to them). The two last columns: the n\* of the cell of section 29
+(lower and upper end), and what it would be with E_g and F_g added, which is reported without a
+reading (setting 54):
+
+| Cell | E | E_g | F GRU | F_g GRU | F LSTM | F_g LSTM | n\* of the cell (section 29) | with E_g and F_g added (no reading) |
+|---|---|---|---|---|---|---|---|---|
+| P-large/15min/1% | none | **1** | 2 | **1** | 2 | **1** | 1, 1 | 1, 1 |
+| P-large/15min/2% | none | **1** | 2 | **1** | 2 | **1** | 1, 1 | 1, 1 |
+| P-large/30min/1% | none | **1** | 2 | **2** | 8 | **1** | 1, 1 | 1, 1 |
+| P-large/30min/2% | none | **1** | 4 | **2** | 4 | **2** | 4, 4 | 1, 1 |
+| P-large/60min/1% | none | **1** | 2 | **1** | 2 | **1** | 2, 2 | 1, 1 |
+| P-large/60min/2% | 4 | **1** | 2 | **2** | 8 | **2** | 2, 2 | 1, 1 |
+| P-small/15min/1% | none | **1** | 2 | **1** | 2 | **1** | 1, 1 | 1, 1 |
+| P-small/15min/2% | 8 | **1** | 2 | **1** | 2 | **1** | 2, 2 | 1, 1 |
+| P-small/30min/1% | none | **1** | 2 | **1** | 4 | **1** | 1, 1 | 1, 1 |
+| P-small/30min/2% | 8 | **1** | 4 | **1** | 4 | **2** | 4, 4 | 1, 1 |
+| P-small/60min/1% | none | **1** | 2 | **1** | 2 | **1** | 2, 2 | 1, 1 |
+| P-small/60min/2% | 2 | **1** | 4 | **2** | 8 | **2** | 2, 2 | 1, 1 |
+
+**E_g has an n\* of 1 in all twelve cells.** F_g has an n\* in all twelve cells with either
+network: 1 in 8 cells and 2 in 4 (GRU), 1 in 8 cells and 2 in 4 (LSTM). Cells in which an arm
+has an n\*, and in which it is at most 2: **E_g 12 and 12, F_g GRU 12 and 12, F_g LSTM 12 and
+12**; for comparison E 4 and 1, F GRU 12 and 9, F LSTM 12 and 6 (section 29).
+
+*Median over the threshold of d50* (n = 1 / 2 / 4 / 8; "floor": the floor of section 9.2, the
+error the sampling error of the last sample alone leaves, over the threshold; E0: section 29):
+
+| Cell | floor | E0 (n = 0) | E_g (anchored) | E_g not anchored | F_g GRU | F_g LSTM |
+|---|---|---|---|---|---|---|
+| P-large/15min/1% | 0.62 | 1.71 | 0.69 / 0.72 / 0.70 / 0.71 | 0.51 / 0.44 / 0.43 / 0.44 | 0.54 / 0.57 / 0.54 / 0.46 | 0.63 / 0.55 / 0.49 / 0.46 |
+| P-large/15min/2% | 0.85 | 1.35 | 0.85 / 0.86 / 0.86 / 0.86 | 0.42 / 0.24 / 0.30 / 0.30 | 0.60 / 0.50 / 0.50 / 0.36 | 0.69 / 0.60 / 0.53 / 0.39 |
+| P-large/30min/1% | 0.63 | 1.74 | 0.74 / 0.72 / 0.73 / 0.72 | 0.58 / 0.46 / 0.46 / 0.46 | 1.00 / 0.67 / 0.57 / 0.51 | 0.90 / 0.75 / 0.74 / 0.49 |
+| P-large/30min/2% | 0.85 | 1.41 | 0.93 / 0.90 / 0.89 / 0.89 | 0.40 / 0.31 / 0.34 / 0.31 | 1.13 / 0.82 / 0.59 / 0.47 | 1.07 / 0.81 / 0.56 / 0.45 |
+| P-large/60min/1% | 0.64 | 1.84 | 0.72 / 0.68 / 0.67 / 0.64 | 0.54 / 0.49 / 0.50 / 0.50 | 0.97 / 0.79 / 0.73 / 0.53 | 0.92 / 0.77 / 0.74 / 0.56 |
+| P-large/60min/2% | 0.86 | 1.41 | 0.94 / 0.93 / 0.89 / 0.86 | 0.35 / 0.33 / 0.34 / 0.34 | 1.26 / 0.87 / 0.84 / 0.55 | 1.21 / 0.80 / 0.79 / 0.54 |
+| P-small/15min/1% | 0.58 | 0.78 | 0.69 / 0.69 / 0.68 / 0.68 | 0.51 / 0.46 / 0.46 / 0.47 | 0.56 / 0.67 / 0.50 / 0.49 | 0.63 / 0.55 / 0.51 / 0.49 |
+| P-small/15min/2% | 0.82 | 0.89 | 0.83 / 0.84 / 0.85 / 0.84 | 0.42 / 0.28 / 0.33 / 0.33 | 0.58 / 0.51 / 0.47 / 0.38 | 0.70 / 0.57 / 0.52 / 0.40 |
+| P-small/30min/1% | 0.59 | 0.79 | 0.69 / 0.70 / 0.70 / 0.69 | 0.58 / 0.48 / 0.49 / 0.49 | 0.91 / 0.61 / 0.57 / 0.51 | 0.92 / 0.69 / 0.72 / 0.51 |
+| P-small/30min/2% | 0.83 | 0.95 | 0.92 / 0.87 / 0.87 / 0.87 | 0.41 / 0.34 / 0.37 / 0.34 | 1.00 / 0.83 / 0.57 / 0.48 | 1.05 / 0.87 / 0.56 / 0.45 |
+| P-small/60min/1% | 0.59 | 0.80 | 0.69 / 0.66 / 0.65 / 0.63 | 0.53 / 0.51 / 0.52 / 0.53 | 0.91 / 0.79 / 0.70 / 0.54 | 0.91 / 0.82 / 0.78 / 0.60 |
+| P-small/60min/2% | 0.83 | 0.94 | 0.91 / 0.92 / 0.87 / 0.85 | 0.37 / 0.37 / 0.36 / 0.37 | 1.21 / 0.75 / 0.65 / 0.62 | 1.12 / 0.87 / 0.81 / 0.59 |
+
+At n = 8 E_g is at 0.63 to 0.72 of the threshold in the cells with a sampling error of 1 % and
+at 0.84 to 0.89 in those with 2 %; the floor is at 0.58 to 0.64 and 0.82 to 0.86 there. The
+anchored prediction of E_g carries the sampling error of the sample it is anchored at. E_g not
+anchored lies below E_g anchored in all 48 pairs of cell and n; at n = 8 it is at 0.30 to 0.53
+of the threshold, below the floor in every cell, which section 9.2 allows ("an arm that
+averages several samples can come below the floor"). It is reported, not read. F_g at n = 8 is
+at 0.36 to 0.62 (GRU) and 0.39 to 0.60 (LSTM).
+
+**Point 2, families of paired tests on d50** (per network the three families named by the
+project lead and the two of setting 53, not confirmed: C against E_g and F_g against E_g; 12
+cells, 4 values of n; "better": the first arm has the smaller error, resolved and with a
+Holm-adjusted p below 0.05; the two last columns are the same tests on the logarithm of the
+errors):
+
+| Family | Cells x n tested | better | worse | unresolved | better (log) | worse (log) |
+|---|---|---|---|---|---|---|
+| D_gru against E_g | 48 of 48 | 0 | 38 | 10 | 0 | 39 |
+| C_gru against E_g | 48 of 48 | 0 | 27 | 21 | 0 | 41 |
+| F_g_gru against E_g | 48 of 48 | 16 | 0 | 32 | 15 | 1 |
+| F_g_gru against D_gru | 48 of 48 | 28 | 0 | 20 | 25 | 0 |
+| F_g_gru against F_gru | 48 of 48 | 18 | 0 | 30 | 19 | 0 |
+| D_lstm against E_g | 48 of 48 | 0 | 29 | 19 | 0 | 28 |
+| C_lstm against E_g | 48 of 48 | 0 | 30 | 18 | 0 | 35 |
+| F_g_lstm against E_g | 48 of 48 | 14 | 0 | 34 | 14 | 0 |
+| F_g_lstm against D_lstm | 48 of 48 | 22 | 0 | 26 | 19 | 0 |
+| F_g_lstm against F_lstm | 48 of 48 | 26 | 0 | 22 | 23 | 0 |
+
+Better and worse per plant and n (of 6 cells each):
+
+| Family | P-small, n = 1 | 2 | 4 | 8 | P-large, n = 1 | 2 | 4 | 8 |
+|---|---|---|---|---|---|---|---|---|
+| D_gru against E_g | 0, 5 | 0, 4 | 0, 4 | 0, 6 | 0, 6 | 0, 5 | 0, 3 | 0, 5 |
+| C_gru against E_g | 0, 4 | 0, 3 | 0, 2 | 0, 3 | 0, 3 | 0, 4 | 0, 3 | 0, 5 |
+| F_g_gru against E_g | 0, 0 | 1, 0 | 3, 0 | 4, 0 | 0, 0 | 1, 0 | 3, 0 | 4, 0 |
+| F_g_gru against D_gru | 2, 0 | 3, 0 | 3, 0 | 5, 0 | 3, 0 | 3, 0 | 3, 0 | 6, 0 |
+| F_g_gru against F_gru | 1, 0 | 0, 0 | 3, 0 | 6, 0 | 1, 0 | 0, 0 | 2, 0 | 5, 0 |
+| D_lstm against E_g | 0, 5 | 0, 3 | 0, 3 | 0, 4 | 0, 5 | 0, 3 | 0, 4 | 0, 2 |
+| C_lstm against E_g | 0, 6 | 0, 4 | 0, 5 | 0, 3 | 0, 5 | 0, 2 | 0, 3 | 0, 2 |
+| F_g_lstm against E_g | 0, 0 | 1, 0 | 2, 0 | 4, 0 | 0, 0 | 1, 0 | 2, 0 | 4, 0 |
+| F_g_lstm against D_lstm | 2, 0 | 1, 0 | 3, 0 | 4, 0 | 3, 0 | 1, 0 | 3, 0 | 5, 0 |
+| F_g_lstm against F_lstm | 2, 0 | 0, 0 | 4, 0 | 5, 0 | 2, 0 | 1, 0 | 6, 0 | 6, 0 |
+
+**D against E_g: the fine-tuned network is resolved better than E_g in no test and worse in 38
+(GRU) and 29 (LSTM) of 48**; at n = 1 it is worse in 11 and 10 of the 12 cells. C against E_g:
+better in none, worse in 27 and 30. **F_g against E_g: better in 16 and 14, worse in none**; in
+no cell at n = 1, in 2 and 2 cells at n = 2, in 6 and 4 at n = 4 and in 8 and 8 at n = 8. **F_g
+against D: better in 28 and 22, worse in none. F_g against F: better in 18 and 26, worse in
+none.** The other tests are unresolved; on the logarithm one test of F_g GRU against E_g is
+resolved worse. The artifact holds every test.
+
+**Point 3', which arm, per cell** (the codes of section 10 as read by setting 47, with E_g in
+the place of E and F_g in the place of F; all codes that hold are listed; E and F take no part,
+setting 53). The last column is point 3 of section 29, **the reading for E with the weighting of
+the design, dominated by the exhaust signals**, which stays:
+
+| Cell | E_g | F_g GRU | F_g LSTM | Point 3' | with lower ends | with upper ends | Point 3 of section 29 |
+|---|---|---|---|---|---|---|---|
+| P-large/15min/1% | 1 | 1 | 1 | **M-phys** | M-phys | M-phys | M-ml |
+| P-large/15min/2% | 1 | 1 | 1 | **M-phys** | M-phys | M-phys | M-ml, M-hyb |
+| P-large/30min/1% | 1 | 2 | 1 | **M-phys** | M-phys | M-phys | M-ml |
+| P-large/30min/2% | 1 | 2 | 2 | **M-phys** | M-phys | M-phys | M-ml |
+| P-large/60min/1% | 1 | 1 | 1 | **M-phys** | M-phys | M-phys | M-ml |
+| P-large/60min/2% | 1 | 2 | 2 | **M-phys** | M-phys | M-phys | M-open |
+| P-small/15min/1% | 1 | 1 | 1 | **M-phys** | M-phys | M-phys | M-ml |
+| P-small/15min/2% | 1 | 1 | 1 | **M-phys** | M-phys | M-phys | M-open |
+| P-small/30min/1% | 1 | 1 | 1 | **M-phys** | M-phys | M-phys | M-ml |
+| P-small/30min/2% | 1 | 1 | 2 | **M-phys** | M-phys | M-phys | M-open |
+| P-small/60min/1% | 1 | 1 | 1 | **M-phys** | M-phys | M-phys | M-ml |
+| P-small/60min/2% | 1 | 2 | 2 | **M-phys, M-hyb** | M-phys, M-hyb | M-phys, M-hyb | M-phys |
+
+**M-phys in all twelve cells**, with the lower and with the upper ends of the n\*: E_g has the
+smallest n\* of the cell (1), and no ML arm (C, D, F_g) is resolved better than E_g at n = 1 in
+any cell. In `P-small/60min/2%` **M-hyb** holds as well: F_g with the GRU has an n\* of 2 and is
+resolved better than E_g and than D with the GRU there. M-ml, M-open and M-none hold in no cell.
+Point 3 of section 29 gave M-ml in 8 cells, M-open in 3 and M-phys in 1.
+
+**Reading C (points 0 to 4 of section 30).** (0) E_g is feasible in nearly every pair of cell
+and seed from one plant run on. (1) **Calibrated on the size samples alone, the calibration of
+the three constants has an n\* of 1 in all twelve cells; calibrated with the weighting of the
+design it had one in 4.** F_g has an n\* of 1 or 2 in all twelve cells. (2) D is never resolved
+better than E_g and is resolved worse in 38 and 29 of 48 tests; F_g is resolved better than E_g
+from n = 2 on in a growing number of cells and better than D and than F in 18 to 28 of 48
+tests, and it is resolved worse than none of them. (3') **M-phys in all twelve cells** (M-hyb
+in one of them as well); the outcome of point 3 of section 29 (M-ml in 8 cells) belongs to E
+with the weighting of the design, dominated by the exhaust signals. (4) Unchanged: **the number
+of plant runs is a lower bound for the laboratory**: the plant is the simulation's own unit
+with changed constants, sand, synthetic disturbance and noise, and the start bed is known. No
+statement holds for a real granulator.
+
+**What reading C rests on** (observations and settings; none is a reading; settings 53 to 59
+are not confirmed).
+
+* (a) **Of the three constants, the size samples fix the overspray alone.** On a grid of the
+  box (check below, setting 59) the cost of a calibration of E_g rises along the overspray, the
+  two other constants held at the calibrated values, by 4.4 to 50.5 times the cost at the
+  calibrated constants (median 15.5); along the elutriation share by 0.0041 to 0.195 of it
+  (median 0.037), along the heat loss by 6.8e-7 to 5.3e-4 of it (median 1.0e-4). At n = 8 the
+  median overspray of E_g is 0.052 to 0.056 on P-small (plant 0.050) and 0.152 to 0.156 on
+  P-large (plant 0.150); the median elutriation share is 1.37e-5 to 1.38e-5 1/s on both plants
+  (plant 1.50e-5 and 3.00e-5), and the heat loss ranges over the seeds from 0.01 to
+  12.00 W/(m2 K) (table below). E_g is in effect the calibration of one constant; the two
+  others take values the sizes do not fix. Arm E with the weighting of the design had the
+  overspray at 0.121 to 0.123 and 0.223 to 0.226 at n = 8 (section 29).
+* (b) **E_g does not describe the other signals.** The exhaust temperature of E_g has an n\* of
+  1 in the six cells of P-large, an n\* of 8 in two cells of P-small and none in the other four
+  (E: 1 in every cell). The solids flow of the product of E_g is at 1.83 to 1.84 of its
+  threshold on P-small and at 13.34 to 13.52 on P-large at n = 8 (E: 2.15 to 2.25). The exhaust
+  humidity has no n\* for E_g in any cell, as for E. What the calibration observes decides
+  which target it meets: E_g has an n\* for the size in all twelve cells and for the exhaust
+  temperature in 8, E for the exhaust temperature in all twelve and for the size in 4.
+* (c) **The check of the surface was not repeated at the constants of E_g** (setting 55; it
+  needs direct Dyssol runs, which the order excludes). The errors of E_g are errors of the
+  response surface at its constants against the plant. Whether a direct run of the simulation
+  at these constants gives the same sizes is checked for the constants of E (section 27), not
+  for those of E_g; in the unit of that check the constants of E_g lie 0.94, 0.95 and 2.17 away
+  from the checked points in the coordinates of the box (table below).
+* (d) **On P-small no plant run is needed for the size** (restriction (b) of section 29): the
+  uncalibrated simulation E0 meets the threshold there at n = 0 (0.78 to 0.95). The n\* of 1 of
+  E_g on P-small is the smallest n of the grid, not a need. On P-large E0 does not meet the
+  threshold in any cell (1.35 to 1.84) and E_g with one plant run does in all six (0.69 to
+  0.94).
+* (e) The settings of the addendum (53 to 58, section 30) and those of section 29 that carry
+  over: arm F_g ran with the epochs of arm C, without a tuning of its own; four runs of the
+  star design were replaced (setting 50).
+
+**Reported without a reading.**
+
+*One plant run against the uncalibrated simulation* (named by the project lead for E_g on
+P-small; median over the threshold of d50; seeds, of 5, in which the arm at n = 1 lies above
+E0):
+
+| Cell | E0 (n = 0) | E, n = 1 | seeds of E above E0 | E_g, n = 1 | seeds of E_g above E0 |
+|---|---|---|---|---|---|
+| P-large/15min/1% | 1.71 | 1.31 | 0 of 5 | 0.69 | 0 of 5 |
+| P-large/15min/2% | 1.35 | 1.11 | 0 of 5 | 0.85 | 0 of 5 |
+| P-large/30min/1% | 1.74 | 1.34 | 0 of 5 | 0.74 | 0 of 5 |
+| P-large/30min/2% | 1.41 | 1.12 | 0 of 5 | 0.93 | 0 of 5 |
+| P-large/60min/1% | 1.84 | 1.12 | 0 of 5 | 0.72 | 0 of 5 |
+| P-large/60min/2% | 1.41 | 1.01 | 0 of 5 | 0.94 | 0 of 5 |
+| P-small/15min/1% | 0.78 | 2.08 | 5 of 5 | 0.69 | 1 of 5 |
+| P-small/15min/2% | 0.89 | 1.61 | 4 of 5 | 0.83 | 0 of 5 |
+| P-small/30min/1% | 0.79 | 2.13 | 5 of 5 | 0.69 | 2 of 5 |
+| P-small/30min/2% | 0.95 | 1.60 | 5 of 5 | 0.92 | 1 of 5 |
+| P-small/60min/1% | 0.80 | 1.99 | 5 of 5 | 0.69 | 0 of 5 |
+| P-small/60min/2% | 0.94 | 1.40 | 5 of 5 | 0.91 | 0 of 5 |
+| **P-small, six cells** | | | 29 of 30 | | 4 of 30 |
+| **P-large, six cells** | | | 0 of 30 | | 0 of 30 |
+
+On P-small E_g calibrated on one plant run lies below E0 in the median of all six cells (0.69 to
+0.92 against 0.78 to 0.95) and above it in 4 of the 30 pairs of cell and seed; E with the
+weighting of the design lies above E0 in 29 of 30 (restriction (c) of section 29). On P-large
+neither arm lies above E0 in any seed. Observation, no reading; restriction (c) of section 29
+was worded for E and stays.
+
+*The n\* of a cell and the growth with E_g and F_g added* (setting 54; not read). With E_g and
+F_g among the arms the n\* of every cell would be 1; it changes in 7 cells against section 29
+(`P-large/30min/2%`, `P-large/60min/1%`, `P-large/60min/2%`, `P-small/15min/2%`,
+`P-small/30min/2%`, `P-small/60min/1%`, `P-small/60min/2%`). The growth code would be G0 with
+the lower and with the upper ends (section 29: G1). The reading of section 29, point 2, stays
+G1; whether the growth is read again is for the project lead to decide.
+
+*Calibrated constants of E_g* (n = 8; median and range over the 5 seeds; a constant counts as at
+a bound within 1e-9 of it in the coordinates of the box; the last column is the distance of the
+constants of E_g from those of E of the same unit, in the coordinates of the box):
+
+| Cell | K_os: true | median (min to max) | seeds at a bound | a_elu [1e-5 1/s]: true | median (min to max) | seeds at a bound | heat loss [W/(m2 K)]: true | median (min to max) | seeds at a bound | distance from E (median, min to max) |
+|---|---|---|---|---|---|---|---|---|---|---|
+| P-large/15min/1% | 0.150 | 0.153 (0.151 to 0.153) | 0 | 3.00 | 1.37 (1.34 to 1.37) | 0 | 9.00 | 8.68 (7.58 to 11.36) | 0 | 1.03 (0.92 to 1.12) |
+| P-large/15min/2% | 0.150 | 0.155 (0.153 to 0.156) | 0 | 3.00 | 1.37 (1.28 to 2.65) | 0 | 9.00 | 8.74 (7.25 to 12.00) | 1 | 1.03 (0.58 to 1.16) |
+| P-large/30min/1% | 0.150 | 0.153 (0.150 to 0.155) | 0 | 3.00 | 1.37 (1.34 to 1.37) | 0 | 9.00 | 8.34 (7.22 to 11.99) | 0 | 1.06 (0.94 to 1.17) |
+| P-large/30min/2% | 0.150 | 0.156 (0.151 to 0.158) | 0 | 3.00 | 1.37 (1.31 to 3.05) | 0 | 9.00 | 8.29 (6.46 to 12.00) | 1 | 1.06 (0.65 to 1.25) |
+| P-large/60min/1% | 0.150 | 0.152 (0.151 to 0.154) | 0 | 3.00 | 1.37 (1.34 to 2.54) | 0 | 9.00 | 8.40 (7.03 to 12.00) | 1 | 1.07 (0.59 to 1.20) |
+| P-large/60min/2% | 0.150 | 0.154 (0.152 to 0.157) | 0 | 3.00 | 1.37 (1.25 to 4.00) | 1 | 9.00 | 7.38 (0.01 to 12.00) | 1 | 1.15 (0.96 to 2.17) |
+| P-small/15min/1% | 0.050 | 0.053 (0.052 to 0.054) | 0 | 1.50 | 1.37 (1.35 to 1.37) | 0 | 3.00 | 8.71 (7.83 to 10.98) | 0 | 0.75 (0.67 to 1.04) |
+| P-small/15min/2% | 0.050 | 0.055 (0.053 to 0.056) | 0 | 1.50 | 1.37 (1.32 to 2.58) | 0 | 3.00 | 8.61 (7.42 to 12.00) | 1 | 0.74 (0.63 to 1.44) |
+| P-small/30min/1% | 0.050 | 0.054 (0.050 to 0.055) | 0 | 1.50 | 1.37 (1.36 to 1.38) | 0 | 3.00 | 8.39 (7.35 to 11.98) | 0 | 0.72 (0.63 to 1.20) |
+| P-small/30min/2% | 0.050 | 0.056 (0.051 to 0.059) | 0 | 1.50 | 1.37 (1.33 to 2.97) | 0 | 3.00 | 8.22 (6.25 to 12.00) | 1 | 0.69 (0.57 to 1.59) |
+| P-small/60min/1% | 0.050 | 0.052 (0.052 to 0.054) | 0 | 1.50 | 1.37 (1.35 to 2.25) | 0 | 3.00 | 8.42 (7.26 to 12.00) | 1 | 0.72 (0.64 to 1.35) |
+| P-small/60min/2% | 0.050 | 0.054 (0.052 to 0.057) | 0 | 1.50 | 1.38 (1.29 to 4.00) | 1 | 3.00 | 7.44 (6.33 to 12.00) | 1 | 0.64 (0.55 to 2.02) |
+
+Constants at a bound of the box, of the 180 calibrated values per n: 54 at n = 1, 36 at n = 2,
+29 at n = 4, 10 at n = 8 (E: 48, 24, 18, 0); the overspray is at a bound in no calibration of
+E_g, the elutriation share in 44, 18, 18 and 2 of 60, the heat loss in 10, 18, 11 and 8. At
+n = 8 each of the three sizes carries about a third of the cost (d10 0.32 to 0.34, d50 0.32 to
+0.33, d90 0.32 to 0.36). The median distance of the constants of E_g from those of E is 0.64 to
+1.15 at n = 8 and 1.27 to 2.63 at n = 1.
+
+*The unit of the check of the surface and the constants of E_g* (setting 55; overspray,
+elutriation share, heat loss in the coordinates of the box):
+
+| Sampling interval | Unit | checked at (box) | constants of E_g (box) | E_g at a bound | distance | largest difference in one constant |
+|---|---|---|---|---|---|---|
+| 15min | P-large/15min/2%, seed 1, n = 8 | 0.802, 0.205, 0.943 | 0.245, -0.554, 1.000 | no, no, no | 0.94 | 0.76 |
+| 30min | P-large/30min/2%, seed 1, n = 8 | 0.805, 0.204, 0.946 | 0.266, -0.536, 0.680 | no, no, no | 0.95 | 0.74 |
+| 60min | P-large/60min/2%, seed 1, n = 8 | 0.807, 0.203, 0.947 | 0.254, -0.571, -0.998 | no, no, no | 2.17 | 1.95 |
+
+*Other targets* (thresholds and n\* by the same rules). d10 and d90:
+
+`bed_d10_m`:
+
+| Cell | E | E_g | F GRU | F_g GRU | F LSTM | F_g LSTM |
+|---|---|---|---|---|---|---|
+| P-large/15min/1% | none | 1 | 2 | 1 | 2 | 1 |
+| P-large/15min/2% | none | 1 | 1 | 1 | 1 | 1 |
+| P-large/30min/1% | none | 1 | 2 | 1 | 4 | 2 |
+| P-large/30min/2% | none | 1 | 2 | 1 | 4 | 1 |
+| P-large/60min/1% | none | 1 | 4 | 2 | 8 | 1 |
+| P-large/60min/2% | none | 1 | 1 | 1 | 4 | 1 |
+| P-small/15min/1% | none | 1 | 1 | 1 | 2 | 1 |
+| P-small/15min/2% | 8 | 1 | 1 | 1 | 2 | 1 |
+| P-small/30min/1% | none | 1 | 2 | 1 | 2 | 2 |
+| P-small/30min/2% | none | 1 | 2 | 1 | 4 | 2 |
+| P-small/60min/1% | 8 | 1 | 1 | 2 | 4 | 1 |
+| P-small/60min/2% | 8 | 1 | 2 | 1 | 8 | 1 |
+
+`bed_d90_m`:
+
+| Cell | E | E_g | F GRU | F_g GRU | F LSTM | F_g LSTM |
+|---|---|---|---|---|---|---|
+| P-large/15min/1% | none | 1 | 1 | 1 | 4 | 1 |
+| P-large/15min/2% | none | 1 | 1 | 1 | 4 | 1 |
+| P-large/30min/1% | none | 1 | 2 | 1 | 2 | 1 |
+| P-large/30min/2% | 8 | 1 | 2 | 1 | 2 | 1 |
+| P-large/60min/1% | none | 1 | 2 | 1 | 8 | 1 |
+| P-large/60min/2% | none | 1 | 4 | 2 | 4 | 2 |
+| P-small/15min/1% | 8 | 1 | 1 | 1 | 4 | 1 |
+| P-small/15min/2% | 8 | 1 | 2 | 1 | 4 | 1 |
+| P-small/30min/1% | 8 | 1 | 2 | 1 | 2 | 2 |
+| P-small/30min/2% | 8 | 1 | 2 | 1 | 2 | 1 |
+| P-small/60min/1% | none | 1 | 2 | 1 | 4 | 1 |
+| P-small/60min/2% | none | 1 | 2 | 1 | 4 | 1 |
+
+Inline targets: the exhaust temperature and the solids flow of the product of E_g under (b)
+above; F_g has an n\* of 1 for the exhaust temperature in every cell with either network (as
+F), none for the exhaust humidity in any cell (as F), and an n\* for the solids flow of the
+product in all twelve cells with either network (F: in 9 cells each). The artifact holds the
+tables, the prediction of the next sample and the errors against the sampled and the measured
+values.
+
+**Independent recomputation** (`scripts/verify/recompute_dyssol_sprgran_transfer.py` at
+06d01c2, with numpy and scipy only, from the errors per test run in the three training
+artifacts; output seen in the session, in no artifact): the 68 760 medians per seed (largest
+relative deviation 0.0), the 1152 n\* ranges, the feasibility counts, the reproduction noise,
+the gate per cell, the n\* of the cells, the growth code with both ends, the 7488 paired tests
+of the 28 families (mean differences 0.0, p values within 4.4e-16, Holm values 0.0, resolved
+and verdict equal in all), the codes of point 3 and of point 3' in the 12 cells, the numbers of
+cells with an n\* of the 12 arms, the verdicts counted on d50 of the 28 families, one plant run
+against E0 in the 12 cells (ratios 0.0, seed counts equal), the 144 entries of the constants of
+E_g (0.0), the 48 distances from E (within 4.4e-16), the three units of the check (within
+1.1e-16), and the n\* of the cells and the growth code with E_g and F_g added agree with
+`analysis_v3`. **`analysis_v3` against `analysis_v2`, value by value: of the 174 167 values of
+`analysis_v2` all but two are in `analysis_v3` unchanged**; the two are `provenance/git/commit`
+and `provenance/git/dirty_ignored_paths[0]` (the artifact's own file name). `analysis_v3` holds
+251 349 values.
+
+**Calibrations of E_g checked on a grid** (`scripts/verify/check_dyssol_transfer_calibration.py`
+at f60c560, clean tree; artifact `dyssol_sprgran_transfer_calibration_check_efg_v1`; the
+residuals of the measured signals and of the product flow are left out, as in the calibration).
+The cost of the 240 calibrations, recomputed as a quadratic form, agrees with the stored cost
+within 6.5e-15 (relative). **In one of the 240 calibrations a grid point lies below the stored
+cost**, by 2.6e-6 of it (`P-small_15min_2pct_s5/n2`; the grid point differs from the stored
+constants by 1.03 in the elutriation share); in the other 239 none does. The grid minimum is
+further than one grid step (0.02) from the stored constants in 121 calibrations, by up to 1.20
+in the coordinates of the box; in 56 of them the elutriation share carries the largest
+difference and in 65 the heat loss, in none the overspray (for E: 9 calibrations, at most
+0.023). The cost is flat along these two constants (item (a) above), so the calibrated values
+of the elutriation share and of the heat loss are one of many points of nearly the same cost.
+
+59. **Setting made while writing the code of the addendum** (2026-12-16; not confirmed): the
+    check of the calibrations on a grid reports, in addition to what it reported for E, the
+    largest rise of the cost along each constant with the two others held at the calibrated
+    values, relative to the cost at the calibrated constants. Section 30 does not name it; it is
+    descriptive and no part of reading C.
+
+**Open for the project lead.** (1) Settings 53 to 59 were made without the project lead and can
+be overturned; point 3' rests on setting 53 (the families C against E_g and F_g against E_g,
+F_g as the hybrid). (2) Whether the check of the surface is made at the constants of E_g (24
+direct Dyssol runs by section 6, point 5; needs a release). (3) Whether the growth is read
+again with E_g and F_g (it would be G0). (4) Whether a hint for the experiment plan is drawn
+from (a) and (b): what a calibration observes decided more for the size here than the number of
+plant runs did, and a calibration on the size samples alone fixes one of the three constants.
+(5) The branch is not merged; document number and finding number are open.
 
 ## Appendix A. Proposed note for docs/02 (handed to the managing session on 2026-12-02)
 
