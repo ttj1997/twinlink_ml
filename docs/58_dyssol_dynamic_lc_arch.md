@@ -400,13 +400,16 @@ not resolved against it from 16 runs on; against Mamba the xLSTM is worse at 2 r
 and `behind`, Mamba `beyond` and `behind`, Transformer `beyond` and `behind`; code by the rule of
 Befund 136: `L2` for each of the three).
 
-Worded with the limit of section 13:
+**Every statement of this section holds under the protocol of Befund 94 (network sizes not
+matched, cap of 200 epochs, not trained out)** and for the three configurations trained here on
+these data (limit of section 13). **None of them is a statement about the architectures in
+general:** the study cannot separate size, epoch budget, untuned hyperparameters and architecture.
 
 * **Data need.** Under the protocol of Befund 94 (network sizes not matched, cap of 200 epochs,
   not trained out) none of the three networks reaches the threshold of the product moisture
   (excited test set, h = 36) with up to 64 training runs plus 16 validation runs. GRU and LSTM of
-  Befund 136 reach it from 8 and from 16 runs on. The three architectures in this configuration
-  do not lower the data need on these data.
+  Befund 136 reach it from 8 and from 16 runs on. In this configuration and under this budget
+  the three networks do not lower the data need on these data.
 * **Resolved leads of GRU and LSTM** -- read as **"worse in this configuration under this
   budget"**, not as a property of the architecture: Mamba at 8, 16, 32 and 64 runs against both;
   the Transformer at 8, 16, 32 and 64 runs against the GRU and at 16, 32 and 64 runs against the
@@ -422,7 +425,10 @@ Worded with the limit of section 13:
   the threshold is not examined. The xLSTM is at 1.18 of the threshold with a seventh of the
   parameters of the GRU and with medians that move by up to half the threshold under a
   perturbation of 1e-12. Mamba ends at 3.16 of the threshold with a flat curve.
-* The direction is that of the grey-box model under the same untuned protocol (section 8).
+* The direction is that observed on the grey-box model under the same untuned protocol (section
+  8). Both observations share the unmatched sizes, the cap of 200 epochs and the untuned
+  hyperparameters; their agreement does not separate the architecture from the protocol and is
+  not read as a statement about the architectures in general.
 
 ## 16. The other targets, excited test set, h = 36 (without a reading)
 
