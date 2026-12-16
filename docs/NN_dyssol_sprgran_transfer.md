@@ -7,8 +7,10 @@ the reading (section 29). The addendum Phase C, ordered on 2026-12-16, was run o
 design and reading committed before any computation (section 30), runs in section 31, result in
 section 32. Point 3 of the reading was read again with a calibration on the sizes alone (point
 3'); point 3 of section 29 stays, labelled as the reading for E with the weighting of the
-design. The settings 53 to 59 of the addendum are not confirmed; not merged.** The design is
-revision 2,
+design. The settings 53 to 59 of the addendum were decided by the project lead on 2026-12-16
+(section 2.7: 53 and 56 to 59 confirmed, 54 confirmed with a duty, 55 replaced by a check of
+the surface at the constants of E_g, section 33, whose rule is committed before any of its
+runs); not merged.** The design is revision 2,
 approved by the project lead on 2026-12-02 with the supplements of section 2.3. Revision 1
 (a3e576d) was returned by the project lead on 2026-12-02 with the changes of section 2.2; they
 are worked in here. Sections 1 to 13 are the design and the pre-registered reading and are
@@ -231,6 +233,42 @@ worked on again: **no merge, no push to master, no Dyssol run.**
 Carried out on 2026-12-16: points 1 to 5 and 7 at 304071f; the design and the reading of point 6
 at c6162ca (section 30), before any code or number of the two arms; its runs in section 31 and
 its result in section 32.
+
+### 2.7 Decisions of 2026-12-16 on the addendum Phase C (settings 53 to 59; check of the surface at the constants of E_g released)
+
+The project lead received the report on the addendum Phase C on 2026-12-16 (in `local/reports/`,
+outside the repository) and decided as follows.
+
+1. **Settings 53 and 56 to 59 are confirmed.**
+2. **Setting 54 (the growth is not read again) is confirmed, with a duty:** sections 31 and 32
+   name explicitly, without a reading, that with E_g and F_g the n\* of every cell is 1 (code
+   G0), and that the statement "grows with the sampling interval and the sampling error" holds
+   only for E with the weighting of the design.
+3. **Setting 55 is replaced by a check of the surface at the constants of E_g, which is
+   released** with this cut:
+   * Coverage instead of completeness: per plant the constants of E_g with the smallest, the
+     middle and the largest overspray over all cells, seeds and n (n = 1 included); per set
+     direct Dyssol runs on the 8 test plans. Order of magnitude 2 plants x 3 sets x 8 = 48
+     runs; if the sets are better chosen otherwise, the rule is committed beforehand.
+   * Comparison as in setting 44 (median over the test plans, anchored change of d50 over
+     2 h); criterion as before: a difference of at most a third of the threshold. If a set
+     fails, E_g and F_g are marked as not reliable in the cells concerned; nothing is computed
+     again.
+   * The budget of the Dyssol part is raised to 27 h. At most 4 `DyssolC` processes. The
+     project lead is at the machine; if a start hangs, nothing new is started and it is
+     reported.
+4. **Restriction (c) of section 29 is supplemented:** "Calibrated on the exhaust signals, a
+   calibration on one run does harm (E); calibrated on the target quantity, it does not (E_g)."
+   With it, as an observation for the experiment plan: every constant is calibrated on the
+   signal that identifies it (the overspray on the sizes, the elutriation share on the product
+   stream, the heat loss on the exhaust temperature); E_g misses the product stream because
+   the sizes do not determine the elutriation share.
+5. **Order of the work:** documentation commit, ruff, the denylist test, the recomputation if
+   code changed, the push of the branch, a report. No merge and no rebase (the managing session
+   does both).
+
+Carried out on 2026-12-16: points 1, 2 and 4 and the rule of the check of point 3 (section 33)
+are entered with the commit that adds this section, before any direct run of the check.
 
 ## 3. Simulation and plant
 
@@ -2319,6 +2357,21 @@ granulator.
   the error in all six cells (1.01 to 1.34 against 1.35 to 1.84). Hint for the experiment plan:
   the uncalibrated simulation is evaluated on the first plant runs before a calibration on
   them is used.
+  **Supplement of 2026-12-16 (wording of the project lead, section 2.7; numbers of section
+  32):** "Calibrated on the exhaust signals, a calibration on one run does harm (E);
+  calibrated on the target quantity, it does not (E_g)." On P-small E_g calibrated on one
+  plant run lies below E0 in the median of all six cells (0.69 to 0.92 of the threshold
+  against 0.78 to 0.95) and above it in 4 of the 30 pairs of cell and seed; E, whose cost is
+  carried by the exhaust signals (setting 39), lies above E0 in 29 of 30. *Observation for
+  the experiment plan (project lead):* every constant is calibrated on the signal that
+  identifies it -- the overspray on the sizes, the elutriation share on the product stream,
+  the heat loss on the exhaust temperature. E_g misses the product stream (its solids flow
+  is at 1.83 to 1.84 of the threshold on P-small and at 13.34 to 13.52 on P-large at n = 8)
+  because the sizes do not determine the elutriation share (section 32, items (a) and (b)).
+  *Note of the session:* the study ran no calibration in which each constant is fitted on
+  its own signal. What it shows is that the size samples fix the overspray alone (section
+  32, item (a)), and that E, which observes all signals weighted with their errors, has the
+  solids flow of the product at 2.15 to 2.25 of its threshold at n = 8.
 
 **Point 3 of this reading is provisional (decision of the project lead of 2026-12-16).** It is
 the reading for **E with the weighting of the design, dominated by the exhaust signals**
@@ -2326,6 +2379,13 @@ the reading for **E with the weighting of the design, dominated by the exhaust s
 is read again with a calibration on the sizes alone (arms E_g and F_g of the addendum Phase C,
 ordered on 2026-12-16; design and reading are committed before any computation). The reading
 above stays as it is, under this label. **Read again on 2026-12-16: point 3' in section 32.**
+
+**Point 2 of this reading (growth, G1) holds for the reading with E with the weighting of the
+design only** (duty of the project lead of 2026-12-16 on setting 54, section 2.7). With E_g
+and F_g among the arms the n\* of every cell is 1 and the growth code is G0 (section 32;
+named without a reading). The sentence of point 4 on what is carried to the experiment plan,
+"how the number grows with the sampling interval and the sampling error", is bound to the
+same condition.
 
 **What the reading of E and F rests on** (settings made without the project lead; section 17). (a)
 The calibration of E weighs every observation with its error (setting 39). The cost is then
@@ -2559,7 +2619,9 @@ those of the plant and those of E, and how many end at a bound of the box; d10 a
 prediction of the next sample and the inline targets of E_g and F_g; training times.
 
 **Settings made while writing this addendum** (2026-12-16; the order does not rule them; the
-nearest reading is taken; **none is confirmed**):
+nearest reading is taken; **none is confirmed** at the time of writing; decided by the project
+lead on 2026-12-16, section 2.7: 53 and 56 to 58 confirmed, 54 confirmed with a duty, 55
+replaced by the check of section 33):
 
 53. **Point 3' needs two families more: C against E_g and F_g against E_g.** The codes ask for
     them (M-ml: "D or C ... is resolved better than E"; M-hyb: "F ... is resolved better than
@@ -2633,6 +2695,13 @@ at 43b5079); every unit names the three sizes as what the calibration observed
 as that of arms E and F. Median training time of a network of arm F_g at n = 8: 25.4 s (sizes,
 GRU), 29.5 s (sizes, LSTM), 151.1 s and 177.7 s (inline targets).
 
+**Named explicitly, without a reading** (duty of the project lead of 2026-12-16 on setting 54,
+section 2.7). **With E_g and F_g among the arms the n\* of every cell is 1 and the growth code
+is G0.** The statement of section 29 that the number of plant runs "grows with the sampling
+interval and with the sampling error" (point 2, code G1) **holds only for the reading with E
+with the weighting of the design** (the arms of section 29, without E_g and F_g). The numbers
+are in section 32, paragraph "The n\* of a cell and the growth with E_g and F_g added".
+
 ## 32. Result of the addendum Phase C: reading C (2026-12-16)
 
 **Analysis** (`scripts/analyze_dyssol_sprgran_transfer.py` at 43b5079, clean tree; artifact
@@ -2648,7 +2717,8 @@ in the provenance). The number read is that of sections 23 and 29: d50 predicted
 against the true size on the test pool of the plant, per run the root mean square, the median
 over the 8 test runs, then the median over the 5 seeds; for E_g the anchored prediction. **The
 gate is not read again** (decision of the project lead); **the growth is not read again**
-(setting 54, not confirmed). The reading of section 29 stays as it is; its point 3 is the
+(setting 54, confirmed by the project lead on 2026-12-16 with the duty carried out in the
+paragraph "Named explicitly" below). The reading of section 29 stays as it is; its point 3 is the
 reading for **E with the weighting of the design, dominated by the exhaust signals**.
 
 **Point 0, feasibility**: seeds, of 5, at or below the threshold of d50 (n = 1 / 2 / 4 / 8); E
@@ -2808,7 +2878,8 @@ with changed constants, sand, synthetic disturbance and noise, and the start bed
 statement holds for a real granulator.
 
 **What reading C rests on** (observations and settings; none is a reading; settings 53 to 59
-are not confirmed).
+were not confirmed at the time of writing and were decided by the project lead on 2026-12-16,
+section 2.7).
 
 * (a) **Of the three constants, the size samples fix the overspray alone.** On a grid of the
   box (check below, setting 59) the cost of a calibration of E_g rises along the overspray, the
@@ -2833,7 +2904,8 @@ are not confirmed).
   response surface at its constants against the plant. Whether a direct run of the simulation
   at these constants gives the same sizes is checked for the constants of E (section 27), not
   for those of E_g; in the unit of that check the constants of E_g lie 0.94, 0.95 and 2.17 away
-  from the checked points in the coordinates of the box (table below).
+  from the checked points in the coordinates of the box (table below). **Replaced on
+  2026-12-16 (section 2.7): the check is made at constants of E_g by the rule of section 33.**
 * (d) **On P-small no plant run is needed for the size** (restriction (b) of section 29): the
   uncalibrated simulation E0 meets the threshold there at n = 0 (0.78 to 0.95). The n\* of 1 of
   E_g on P-small is the smallest n of the grid, not a need. On P-large E0 does not meet the
@@ -2878,6 +2950,13 @@ F_g among the arms the n\* of every cell would be 1; it changes in 7 cells again
 `P-small/30min/2%`, `P-small/60min/1%`, `P-small/60min/2%`). The growth code would be G0 with
 the lower and with the upper ends (section 29: G1). The reading of section 29, point 2, stays
 G1; whether the growth is read again is for the project lead to decide.
+
+**Named explicitly, without a reading (duty of the project lead of 2026-12-16 on setting 54,
+section 2.7): with E_g and F_g among the arms the n\* of every cell is 1, and the growth code
+is G0. The statement of section 29, "it grows with the sampling interval and with the
+sampling error" (point 2, G1; point 4 carries it to the experiment plan), holds only for the
+reading with E with the weighting of the design, that is for the arms of section 29 without
+E_g and F_g.** The growth is not read again (setting 54, confirmed).
 
 *Calibrated constants of E_g* (n = 8; median and range over the 5 seeds; a constant counts as at
 a bound within 1e-9 of it in the coordinates of the box; the last column is the distance of the
@@ -2986,7 +3065,8 @@ difference and in 65 the heat loss, in none the overspray (for E: 9 calibrations
 0.023). The cost is flat along these two constants (item (a) above), so the calibrated values
 of the elutriation share and of the heat loss are one of many points of nearly the same cost.
 
-59. **Setting made while writing the code of the addendum** (2026-12-16; not confirmed): the
+59. **Setting made while writing the code of the addendum** (2026-12-16; confirmed by the
+    project lead on the same day, section 2.7): the
     check of the calibrations on a grid reports, in addition to what it reported for E, the
     largest rise of the cost along each constant with the two others held at the calibrated
     values, relative to the cost at the calibrated constants. Section 30 does not name it; it is
@@ -3000,6 +3080,122 @@ again with E_g and F_g (it would be G0). (4) Whether a hint for the experiment p
 from (a) and (b): what a calibration observes decided more for the size here than the number of
 plant runs did, and a calibration on the size samples alone fixes one of the three constants.
 (5) The branch is not merged; document number and finding number are open.
+
+**Decided by the project lead on 2026-12-16 (section 2.7).** (1) Settings 53 and 56 to 59
+confirmed, 54 confirmed with a duty, 55 replaced. (2) The check is released with a cut of its
+own: coverage by sets of constants, section 33. (3) The growth is not read again; that the
+n\* of every cell is 1 and the code G0 with E_g and F_g is named explicitly, without a reading.
+(4) Restriction (c) of section 29 is supplemented, with an observation for the experiment
+plan. (5) stays open.
+
+## 33. Check of the surface at the constants of E_g: rule, committed before any of its runs (2026-12-16)
+
+Released by the project lead on 2026-12-16 (section 2.7, point 3); it takes the place of setting
+55. **This section is committed before any direct run of the check**: at its commit the stage
+does not exist and no direct run at a constant of E_g has been made. Known at its commit, and
+used for the rule: the calibrated constants of E_g (artifact
+`dyssol_sprgran_transfer_training_efg_v1`, committed at 43b5079) and the check of section 27.
+
+**Question.** The errors of E_g and F_g are errors of the response surface at the constants of
+E_g against the plant (section 32, item (c)). The check asks whether a direct run of the
+simulation at such constants gives the change of d50 over 2 h that the surface gives. It covers
+the range of the constants of E_g with a few sets; it does not check every calibration (cut of
+the project lead: coverage instead of completeness).
+
+**Settings** (60 to 66; made by the session within the cut of the project lead; none is
+confirmed):
+
+60. **The three sets the project lead named.** Per plant the 120 calibrations of E_g (6 cells,
+    5 seeds, n = 1, 2, 4, 8) are put in ascending order of the calibrated overspray; ties are
+    ordered by cell, seed and n. `lowest` is the first, `highest` the last, `middle` the 60th of
+    the 120 (of an even number the lower of the two in the middle). A set is the three
+    constants of that one calibration, as stored.
+61. **A fourth set per plant, `inner`.** The project lead allowed sets chosen otherwise if the
+    rule is committed beforehand. On both plants the three sets of setting 60 have the
+    elutriation share at the upper bound of the box (table below), where section 26 names a
+    kink of the surface for the product stream. Of the 120 calibrations of a plant, 39
+    (P-small) and 40 (P-large) have the elutriation share at the upper bound, 1 and 2 at the
+    lower bound, and 80 and 78 at no bound, with a median of -0.502 and -0.503 in the
+    coordinates of the box (counted in the session from the artifact; the stage stores the
+    counts in its artifact). The three sets would therefore check the surface at one value of
+    the elutriation share only, and not where two thirds of the calibrations lie. **Rule:**
+    among the calibrations of the plant whose elutriation share is at no bound (`at_bound` of
+    the stored calibration), the one with the middle overspray, by the order and the rule for
+    the middle of setting 60. The check then has 2 plants x 4 sets x 8 test plans = 64 direct
+    runs instead of 48. No set covers the 1 and 2 calibrations at the lower bound.
+62. **Direct runs.** As in settings 44 and 45: the simulation at the constants of a set on each
+    of the 8 test plans (the test pools of the two plants hold the same 8 plans), without the
+    disturbances of the plant runs, with the materials database of the data stage, named by
+    their constants. Run names `check_<set>_<seed>` with the sets `small-lowest`,
+    `small-middle`, `small-highest`, `small-inner` and `large-...`.
+63. **Number and limit.** The number of setting 44, per set and sampling interval (every direct
+    run is sampled at 15, 30 and 60 min; the surface at the same samples): the median over the
+    8 test plans of the root mean square, over the anchors, of surface minus direct run in the
+    change of d50 over 2 h. It is compared, in each of the six cells of the plant of the set (3
+    sampling intervals x 2 sampling errors), with a third of the threshold of d50 of that cell
+    (`precheck.thresholds` of the YAML); the number depends on the sampling interval of the
+    cell, the limit on the cell. **A set fails in a cell where the number at the sampling
+    interval of the cell exceeds the limit of the cell.** The difference not anchored, the
+    largest over the test plans and the other targets are in the artifact, without a criterion.
+64. **Cells concerned, and the mark.** A cell is concerned if at least one of the four sets of
+    its plant fails in it. In such a cell E_g and F_g (either network) are marked as not
+    reliable: the n\* of the two arms, their tests and point 3' of that cell carry the mark in
+    section 32, and the summary of reading C names the cells with and without the mark. Nothing
+    is computed again; every number stays in the artifacts. The mark is conservative: one
+    failing set marks the cell for every n and seed, although the set stands for a part of the
+    calibrations only; which calibrations of the cell lie near a failing set is reported
+    without a reading. A set of one plant marks no cell of the other plant.
+65. **Runs that fail.** As before: a direct run that fails (stuck, stopped at its limit, no
+    export) is computed once more; if it fails twice it is replaced by a run one step (0.02 in
+    the coordinates of the box) beside the constants of its set, and the surface is compared
+    with that run at the moved point (setting 51, stage `surface-check-replace`); a run whose
+    process time stands still is stopped while it runs (setting 52). The wall-time limit of a
+    run is that of the YAML (7200 s).
+66. **Stages, names, compute rules and budget.** Stage `surface-check-efg` of
+    `scripts/run_dyssol_sprgran_transfer.py` for the runs (it chooses the sets from the
+    training artifact by settings 60 and 61 and writes them down before the first run) and
+    `surface-pack-efg` for the comparison; run folder `surface_check_efg_v1`, artifact
+    `dyssol_sprgran_transfer_surface_check_efg_v1`. The folder and the artifact of the check of
+    section 27 are not touched; the analysis artifacts are not written again. **At most 4
+    `DyssolC` processes** (the stage refuses more). A dry run over all 64 runs, each cut to
+    150 s of process time, in a folder of its own; then the main run, detached from the
+    session, with a clean tree, resumable, every run written at once. **If a start of
+    `DyssolC` hangs, nothing new is started and the project lead is told.** Memory: the peak of
+    a direct run was 0.99 GiB (section 27), so 4 processes stay far below the limit of
+    24.9 GiB. **Budget:** the Dyssol part has 27 h (raised by the project lead on 2026-12-16),
+    21.46 h are used (section 27), 5.54 h are left. Projected from the wall times of the runs
+    of section 27 (330.3 / 419.6 / 944.3 s, measured with 8 processes): 64 runs with 4
+    processes take 1.86 h at the median and 4.20 h if every run takes the largest time; the dry
+    run about 0.19 h (24 runs took 125.0 s with 8 processes). If replacements are needed and
+    the budget left does not cover their wall-time limits, the session reports before starting
+    them.
+
+**The sets these rules give** (computed in the session from the artifact
+`dyssol_sprgran_transfer_training_efg_v1`; the stage computes them again and stores them; box
+coordinates in the order overspray, elutriation share, heat loss):
+
+| Plant | Set | Rank by overspray | Calibration (cell, seed, n) | K_os | Constants in the coordinates of the box | At a bound |
+|---|---|---|---|---|---|---|
+| P-small | lowest | 1 of 120 | P-small/15min/2%, seed 4, n = 1 | 0.0296 | (-0.764, 1.000, 1.000) | elutriation share, heat loss |
+| P-small | middle | 60 of 120 | P-small/30min/2%, seed 2, n = 4 | 0.0558 | (-0.554, 1.000, 0.462) | elutriation share |
+| P-small | highest | 120 of 120 | P-small/30min/2%, seed 1, n = 1 | 0.1041 | (-0.167, 1.000, 0.139) | elutriation share |
+| P-small | inner | 40 of 80 | P-small/60min/2%, seed 5, n = 8 | 0.0538 | (-0.569, -0.484, 0.241) | none |
+| P-large | lowest | 1 of 120 | P-large/15min/2%, seed 4, n = 1 | 0.1304 | (0.043, 1.000, 1.000) | elutriation share, heat loss |
+| P-large | middle | 60 of 120 | P-large/30min/2%, seed 2, n = 4 | 0.1554 | (0.243, 1.000, 0.522) | elutriation share |
+| P-large | highest | 120 of 120 | P-large/30min/2%, seed 1, n = 1 | 0.2008 | (0.607, 1.000, 0.104) | elutriation share |
+| P-large | inner | 39 of 78 | P-large/30min/1%, seed 5, n = 8 | 0.1534 | (0.227, -0.500, 0.238) | none |
+
+The check of section 27 was made at (0.802, 0.205, 0.943), (0.805, 0.204, 0.946) and
+(0.807, 0.203, 0.947).
+
+**What the check does not say.** It compares the surface with the simulation, not with the
+plant. It is made on d50 (the number that is read); the other targets are reported. It is made
+at eight points of the box: a set that passes says that the surface holds at that point, and
+the calibrations between the sets are covered by nearness only. The sizes do not fix the
+elutriation share and the heat loss (section 32, item (a)), so the calibrations of E_g spread
+over the whole range of these two constants; the sets hold two values of the elutriation share
+(the upper bound and about -0.5) and heat losses between 0.104 and 1.000 in the coordinates of
+the box.
 
 ## Appendix A. Proposed note for docs/02 (handed to the managing session on 2026-12-02)
 
