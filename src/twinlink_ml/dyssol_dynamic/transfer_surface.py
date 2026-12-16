@@ -1,6 +1,6 @@
 """Arm E of the transfer study: the response surface over the star design and its calibration.
 
-Design: ``docs/NN_dyssol_sprgran_transfer.md``, section 6 ("Arm E in detail"). Everything here
+Design: ``docs/59_dyssol_sprgran_transfer.md``, section 6 ("Arm E in detail"). Everything here
 works on arrays that are already on the model grid; nothing starts Dyssol and nothing is trained.
 
 * **Surface.** Per plan, output and time point a quadratic polynomial without interaction terms

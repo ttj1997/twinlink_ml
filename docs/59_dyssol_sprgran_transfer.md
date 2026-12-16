@@ -1,4 +1,4 @@
-# NN -- Calibration and transfer on the stock spray granulator: how many "plant" runs?
+# 59 -- Calibration and transfer on the stock spray granulator: how many "plant" runs?
 
 Status: **study run to its end on 2026-12-05, from 2026-12-04 on without the project lead under
 the rules of section 2.5; result and reading in section 29. The settings made alone (section 17,
@@ -15,7 +15,7 @@ constants of E_g, the difference is 0.9 % to 22.3 % of the limit, no set fails i
 E_g and F_g carry no mark. Settings 60 to 66 of the check were confirmed by the project lead
 on 2026-12-16 (section 2.8), without a further set and with a reservation: the surface holds
 at the constants of E_g with less reserve than at those of E (up to 22.3 % instead of 2.5 %
-of the limit). Released for the merge by the project lead on 2026-12-16; not merged.** The
+of the limit). Released for the merge by the project lead on 2026-12-16; merged into `master` on 2026-12-16 as document 59 and Befund 140. Reading C of section 32 is the authoritative reading; the first reading (arm E with the weighting of the design, section 29) is superseded by it and stays as the record of the first run.** The
 design is revision 2,
 approved by the project lead on 2026-12-02 with the supplements of section 2.3. Revision 1
 (a3e576d) was returned by the project lead on 2026-12-02 with the changes of section 2.2; they
@@ -26,8 +26,8 @@ entered by own commits before the stage that uses them. Section 14 lists what is
 the three points approved on 2026-12-02. Section 15 holds trial runs made in a scratch folder on 2026-12-02
 (seen in the session, in no artifact). Branch `dyssol-sprgran-transfer`, worktree
 `C:/twinlink_work/sprgran-transfer`, from `master` 417845e, which is `origin/master` since the
-merge of the probe of Befund 137 was pushed (no rebase needed). Document number and finding
-number open.
+merge of the probe of Befund 137 was pushed (no rebase needed). Document number 59 and finding
+number 140 (assigned at the merge).
 
 Everything below is a rehearsal on a placeholder: the stock unit "Fluidized bed spray
 granulator" of Dyssol with the design of Befund 137 (docs/56) stands in for the simulation, the

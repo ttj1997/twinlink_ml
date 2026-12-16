@@ -1,4 +1,4 @@
-# Calibration and transfer on the stock spray granulator (docs/NN_dyssol_sprgran_transfer.md).
+# Calibration and transfer on the stock spray granulator (docs/59_dyssol_sprgran_transfer.md).
 # Unit, plants, forms of excitation, drifts, pools and rules are fixed in the package
 # (twinlink_ml.dyssol_dynamic.spray_transfer, transfer_plant) and tested there. This file holds
 # only what a stage of the study fixes; each entry is committed on its own BEFORE the stage that

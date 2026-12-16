@@ -1,6 +1,6 @@
 """Transfer study on the stock spray granulator of Dyssol: the Dyssol stages.
 
-Design and pre-registered reading: ``docs/NN_dyssol_sprgran_transfer.md``. The runs are
+Design and pre-registered reading: ``docs/59_dyssol_sprgran_transfer.md``. The runs are
 :class:`twinlink_ml.dyssol_dynamic.spray_transfer.TransferRun`; the chain of the probe of Befund
 137 (``run_dyssol_sprgran_probe.py``: start check, signals, balances, database supplement) is
 imported, not copied. Nothing here comes from a plant or a partner model.

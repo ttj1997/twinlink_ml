@@ -1,6 +1,6 @@
 """Arms A to D of the transfer study: the fits and errors of one cell under one seed.
 
-Design: ``docs/NN_dyssol_sprgran_transfer.md``, sections 6 to 8.
+Design: ``docs/59_dyssol_sprgran_transfer.md``, sections 6 to 8.
 
 ``A``  persistence (in the yardsticks of the record) and ARX: for the sizes the change over 2 h
        regressed on the suspension mass planned over them, for the inline targets ARX(4, 2) of

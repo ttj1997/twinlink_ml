@@ -1,6 +1,6 @@
 """Arms E and F of the transfer study: the fits and errors of one cell under one seed.
 
-Design: ``docs/NN_dyssol_sprgran_transfer.md``, section 6. Both arms run only if the gate after
+Design: ``docs/59_dyssol_sprgran_transfer.md``, section 6. Both arms run only if the gate after
 arms A to D stays open.
 
 ``E``  the simulation with its three constants calibrated on the n plant runs, read from the

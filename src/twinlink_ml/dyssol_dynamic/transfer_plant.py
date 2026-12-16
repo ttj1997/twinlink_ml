@@ -1,6 +1,6 @@
 """Plant path and yardsticks of the transfer study on the stock spray granulator.
 
-Design: ``docs/NN_dyssol_sprgran_transfer.md``, sections 3.2 (c), (d), 8, 9 and 10. Everything
+Design: ``docs/59_dyssol_sprgran_transfer.md``, sections 3.2 (c), (d), 8, 9 and 10. Everything
 here works on arrays that are already on a time grid; nothing starts Dyssol.
 
 * **Sensor model** (deviation (c)): a first-order lag, then Gaussian noise, on the exhaust

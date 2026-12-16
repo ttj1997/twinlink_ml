@@ -1,6 +1,6 @@
 r"""Evaluation of the transfer study on the stock spray granulator: gate and reading.
 
-Design: ``docs/NN_dyssol_sprgran_transfer.md``, sections 8 to 10. Reads the training artifact of
+Design: ``docs/59_dyssol_sprgran_transfer.md``, sections 8 to 10. Reads the training artifact of
 ``scripts/run_dyssol_sprgran_transfer_training.py`` and the artifact of the pre-check and writes
 ``artifacts/runs/<name>.json``. No training, no Dyssol run.
 

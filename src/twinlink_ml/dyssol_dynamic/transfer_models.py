@@ -1,6 +1,6 @@
 """Networks of the transfer study: the composite of Befund 94 with two switches.
 
-Design: ``docs/NN_dyssol_sprgran_transfer.md``, section 6. The pipeline of Befund 94 has no loss
+Design: ``docs/59_dyssol_sprgran_transfer.md``, section 6. The pipeline of Befund 94 has no loss
 on sparse targets and no way to train a composite further. Both are added here, next to the
 existing classes (nothing in ``models/`` is changed):
 

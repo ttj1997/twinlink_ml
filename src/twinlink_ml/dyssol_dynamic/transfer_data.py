@@ -1,6 +1,6 @@
 """Runs of the transfer study behind the data interface of the sequence models.
 
-Design: ``docs/NN_dyssol_sprgran_transfer.md``, sections 5 to 7. The runs of a cell (one plant,
+Design: ``docs/59_dyssol_sprgran_transfer.md``, sections 5 to 7. The runs of a cell (one plant,
 one sampling interval, one sampling error) as one seed of the study sees them become two
 :class:`~twinlink_ml.simulation.base.Trajectory` objects, one per task:
 

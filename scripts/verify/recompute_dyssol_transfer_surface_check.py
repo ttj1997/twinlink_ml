@@ -1,6 +1,6 @@
 """Independent recomputation of the check of the surface at the constants of arm E_g.
 
-Section 33 of ``docs/NN_dyssol_sprgran_transfer.md`` (settings 60 to 66). Reads the artifact of
+Section 33 of ``docs/59_dyssol_sprgran_transfer.md`` (settings 60 to 66). Reads the artifact of
 ``--stage surface-pack-efg``, the training artifact of arms E_g and F_g, the pre-check artifact
 and the 1 s grids of the star design (test plans) and of the direct runs, and recomputes with
 numpy only (no function of the package and none of the driver):

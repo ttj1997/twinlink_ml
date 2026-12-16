@@ -1,6 +1,6 @@
 """Pre-registered reading of the transfer study: n* per cell, gate, growth.
 
-Design: ``docs/NN_dyssol_sprgran_transfer.md``, sections 9.3 and 10. Everything here works on
+Design: ``docs/59_dyssol_sprgran_transfer.md``, sections 9.3 and 10. Everything here works on
 medians over the seeds; nothing is fitted. A cell is named ``<plant>/<minutes>min/<percent>%``
 (e.g. ``P-large/30min/2%``).
 

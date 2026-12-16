@@ -1,6 +1,6 @@
 """Transfer study on the stock spray granulator of Dyssol: the training stages (no Dyssol run).
 
-Design and pre-registered reading: ``docs/NN_dyssol_sprgran_transfer.md``. The runs come from the
+Design and pre-registered reading: ``docs/59_dyssol_sprgran_transfer.md``. The runs come from the
 folder of ``run_dyssol_sprgran_transfer.py --stage data``; the arms are those of
 :mod:`twinlink_ml.dyssol_dynamic.transfer_arms`.
 

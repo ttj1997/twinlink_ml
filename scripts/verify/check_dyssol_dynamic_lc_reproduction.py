@@ -1,7 +1,7 @@
 r"""Befund 136 again from its stored data: its training cells fitted once more, bit for bit.
 
 Mandatory test (b) of the decision of the project lead of 2026-12-03 on the transfer study
-(``docs/NN_dyssol_sprgran_transfer.md``, section 2.4): with the switch
+(``docs/59_dyssol_sprgran_transfer.md``, section 2.4): with the switch
 ``WindowConfig.history_input_names`` off, the pipeline reproduces the numbers of Befund 136. The
 windowing (``data/windows.py``) is shared by every study; this script fits cells of the training
 stage of Befund 136 once more with the code of this checkout, from the packed grid of its data

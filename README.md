@@ -224,6 +224,8 @@ replace a product-moisture measurement.
 
 **xLSTM, Mamba and Transformer on dynamic Dyssol data (Befund 139; extension of Befund 136, stock unit, no process statement).** Under the protocol of Befund 94 (sizes not matched, cap of 200 epochs, not trained out) none of the three reaches the threshold of the product moisture with up to 64 training runs, where GRU and LSTM do from 8 and 16 runs; this is read as worse in this configuration under this budget, not as a property of the architecture.
 
+**Calibration and transfer on the Dyssol spray granulator (Befund 140; rehearsal on a placeholder, a lower bound for the laboratory).** With the three constants calibrated on the size samples alone one plant run suffices in all twelve cells and the hybrid with a learned residual beats the fine-tuned network; the first reading (calibration with the weighting of the design) is superseded.
+
 **One-step bandit (Befund 93, follow-up of Befund 68).** A residual action and a separated
 moisture cost lift SAC from a negative to a clearly positive closed-regret fraction, but no cell
 meets the feasibility gate; RL stays a diagnostic finding. **Citation rule:** the median 0.91 of

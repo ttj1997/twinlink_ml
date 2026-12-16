@@ -1,6 +1,6 @@
 r"""Transfer study: the calibrations of arm E checked by a search over a grid of the box.
 
-Design: ``docs/NN_dyssol_sprgran_transfer.md``, section 6 and settings 39 and 40 of section 17.
+Design: ``docs/59_dyssol_sprgran_transfer.md``, section 6 and settings 39 and 40 of section 17.
 Arm E is calibrated by a bounded least-squares solver from nine starts. This script recomputes
 the objective of every calibration of the training artifact of arms E and F in another way and
 searches it on a regular grid of the box:

@@ -1,6 +1,6 @@
 """Simulation and "plant" of the transfer study on the stock spray granulator.
 
-Design and pre-registered reading: ``docs/NN_dyssol_sprgran_transfer.md``. Everything here is a
+Design and pre-registered reading: ``docs/59_dyssol_sprgran_transfer.md``. Everything here is a
 rehearsal on a placeholder: the simulation S is the stock unit with the setup of Befund 137, the
 plants are the same unit with deliberate deviations. Nothing comes from a plant or a partner
 model, and every number is a PLACEHOLDER approved for the study by the project lead.
