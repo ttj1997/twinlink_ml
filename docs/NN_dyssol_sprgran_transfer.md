@@ -1,8 +1,11 @@
 # NN -- Calibration and transfer on the stock spray granulator: how many "plant" runs?
 
 Status: **study run to its end on 2026-12-05, from 2026-12-04 on without the project lead under
-the rules of section 2.5; result and reading in section 29, settings made alone in section 17
-(28 to 52), all of it waiting for the project lead; not merged.** The design is revision 2,
+the rules of section 2.5; result and reading in section 29. The settings made alone (section 17,
+28 to 52) were confirmed by the project lead on 2026-12-16 (section 2.6), with restrictions on
+the reading (section 29); point 3 of the reading is provisional until it has been read again with
+a calibration on the sizes alone (addendum Phase C, ordered on 2026-12-16; its design and reading
+are committed before any computation); not merged.** The design is revision 2,
 approved by the project lead on 2026-12-02 with the supplements of section 2.3. Revision 1
 (a3e576d) was returned by the project lead on 2026-12-02 with the changes of section 2.2; they
 are worked in here. Sections 1 to 13 are the design and the pre-registered reading and are
@@ -163,6 +166,64 @@ session alone, by the rules fixed in advance and without questions.
 7. **The remaining starts of the data stage were brought forward** into the time in which the
    project lead could acknowledge a dialog (asked for at 10:26, agreed at 10:47 after the
    dialog had been acknowledged; section 18).
+
+### 2.6 Decisions of 2026-12-16 (settings confirmed, restrictions, addendum Phase C)
+
+The project lead received a status report on 2026-12-16 (made by a session that only read; in
+`local/reports/`, outside the repository) and decided as follows. From here on the branch is
+worked on again: **no merge, no push to master, no Dyssol run.**
+
+1. **Settings confirmed.** Settings 1 to 8 (section 16) and 21 to 27, 28 to 36, 38 and 40 to 52
+   (section 17) are confirmed. (Settings 9 to 20 were confirmed on 2026-12-03, section 2.4.
+   Setting 31 was withdrawn by the project lead on 2026-12-04 and never applied; the session
+   reads the confirmation as leaving that withdrawal in place.)
+2. **Setting 37 (eight `DyssolC` processes for the star design) is confirmed after the fact,
+   with a note: a release does not carry over from one stage to another.** The release of eight
+   processes of 2026-12-03 was given for the data stage.
+3. **Setting 39 (what the calibration of arm E observes and what it is scaled with) is confirmed
+   as conforming to the design** (section 6, point 3). **Point 3 of the reading of section 29 is
+   provisional** until it has been read again with the arms of point 6.
+4. **Setting 42 is confirmed. The star design on the plans of PP and the stage `tuning-f` are
+   not made up**; arm F keeps the epochs of arm C.
+5. **Restrictions on the reading, to be added in section 29:**
+   * (a) "Does not grow with the strength of the deviation": on P-small the uncalibrated
+     simulation E0 meets the threshold of the size without a plant run; for the size, the
+     strength compares rather "no relevant" with "one" deviation.
+   * (b) On P-small the need is in fact 0 plant runs (B, E0); to be named clearly next to the
+     table of the n\*.
+   * (c) A calibration on few runs can do harm (E at n = 1 is worse than E0): a hint for the
+     experiment plan.
+6. **Addendum Phase C; its reading is committed before any computation.**
+   * Arm **E_g**: the calibration of the same three constants on the same response surfaces,
+     but on the size samples alone (d10, d50, d90, each scaled with the sampling error),
+     otherwise as E (9 starts, box, anchoring). Arm **F_g**: F on the residual of E_g, epochs as
+     F. The same cells, seeds, n, test pools and thresholds.
+   * Reading C, fixed beforehand: the n\* of E_g and F_g per cell; the families D against E_g,
+     F_g against D and F_g against F (Holm as before). Point 3 is read again with E_g in the
+     place of E (point 3'); the original reading stays, labelled "E with the weighting of the
+     design, dominated by the exhaust signals". In addition, without a reading: the error of
+     E_g at n = 1 against E0 on P-small.
+   * The gate is not read again.
+7. **Inconsistencies named by the status report are corrected** (no number of a result
+   changes):
+   * *Memory, unit.* The machine has 33 461 846 016 bytes (`memory_total_bytes` of the artifact
+     `dyssol_sprgran_transfer_probe_v1`), i.e. 33.46 GB or 31.16 GiB; 80 % of it are 26.8 GB or
+     24.9 GiB. The document named both figures as "GB". The peaks of the Dyssol runs of
+     sections 17, 26 and 27 and the peaks of the workers of the training stages (the tables of
+     sections 20 to 22 and 28; the scripts print bytes / 2^20) are in binary units and are now
+     labelled GiB and MiB, with the limit of 24.9 GiB; the probe of section 18 (1.21 GB against
+     33.46 GB) is in decimal units throughout and stays. Every comparison holds in either unit.
+   * *Field `replaced`* of `data_members.json` and of the pre-check artifact: note in section
+     18; the artifacts are not changed.
+   * *Outdated numbers of units in section 17* (80 and 30): corrected to the 120 and 18 that ran.
+   * *The full suite of 2026-12-04 that the session ended itself*: named in section 26.
+   * *Field `not_run` of the probe artifact*: the note of section 18 stands; the artifact is
+     not changed.
+8. **Order of the work:** these confirmations with a dated addendum in the lab book; the
+   addendum Phase C with its reading before any computation; the restrictions of point 5; the
+   corrections of point 7; the independent recomputation extended by E_g and F_g; the full
+   suite only while no other suite runs; ruff and the denylist test; the branch pushed to
+   origin; a report in German in `local/reports/`. No merge.
 
 ## 3. Simulation and plant
 
@@ -719,6 +780,8 @@ the residual model of arm F.
 **Settings made while writing the code** (none is specified by the design; each is a
 PLACEHOLDER or a convention and is listed here so that it can be changed before the probe):
 
+**Settings 1 to 8: confirmed by the project lead on 2026-12-16 (section 2.6).**
+
 1. **Drifts** (b) and (b2): `x[k+1] = x[k] + 0.1 (mean - x[k]) + sd e[k]` on the time points
    600 s apart, `sd` a twelfth of the width of the band (0.001 for the vapour fraction, 0.0067
    for the solid fraction), clipped to the band, the first value drawn from the stationary
@@ -776,8 +839,10 @@ of section 12 ran; what section 16 lists as not yet written, without arms E and 
 * `transfer_arms`: arm A (persistence and floor as yardsticks, ARX of the sizes on the planned
   spray mass, ARX(4, 2) of the inline targets), B, C, D and the repetition R; the record of a
   cell and seed.
-* `scripts/run_dyssol_sprgran_transfer_training.py`: stages `pretrain` (80 units), `tuning`
-  (30 units on PP) and `training` (60 units: plant, interval, error, seed), resumable per unit,
+* `scripts/run_dyssol_sprgran_transfer_training.py`: stages `pretrain` (120 units), `tuning`
+  (18 units on PP) and `training` (60 units: plant, interval, error, seed; corrected on
+  2026-12-16: this list named 80 and 30 units, the state before settings 22 and 25 below; 120
+  and 18 ran, sections 20 and 21), resumable per unit,
   with `--dry-run` over all units and `--probe`; `tuning` and `training` refuse to run while
   `precheck.thresholds` of the YAML is null, `training` also while `tuning.selected` is null.
 * `transfer_reading` and `scripts/analyze_dyssol_sprgran_transfer.py`: feasibility, n\* ranges
@@ -836,6 +901,8 @@ can be changed before the data stage or, where marked, before the first fit):
 **Settings made while working in the decisions of 2026-12-03** (section 2.4; none is specified
 there):
 
+**Settings 21 to 27: confirmed by the project lead on 2026-12-16 (section 2.6).**
+
 21. **Every network of a task sees all six measured channels in the history** (the three inline
     signals and the three quantiles of the held sample); its own target is among them and is
     there a second time as the autoregressive channel of the composite. This keeps one window
@@ -871,6 +938,11 @@ there):
 
 **Settings made alone from 2026-12-04 on** (rule (d) of section 2.5; each is listed in the
 report at the end):
+
+**Decided by the project lead on 2026-12-16 (section 2.6):** settings 28 to 36, 38 and 40 to 52
+are confirmed (31 had been withdrawn on 2026-12-04); 37 is confirmed after the fact, with a
+note; 39 is confirmed as conforming to the design, with point 3 of the reading provisional; 42
+is confirmed, and the star design on the plans of PP and the stage `tuning-f` are not made up.
 
 28. **Rule (a) applied to `p_large_test_6003`.** What is not finite in this run are ratios over
     the product stream alone (section 18); sizes and inputs are finite. By the rule the side
@@ -945,13 +1017,16 @@ report at the end):
 37. **Eight `DyssolC` processes for the star design.** Section 12 says four; the project lead
     allowed eight for the data stage on 2026-12-03 ("if it can be done without losses"). This is
     read to cover the star design: the runs are of the same kind, the machine has eight physical
-    cores, eight times the largest peak of a member run of the data stage (1.29 GB) are 10.3 GB,
-    below 80 % of the memory (26.8 GB), and the wall-time limit of 7200 s lies above the longest
+    cores, eight times the largest peak of a member run of the data stage (1.29 GiB) are
+    10.3 GiB, below 80 % of the memory (24.9 GiB; units corrected on 2026-12-16, section 2.6),
+    and the wall-time limit of 7200 s lies above the longest
     member run of the data stage (5034 s, a run under foreign load). Reason:
     every start can wait for the dialog of the licence, and after a start that hangs the stage
     stands still until the project lead is back (section 2.5, point 6); a shorter stage shortens
     the time in which the dialog has to be watched. The number of processes changes wall times
     only, not what a run computes.
+    **Confirmed after the fact by the project lead on 2026-12-16 (section 2.6), with the note
+    that a release does not carry over from one stage to another.**
 38. **The star design uses the materials database of the data stage**, copied into its folder and
     compared by its SHA-256, instead of a new `--stage database`. Surface and plant runs then
     share one file by construction, and one start of `DyssolC` is saved (the database stage reads
@@ -971,6 +1046,9 @@ report at the end):
     disturbances of the plant are in none of the scales (E does not know them), so the scales
     are smaller than the misfit E can reach; how the cost splits between the observed
     quantities is written into every record (`cost_by_target`).
+    **Confirmed by the project lead on 2026-12-16 as conforming to the design (section 2.6);
+    point 3 of the reading is provisional until it has been read again with a calibration on
+    the sizes alone (addendum Phase C).**
 40. **Arm E, minimisation.** The objective is a polynomial of degree four in the three constants.
     It is minimised within the box by `scipy.optimize.least_squares` (trust region, analytic
     Jacobian) from nine fixed starts (the centre and the eight points half way to the corners);
@@ -995,6 +1073,8 @@ report at the end):
     holds them by the wall times of the star design on the main plants (budget rule, decided
     after that stage); if it does not, F takes the epochs of arm C selected on PP, and the
     result section says so.**
+    **Confirmed by the project lead on 2026-12-16 (section 2.6): the star design on the plans of
+    PP and the stage `tuning-f` are not made up.**
 43. **Order of the Dyssol stages after the star design: the check of the surface before the star
     design on the plans of PP.** The reading of E needs the check; the tuning of F needs the
     surfaces of PP. If a start hangs, nothing more is started (section 2.5), so the stage that
@@ -1179,7 +1259,8 @@ times the longest run that finished.
 1 once more, one process each (cost alone against cost in a batch of four). The start of
 `probe_s_train_alone` hung, `probe_pl_train_alone` was not started. No value above depends on
 them. The field `not_run` of the artifact is empty although these two runs are missing (it lists
-the runs of the programme only).
+the runs of the programme only). The artifact is left as it is (decision of the project lead of
+2026-12-16, section 2.6).
 
 **Halts.** The rule of the project lead (a start that has not begun its job after 2 min is
 stopped, nothing more is started) applied twice:
@@ -1394,6 +1475,12 @@ records, had no run to make (and so started `DyssolC` not at all) and wrote `dat
   `p_large_calibration_5003` finished regularly in 2754.5 s and is not used, as the pairing of
   the pools demands. One of eight runs of a pool replaced; the stop rule of section 4 (more
   than a quarter, or the reserves used up) does not apply. No other reserve run was made.
+* **Field `replaced`** (note of 2026-12-16, section 2.6). `data_members.json` and the artifact
+  of the pre-check name `p_small_calibration: [5003]` alone: the field lists the seeds whose run
+  failed. Seed 5003 is left out of `p_large_calibration` as well (the members of both pools are
+  5000, 5001, 5002 and 5004 to 5008), not because its run failed -- it finished regularly, see
+  above -- but because the two calibration pools are paired seed by seed (setting 2 of section
+  16). The artifacts are not changed.
 * **Records.** By the commit of the call that made them: 46ccb8c 42 runs, a19df91 26 (second
   calls of 2026-12-03), 50a1733 10 (resumed call of 2026-12-04), d3af8d4 6 (call beside the
   halted one); every tree clean. The code that makes a run (`run_one`, the script of the run,
@@ -1535,14 +1622,14 @@ All at commit 03e2565 (clean tree), data folder `data_v1`, no Dyssol start. Fold
 tasks and 3 inline tasks, 2 networks, 5 seeds; `max_epochs` 200, `patience`
 20, as fixed in the YAML before the data stage):
 
-| Run | Folder | Units | Workers | Wall [s] | Largest unit [s] | Peak per worker [MB] |
+| Run | Folder | Units | Workers | Wall [s] | Largest unit [s] | Peak per worker [MiB] |
 |---|---|---|---|---|---|---|
 | dry run (1 epoch) | `pretrain_v1_dry` | 120, none failed | 8 | 48 | 5.8 | 1115 |
 | probe (`plain_sizes900_lstm_s1`) | `pretrain_v1_probe` | 1 | 1 | 226 | 223.1 | 1155 |
 | main run (12:16 to 13:45) | `pretrain_v1` | 120, none failed | 8 | 5325 | 730.9 | 1127 |
 
-Eight workers times the peak of the probe are 9.0 GB, below 80 % of the
-memory (24.9 GB). The probe unit was not the largest one of the main run: the inline units took
+Eight workers times the peak of the probe are 9.0 GiB, below 80 % of the
+memory (24.9 GiB). The probe unit was not the largest one of the main run: the inline units took
 longest, because they ran to the maximum of epochs (below).
 
 Epochs of the main run per task kind and network (a unit has three networks, one per target;
@@ -1571,12 +1658,12 @@ patience. The result section names this with the inline results.
 and a seed and holds 80 fits: 2 candidates of arm C and 8 of arm D, 2 tasks, 2 networks,
 each a second time on the data of arm R):
 
-| Run | Folder | Units | Workers | Wall [s] | Largest unit [s] | Peak per worker [MB] |
+| Run | Folder | Units | Workers | Wall [s] | Largest unit [s] | Peak per worker [MiB] |
 |---|---|---|---|---|---|---|
 | dry run (1 epoch per fit) | `tuning_v1_dry` | 18, none failed | 8 | 189 | 76.7 | 792 |
 | probe (`PP_15min_1pct_s1`) | `tuning_v1_probe` | 1 | 1 | 1542 | 1538.7 | 865 |
 
-Eight workers times the peak of the probe are 6.8 GB, below 80 % of the memory. The
+Eight workers times the peak of the probe are 6.8 GiB, below 80 % of the memory. The
 main run of the tuning stage is started with eight workers at the commit of this section.
 
 ## 21. Tuning on PP and the settings selected (2026-12-04)
@@ -1584,7 +1671,7 @@ main run of the tuning stage is started with eight workers at the commit of this
 Artifact `dyssol_sprgran_transfer_tuning_v1` (stage `tuning` at commit 7a266e8, clean tree;
 pretraining of `pretrain_v1`; 14:16 to 15:42). 18 units, none failed; eight workers, wall time
 5194 s, units from 1315 s to 2299 s (the probe unit took 1539 s alone and
-2292 s among eight), peak per worker 845 MB. Fits at n = 4 of the
+2292 s among eight), peak per worker 845 MiB. Fits at n = 4 of the
 runs of `pp_tuning`, scored on the four runs of `pp_check`. The selection is entered in the YAML
 (`tuning.selected`) with this commit, before the training stage. Arm F is not in this grid.
 
@@ -1663,13 +1750,13 @@ in every other case the lowest score is selected.
 settings of section 21; no Dyssol start). A unit is a cell of a main plant and a seed (2 plants,
 3 intervals, 2 errors, 5 seeds: 60 units) and holds arms A, A2, B, C, D and R at n = 1, 2, 4, 8:
 
-| Run | Folder | Units | Workers | Wall [s] | Largest unit [s] | Peak per worker [MB] |
+| Run | Folder | Units | Workers | Wall [s] | Largest unit [s] | Peak per worker [MiB] |
 |---|---|---|---|---|---|---|
 | dry run (1 epoch per fit) | `training_v1_dry` | 60, none failed | 8 | 531 | 74.4 | 1073 |
 | probe (`P-large_15min_2pct_s1`) | `training_v1_probe` | 1 | 1 | 947 | 944.1 | 978 |
 
-Eight workers times the peak of the probe are 7.6 GB, below 80 % of the memory
-(24.9 GB). The main run is started with eight workers at the commit of this section.
+Eight workers times the peak of the probe are 7.6 GiB, below 80 % of the memory
+(24.9 GiB). The main run is started with eight workers at the commit of this section.
 
 **Full suite before the training stage (setting 35 of section 17).** Section 12 places a full
 suite between the probe and the main run of the training stage; the rule of the project lead of
@@ -1683,7 +1770,7 @@ test and the tests of the new modules run, which read the YAML.
 **Main run** (commit 13cb3cf, clean tree; started detached on 2026-12-04 at 16:10:24, ended at
 19:14:47; log `C:/twinlink_work/sprgran_transfer_training_v1.log`; no Dyssol start):
 
-| Run | Folder | Units | Workers | Wall [s] | Unit, median [s] | Largest unit [s] | Sum of the units [s] | Peak per worker [MB] |
+| Run | Folder | Units | Workers | Wall [s] | Unit, median [s] | Largest unit [s] | Sum of the units [s] | Peak per worker [MiB] |
 |---|---|---|---|---|---|---|---|---|
 | main run | `training_v1` | 60, none failed | 8 | 11062 | 1421 | 1543.1 | 84594 | 1089 |
 
@@ -1889,7 +1976,7 @@ repository holds them yet (the artifact of the check of the surface names the fo
 **Dry run** (`design_v1_dry`, every run cut to 150 s of process time, 8
 processes): 112 of 112 runs with return code 0, wall time of the
 stage 531.2 s, of a run 15.5 to 43.6 s, peak memory of a run
-0.27 GB, largest deviation of an applied plan 4.6e-10. In 5 runs, all at the
+0.27 GiB, largest deviation of an applied plan 4.6e-10. In 5 runs, all at the
 upper bound of the elutriation share, ratios over the product stream are not finite; the six
 targets and the inputs are finite in every run.
 
@@ -1902,7 +1989,8 @@ wall-time limit 7200 s). No start hung.
 | Wall time of a run: min / median / max [s] | 314.4 / 450.0 / 832.1 | 756.5 / 1654.2 / 4435.3 |
 | Sum of the wall times of the runs [h] | 7.24 | 27.85 |
 
-Peak memory of a run 1.68 GB (eight of them 13.5 GB, below 26.8 GB). Largest
+Peak memory of a run 1.68 GiB (eight of them 13.5 GiB, below 24.9 GiB; units corrected on
+2026-12-16, section 2.6). Largest
 deviation of an applied plan 5.0e-10, of a feed composition 0. Wall time of the
 rounds: `design_round_1` 24374.7 s, `design_round_2` 7200.1 s; together
 8.77 h.
@@ -1952,6 +2040,19 @@ takes the epochs of arm C selected on PP (`tuning.selected` of the YAML: 50 for 
 for the inline targets), entered as `tuning_f.selected` before the stage `training-ef`; no
 stage `tuning-f` is run, and the result section says so.
 
+**Full suites of the session while and after the star design ran (note added on 2026-12-16,
+section 2.6; from the logs `C:/twinlink_work/sprgran_transfer_suite_code_1.log`, `_code_2.log`
+and `sprgran_transfer_suite_3.log`, in no artifact).** On 2026-12-04 the full suite ran on the
+code of arms E and F in the second worktree at 237dc5a, from 20:09:46 to 21:03:11: 2050 passed,
+6 skipped, 1 deselected (the one test that starts `DyssolC`), exit code 0. **A second full suite,
+started at 4bc7d34 at 22:30:58, was ended by the session itself at 22:41:24** (the log ends
+after its line marked 10 %; the chain wrote exit code 127): it took compute time from the
+Dyssol runs of the star design shortly before their wall-time limit (reason as given in the
+report of 2026-12-05; the session stopped its own two pytest processes only). No result rests
+on it. The full suite ran again on 2026-12-05 at 9215f94, the last commit that changes more
+than documentation, from 08:42:14 to 09:18:16: 2063 passed, 6 skipped, 1 deselected, exit
+code 0.
+
 ## 27. Replacements of the star design and check of the surface: runs and outcome (2026-12-05)
 
 Numbers from the records of the folders `design_v1` and `surface_check_v1`
@@ -1984,7 +2085,7 @@ run over all 24 direct runs, cut to 150 s: all with return code 0, 125.0 s of wa
 run at commit 715bda4, clean tree, started 2026-12-05 06:19:51, 8 processes: 24 of 24 runs
 finished in the first attempt, none stood still, none was replaced (setting 51 was not
 needed); no start hung. Wall time of a run 330.3 / 419.6 / 944.3 s (min / median / max), of
-the stage 1922.6 s; peak memory of a run 0.99 GB; largest deviation of an applied plan
+the stage 1922.6 s; peak memory of a run 0.99 GiB; largest deviation of an applied plan
 5.0e-10; all values finite.
 
 Outcome (plant P-large, n = 8, seed 1, sampling error 2 %; difference between surface and
@@ -2034,13 +2135,14 @@ pool, the uncalibrated simulation E0, and arm F (GRU and LSTM on the residual, s
 targets). **Epochs of arm F: those of arm C selected on PP** (50 for the sizes, 200 for the
 inline targets), entered without a stage `tuning-f` (setting 42, section 26).
 
-| Run | Commit | Units | Failed | Workers | Wall time [s] | Largest unit [s] | Peak memory of a worker [MB] |
+| Run | Commit | Units | Failed | Workers | Wall time [s] | Largest unit [s] | Peak memory of a worker [MiB] |
 |---|---|---|---|---|---|---|---|
 | dry run (every unit, one epoch) | 3b238d9 | 60 | 0 | 8 | 152 | 25.7 | 1016 |
 | probe (one unit, full size) | 3b238d9 | 1 | 0 | 1 | 484 | 480.5 | 1037 |
 | main run | b673711 | 60 | 0 | 8 | 5613 | 789.9 | 1117 |
 
-Worker count from the probe: 8 x 1.01 GB, below 80 % of the memory (26.8 GB). All
+Worker count from the probe: 8 x 1.01 GiB, below 80 % of the memory (24.9 GiB; units
+corrected on 2026-12-16, section 2.6). All
 runs with a clean tree. Artifact `artifacts/runs/dyssol_sprgran_transfer_training_ef_v1.json.gz`;
 it names the replaced runs of the star design. Median training time of a network of arm F at
 n = 8: 22.5 s (sizes, GRU), 26.5 s (sizes, LSTM), 129.3 s and 161.7 s (inline targets).
@@ -2084,6 +2186,18 @@ which it is at most 2: ARX of A 10 and 4, ARX of A2 6 and 0, C GRU 3 and 0, C LS
 11 and 6, D LSTM 9 and 6, **E 4 and 1, F GRU 12 and 9, F LSTM 12 and 6**. E has an n\* in 4 cells,
 all with a sampling error of 2 % (`P-large/60min/2%`, `P-small/15min/2%`, `P-small/30min/2%`,
 `P-small/60min/2%`); in the six cells with a sampling error of 1 % it has none.
+
+**On P-small the need is in fact 0 plant runs** (restriction (b), added on 2026-12-16 by
+decision of the project lead, section 2.6; numbers of the table "Median over the threshold"
+below, of section 23 and of the artifacts of the analysis). The table above counts the arms that
+use plant runs, as the design defines the n\* of a cell. Without any plant run the uncalibrated
+simulation E0, anchored at the last sample, meets the threshold of d50 in all six cells of
+P-small (0.78 to 0.95 of the threshold; E0 is the surface at the constants of S, approximate,
+setting 48), and arm B, the networks trained on S alone, meets it in 5 (GRU) and 4 (LSTM) of the
+six cells (in `P-small/30min/2%` neither network: 1.02 and 1.06 of the threshold). The n\* of 1
+to 4 in the cells of P-small is the number of plant runs at which an arm that uses plant runs
+meets the threshold; it is not a number of plant runs that is needed there. On P-large neither
+E0 (1.35 to 1.84) nor arm B (1.26 to 1.83) meets the threshold in any cell.
 
 **Point 2, growth: G1**, with the lower and with the upper ends of the n\* (they are equal in the
 n\* of every cell). An n\* exists in all twelve cells and is larger in the stronger cell in 6
@@ -2178,6 +2292,33 @@ plant is the simulation's own unit with changed constants, sand, synthetic distu
 and the start bed is known. What is carried to the experiment plan is how the number grows with
 the sampling interval and the sampling error, not the number itself. No statement holds for a real
 granulator.
+
+**Restrictions on this reading (added on 2026-12-16 by decision of the project lead, section
+2.6; every number is one of this section).**
+
+* (a) **"Not with the strength of the deviation of the plant."** On P-small the uncalibrated
+  simulation E0 meets the threshold of d50 without a plant run in all six cells (0.78 to 0.95 of
+  the threshold), on P-large in none (1.35 to 1.84). For the size, the factor "strength"
+  therefore compares rather "no relevant deviation" with "one deviation" than two strengths of
+  a deviation. That the n\* is larger at P-large in none of the 6 comparisons is the outcome of
+  that comparison; it does not show that the number of plant runs is independent of the
+  strength of a deviation.
+* (b) **On P-small the need is in fact 0 plant runs** (E0 in all six cells, arm B in 5 and 4 of
+  them; paragraph below the table of the n\*).
+* (c) **A calibration on few plant runs can do harm.** On P-small, E calibrated on one plant run
+  is worse than the uncalibrated simulation in all six cells (1.40 to 2.13 of the threshold
+  against 0.78 to 0.95), and its median stays above that of E0 in every cell at n = 2 and
+  n = 8 as well (at n = 8: 0.98 to 1.05). On P-large the calibration on one plant run lowers
+  the error in all six cells (1.01 to 1.34 against 1.35 to 1.84). Hint for the experiment plan:
+  the uncalibrated simulation is evaluated on the first plant runs before a calibration on
+  them is used.
+
+**Point 3 of this reading is provisional (decision of the project lead of 2026-12-16).** It is
+the reading for **E with the weighting of the design, dominated by the exhaust signals**
+(setting 39, confirmed as conforming to the design; the shares of the cost are named below). It
+is read again with a calibration on the sizes alone (arms E_g and F_g of the addendum Phase C,
+ordered on 2026-12-16; design and reading are committed before any computation). The reading
+above stays as it is, under this label.
 
 **What the reading of E and F rests on** (settings made without the project lead; section 17). (a)
 The calibration of E weighs every observation with its error (setting 39). The cost is then
@@ -2335,6 +2476,11 @@ experiment plan.
 lead under the rules of 2026-12-04 (section 2.5) and can be overturned; those the reading of E and
 F rests on are named above. Not run: the star design on the plans of PP and the stage `tuning-f`
 (section 26). The branch is not merged; document number and finding number are open.
+
+**Decided on 2026-12-16 (section 2.6).** The settings are confirmed (37 after the fact with a
+note, 39 as conforming to the design with point 3 provisional); the star design on the plans of
+PP and the stage `tuning-f` are not made up; the reading carries the restrictions (a) to (c)
+above. Still open: the addendum Phase C, and document number and finding number at the merge.
 
 ## Appendix A. Proposed note for docs/02 (handed to the managing session on 2026-12-02)
 
