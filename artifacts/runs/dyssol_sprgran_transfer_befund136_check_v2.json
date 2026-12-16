@@ -1,0 +1,251 @@
+{
+ "provenance": {
+  "git/commit": "08be4c5a63c007853a2d38eda89d2f2d66f9bc7f",
+  "git/dirty": false,
+  "python": "3.14.2",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "code/package_dir": "src/twinlink_ml",
+  "code/interpreter": "twinlink_venv/Scripts/python.exe",
+  "code/root_checked": true,
+  "preset/new_study_version": 2,
+  "solver/bed_temperature_bracket": "T_amb+10 K; fallback [T_amb+0.5 K, T_amb+10 K] iff the residual at T_amb+10 K is negative",
+  "heatnetwork/approach_check": "not used",
+  "heatnetwork/fingerprint": "not used",
+  "git/dirty_ignored_paths": [
+   "C:\\twinlink_work\\sprgran-transfer-code\\artifacts\\runs\\dyssol_sprgran_transfer_befund136_check_v2.json"
+  ]
+ },
+ "reference_artifact": "dyssol_dynamic_lc_v1_training",
+ "reference_commit": "eef79346141f9c36eec24b70dd03f2b37443e442",
+ "reference_interpreter": ".venv/Scripts/python.exe",
+ "data_artifact": "dyssol_dynamic_lc_data_v1",
+ "max_epochs": 200,
+ "patience": 20,
+ "compared": [
+  "metrics",
+  "scaler/digest",
+  "fingerprints",
+  "n_train_windows",
+  "train_runs",
+  "n_val"
+ ],
+ "not_compared": [
+  "inference_us_per_window"
+ ],
+ "threads": 1,
+ "cells": {
+  "arx_none_n01_s1": {
+   "leaves": 232,
+   "not_compared": 4,
+   "differing": 0,
+   "first_differing": [],
+   "largest_relative_deviation": 0.0,
+   "identical": true,
+   "wall_s": 0.012868300000263844,
+   "wall_s_then": 0.022600300144404173
+  },
+  "arx_none_n02_s1": {
+   "leaves": 233,
+   "not_compared": 4,
+   "differing": 0,
+   "first_differing": [],
+   "largest_relative_deviation": 0.0,
+   "identical": true,
+   "wall_s": 0.011565500004508067,
+   "wall_s_then": 0.023295900085940957
+  },
+  "arx_none_n04_s1": {
+   "leaves": 235,
+   "not_compared": 4,
+   "differing": 0,
+   "first_differing": [],
+   "largest_relative_deviation": 0.0,
+   "identical": true,
+   "wall_s": 0.011455699997895863,
+   "wall_s_then": 0.013870499795302749
+  },
+  "arx_none_n08_s1": {
+   "leaves": 239,
+   "not_compared": 4,
+   "differing": 0,
+   "first_differing": [],
+   "largest_relative_deviation": 0.0,
+   "identical": true,
+   "wall_s": 0.011493000005430076,
+   "wall_s_then": 0.022799800150096416
+  },
+  "arx_none_n16_s1": {
+   "leaves": 247,
+   "not_compared": 4,
+   "differing": 0,
+   "first_differing": [],
+   "largest_relative_deviation": 0.0,
+   "identical": true,
+   "wall_s": 0.011860600003274158,
+   "wall_s_then": 0.024245199980214238
+  },
+  "gru_V_n01_s1": {
+   "leaves": 232,
+   "not_compared": 4,
+   "differing": 0,
+   "first_differing": [],
+   "largest_relative_deviation": 0.0,
+   "identical": true,
+   "wall_s": 8.367639500000223,
+   "wall_s_then": 13.09726949990727
+  },
+  "gru_V_n02_s1": {
+   "leaves": 233,
+   "not_compared": 4,
+   "differing": 0,
+   "first_differing": [],
+   "largest_relative_deviation": 0.0,
+   "identical": true,
+   "wall_s": 13.74110749999818,
+   "wall_s_then": 23.72885280009359
+  },
+  "gru_V_n04_s1": {
+   "leaves": 235,
+   "not_compared": 4,
+   "differing": 0,
+   "first_differing": [],
+   "largest_relative_deviation": 0.0,
+   "identical": true,
+   "wall_s": 21.528620200006117,
+   "wall_s_then": 35.38279059994966
+  },
+  "gru_V_n08_s1": {
+   "leaves": 239,
+   "not_compared": 4,
+   "differing": 0,
+   "first_differing": [],
+   "largest_relative_deviation": 0.0,
+   "identical": true,
+   "wall_s": 26.56502680000267,
+   "wall_s_then": 45.20258729998022
+  },
+  "gru_V_n16_s1": {
+   "leaves": 247,
+   "not_compared": 4,
+   "differing": 0,
+   "first_differing": [],
+   "largest_relative_deviation": 0.0,
+   "identical": true,
+   "wall_s": 43.665506400000595,
+   "wall_s_then": 71.39450849988498
+  },
+  "lstm_V_n01_s1": {
+   "leaves": 232,
+   "not_compared": 4,
+   "differing": 0,
+   "first_differing": [],
+   "largest_relative_deviation": 0.0,
+   "identical": true,
+   "wall_s": 8.848687800003972,
+   "wall_s_then": 14.31160210003145
+  },
+  "lstm_V_n02_s1": {
+   "leaves": 233,
+   "not_compared": 4,
+   "differing": 0,
+   "first_differing": [],
+   "largest_relative_deviation": 0.0,
+   "identical": true,
+   "wall_s": 11.291757899998629,
+   "wall_s_then": 17.748191999970004
+  },
+  "lstm_V_n04_s1": {
+   "leaves": 235,
+   "not_compared": 4,
+   "differing": 0,
+   "first_differing": [],
+   "largest_relative_deviation": 0.0,
+   "identical": true,
+   "wall_s": 13.92495549999876,
+   "wall_s_then": 21.631948200054467
+  },
+  "lstm_V_n08_s1": {
+   "leaves": 239,
+   "not_compared": 4,
+   "differing": 0,
+   "first_differing": [],
+   "largest_relative_deviation": 0.0,
+   "identical": true,
+   "wall_s": 23.978802600002382,
+   "wall_s_then": 37.98643640009686
+  },
+  "lstm_V_n16_s1": {
+   "leaves": 247,
+   "not_compared": 4,
+   "differing": 0,
+   "first_differing": [],
+   "largest_relative_deviation": 0.0,
+   "identical": true,
+   "wall_s": 45.93045410000195,
+   "wall_s_then": 80.14790509990416
+  },
+  "gru_F_n01_s1": {
+   "leaves": 232,
+   "not_compared": 4,
+   "differing": 0,
+   "first_differing": [],
+   "largest_relative_deviation": 0.0,
+   "identical": true,
+   "wall_s": 7.770924800002831,
+   "wall_s_then": 14.612719200085849
+  },
+  "gru_F_n02_s1": {
+   "leaves": 233,
+   "not_compared": 4,
+   "differing": 0,
+   "first_differing": [],
+   "largest_relative_deviation": 0.0,
+   "identical": true,
+   "wall_s": 9.319907000004605,
+   "wall_s_then": 16.76268450007774
+  },
+  "lstm_F_n01_s1": {
+   "leaves": 232,
+   "not_compared": 4,
+   "differing": 0,
+   "first_differing": [],
+   "largest_relative_deviation": 0.0,
+   "identical": true,
+   "wall_s": 7.7122289999970235,
+   "wall_s_then": 12.229359099874273
+  },
+  "lstm_F_n02_s1": {
+   "leaves": 233,
+   "not_compared": 4,
+   "differing": 0,
+   "first_differing": [],
+   "largest_relative_deviation": 0.0,
+   "identical": true,
+   "wall_s": 8.775990599999204,
+   "wall_s_then": 16.783342899987474
+  },
+  "gru_R_n01_s1": {
+   "leaves": 232,
+   "not_compared": 4,
+   "differing": 0,
+   "first_differing": [],
+   "largest_relative_deviation": 0.0,
+   "identical": true,
+   "wall_s": 7.421267700003227,
+   "wall_s_then": 12.536159999901429
+  },
+  "lstm_R_n01_s1": {
+   "leaves": 232,
+   "not_compared": 4,
+   "differing": 0,
+   "first_differing": [],
+   "largest_relative_deviation": 0.0,
+   "identical": true,
+   "wall_s": 8.889160099999572,
+   "wall_s_then": 16.383496299851686
+  }
+ },
+ "all_identical": true,
+ "cells_identical": 21,
+ "cells_compared": 21
+}

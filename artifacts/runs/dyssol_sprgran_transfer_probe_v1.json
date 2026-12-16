@@ -1,0 +1,6068 @@
+{
+ "provenance": {
+  "git/commit": "c0a9b8d675fe16de2395a07ae4a73648de2d4a3a",
+  "git/dirty": false,
+  "python": "3.14.2",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "code/package_dir": "src/twinlink_ml",
+  "code/interpreter": "twinlink_venv/Scripts/python.exe",
+  "code/root_checked": true,
+  "preset/new_study_version": 2,
+  "solver/bed_temperature_bracket": "T_amb+10 K; fallback [T_amb+0.5 K, T_amb+10 K] iff the residual at T_amb+10 K is negative",
+  "heatnetwork/approach_check": "not used",
+  "heatnetwork/fingerprint": "not used",
+  "git/dirty_ignored_paths": [
+   "C:\\twinlink_work\\sprgran-transfer\\artifacts\\runs\\dyssol_sprgran_transfer_probe_v1.json"
+  ]
+ },
+ "runs_folder": "C:\\twinlink_runs\\dyssol-sprgran-transfer\\probe_v1",
+ "model_grid_step_s": 25.0,
+ "sample_step_s": 900.0,
+ "plants": {
+  "S": {
+   "overspray": 0.0,
+   "elutriation_share_per_s": 1e-05,
+   "heat_loss_gas_w_per_m2_k": 0.0
+  },
+  "P-small": {
+   "overspray": 0.05,
+   "elutriation_share_per_s": 1.5e-05,
+   "heat_loss_gas_w_per_m2_k": 3.0
+  },
+  "PP": {
+   "overspray": 0.08,
+   "elutriation_share_per_s": 2e-05,
+   "heat_loss_gas_w_per_m2_k": 5.0
+  },
+  "P-large": {
+   "overspray": 0.15,
+   "elutriation_share_per_s": 3e-05,
+   "heat_loss_gas_w_per_m2_k": 9.0
+  }
+ },
+ "star_box": {
+  "overspray": [
+   0.0,
+   0.25
+  ],
+  "elutriation_share_per_s": [
+   5e-06,
+   4e-05
+  ],
+  "heat_loss_gas_w_per_m2_k": [
+   0.0,
+   12.0
+  ]
+ },
+ "star_points": {
+  "centre": {
+   "overspray": 0.125,
+   "elutriation_share_per_s": 2.25e-05,
+   "heat_loss_gas_w_per_m2_k": 6.0
+  },
+  "overspray_low": {
+   "overspray": 0.0,
+   "elutriation_share_per_s": 2.25e-05,
+   "heat_loss_gas_w_per_m2_k": 6.0
+  },
+  "overspray_high": {
+   "overspray": 0.25,
+   "elutriation_share_per_s": 2.25e-05,
+   "heat_loss_gas_w_per_m2_k": 6.0
+  },
+  "elutriation_share_per_s_low": {
+   "overspray": 0.125,
+   "elutriation_share_per_s": 5e-06,
+   "heat_loss_gas_w_per_m2_k": 6.0
+  },
+  "elutriation_share_per_s_high": {
+   "overspray": 0.125,
+   "elutriation_share_per_s": 4e-05,
+   "heat_loss_gas_w_per_m2_k": 6.0
+  },
+  "heat_loss_gas_w_per_m2_k_low": {
+   "overspray": 0.125,
+   "elutriation_share_per_s": 2.25e-05,
+   "heat_loss_gas_w_per_m2_k": 0.0
+  },
+  "heat_loss_gas_w_per_m2_k_high": {
+   "overspray": 0.125,
+   "elutriation_share_per_s": 2.25e-05,
+   "heat_loss_gas_w_per_m2_k": 12.0
+  }
+ },
+ "forms": {
+  "training": [
+   300,
+   900,
+   240.0
+  ],
+  "slow": [
+   900,
+   2700,
+   720.0
+  ],
+  "fast": [
+   100,
+   300,
+   80.0
+  ]
+ },
+ "programme": [
+  {
+   "name": "probe_s_train",
+   "pool": "batch1",
+   "plant": "S",
+   "form": "training",
+   "seed": 9001,
+   "duration_s": 28800.0,
+   "disturbed": false,
+   "class_width_m": 2.5e-05,
+   "wall_limit_s": 3600.0
+  },
+  {
+   "name": "probe_pl_train",
+   "pool": "batch1",
+   "plant": "P-large",
+   "form": "training",
+   "seed": 9001,
+   "duration_s": 28800.0,
+   "disturbed": true,
+   "class_width_m": 2.5e-05,
+   "wall_limit_s": 3600.0
+  },
+  {
+   "name": "probe_pl_slow",
+   "pool": "batch1",
+   "plant": "P-large",
+   "form": "slow",
+   "seed": 9001,
+   "duration_s": 28800.0,
+   "disturbed": true,
+   "class_width_m": 2.5e-05,
+   "wall_limit_s": 3600.0
+  },
+  {
+   "name": "probe_pl_fast",
+   "pool": "batch1",
+   "plant": "P-large",
+   "form": "fast",
+   "seed": 9001,
+   "duration_s": 28800.0,
+   "disturbed": true,
+   "class_width_m": 2.5e-05,
+   "wall_limit_s": 3600.0
+  },
+  {
+   "name": "probe_s_train_50um",
+   "pool": "batch2",
+   "plant": "S",
+   "form": "training",
+   "seed": 9001,
+   "duration_s": 28800.0,
+   "disturbed": false,
+   "class_width_m": 5e-05,
+   "wall_limit_s": 3600.0
+  },
+  {
+   "name": "probe_pl_train_50um",
+   "pool": "batch2",
+   "plant": "P-large",
+   "form": "training",
+   "seed": 9001,
+   "duration_s": 28800.0,
+   "disturbed": true,
+   "class_width_m": 5e-05,
+   "wall_limit_s": 3600.0
+  },
+  {
+   "name": "probe_star_overspray_high",
+   "pool": "batch2",
+   "plant": "star:overspray_high",
+   "form": "training",
+   "seed": 9001,
+   "duration_s": 28800.0,
+   "disturbed": false,
+   "class_width_m": 2.5e-05,
+   "wall_limit_s": 3600.0
+  },
+  {
+   "name": "probe_star_elutriation_high",
+   "pool": "batch2",
+   "plant": "star:elutriation_share_per_s_high",
+   "form": "training",
+   "seed": 9001,
+   "duration_s": 28800.0,
+   "disturbed": false,
+   "class_width_m": 2.5e-05,
+   "wall_limit_s": 3600.0
+  }
+ ],
+ "database": {
+  "provenance": {
+   "git/commit": "c0a9b8d675fe16de2395a07ae4a73648de2d4a3a",
+   "git/dirty": false,
+   "python": "3.14.2",
+   "platform": "Windows-11-10.0.26300-SP0",
+   "code/package_dir": "src/twinlink_ml",
+   "code/interpreter": "twinlink_venv/Scripts/python.exe",
+   "code/root_checked": true,
+   "preset/new_study_version": 2,
+   "solver/bed_temperature_bracket": "T_amb+10 K; fallback [T_amb+0.5 K, T_amb+10 K] iff the residual at T_amb+10 K is negative",
+   "heatnetwork/approach_check": "not used",
+   "heatnetwork/fingerprint": "not used"
+  },
+  "dyssol/version": "Version: 1.6.0",
+  "dyssol/materials_db_sha256": "30188fb7a5678054b1819187359b0f5a04517f429ff52d35f0fda33c9b7ae30a",
+  "source": "C:\\Program Files\\Dyssol\\Materials.dmdb",
+  "source_sha256": "30188fb7a5678054b1819187359b0f5a04517f429ff52d35f0fda33c9b7ae30a",
+  "supplements": [
+   {
+    "compound": "H2O_gas",
+    "property": 226,
+    "removed": [
+     "27 226 2 10 10000 1000 1e+09 9.6e-08 $ Dynamic Viscosity [Pa\u00c2\u00b7s]; Constant"
+    ],
+    "added": "27 226 0 273.15 473.15 1000 1e+09 273.15 9.22e-06 298.15 9.87e-06 323.15 1.062e-05 348.15 1.139e-05 373.15 1.227e-05 423.15 1.418e-05 473.15 1.618e-05 \t$ Dynamic Viscosity [Pa s]; List of T-values (PLACEHOLDER, supplemented for the probe)"
+   }
+  ],
+  "sha256": "250dbb22102a28fed0740f1185936903c39d295bcfab655ae578de16b8555f5f",
+  "thermal_constants": {
+   "cp_Air": 1006.0,
+   "cp_Sand": 830.0,
+   "cp_H2O": 4185.0,
+   "cp_H2O_gas": 1906.0,
+   "molar_mass_vapour": 0.0180154,
+   "molar_mass_vapour_is_default": 1.0,
+   "heat_of_vaporization_j_per_kg": 2256985.69002076
+  }
+ },
+ "groups": {
+  "batch1": {
+   "group": "batch1",
+   "workers": 4,
+   "runs": [
+    "probe_s_train",
+    "probe_pl_train",
+    "probe_pl_slow",
+    "probe_pl_fast"
+   ],
+   "wall_s": 3600.117805499998,
+   "resumed": false
+  },
+  "batch2": {
+   "group": "batch2",
+   "workers": 4,
+   "runs": [
+    "probe_s_train_50um",
+    "probe_pl_train_50um",
+    "probe_star_overspray_high",
+    "probe_star_elutriation_high"
+   ],
+   "wall_s": 3600.1686826000005,
+   "resumed": true
+  }
+ },
+ "runs": {
+  "probe_s_train": {
+   "provenance": {
+    "git/commit": "c0a9b8d675fe16de2395a07ae4a73648de2d4a3a",
+    "git/dirty": false,
+    "python": "3.14.2",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "code/package_dir": "src/twinlink_ml",
+    "code/interpreter": "twinlink_venv/Scripts/python.exe",
+    "code/root_checked": true,
+    "preset/new_study_version": 2,
+    "solver/bed_temperature_bracket": "T_amb+10 K; fallback [T_amb+0.5 K, T_amb+10 K] iff the residual at T_amb+10 K is negative",
+    "heatnetwork/approach_check": "not used",
+    "heatnetwork/fingerprint": "not used"
+   },
+   "dyssol/version": "Version: 1.6.0",
+   "dyssol/materials_db_sha256": "30188fb7a5678054b1819187359b0f5a04517f429ff52d35f0fda33c9b7ae30a",
+   "memory_total_bytes": 33461846016,
+   "spec": {
+    "name": "probe_s_train",
+    "pool": "batch1",
+    "plant": "S",
+    "form": "training",
+    "seed": 9001,
+    "duration_s": 28800.0,
+    "disturbed": false,
+    "class_width_m": 2.5e-05,
+    "wall_limit_s": 3600.0
+   },
+   "constants": {
+    "overspray": 0.0,
+    "elutriation_share_per_s": 1e-05,
+    "heat_loss_gas_w_per_m2_k": 0.0
+   },
+   "setup": {
+    "diameter_m": 0.15,
+    "height_m": 0.6,
+    "spray_type": "bottom",
+    "discharge": "const_holdup",
+    "bed_height_set_m": 0.25,
+    "cut_size_m": 0.00075,
+    "separation_stages": 5,
+    "zigzag_width_m": 0.03,
+    "zigzag_depth_m": 0.03,
+    "spray_zone_fraction": 0.05,
+    "spray_zone_residence_s": 10.0,
+    "growth_moment": 2,
+    "overspray": 0.0,
+    "elutriation_share_per_s": 1e-05,
+    "heat_loss_gas_w_per_m2_k": 0.0,
+    "ambient_kelvin": 293.0,
+    "equilibrium_moisture": 0.01,
+    "critical_moisture": 0.2,
+    "drying_exponent": 1.2,
+    "relative_tolerance": 1e-05,
+    "absolute_tolerance": 1e-08,
+    "min_liquid_mass_kg": 0.0001,
+    "suspension_solid_fraction": 0.3,
+    "suspension_kelvin": 293.15,
+    "nuclei_per_spray_solids": 0.008064516129032258,
+    "nuclei_fixed_kg_per_s": null,
+    "nuclei_diameter_m": 0.00015,
+    "nuclei_kelvin": 293.15,
+    "class_gas_kg_per_s": 0.003,
+    "class_gas_kelvin": 293.15,
+    "gas_vapour_fraction": 0.01,
+    "pressure_pa": 101325.0,
+    "bed_solids_kg": 2.0,
+    "bed_kelvin": 313.15,
+    "bed_liquid_fraction": 0.05,
+    "bed_gas_fraction": 0.005,
+    "bed_mean_diameter_m": 0.0004,
+    "bed_diameter_sd_m": 5e-05,
+    "classes": 60,
+    "size_min_m": 0.0001,
+    "size_max_m": 0.0016
+   },
+   "plan": {
+    "seed": 9001,
+    "duration_s": 28800.0,
+    "hold_min_s": 300,
+    "hold_max_s": 900,
+    "channels": [
+     {
+      "name": "gas_temperature_kelvin",
+      "low": 343.15,
+      "high": 373.15
+     },
+     {
+      "name": "gas_mass_flow_kg_per_s",
+      "low": 0.026,
+      "high": 0.04
+     },
+     {
+      "name": "spray_rate_kg_per_s",
+      "low": 0.00025,
+      "high": 0.0005
+     }
+    ],
+    "edge_s": 240.0
+   },
+   "plan_holds": {
+    "gas_temperature_kelvin": 46,
+    "gas_mass_flow_kg_per_s": 45,
+    "spray_rate_kg_per_s": 46
+   },
+   "ambient_kelvin": 293.0,
+   "drift": null,
+   "database_sha256": "250dbb22102a28fed0740f1185936903c39d295bcfab655ae578de16b8555f5f",
+   "workers": 4,
+   "attempts_that_never_started": 0,
+   "run": {
+    "returncode": 0,
+    "wall_s": 1644.9541219999956,
+    "simulation_s": 1567.111,
+    "job_s": 1641.844,
+    "peak_bytes": 893009920,
+    "messages": [],
+    "ok": true,
+    "result_bytes": 1186110224,
+    "export_bytes": 99413970,
+    "process_seconds": 28800.0,
+    "wall_s_per_process_second": 0.05711646256944429,
+    "simulation_s_per_process_second": 0.05441357638888889,
+    "wall_limit_s": 3600.0,
+    "stopped_at_wall_limit": false,
+    "logged_times": 301,
+    "last_logged_process_s": 28349.748969,
+    "times_the_last_one_was_logged": 1,
+    "stuck": false
+   },
+   "messages": {
+    "lines": 0,
+    "errors": 0,
+    "kinds": {},
+    "first": []
+   },
+   "native_grid": {
+    "points": 10030,
+    "end_s": 28800.0,
+    "step_min_s": 2.25203128006e-07,
+    "step_median_s": 1.7526428000001033,
+    "step_max_s": 38.1798744000007,
+    "steps_below_1ms": 125
+   },
+   "plan_applied_max_abs_deviation_on_1s_grid": {
+    "gas_temperature_kelvin": 4.986873136658687e-10,
+    "gas_mass_flow_kg_per_s": 4.97241137153992e-14,
+    "spray_rate_kg_per_s": 4.937456693498987e-16
+   },
+   "feed_compositions": {
+    "gas_vapour_fraction_in": {
+     "planned_min_max": [
+      0.01,
+      0.01
+     ],
+     "exported_min_max": [
+      0.01,
+      0.01
+     ],
+     "max_abs_deviation_on_1s_grid": 0.0
+    },
+    "suspension_solid_fraction_in": {
+     "planned_min_max": [
+      0.3,
+      0.3
+     ],
+     "exported_min_max": [
+      0.3,
+      0.3
+     ],
+     "max_abs_deviation_on_1s_grid": 0.0
+    }
+   },
+   "all_values_finite": true,
+   "not_finite": [],
+   "balances_native": {
+    "solids": {
+     "in_kg": 3.291762056315683,
+     "out_kg": 3.291762057720863,
+     "holdup_change_kg": -2.742019999946166e-07,
+     "residual_kg": 2.727968200222364e-07,
+     "residual_relative_to_in": 8.287258172225401e-08
+    },
+    "water": {
+     "in_kg": 18.023435061431726,
+     "out_kg": 18.104448785889815,
+     "holdup_change_kg": -0.0810006767652688,
+     "residual_kg": -1.3047692819831425e-05,
+     "residual_relative_to_in": -7.23929305116322e-07
+    },
+    "dry_gas": {
+     "in_kg": 1030.0062123528905,
+     "out_kg": 1030.006656475664,
+     "holdup_change_kg": -0.000415005039132001,
+     "residual_kg": -2.9117734255788494e-05,
+     "residual_relative_to_in": -2.8269474403725696e-08
+    },
+    "heat": {
+     "in_j": 82129222.21831068,
+     "out_j": 82110401.40860878,
+     "stored_change_j": 20167.1580647567,
+     "residual_j": -1346.3483628520444,
+     "residual_relative_to_in": -1.6393048984115138e-05
+    }
+   },
+   "first_last": {
+    "product_moisture_kg_per_kg": [
+     0.05291004670634869,
+     0.012333377040868733
+    ],
+    "product_temperature_kelvin": [
+     313.150000379,
+     327.262090904
+    ],
+    "exhaust_temperature_kelvin": [
+     313.15,
+     327.559998223
+    ],
+    "exhaust_humidity_kg_per_kg": [
+     0.010101010101016631,
+     0.021784771306512928
+    ],
+    "bed_moisture_kg_per_kg": [
+     0.052910052910061726,
+     0.01235233793226462
+    ],
+    "bed_solids_kg": [
+     1.999999999997,
+     1.999999725795
+    ],
+    "product_solids_kg_per_s": [
+     0.00012816238838830987,
+     0.00012925642907728584
+    ],
+    "dust_solids_kg_per_s": [
+     1.999999999995768e-05,
+     1.9999997257976993e-05
+    ],
+    "product_d10_m": [
+     0.0003340347042361845,
+     0.0005468862380348536
+    ],
+    "product_d50_m": [
+     0.0004000000000644092,
+     0.0006975309412328565
+    ],
+    "product_d90_m": [
+     0.00046596529603234484,
+     0.0008432980787819414
+    ],
+    "bed_d10_m": [
+     0.00033403470423616085,
+     0.0005468877895262328
+    ],
+    "bed_d50_m": [
+     0.00040000000006441133,
+     0.0006975329987728746
+    ],
+    "bed_d90_m": [
+     0.0004659652960323772,
+     0.0008433004268510833
+    ]
+   },
+   "min_max_after_900_s": {
+    "product_moisture_kg_per_kg": [
+     0.010412918242410868,
+     0.012606622445736494
+    ],
+    "product_temperature_kelvin": [
+     318.68020372267654,
+     353.5046910820517
+    ],
+    "exhaust_temperature_kelvin": [
+     318.9149071336561,
+     353.53529684069844
+    ],
+    "exhaust_humidity_kg_per_kg": [
+     0.014691230228673037,
+     0.02191743898878433
+    ],
+    "bed_moisture_kg_per_kg": [
+     0.010415718800877799,
+     0.01262425454929626
+    ],
+    "bed_solids_kg": [
+     1.999999725795,
+     1.99999999257401
+    ],
+    "product_solids_kg_per_s": [
+     5.7290304756593126e-05,
+     0.0001307566456006856
+    ],
+    "dust_solids_kg_per_s": [
+     1.9999997257976993e-05,
+     2.0001555569835193e-05
+    ],
+    "product_d10_m": [
+     0.0003408520311051252,
+     0.0005468862380348536
+    ],
+    "product_d50_m": [
+     0.00040939756316010485,
+     0.0006975309412328565
+    ],
+    "product_d90_m": [
+     0.0004783394903510262,
+     0.0008432980787819414
+    ],
+    "bed_d10_m": [
+     0.00034085275363195594,
+     0.0005468877895262328
+    ],
+    "bed_d50_m": [
+     0.0004093984370700405,
+     0.0006975329987728746
+    ],
+    "bed_d90_m": [
+     0.00047834107292246957,
+     0.0008433004268510833
+    ]
+   },
+   "top_class_share_at_end": 1.972802286774458e-11,
+   "samples": {
+    "time_s": [
+     0.0,
+     900.0,
+     1800.0,
+     2700.0,
+     3600.0,
+     4500.0,
+     5400.0,
+     6300.0,
+     7200.0,
+     8100.0,
+     9000.0,
+     9900.0,
+     10800.0,
+     11700.0,
+     12600.0,
+     13500.0,
+     14400.0,
+     15300.0,
+     16200.0,
+     17100.0,
+     18000.0,
+     18900.0,
+     19800.0,
+     20700.0,
+     21600.0,
+     22500.0,
+     23400.0,
+     24300.0,
+     25200.0,
+     26100.0,
+     27000.0,
+     27900.0,
+     28800.0
+    ],
+    "bed_d10_m": [
+     0.00033403470423616085,
+     0.00034085275363195594,
+     0.0003462093619797456,
+     0.0003510737876557005,
+     0.0003553135043848952,
+     0.00036077400330790604,
+     0.00036604084845369444,
+     0.0003708704173937446,
+     0.0003768303955031129,
+     0.0003825501228998629,
+     0.00038935868554124684,
+     0.0003965968416534682,
+     0.0004030958679782693,
+     0.000409603504940185,
+     0.00041448557939555196,
+     0.00042267737131058936,
+     0.0004285895811268421,
+     0.0004338468546051088,
+     0.00044110759946310317,
+     0.000448594002534762,
+     0.0004543671838229653,
+     0.0004614376336715697,
+     0.00046821036531966936,
+     0.0004771133960040085,
+     0.00048262758160478957,
+     0.0004894513469164752,
+     0.0004966372674053658,
+     0.0005049085726975419,
+     0.0005132407175969584,
+     0.0005215737187774326,
+     0.0005297666798384389,
+     0.0005369975983770926,
+     0.0005468877895262328
+    ],
+    "bed_d50_m": [
+     0.00040000000006441133,
+     0.0004093984370700405,
+     0.00041553847502820256,
+     0.0004213804087426386,
+     0.0004286551588734887,
+     0.0004368395343198534,
+     0.0004437076097646254,
+     0.0004493917720821705,
+     0.00045708517411843243,
+     0.00046610724665765605,
+     0.0004756200516415781,
+     0.0004844291493901593,
+     0.000493179727768238,
+     0.0005031555667859441,
+     0.0005097705654694833,
+     0.0005195719642780655,
+     0.0005280346886294878,
+     0.0005359918305107676,
+     0.0005457971628960297,
+     0.0005548033111341083,
+     0.0005634272111940252,
+     0.0005739011723819562,
+     0.0005829179547792669,
+     0.0005945216941347486,
+     0.0006032562687592738,
+     0.0006130544941994959,
+     0.0006222794701098931,
+     0.0006346569408717323,
+     0.0006474023965871423,
+     0.0006587728672162313,
+     0.000671398665993549,
+     0.0006831298904503965,
+     0.0006975329987728746
+    ],
+    "bed_d90_m": [
+     0.0004659652960323772,
+     0.00047834107292246957,
+     0.0004880795300385633,
+     0.0004954624776906651,
+     0.0005052061976531487,
+     0.0005168256625488326,
+     0.0005247282278266073,
+     0.0005335130015531839,
+     0.0005433886394698147,
+     0.0005550842809929768,
+     0.0005678376136985249,
+     0.0005785769592371682,
+     0.0005905906140218842,
+     0.0006024620176673947,
+     0.0006116090596589081,
+     0.0006232368953135841,
+     0.000634594379676904,
+     0.0006442651644027843,
+     0.0006566667136124166,
+     0.0006678579509056405,
+     0.0006780797288080893,
+     0.0006917043771838411,
+     0.0007020446449599293,
+     0.0007171654371745033,
+     0.0007272041723831665,
+     0.0007399368068863535,
+     0.0007503368411798117,
+     0.0007663731734523874,
+     0.0007819708806851345,
+     0.0007956184929387111,
+     0.0008115071893260128,
+     0.0008248657569177274,
+     0.0008433004268510833
+    ]
+   },
+   "export_sha256": "cd311611a0ac1dcd31b49f9aeb52292da78b916d235b199296afcfea3542220a",
+   "export_gz_bytes": 37458990,
+   "analysis_wall_s": 7.82320549999713
+  },
+  "probe_pl_train": {
+   "provenance": {
+    "git/commit": "c0a9b8d675fe16de2395a07ae4a73648de2d4a3a",
+    "git/dirty": false,
+    "python": "3.14.2",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "code/package_dir": "src/twinlink_ml",
+    "code/interpreter": "twinlink_venv/Scripts/python.exe",
+    "code/root_checked": true,
+    "preset/new_study_version": 2,
+    "solver/bed_temperature_bracket": "T_amb+10 K; fallback [T_amb+0.5 K, T_amb+10 K] iff the residual at T_amb+10 K is negative",
+    "heatnetwork/approach_check": "not used",
+    "heatnetwork/fingerprint": "not used"
+   },
+   "dyssol/version": "Version: 1.6.0",
+   "dyssol/materials_db_sha256": "30188fb7a5678054b1819187359b0f5a04517f429ff52d35f0fda33c9b7ae30a",
+   "memory_total_bytes": 33461846016,
+   "spec": {
+    "name": "probe_pl_train",
+    "pool": "batch1",
+    "plant": "P-large",
+    "form": "training",
+    "seed": 9001,
+    "duration_s": 28800.0,
+    "disturbed": true,
+    "class_width_m": 2.5e-05,
+    "wall_limit_s": 3600.0
+   },
+   "constants": {
+    "overspray": 0.15,
+    "elutriation_share_per_s": 3e-05,
+    "heat_loss_gas_w_per_m2_k": 9.0
+   },
+   "setup": {
+    "diameter_m": 0.15,
+    "height_m": 0.6,
+    "spray_type": "bottom",
+    "discharge": "const_holdup",
+    "bed_height_set_m": 0.25,
+    "cut_size_m": 0.00075,
+    "separation_stages": 5,
+    "zigzag_width_m": 0.03,
+    "zigzag_depth_m": 0.03,
+    "spray_zone_fraction": 0.05,
+    "spray_zone_residence_s": 10.0,
+    "growth_moment": 2,
+    "overspray": 0.15,
+    "elutriation_share_per_s": 3e-05,
+    "heat_loss_gas_w_per_m2_k": 9.0,
+    "ambient_kelvin": 301.4900831805255,
+    "equilibrium_moisture": 0.01,
+    "critical_moisture": 0.2,
+    "drying_exponent": 1.2,
+    "relative_tolerance": 1e-05,
+    "absolute_tolerance": 1e-08,
+    "min_liquid_mass_kg": 0.0001,
+    "suspension_solid_fraction": 0.3,
+    "suspension_kelvin": 293.15,
+    "nuclei_per_spray_solids": 0.008064516129032258,
+    "nuclei_fixed_kg_per_s": null,
+    "nuclei_diameter_m": 0.00015,
+    "nuclei_kelvin": 293.15,
+    "class_gas_kg_per_s": 0.003,
+    "class_gas_kelvin": 293.15,
+    "gas_vapour_fraction": 0.01,
+    "pressure_pa": 101325.0,
+    "bed_solids_kg": 2.0,
+    "bed_kelvin": 313.15,
+    "bed_liquid_fraction": 0.05,
+    "bed_gas_fraction": 0.005,
+    "bed_mean_diameter_m": 0.0004,
+    "bed_diameter_sd_m": 5e-05,
+    "classes": 60,
+    "size_min_m": 0.0001,
+    "size_max_m": 0.0016
+   },
+   "plan": {
+    "seed": 9001,
+    "duration_s": 28800.0,
+    "hold_min_s": 300,
+    "hold_max_s": 900,
+    "channels": [
+     {
+      "name": "gas_temperature_kelvin",
+      "low": 343.15,
+      "high": 373.15
+     },
+     {
+      "name": "gas_mass_flow_kg_per_s",
+      "low": 0.026,
+      "high": 0.04
+     },
+     {
+      "name": "spray_rate_kg_per_s",
+      "low": 0.00025,
+      "high": 0.0005
+     }
+    ],
+    "edge_s": 240.0
+   },
+   "plan_holds": {
+    "gas_temperature_kelvin": 46,
+    "gas_mass_flow_kg_per_s": 45,
+    "spray_rate_kg_per_s": 46
+   },
+   "ambient_kelvin": 301.4900831805255,
+   "drift": {
+    "gas_vapour_fraction": [
+     [
+      0.0,
+      0.0090622778565996
+     ],
+     [
+      600.0,
+      0.007983741957686207
+     ],
+     [
+      1200.0,
+      0.007859835045937813
+     ],
+     [
+      1800.0,
+      0.00771316437551145
+     ],
+     [
+      2400.0,
+      0.00862667365384506
+     ],
+     [
+      3000.0,
+      0.00745884050538409
+     ],
+     [
+      3600.0,
+      0.008590899642362924
+     ],
+     [
+      4200.0,
+      0.008489436199252213
+     ],
+     [
+      4800.0,
+      0.008015984822888534
+     ],
+     [
+      5400.0,
+      0.008503574829147958
+     ],
+     [
+      6000.0,
+      0.009037785010804692
+     ],
+     [
+      6600.0,
+      0.010556562364264685
+     ],
+     [
+      7200.0,
+      0.010153233868848753
+     ],
+     [
+      7800.0,
+      0.009764315791739905
+     ],
+     [
+      8400.0,
+      0.009764628389627359
+     ],
+     [
+      9000.0,
+      0.007146511620630782
+     ],
+     [
+      9600.0,
+      0.006944153625521983
+     ],
+     [
+      10200.0,
+      0.008101979178187306
+     ],
+     [
+      10800.0,
+      0.007592133538359797
+     ],
+     [
+      11400.0,
+      0.008991078994739271
+     ],
+     [
+      12000.0,
+      0.00832364644242009
+     ],
+     [
+      12600.0,
+      0.009005366924055316
+     ],
+     [
+      13200.0,
+      0.009320782633167475
+     ],
+     [
+      13800.0,
+      0.008206321507354829
+     ],
+     [
+      14400.0,
+      0.008787639011926559
+     ],
+     [
+      15000.0,
+      0.008372182428094052
+     ],
+     [
+      15600.0,
+      0.009151417717211842
+     ],
+     [
+      16200.0,
+      0.008432493295380003
+     ],
+     [
+      16800.0,
+      0.007639467461200748
+     ],
+     [
+      17400.0,
+      0.006069524269142965
+     ],
+     [
+      18000.0,
+      0.005345993372146935
+     ],
+     [
+      18600.0,
+      0.004863705835057937
+     ],
+     [
+      19200.0,
+      0.005514241787056235
+     ],
+     [
+      19800.0,
+      0.006754110285515397
+     ],
+     [
+      20400.0,
+      0.00616135373211687
+     ],
+     [
+      21000.0,
+      0.0062637900502239986
+     ],
+     [
+      21600.0,
+      0.0076089381323314696
+     ],
+     [
+      22200.0,
+      0.006547927296714685
+     ],
+     [
+      22800.0,
+      0.007427448889881791
+     ],
+     [
+      23400.0,
+      0.004649590026212248
+     ],
+     [
+      24000.0,
+      0.004
+     ],
+     [
+      24600.0,
+      0.004854850470201481
+     ],
+     [
+      25200.0,
+      0.004224048966424366
+     ],
+     [
+      25800.0,
+      0.0059889281875545606
+     ],
+     [
+      26400.0,
+      0.005649728220181942
+     ],
+     [
+      27000.0,
+      0.00607725959474853
+     ],
+     [
+      27600.0,
+      0.006317544292342027
+     ],
+     [
+      28200.0,
+      0.005378820390396687
+     ],
+     [
+      28800.0,
+      0.005141350449562896
+     ]
+    ],
+    "suspension_solid_fraction": [
+     [
+      0.0,
+      0.2841665832836023
+     ],
+     [
+      600.0,
+      0.29489733684402386
+     ],
+     [
+      1200.0,
+      0.2912657210115232
+     ],
+     [
+      1800.0,
+      0.2942621327358748
+     ],
+     [
+      2400.0,
+      0.2937333657398298
+     ],
+     [
+      3000.0,
+      0.294612018716968
+     ],
+     [
+      3600.0,
+      0.29400183217078124
+     ],
+     [
+      4200.0,
+      0.30077331184513384
+     ],
+     [
+      4800.0,
+      0.29070824086231173
+     ],
+     [
+      5400.0,
+      0.2891439506005421
+     ],
+     [
+      6000.0,
+      0.29256063246740677
+     ],
+     [
+      6600.0,
+      0.2954692756341354
+     ],
+     [
+      7200.0,
+      0.28805445245922034
+     ],
+     [
+      7800.0,
+      0.28783444103201494
+     ],
+     [
+      8400.0,
+      0.2871780242702851
+     ],
+     [
+      9000.0,
+      0.3057046684601409
+     ],
+     [
+      9600.0,
+      0.2892730276391212
+     ],
+     [
+      10200.0,
+      0.29127421471666487
+     ],
+     [
+      10800.0,
+      0.2937939774230673
+     ],
+     [
+      11400.0,
+      0.2969655900753477
+     ],
+     [
+      12000.0,
+      0.3004988403137038
+     ],
+     [
+      12600.0,
+      0.31000430762882525
+     ],
+     [
+      13200.0,
+      0.31495373705217666
+     ],
+     [
+      13800.0,
+      0.30808758424278926
+     ],
+     [
+      14400.0,
+      0.3037339666863043
+     ],
+     [
+      15000.0,
+      0.2956811921587487
+     ],
+     [
+      15600.0,
+      0.2887634723453814
+     ],
+     [
+      16200.0,
+      0.2790847582680817
+     ],
+     [
+      16800.0,
+      0.2860806714508769
+     ],
+     [
+      17400.0,
+      0.2955078841740677
+     ],
+     [
+      18000.0,
+      0.291647333811728
+     ],
+     [
+      18600.0,
+      0.29391223651706455
+     ],
+     [
+      19200.0,
+      0.2918824693022409
+     ],
+     [
+      19800.0,
+      0.29041850613636483
+     ],
+     [
+      20400.0,
+      0.29581920790705807
+     ],
+     [
+      21000.0,
+      0.3048697040041267
+     ],
+     [
+      21600.0,
+      0.29819786936893045
+     ],
+     [
+      22200.0,
+      0.2951992161572007
+     ],
+     [
+      22800.0,
+      0.29928645669909076
+     ],
+     [
+      23400.0,
+      0.3038110375868042
+     ],
+     [
+      24000.0,
+      0.3023361398317807
+     ],
+     [
+      24600.0,
+      0.302588599559751
+     ],
+     [
+      25200.0,
+      0.30654671932863636
+     ],
+     [
+      25800.0,
+      0.3135509875362631
+     ],
+     [
+      26400.0,
+      0.32013899554766795
+     ],
+     [
+      27000.0,
+      0.33994539188826484
+     ],
+     [
+      27600.0,
+      0.3373120698758207
+     ],
+     [
+      28200.0,
+      0.3337163738078372
+     ],
+     [
+      28800.0,
+      0.3395618637919437
+     ]
+    ]
+   },
+   "database_sha256": "250dbb22102a28fed0740f1185936903c39d295bcfab655ae578de16b8555f5f",
+   "workers": 4,
+   "attempts_that_never_started": 0,
+   "run": {
+    "returncode": 0,
+    "wall_s": 3175.2368824000005,
+    "simulation_s": 3052.87,
+    "job_s": 3170.337,
+    "peak_bytes": 1171263488,
+    "messages": [],
+    "ok": true,
+    "result_bytes": 1707592256,
+    "export_bytes": 141368665,
+    "process_seconds": 28800.0,
+    "wall_s_per_process_second": 0.11025128063888891,
+    "simulation_s_per_process_second": 0.10600243055555555,
+    "wall_limit_s": 3600.0,
+    "stopped_at_wall_limit": false,
+    "logged_times": 587,
+    "last_logged_process_s": 28784.979647,
+    "times_the_last_one_was_logged": 1,
+    "stuck": false
+   },
+   "messages": {
+    "lines": 0,
+    "errors": 0,
+    "kinds": {},
+    "first": []
+   },
+   "native_grid": {
+    "points": 14321,
+    "end_s": 28800.0,
+    "step_min_s": 2.25386295602e-07,
+    "step_median_s": 0.32614669999748,
+    "step_max_s": 32.219778900001984,
+    "steps_below_1ms": 121
+   },
+   "plan_applied_max_abs_deviation_on_1s_grid": {
+    "gas_temperature_kelvin": 4.986873136658687e-10,
+    "gas_mass_flow_kg_per_s": 4.97241137153992e-14,
+    "spray_rate_kg_per_s": 4.937456693498987e-16
+   },
+   "feed_compositions": {
+    "gas_vapour_fraction_in": {
+     "planned_min_max": [
+      0.004,
+      0.010556562364264685
+     ],
+     "exported_min_max": [
+      0.004,
+      0.0105565623643
+     ],
+     "max_abs_deviation_on_1s_grid": 4.8752668568852187e-14
+    },
+    "suspension_solid_fraction_in": {
+     "planned_min_max": [
+      0.2790847582680817,
+      0.33994539188826484
+     ],
+     "exported_min_max": [
+      0.279084758268,
+      0.339945391888
+     ],
+     "max_abs_deviation_on_1s_grid": 4.989897384177766e-13
+    }
+   },
+   "all_values_finite": true,
+   "not_finite": [],
+   "balances_native": {
+    "solids": {
+     "in_kg": 3.296989781922708,
+     "out_kg": 3.2969890128187833,
+     "holdup_change_kg": -2.277329997912858e-07,
+     "residual_kg": 9.968369243384956e-07,
+     "residual_relative_to_in": 3.0234759288734267e-07
+    },
+    "water": {
+     "in_kg": 15.526858488644438,
+     "out_kg": 15.609431325751645,
+     "holdup_change_kg": -0.08256554776641528,
+     "residual_kg": -7.289340792138166e-06,
+     "residual_relative_to_in": -4.6946655677123756e-07
+    },
+    "dry_gas": {
+     "in_kg": 1032.4980591666822,
+     "out_kg": 1032.4984391903213,
+     "holdup_change_kg": -0.00037834908360299957,
+     "residual_kg": -1.6745554786284922e-06,
+     "residual_relative_to_in": -1.6218485485386844e-09
+    },
+    "heat": {
+     "in_j": 76367458.47242928,
+     "out_j": 73420888.35574602,
+     "stored_change_j": 24079.82992822149,
+     "residual_j": 2922490.286755038,
+     "residual_relative_to_in": 0.038268790728581546
+    }
+   },
+   "first_last": {
+    "product_moisture_kg_per_kg": [
+     0.0529100467063487,
+     0.011594176466354323
+    ],
+    "product_temperature_kelvin": [
+     313.150000379,
+     329.666245443
+    ],
+    "exhaust_temperature_kelvin": [
+     313.099254474,
+     329.623373886
+    ],
+    "exhaust_humidity_kg_per_kg": [
+     0.010101010101003357,
+     0.014991140657641712
+    ],
+    "bed_moisture_kg_per_kg": [
+     0.052910052910141094,
+     0.011603706502063828
+    ],
+    "bed_solids_kg": [
+     1.999999999994,
+     1.9999997722610001
+    ],
+    "product_solids_kg_per_s": [
+     5.9522234810764843e-05,
+     8.364368684194114e-05
+    ],
+    "dust_solids_kg_per_s": [
+     8.088298792729268e-05,
+     8.513815925237071e-05
+    ],
+    "product_d10_m": [
+     0.0003340347042361845,
+     0.0005079588462925444
+    ],
+    "product_d50_m": [
+     0.0004000000000644092,
+     0.0006439236910830911
+    ],
+    "product_d90_m": [
+     0.00046596529603234484,
+     0.0007770188755195556
+    ],
+    "bed_d10_m": [
+     0.00033403470423616085,
+     0.0005079599827252717
+    ],
+    "bed_d50_m": [
+     0.00040000000006441133,
+     0.0006439254969743311
+    ],
+    "bed_d90_m": [
+     0.0004659652960323772,
+     0.0007770214269380698
+    ]
+   },
+   "min_max_after_900_s": {
+    "product_moisture_kg_per_kg": [
+     0.01031437705392125,
+     0.011891279314257352
+    ],
+    "product_temperature_kelvin": [
+     320.2067073534212,
+     351.7546423507225
+    ],
+    "exhaust_temperature_kelvin": [
+     320.2392302460579,
+     351.5729178676482
+    ],
+    "exhaust_humidity_kg_per_kg": [
+     0.010768458998123648,
+     0.018007995318640058
+    ],
+    "bed_moisture_kg_per_kg": [
+     0.010315921942563259,
+     0.01189919595086998
+    ],
+    "bed_solids_kg": [
+     1.9999997722610001,
+     1.9999999937794875
+    ],
+    "product_solids_kg_per_s": [
+     3.5306996237403813e-06,
+     8.364368684194114e-05
+    ],
+    "dust_solids_kg_per_s": [
+     7.110217865574955e-05,
+     8.513815925237071e-05
+    ],
+    "product_d10_m": [
+     0.0003395544281460214,
+     0.0005079588462925444
+    ],
+    "product_d50_m": [
+     0.00040775666956226344,
+     0.0006439236910830911
+    ],
+    "product_d90_m": [
+     0.0004750919871083382,
+     0.0007770188755195556
+    ],
+    "bed_d10_m": [
+     0.00033955492221194645,
+     0.0005079599827252717
+    ],
+    "bed_d50_m": [
+     0.00040775728742797445,
+     0.0006439254969743311
+    ],
+    "bed_d90_m": [
+     0.0004750931933104704,
+     0.0007770214269380698
+    ]
+   },
+   "top_class_share_at_end": 2.8449384755890784e-14,
+   "samples": {
+    "time_s": [
+     0.0,
+     900.0,
+     1800.0,
+     2700.0,
+     3600.0,
+     4500.0,
+     5400.0,
+     6300.0,
+     7200.0,
+     8100.0,
+     9000.0,
+     9900.0,
+     10800.0,
+     11700.0,
+     12600.0,
+     13500.0,
+     14400.0,
+     15300.0,
+     16200.0,
+     17100.0,
+     18000.0,
+     18900.0,
+     19800.0,
+     20700.0,
+     21600.0,
+     22500.0,
+     23400.0,
+     24300.0,
+     25200.0,
+     26100.0,
+     27000.0,
+     27900.0,
+     28800.0
+    ],
+    "bed_d10_m": [
+     0.00033403470423616085,
+     0.00033955492221194645,
+     0.00034377225296071005,
+     0.00034818877729278806,
+     0.00035227429142820147,
+     0.0003564313548450993,
+     0.00036021967728673104,
+     0.0003635926558607547,
+     0.0003685195849703764,
+     0.0003750436428774314,
+     0.0003796275785886963,
+     0.0003842840434999968,
+     0.0003894455613495579,
+     0.00039603489533809525,
+     0.0004006802227550523,
+     0.0004058725402644741,
+     0.0004106539329100983,
+     0.0004154510620696309,
+     0.00042177297912391096,
+     0.00042695959576998334,
+     0.00043126126206892516,
+     0.00043692655839442404,
+     0.0004422175108296541,
+     0.00044995637195778776,
+     0.00045419309307169085,
+     0.00045920906877714964,
+     0.0004644439214299274,
+     0.00047216077483829184,
+     0.0004790564959755088,
+     0.00048496237584882165,
+     0.0004926076087793365,
+     0.0005005459635910116,
+     0.0005079599827252717
+    ],
+    "bed_d50_m": [
+     0.00040000000006441133,
+     0.00040775728742797445,
+     0.00041282256847853565,
+     0.00041760680853375004,
+     0.0004234962430541708,
+     0.0004304666904589283,
+     0.0004360778049034997,
+     0.00044061771205279723,
+     0.0004467260999695659,
+     0.0004541113678503079,
+     0.00046179524479735874,
+     0.00046880797588701655,
+     0.00047593707196951396,
+     0.00048405273189746864,
+     0.0004894851266316903,
+     0.0004978836161490319,
+     0.000505034921105316,
+     0.0005114621491957281,
+     0.0005190806354868746,
+     0.0005259970006414888,
+     0.0005329212115278531,
+     0.0005411852177172442,
+     0.0005481825284036801,
+     0.0005575227106962086,
+     0.0005645209747439566,
+     0.000572270487394752,
+     0.0005797999206272164,
+     0.0005897303093593961,
+     0.0006000824193489728,
+     0.0006095303159770146,
+     0.0006204889784498846,
+     0.000631057861170318,
+     0.0006439254969743311
+    ],
+    "bed_d90_m": [
+     0.0004659652960323772,
+     0.0004750931933104704,
+     0.0004839002437091718,
+     0.0004906820770503496,
+     0.0004976709521592934,
+     0.0005077937869426584,
+     0.0005155812062080387,
+     0.0005210346737889578,
+     0.0005291370018237168,
+     0.0005394756543649378,
+     0.0005484824891609245,
+     0.0005586772362165703,
+     0.0005677991285939291,
+     0.0005774808789739854,
+     0.000585316410077505,
+     0.0005956594828337162,
+     0.0006045662984768719,
+     0.0006132448093563109,
+     0.0006222062396348233,
+     0.0006312295228745876,
+     0.0006401153003002113,
+     0.000649481997971593,
+     0.0006592055826208401,
+     0.0006704388485382122,
+     0.0006790338290681976,
+     0.000689207506038346,
+     0.0006977068457691104,
+     0.0007107501486916095,
+     0.0007228998142260135,
+     0.0007351500023557115,
+     0.0007480850275340472,
+     0.0007617310773530676,
+     0.0007770214269380698
+    ]
+   },
+   "export_sha256": "23a530fbf5288c535d3136a3ccad110188c835d861b30bfc8c6f07f4d6cb2033",
+   "export_gz_bytes": 50424025,
+   "analysis_wall_s": 10.993612800004485
+  },
+  "probe_pl_slow": {
+   "provenance": {
+    "git/commit": "c0a9b8d675fe16de2395a07ae4a73648de2d4a3a",
+    "git/dirty": false,
+    "python": "3.14.2",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "code/package_dir": "src/twinlink_ml",
+    "code/interpreter": "twinlink_venv/Scripts/python.exe",
+    "code/root_checked": true,
+    "preset/new_study_version": 2,
+    "solver/bed_temperature_bracket": "T_amb+10 K; fallback [T_amb+0.5 K, T_amb+10 K] iff the residual at T_amb+10 K is negative",
+    "heatnetwork/approach_check": "not used",
+    "heatnetwork/fingerprint": "not used"
+   },
+   "dyssol/version": "Version: 1.6.0",
+   "dyssol/materials_db_sha256": "30188fb7a5678054b1819187359b0f5a04517f429ff52d35f0fda33c9b7ae30a",
+   "memory_total_bytes": 33461846016,
+   "spec": {
+    "name": "probe_pl_slow",
+    "pool": "batch1",
+    "plant": "P-large",
+    "form": "slow",
+    "seed": 9001,
+    "duration_s": 28800.0,
+    "disturbed": true,
+    "class_width_m": 2.5e-05,
+    "wall_limit_s": 3600.0
+   },
+   "constants": {
+    "overspray": 0.15,
+    "elutriation_share_per_s": 3e-05,
+    "heat_loss_gas_w_per_m2_k": 9.0
+   },
+   "setup": {
+    "diameter_m": 0.15,
+    "height_m": 0.6,
+    "spray_type": "bottom",
+    "discharge": "const_holdup",
+    "bed_height_set_m": 0.25,
+    "cut_size_m": 0.00075,
+    "separation_stages": 5,
+    "zigzag_width_m": 0.03,
+    "zigzag_depth_m": 0.03,
+    "spray_zone_fraction": 0.05,
+    "spray_zone_residence_s": 10.0,
+    "growth_moment": 2,
+    "overspray": 0.15,
+    "elutriation_share_per_s": 3e-05,
+    "heat_loss_gas_w_per_m2_k": 9.0,
+    "ambient_kelvin": 301.4900831805255,
+    "equilibrium_moisture": 0.01,
+    "critical_moisture": 0.2,
+    "drying_exponent": 1.2,
+    "relative_tolerance": 1e-05,
+    "absolute_tolerance": 1e-08,
+    "min_liquid_mass_kg": 0.0001,
+    "suspension_solid_fraction": 0.3,
+    "suspension_kelvin": 293.15,
+    "nuclei_per_spray_solids": 0.008064516129032258,
+    "nuclei_fixed_kg_per_s": null,
+    "nuclei_diameter_m": 0.00015,
+    "nuclei_kelvin": 293.15,
+    "class_gas_kg_per_s": 0.003,
+    "class_gas_kelvin": 293.15,
+    "gas_vapour_fraction": 0.01,
+    "pressure_pa": 101325.0,
+    "bed_solids_kg": 2.0,
+    "bed_kelvin": 313.15,
+    "bed_liquid_fraction": 0.05,
+    "bed_gas_fraction": 0.005,
+    "bed_mean_diameter_m": 0.0004,
+    "bed_diameter_sd_m": 5e-05,
+    "classes": 60,
+    "size_min_m": 0.0001,
+    "size_max_m": 0.0016
+   },
+   "plan": {
+    "seed": 9001,
+    "duration_s": 28800.0,
+    "hold_min_s": 900,
+    "hold_max_s": 2700,
+    "channels": [
+     {
+      "name": "gas_temperature_kelvin",
+      "low": 343.15,
+      "high": 373.15
+     },
+     {
+      "name": "gas_mass_flow_kg_per_s",
+      "low": 0.026,
+      "high": 0.04
+     },
+     {
+      "name": "spray_rate_kg_per_s",
+      "low": 0.00025,
+      "high": 0.0005
+     }
+    ],
+    "edge_s": 720.0
+   },
+   "plan_holds": {
+    "gas_temperature_kelvin": 15,
+    "gas_mass_flow_kg_per_s": 16,
+    "spray_rate_kg_per_s": 16
+   },
+   "ambient_kelvin": 301.4900831805255,
+   "drift": {
+    "gas_vapour_fraction": [
+     [
+      0.0,
+      0.0090622778565996
+     ],
+     [
+      600.0,
+      0.007983741957686207
+     ],
+     [
+      1200.0,
+      0.007859835045937813
+     ],
+     [
+      1800.0,
+      0.00771316437551145
+     ],
+     [
+      2400.0,
+      0.00862667365384506
+     ],
+     [
+      3000.0,
+      0.00745884050538409
+     ],
+     [
+      3600.0,
+      0.008590899642362924
+     ],
+     [
+      4200.0,
+      0.008489436199252213
+     ],
+     [
+      4800.0,
+      0.008015984822888534
+     ],
+     [
+      5400.0,
+      0.008503574829147958
+     ],
+     [
+      6000.0,
+      0.009037785010804692
+     ],
+     [
+      6600.0,
+      0.010556562364264685
+     ],
+     [
+      7200.0,
+      0.010153233868848753
+     ],
+     [
+      7800.0,
+      0.009764315791739905
+     ],
+     [
+      8400.0,
+      0.009764628389627359
+     ],
+     [
+      9000.0,
+      0.007146511620630782
+     ],
+     [
+      9600.0,
+      0.006944153625521983
+     ],
+     [
+      10200.0,
+      0.008101979178187306
+     ],
+     [
+      10800.0,
+      0.007592133538359797
+     ],
+     [
+      11400.0,
+      0.008991078994739271
+     ],
+     [
+      12000.0,
+      0.00832364644242009
+     ],
+     [
+      12600.0,
+      0.009005366924055316
+     ],
+     [
+      13200.0,
+      0.009320782633167475
+     ],
+     [
+      13800.0,
+      0.008206321507354829
+     ],
+     [
+      14400.0,
+      0.008787639011926559
+     ],
+     [
+      15000.0,
+      0.008372182428094052
+     ],
+     [
+      15600.0,
+      0.009151417717211842
+     ],
+     [
+      16200.0,
+      0.008432493295380003
+     ],
+     [
+      16800.0,
+      0.007639467461200748
+     ],
+     [
+      17400.0,
+      0.006069524269142965
+     ],
+     [
+      18000.0,
+      0.005345993372146935
+     ],
+     [
+      18600.0,
+      0.004863705835057937
+     ],
+     [
+      19200.0,
+      0.005514241787056235
+     ],
+     [
+      19800.0,
+      0.006754110285515397
+     ],
+     [
+      20400.0,
+      0.00616135373211687
+     ],
+     [
+      21000.0,
+      0.0062637900502239986
+     ],
+     [
+      21600.0,
+      0.0076089381323314696
+     ],
+     [
+      22200.0,
+      0.006547927296714685
+     ],
+     [
+      22800.0,
+      0.007427448889881791
+     ],
+     [
+      23400.0,
+      0.004649590026212248
+     ],
+     [
+      24000.0,
+      0.004
+     ],
+     [
+      24600.0,
+      0.004854850470201481
+     ],
+     [
+      25200.0,
+      0.004224048966424366
+     ],
+     [
+      25800.0,
+      0.0059889281875545606
+     ],
+     [
+      26400.0,
+      0.005649728220181942
+     ],
+     [
+      27000.0,
+      0.00607725959474853
+     ],
+     [
+      27600.0,
+      0.006317544292342027
+     ],
+     [
+      28200.0,
+      0.005378820390396687
+     ],
+     [
+      28800.0,
+      0.005141350449562896
+     ]
+    ],
+    "suspension_solid_fraction": [
+     [
+      0.0,
+      0.2841665832836023
+     ],
+     [
+      600.0,
+      0.29489733684402386
+     ],
+     [
+      1200.0,
+      0.2912657210115232
+     ],
+     [
+      1800.0,
+      0.2942621327358748
+     ],
+     [
+      2400.0,
+      0.2937333657398298
+     ],
+     [
+      3000.0,
+      0.294612018716968
+     ],
+     [
+      3600.0,
+      0.29400183217078124
+     ],
+     [
+      4200.0,
+      0.30077331184513384
+     ],
+     [
+      4800.0,
+      0.29070824086231173
+     ],
+     [
+      5400.0,
+      0.2891439506005421
+     ],
+     [
+      6000.0,
+      0.29256063246740677
+     ],
+     [
+      6600.0,
+      0.2954692756341354
+     ],
+     [
+      7200.0,
+      0.28805445245922034
+     ],
+     [
+      7800.0,
+      0.28783444103201494
+     ],
+     [
+      8400.0,
+      0.2871780242702851
+     ],
+     [
+      9000.0,
+      0.3057046684601409
+     ],
+     [
+      9600.0,
+      0.2892730276391212
+     ],
+     [
+      10200.0,
+      0.29127421471666487
+     ],
+     [
+      10800.0,
+      0.2937939774230673
+     ],
+     [
+      11400.0,
+      0.2969655900753477
+     ],
+     [
+      12000.0,
+      0.3004988403137038
+     ],
+     [
+      12600.0,
+      0.31000430762882525
+     ],
+     [
+      13200.0,
+      0.31495373705217666
+     ],
+     [
+      13800.0,
+      0.30808758424278926
+     ],
+     [
+      14400.0,
+      0.3037339666863043
+     ],
+     [
+      15000.0,
+      0.2956811921587487
+     ],
+     [
+      15600.0,
+      0.2887634723453814
+     ],
+     [
+      16200.0,
+      0.2790847582680817
+     ],
+     [
+      16800.0,
+      0.2860806714508769
+     ],
+     [
+      17400.0,
+      0.2955078841740677
+     ],
+     [
+      18000.0,
+      0.291647333811728
+     ],
+     [
+      18600.0,
+      0.29391223651706455
+     ],
+     [
+      19200.0,
+      0.2918824693022409
+     ],
+     [
+      19800.0,
+      0.29041850613636483
+     ],
+     [
+      20400.0,
+      0.29581920790705807
+     ],
+     [
+      21000.0,
+      0.3048697040041267
+     ],
+     [
+      21600.0,
+      0.29819786936893045
+     ],
+     [
+      22200.0,
+      0.2951992161572007
+     ],
+     [
+      22800.0,
+      0.29928645669909076
+     ],
+     [
+      23400.0,
+      0.3038110375868042
+     ],
+     [
+      24000.0,
+      0.3023361398317807
+     ],
+     [
+      24600.0,
+      0.302588599559751
+     ],
+     [
+      25200.0,
+      0.30654671932863636
+     ],
+     [
+      25800.0,
+      0.3135509875362631
+     ],
+     [
+      26400.0,
+      0.32013899554766795
+     ],
+     [
+      27000.0,
+      0.33994539188826484
+     ],
+     [
+      27600.0,
+      0.3373120698758207
+     ],
+     [
+      28200.0,
+      0.3337163738078372
+     ],
+     [
+      28800.0,
+      0.3395618637919437
+     ]
+    ]
+   },
+   "database_sha256": "250dbb22102a28fed0740f1185936903c39d295bcfab655ae578de16b8555f5f",
+   "workers": 4,
+   "attempts_that_never_started": 0,
+   "run": {
+    "returncode": -9,
+    "wall_s": 3600.077709099998,
+    "simulation_s": null,
+    "job_s": null,
+    "peak_bytes": 1210478592,
+    "messages": [
+     "Error: stopped at the wall-time limit of 3600 s"
+    ],
+    "ok": false,
+    "result_bytes": null,
+    "export_bytes": null,
+    "process_seconds": 28800.0,
+    "wall_s_per_process_second": 0.12500269823263882,
+    "wall_limit_s": 3600.0,
+    "stopped_at_wall_limit": true,
+    "logged_times": 697,
+    "last_logged_process_s": 17107.108231,
+    "times_the_last_one_was_logged": 1,
+    "stuck": false
+   },
+   "messages": {
+    "lines": 1,
+    "errors": 1,
+    "kinds": {
+     "Error: stopped at the wall-time limit of # s": 1
+    },
+    "first": [
+     "Error: stopped at the wall-time limit of 3600 s"
+    ]
+   }
+  },
+  "probe_pl_fast": {
+   "provenance": {
+    "git/commit": "c0a9b8d675fe16de2395a07ae4a73648de2d4a3a",
+    "git/dirty": false,
+    "python": "3.14.2",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "code/package_dir": "src/twinlink_ml",
+    "code/interpreter": "twinlink_venv/Scripts/python.exe",
+    "code/root_checked": true,
+    "preset/new_study_version": 2,
+    "solver/bed_temperature_bracket": "T_amb+10 K; fallback [T_amb+0.5 K, T_amb+10 K] iff the residual at T_amb+10 K is negative",
+    "heatnetwork/approach_check": "not used",
+    "heatnetwork/fingerprint": "not used"
+   },
+   "dyssol/version": "Version: 1.6.0",
+   "dyssol/materials_db_sha256": "30188fb7a5678054b1819187359b0f5a04517f429ff52d35f0fda33c9b7ae30a",
+   "memory_total_bytes": 33461846016,
+   "spec": {
+    "name": "probe_pl_fast",
+    "pool": "batch1",
+    "plant": "P-large",
+    "form": "fast",
+    "seed": 9001,
+    "duration_s": 28800.0,
+    "disturbed": true,
+    "class_width_m": 2.5e-05,
+    "wall_limit_s": 3600.0
+   },
+   "constants": {
+    "overspray": 0.15,
+    "elutriation_share_per_s": 3e-05,
+    "heat_loss_gas_w_per_m2_k": 9.0
+   },
+   "setup": {
+    "diameter_m": 0.15,
+    "height_m": 0.6,
+    "spray_type": "bottom",
+    "discharge": "const_holdup",
+    "bed_height_set_m": 0.25,
+    "cut_size_m": 0.00075,
+    "separation_stages": 5,
+    "zigzag_width_m": 0.03,
+    "zigzag_depth_m": 0.03,
+    "spray_zone_fraction": 0.05,
+    "spray_zone_residence_s": 10.0,
+    "growth_moment": 2,
+    "overspray": 0.15,
+    "elutriation_share_per_s": 3e-05,
+    "heat_loss_gas_w_per_m2_k": 9.0,
+    "ambient_kelvin": 301.4900831805255,
+    "equilibrium_moisture": 0.01,
+    "critical_moisture": 0.2,
+    "drying_exponent": 1.2,
+    "relative_tolerance": 1e-05,
+    "absolute_tolerance": 1e-08,
+    "min_liquid_mass_kg": 0.0001,
+    "suspension_solid_fraction": 0.3,
+    "suspension_kelvin": 293.15,
+    "nuclei_per_spray_solids": 0.008064516129032258,
+    "nuclei_fixed_kg_per_s": null,
+    "nuclei_diameter_m": 0.00015,
+    "nuclei_kelvin": 293.15,
+    "class_gas_kg_per_s": 0.003,
+    "class_gas_kelvin": 293.15,
+    "gas_vapour_fraction": 0.01,
+    "pressure_pa": 101325.0,
+    "bed_solids_kg": 2.0,
+    "bed_kelvin": 313.15,
+    "bed_liquid_fraction": 0.05,
+    "bed_gas_fraction": 0.005,
+    "bed_mean_diameter_m": 0.0004,
+    "bed_diameter_sd_m": 5e-05,
+    "classes": 60,
+    "size_min_m": 0.0001,
+    "size_max_m": 0.0016
+   },
+   "plan": {
+    "seed": 9001,
+    "duration_s": 28800.0,
+    "hold_min_s": 100,
+    "hold_max_s": 300,
+    "channels": [
+     {
+      "name": "gas_temperature_kelvin",
+      "low": 343.15,
+      "high": 373.15
+     },
+     {
+      "name": "gas_mass_flow_kg_per_s",
+      "low": 0.026,
+      "high": 0.04
+     },
+     {
+      "name": "spray_rate_kg_per_s",
+      "low": 0.00025,
+      "high": 0.0005
+     }
+    ],
+    "edge_s": 80.0
+   },
+   "plan_holds": {
+    "gas_temperature_kelvin": 140,
+    "gas_mass_flow_kg_per_s": 143,
+    "spray_rate_kg_per_s": 147
+   },
+   "ambient_kelvin": 301.4900831805255,
+   "drift": {
+    "gas_vapour_fraction": [
+     [
+      0.0,
+      0.0090622778565996
+     ],
+     [
+      600.0,
+      0.007983741957686207
+     ],
+     [
+      1200.0,
+      0.007859835045937813
+     ],
+     [
+      1800.0,
+      0.00771316437551145
+     ],
+     [
+      2400.0,
+      0.00862667365384506
+     ],
+     [
+      3000.0,
+      0.00745884050538409
+     ],
+     [
+      3600.0,
+      0.008590899642362924
+     ],
+     [
+      4200.0,
+      0.008489436199252213
+     ],
+     [
+      4800.0,
+      0.008015984822888534
+     ],
+     [
+      5400.0,
+      0.008503574829147958
+     ],
+     [
+      6000.0,
+      0.009037785010804692
+     ],
+     [
+      6600.0,
+      0.010556562364264685
+     ],
+     [
+      7200.0,
+      0.010153233868848753
+     ],
+     [
+      7800.0,
+      0.009764315791739905
+     ],
+     [
+      8400.0,
+      0.009764628389627359
+     ],
+     [
+      9000.0,
+      0.007146511620630782
+     ],
+     [
+      9600.0,
+      0.006944153625521983
+     ],
+     [
+      10200.0,
+      0.008101979178187306
+     ],
+     [
+      10800.0,
+      0.007592133538359797
+     ],
+     [
+      11400.0,
+      0.008991078994739271
+     ],
+     [
+      12000.0,
+      0.00832364644242009
+     ],
+     [
+      12600.0,
+      0.009005366924055316
+     ],
+     [
+      13200.0,
+      0.009320782633167475
+     ],
+     [
+      13800.0,
+      0.008206321507354829
+     ],
+     [
+      14400.0,
+      0.008787639011926559
+     ],
+     [
+      15000.0,
+      0.008372182428094052
+     ],
+     [
+      15600.0,
+      0.009151417717211842
+     ],
+     [
+      16200.0,
+      0.008432493295380003
+     ],
+     [
+      16800.0,
+      0.007639467461200748
+     ],
+     [
+      17400.0,
+      0.006069524269142965
+     ],
+     [
+      18000.0,
+      0.005345993372146935
+     ],
+     [
+      18600.0,
+      0.004863705835057937
+     ],
+     [
+      19200.0,
+      0.005514241787056235
+     ],
+     [
+      19800.0,
+      0.006754110285515397
+     ],
+     [
+      20400.0,
+      0.00616135373211687
+     ],
+     [
+      21000.0,
+      0.0062637900502239986
+     ],
+     [
+      21600.0,
+      0.0076089381323314696
+     ],
+     [
+      22200.0,
+      0.006547927296714685
+     ],
+     [
+      22800.0,
+      0.007427448889881791
+     ],
+     [
+      23400.0,
+      0.004649590026212248
+     ],
+     [
+      24000.0,
+      0.004
+     ],
+     [
+      24600.0,
+      0.004854850470201481
+     ],
+     [
+      25200.0,
+      0.004224048966424366
+     ],
+     [
+      25800.0,
+      0.0059889281875545606
+     ],
+     [
+      26400.0,
+      0.005649728220181942
+     ],
+     [
+      27000.0,
+      0.00607725959474853
+     ],
+     [
+      27600.0,
+      0.006317544292342027
+     ],
+     [
+      28200.0,
+      0.005378820390396687
+     ],
+     [
+      28800.0,
+      0.005141350449562896
+     ]
+    ],
+    "suspension_solid_fraction": [
+     [
+      0.0,
+      0.2841665832836023
+     ],
+     [
+      600.0,
+      0.29489733684402386
+     ],
+     [
+      1200.0,
+      0.2912657210115232
+     ],
+     [
+      1800.0,
+      0.2942621327358748
+     ],
+     [
+      2400.0,
+      0.2937333657398298
+     ],
+     [
+      3000.0,
+      0.294612018716968
+     ],
+     [
+      3600.0,
+      0.29400183217078124
+     ],
+     [
+      4200.0,
+      0.30077331184513384
+     ],
+     [
+      4800.0,
+      0.29070824086231173
+     ],
+     [
+      5400.0,
+      0.2891439506005421
+     ],
+     [
+      6000.0,
+      0.29256063246740677
+     ],
+     [
+      6600.0,
+      0.2954692756341354
+     ],
+     [
+      7200.0,
+      0.28805445245922034
+     ],
+     [
+      7800.0,
+      0.28783444103201494
+     ],
+     [
+      8400.0,
+      0.2871780242702851
+     ],
+     [
+      9000.0,
+      0.3057046684601409
+     ],
+     [
+      9600.0,
+      0.2892730276391212
+     ],
+     [
+      10200.0,
+      0.29127421471666487
+     ],
+     [
+      10800.0,
+      0.2937939774230673
+     ],
+     [
+      11400.0,
+      0.2969655900753477
+     ],
+     [
+      12000.0,
+      0.3004988403137038
+     ],
+     [
+      12600.0,
+      0.31000430762882525
+     ],
+     [
+      13200.0,
+      0.31495373705217666
+     ],
+     [
+      13800.0,
+      0.30808758424278926
+     ],
+     [
+      14400.0,
+      0.3037339666863043
+     ],
+     [
+      15000.0,
+      0.2956811921587487
+     ],
+     [
+      15600.0,
+      0.2887634723453814
+     ],
+     [
+      16200.0,
+      0.2790847582680817
+     ],
+     [
+      16800.0,
+      0.2860806714508769
+     ],
+     [
+      17400.0,
+      0.2955078841740677
+     ],
+     [
+      18000.0,
+      0.291647333811728
+     ],
+     [
+      18600.0,
+      0.29391223651706455
+     ],
+     [
+      19200.0,
+      0.2918824693022409
+     ],
+     [
+      19800.0,
+      0.29041850613636483
+     ],
+     [
+      20400.0,
+      0.29581920790705807
+     ],
+     [
+      21000.0,
+      0.3048697040041267
+     ],
+     [
+      21600.0,
+      0.29819786936893045
+     ],
+     [
+      22200.0,
+      0.2951992161572007
+     ],
+     [
+      22800.0,
+      0.29928645669909076
+     ],
+     [
+      23400.0,
+      0.3038110375868042
+     ],
+     [
+      24000.0,
+      0.3023361398317807
+     ],
+     [
+      24600.0,
+      0.302588599559751
+     ],
+     [
+      25200.0,
+      0.30654671932863636
+     ],
+     [
+      25800.0,
+      0.3135509875362631
+     ],
+     [
+      26400.0,
+      0.32013899554766795
+     ],
+     [
+      27000.0,
+      0.33994539188826484
+     ],
+     [
+      27600.0,
+      0.3373120698758207
+     ],
+     [
+      28200.0,
+      0.3337163738078372
+     ],
+     [
+      28800.0,
+      0.3395618637919437
+     ]
+    ]
+   },
+   "database_sha256": "250dbb22102a28fed0740f1185936903c39d295bcfab655ae578de16b8555f5f",
+   "workers": 4,
+   "attempts_that_never_started": 0,
+   "run": {
+    "returncode": 0,
+    "wall_s": 411.13919090000127,
+    "simulation_s": 314.577,
+    "job_s": 406.85,
+    "peak_bytes": 945692672,
+    "messages": [],
+    "ok": true,
+    "result_bytes": 1321629544,
+    "export_bytes": 104550565,
+    "process_seconds": 28800.0,
+    "wall_s_per_process_second": 0.014275666350694488,
+    "simulation_s_per_process_second": 0.0109228125,
+    "wall_limit_s": 3600.0,
+    "stopped_at_wall_limit": false,
+    "logged_times": 61,
+    "last_logged_process_s": 28309.227105,
+    "times_the_last_one_was_logged": 1,
+    "stuck": false
+   },
+   "messages": {
+    "lines": 0,
+    "errors": 0,
+    "kinds": {},
+    "first": []
+   },
+   "native_grid": {
+    "points": 10638,
+    "end_s": 28800.0,
+    "step_min_s": 2.257343083e-07,
+    "step_median_s": 2.4271767000027467,
+    "step_max_s": 28.391036959999838,
+    "steps_below_1ms": 121
+   },
+   "plan_applied_max_abs_deviation_on_1s_grid": {
+    "gas_temperature_kelvin": 4.985167834092863e-10,
+    "gas_mass_flow_kg_per_s": 4.9606152519032776e-14,
+    "spray_rate_kg_per_s": 4.994377307554476e-16
+   },
+   "feed_compositions": {
+    "gas_vapour_fraction_in": {
+     "planned_min_max": [
+      0.004,
+      0.010556562364264685
+     ],
+     "exported_min_max": [
+      0.004,
+      0.0105565623643
+     ],
+     "max_abs_deviation_on_1s_grid": 4.8981652067681125e-14
+    },
+    "suspension_solid_fraction_in": {
+     "planned_min_max": [
+      0.2790847582680817,
+      0.33994539188826484
+     ],
+     "exported_min_max": [
+      0.279084758268,
+      0.339945391888
+     ],
+     "max_abs_deviation_on_1s_grid": 4.991007607202391e-13
+    }
+   },
+   "all_values_finite": true,
+   "not_finite": [],
+   "balances_native": {
+    "solids": {
+     "in_kg": 3.313222986568402,
+     "out_kg": 3.3132239427370775,
+     "holdup_change_kg": -2.307189999051218e-07,
+     "residual_kg": -7.254496754427464e-07,
+     "residual_relative_to_in": -2.189558862725732e-07
+    },
+    "water": {
+     "in_kg": 15.623695129644982,
+     "out_kg": 15.707700301167565,
+     "holdup_change_kg": -0.084027423131753,
+     "residual_kg": 2.2251609170756415e-05,
+     "residual_relative_to_in": 1.424221926126514e-06
+    },
+    "dry_gas": {
+     "in_kg": 1036.865962386401,
+     "out_kg": 1036.8663032632248,
+     "holdup_change_kg": -0.00033283789045799976,
+     "residual_kg": -8.038933426173303e-06,
+     "residual_relative_to_in": -7.753107651129062e-09
+    },
+    "heat": {
+     "in_j": 75803969.33651276,
+     "out_j": 72908151.23362862,
+     "stored_change_j": 25791.027325585103,
+     "residual_j": 2870027.0755585586,
+     "residual_relative_to_in": 0.037861171396154615
+    }
+   },
+   "first_last": {
+    "product_moisture_kg_per_kg": [
+     0.052910046706348704,
+     0.010891564414212445
+    ],
+    "product_temperature_kelvin": [
+     313.150000379,
+     330.804197353
+    ],
+    "exhaust_temperature_kelvin": [
+     313.105217948,
+     330.803056334
+    ],
+    "exhaust_humidity_kg_per_kg": [
+     0.010101010101018479,
+     0.010241966300909407
+    ],
+    "bed_moisture_kg_per_kg": [
+     0.052910052909903,
+     0.010896753188912514
+    ],
+    "bed_solids_kg": [
+     2.000000000003,
+     1.999999769284
+    ],
+    "product_solids_kg_per_s": [
+     4.585495838168332e-05,
+     4.0046281132788526e-05
+    ],
+    "dust_solids_kg_per_s": [
+     7.849503417639731e-05,
+     7.750845468486835e-05
+    ],
+    "product_d10_m": [
+     0.0003340347042361845,
+     0.0005088435910489164
+    ],
+    "product_d50_m": [
+     0.0004000000000644092,
+     0.000645291099794254
+    ],
+    "product_d90_m": [
+     0.00046596529603234484,
+     0.0007787434890335327
+    ],
+    "bed_d10_m": [
+     0.00033403470423616085,
+     0.0005088441622685573
+    ],
+    "bed_d50_m": [
+     0.00040000000006441133,
+     0.0006452919883883103
+    ],
+    "bed_d90_m": [
+     0.0004659652960323772,
+     0.0007787447014767936
+    ]
+   },
+   "min_max_after_900_s": {
+    "product_moisture_kg_per_kg": [
+     0.010293755524468574,
+     0.012033078550911718
+    ],
+    "product_temperature_kelvin": [
+     319.18287238414547,
+     350.80257737591006
+    ],
+    "exhaust_temperature_kelvin": [
+     319.1931447089828,
+     350.62227459331604
+    ],
+    "exhaust_humidity_kg_per_kg": [
+     0.008761197804873253,
+     0.018841790291354885
+    ],
+    "bed_moisture_kg_per_kg": [
+     0.010295345253375263,
+     0.012045798307398235
+    ],
+    "bed_solids_kg": [
+     1.999999769284,
+     1.9999999944737696
+    ],
+    "product_solids_kg_per_s": [
+     3.5210066766870097e-06,
+     8.567674401227312e-05
+    ],
+    "dust_solids_kg_per_s": [
+     7.110158401234658e-05,
+     8.549422091948304e-05
+    ],
+    "product_d10_m": [
+     0.0003384382596688859,
+     0.0005088435910489164
+    ],
+    "product_d50_m": [
+     0.0004062769670369831,
+     0.000645291099794254
+    ],
+    "product_d90_m": [
+     0.00047337627139343763,
+     0.0007787434890335327
+    ],
+    "bed_d10_m": [
+     0.00033843877668016857,
+     0.0005088441622685573
+    ],
+    "bed_d50_m": [
+     0.0004062776367733307,
+     0.0006452919883883103
+    ],
+    "bed_d90_m": [
+     0.00047337701140645383,
+     0.0007787447014767936
+    ]
+   },
+   "top_class_share_at_end": 2.0483831433931842e-14,
+   "samples": {
+    "time_s": [
+     0.0,
+     900.0,
+     1800.0,
+     2700.0,
+     3600.0,
+     4500.0,
+     5400.0,
+     6300.0,
+     7200.0,
+     8100.0,
+     9000.0,
+     9900.0,
+     10800.0,
+     11700.0,
+     12600.0,
+     13500.0,
+     14400.0,
+     15300.0,
+     16200.0,
+     17100.0,
+     18000.0,
+     18900.0,
+     19800.0,
+     20700.0,
+     21600.0,
+     22500.0,
+     23400.0,
+     24300.0,
+     25200.0,
+     26100.0,
+     27000.0,
+     27900.0,
+     28800.0
+    ],
+    "bed_d10_m": [
+     0.00033403470423616085,
+     0.00033843877668016857,
+     0.0003438925631341027,
+     0.00034998286055488845,
+     0.000353163514447014,
+     0.00035700707825089123,
+     0.0003613047850122961,
+     0.0003668551262347309,
+     0.00037306335624531767,
+     0.00037789894478287806,
+     0.00038200097721988196,
+     0.0003874651461221219,
+     0.0003925224158971275,
+     0.00039862714456916006,
+     0.00040376026474436366,
+     0.00040913784753102427,
+     0.00041510851094755794,
+     0.0004217136194896127,
+     0.0004274880044405066,
+     0.00043247444628304244,
+     0.00043765576793577683,
+     0.00044314606581362793,
+     0.0004495012352464704,
+     0.0004544759853344588,
+     0.0004596632391771362,
+     0.0004651034935600113,
+     0.00047178271700395536,
+     0.00047727646195800294,
+     0.00048281184607765855,
+     0.0004887506742729013,
+     0.0004955508111668377,
+     0.000502951959080303,
+     0.0005088441622685573
+    ],
+    "bed_d50_m": [
+     0.00040000000006441133,
+     0.0004062776367733307,
+     0.0004129623998247122,
+     0.0004194784010377136,
+     0.0004250752897412917,
+     0.0004313798372791706,
+     0.00043761609413357365,
+     0.00044480522044827784,
+     0.0004520401587353901,
+     0.00045907853940175316,
+     0.0004655159222604624,
+     0.00047334807071361314,
+     0.00047996010107612775,
+     0.0004869644721763315,
+     0.0004946328633447011,
+     0.000502945719212407,
+     0.0005111612673133893,
+     0.0005191550597875952,
+     0.0005270535997399083,
+     0.0005349521130084836,
+     0.000542350898899959,
+     0.0005495264730560341,
+     0.0005571306614732291,
+     0.0005651145867820059,
+     0.0005730894726389559,
+     0.0005808438108894518,
+     0.0005893811164648823,
+     0.0005971047127728019,
+     0.0006062582367293669,
+     0.0006151381975383469,
+     0.0006243971877490874,
+     0.0006353787443479362,
+     0.0006452919883883103
+    ],
+    "bed_d90_m": [
+     0.0004659652960323772,
+     0.00047337701140645383,
+     0.00048412558944556887,
+     0.0004931240724964255,
+     0.0004994002221928295,
+     0.000509198651077446,
+     0.000517573877345037,
+     0.000526183885119101,
+     0.0005369700415411112,
+     0.0005455771152957433,
+     0.0005538967887329405,
+     0.0005648520654939936,
+     0.0005723905001286981,
+     0.0005819397530289021,
+     0.0005920105461888036,
+     0.0006016486445052574,
+     0.0006130701672549848,
+     0.0006224752812893717,
+     0.0006329281340576537,
+     0.0006427852115741244,
+     0.0006513058842164034,
+     0.0006611836101054966,
+     0.0006701420032674024,
+     0.0006800753090208135,
+     0.0006903698921855837,
+     0.000698969757870014,
+     0.0007104259394300423,
+     0.0007196710084427501,
+     0.0007308766299247061,
+     0.000742038600070191,
+     0.0007529301965873189,
+     0.0007669176600141282,
+     0.0007787447014767936
+    ]
+   },
+   "export_sha256": "f88c97a2e414cfbecdef616af99a53a3744fbcd8e3b783478ce1938849763f1c",
+   "export_gz_bytes": 40377235,
+   "analysis_wall_s": 7.955256499997631
+  },
+  "probe_s_train_50um": {
+   "provenance": {
+    "git/commit": "c0a9b8d675fe16de2395a07ae4a73648de2d4a3a",
+    "git/dirty": false,
+    "python": "3.14.2",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "code/package_dir": "src/twinlink_ml",
+    "code/interpreter": "twinlink_venv/Scripts/python.exe",
+    "code/root_checked": true,
+    "preset/new_study_version": 2,
+    "solver/bed_temperature_bracket": "T_amb+10 K; fallback [T_amb+0.5 K, T_amb+10 K] iff the residual at T_amb+10 K is negative",
+    "heatnetwork/approach_check": "not used",
+    "heatnetwork/fingerprint": "not used"
+   },
+   "dyssol/version": "Version: 1.6.0",
+   "dyssol/materials_db_sha256": "30188fb7a5678054b1819187359b0f5a04517f429ff52d35f0fda33c9b7ae30a",
+   "memory_total_bytes": 33461846016,
+   "spec": {
+    "name": "probe_s_train_50um",
+    "pool": "batch2",
+    "plant": "S",
+    "form": "training",
+    "seed": 9001,
+    "duration_s": 28800.0,
+    "disturbed": false,
+    "class_width_m": 5e-05,
+    "wall_limit_s": 3600.0
+   },
+   "constants": {
+    "overspray": 0.0,
+    "elutriation_share_per_s": 1e-05,
+    "heat_loss_gas_w_per_m2_k": 0.0
+   },
+   "setup": {
+    "diameter_m": 0.15,
+    "height_m": 0.6,
+    "spray_type": "bottom",
+    "discharge": "const_holdup",
+    "bed_height_set_m": 0.25,
+    "cut_size_m": 0.00075,
+    "separation_stages": 5,
+    "zigzag_width_m": 0.03,
+    "zigzag_depth_m": 0.03,
+    "spray_zone_fraction": 0.05,
+    "spray_zone_residence_s": 10.0,
+    "growth_moment": 2,
+    "overspray": 0.0,
+    "elutriation_share_per_s": 1e-05,
+    "heat_loss_gas_w_per_m2_k": 0.0,
+    "ambient_kelvin": 293.0,
+    "equilibrium_moisture": 0.01,
+    "critical_moisture": 0.2,
+    "drying_exponent": 1.2,
+    "relative_tolerance": 1e-05,
+    "absolute_tolerance": 1e-08,
+    "min_liquid_mass_kg": 0.0001,
+    "suspension_solid_fraction": 0.3,
+    "suspension_kelvin": 293.15,
+    "nuclei_per_spray_solids": 0.008064516129032258,
+    "nuclei_fixed_kg_per_s": null,
+    "nuclei_diameter_m": 0.00015,
+    "nuclei_kelvin": 293.15,
+    "class_gas_kg_per_s": 0.003,
+    "class_gas_kelvin": 293.15,
+    "gas_vapour_fraction": 0.01,
+    "pressure_pa": 101325.0,
+    "bed_solids_kg": 2.0,
+    "bed_kelvin": 313.15,
+    "bed_liquid_fraction": 0.05,
+    "bed_gas_fraction": 0.005,
+    "bed_mean_diameter_m": 0.0004,
+    "bed_diameter_sd_m": 5e-05,
+    "classes": 30,
+    "size_min_m": 0.0001,
+    "size_max_m": 0.0016
+   },
+   "plan": {
+    "seed": 9001,
+    "duration_s": 28800.0,
+    "hold_min_s": 300,
+    "hold_max_s": 900,
+    "channels": [
+     {
+      "name": "gas_temperature_kelvin",
+      "low": 343.15,
+      "high": 373.15
+     },
+     {
+      "name": "gas_mass_flow_kg_per_s",
+      "low": 0.026,
+      "high": 0.04
+     },
+     {
+      "name": "spray_rate_kg_per_s",
+      "low": 0.00025,
+      "high": 0.0005
+     }
+    ],
+    "edge_s": 240.0
+   },
+   "plan_holds": {
+    "gas_temperature_kelvin": 46,
+    "gas_mass_flow_kg_per_s": 45,
+    "spray_rate_kg_per_s": 46
+   },
+   "ambient_kelvin": 293.0,
+   "drift": null,
+   "database_sha256": "250dbb22102a28fed0740f1185936903c39d295bcfab655ae578de16b8555f5f",
+   "workers": 4,
+   "attempts_that_never_started": 1,
+   "run": {
+    "returncode": -9,
+    "wall_s": 3600.0295218999963,
+    "simulation_s": null,
+    "job_s": null,
+    "peak_bytes": 307736576,
+    "messages": [
+     "Error: stopped at the wall-time limit of 3600 s"
+    ],
+    "ok": false,
+    "result_bytes": null,
+    "export_bytes": null,
+    "process_seconds": 28800.0,
+    "wall_s_per_process_second": 0.1250010250659721,
+    "wall_limit_s": 3600.0,
+    "stopped_at_wall_limit": true,
+    "logged_times": 707,
+    "last_logged_process_s": 3075.301287,
+    "times_the_last_one_was_logged": 691,
+    "stuck": true
+   },
+   "messages": {
+    "lines": 1,
+    "errors": 1,
+    "kinds": {
+     "Error: stopped at the wall-time limit of # s": 1
+    },
+    "first": [
+     "Error: stopped at the wall-time limit of 3600 s"
+    ]
+   }
+  },
+  "probe_pl_train_50um": {
+   "provenance": {
+    "git/commit": "c0a9b8d675fe16de2395a07ae4a73648de2d4a3a",
+    "git/dirty": false,
+    "python": "3.14.2",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "code/package_dir": "src/twinlink_ml",
+    "code/interpreter": "twinlink_venv/Scripts/python.exe",
+    "code/root_checked": true,
+    "preset/new_study_version": 2,
+    "solver/bed_temperature_bracket": "T_amb+10 K; fallback [T_amb+0.5 K, T_amb+10 K] iff the residual at T_amb+10 K is negative",
+    "heatnetwork/approach_check": "not used",
+    "heatnetwork/fingerprint": "not used"
+   },
+   "dyssol/version": "Version: 1.6.0",
+   "dyssol/materials_db_sha256": "30188fb7a5678054b1819187359b0f5a04517f429ff52d35f0fda33c9b7ae30a",
+   "memory_total_bytes": 33461846016,
+   "spec": {
+    "name": "probe_pl_train_50um",
+    "pool": "batch2",
+    "plant": "P-large",
+    "form": "training",
+    "seed": 9001,
+    "duration_s": 28800.0,
+    "disturbed": true,
+    "class_width_m": 5e-05,
+    "wall_limit_s": 3600.0
+   },
+   "constants": {
+    "overspray": 0.15,
+    "elutriation_share_per_s": 3e-05,
+    "heat_loss_gas_w_per_m2_k": 9.0
+   },
+   "setup": {
+    "diameter_m": 0.15,
+    "height_m": 0.6,
+    "spray_type": "bottom",
+    "discharge": "const_holdup",
+    "bed_height_set_m": 0.25,
+    "cut_size_m": 0.00075,
+    "separation_stages": 5,
+    "zigzag_width_m": 0.03,
+    "zigzag_depth_m": 0.03,
+    "spray_zone_fraction": 0.05,
+    "spray_zone_residence_s": 10.0,
+    "growth_moment": 2,
+    "overspray": 0.15,
+    "elutriation_share_per_s": 3e-05,
+    "heat_loss_gas_w_per_m2_k": 9.0,
+    "ambient_kelvin": 301.4900831805255,
+    "equilibrium_moisture": 0.01,
+    "critical_moisture": 0.2,
+    "drying_exponent": 1.2,
+    "relative_tolerance": 1e-05,
+    "absolute_tolerance": 1e-08,
+    "min_liquid_mass_kg": 0.0001,
+    "suspension_solid_fraction": 0.3,
+    "suspension_kelvin": 293.15,
+    "nuclei_per_spray_solids": 0.008064516129032258,
+    "nuclei_fixed_kg_per_s": null,
+    "nuclei_diameter_m": 0.00015,
+    "nuclei_kelvin": 293.15,
+    "class_gas_kg_per_s": 0.003,
+    "class_gas_kelvin": 293.15,
+    "gas_vapour_fraction": 0.01,
+    "pressure_pa": 101325.0,
+    "bed_solids_kg": 2.0,
+    "bed_kelvin": 313.15,
+    "bed_liquid_fraction": 0.05,
+    "bed_gas_fraction": 0.005,
+    "bed_mean_diameter_m": 0.0004,
+    "bed_diameter_sd_m": 5e-05,
+    "classes": 30,
+    "size_min_m": 0.0001,
+    "size_max_m": 0.0016
+   },
+   "plan": {
+    "seed": 9001,
+    "duration_s": 28800.0,
+    "hold_min_s": 300,
+    "hold_max_s": 900,
+    "channels": [
+     {
+      "name": "gas_temperature_kelvin",
+      "low": 343.15,
+      "high": 373.15
+     },
+     {
+      "name": "gas_mass_flow_kg_per_s",
+      "low": 0.026,
+      "high": 0.04
+     },
+     {
+      "name": "spray_rate_kg_per_s",
+      "low": 0.00025,
+      "high": 0.0005
+     }
+    ],
+    "edge_s": 240.0
+   },
+   "plan_holds": {
+    "gas_temperature_kelvin": 46,
+    "gas_mass_flow_kg_per_s": 45,
+    "spray_rate_kg_per_s": 46
+   },
+   "ambient_kelvin": 301.4900831805255,
+   "drift": {
+    "gas_vapour_fraction": [
+     [
+      0.0,
+      0.0090622778565996
+     ],
+     [
+      600.0,
+      0.007983741957686207
+     ],
+     [
+      1200.0,
+      0.007859835045937813
+     ],
+     [
+      1800.0,
+      0.00771316437551145
+     ],
+     [
+      2400.0,
+      0.00862667365384506
+     ],
+     [
+      3000.0,
+      0.00745884050538409
+     ],
+     [
+      3600.0,
+      0.008590899642362924
+     ],
+     [
+      4200.0,
+      0.008489436199252213
+     ],
+     [
+      4800.0,
+      0.008015984822888534
+     ],
+     [
+      5400.0,
+      0.008503574829147958
+     ],
+     [
+      6000.0,
+      0.009037785010804692
+     ],
+     [
+      6600.0,
+      0.010556562364264685
+     ],
+     [
+      7200.0,
+      0.010153233868848753
+     ],
+     [
+      7800.0,
+      0.009764315791739905
+     ],
+     [
+      8400.0,
+      0.009764628389627359
+     ],
+     [
+      9000.0,
+      0.007146511620630782
+     ],
+     [
+      9600.0,
+      0.006944153625521983
+     ],
+     [
+      10200.0,
+      0.008101979178187306
+     ],
+     [
+      10800.0,
+      0.007592133538359797
+     ],
+     [
+      11400.0,
+      0.008991078994739271
+     ],
+     [
+      12000.0,
+      0.00832364644242009
+     ],
+     [
+      12600.0,
+      0.009005366924055316
+     ],
+     [
+      13200.0,
+      0.009320782633167475
+     ],
+     [
+      13800.0,
+      0.008206321507354829
+     ],
+     [
+      14400.0,
+      0.008787639011926559
+     ],
+     [
+      15000.0,
+      0.008372182428094052
+     ],
+     [
+      15600.0,
+      0.009151417717211842
+     ],
+     [
+      16200.0,
+      0.008432493295380003
+     ],
+     [
+      16800.0,
+      0.007639467461200748
+     ],
+     [
+      17400.0,
+      0.006069524269142965
+     ],
+     [
+      18000.0,
+      0.005345993372146935
+     ],
+     [
+      18600.0,
+      0.004863705835057937
+     ],
+     [
+      19200.0,
+      0.005514241787056235
+     ],
+     [
+      19800.0,
+      0.006754110285515397
+     ],
+     [
+      20400.0,
+      0.00616135373211687
+     ],
+     [
+      21000.0,
+      0.0062637900502239986
+     ],
+     [
+      21600.0,
+      0.0076089381323314696
+     ],
+     [
+      22200.0,
+      0.006547927296714685
+     ],
+     [
+      22800.0,
+      0.007427448889881791
+     ],
+     [
+      23400.0,
+      0.004649590026212248
+     ],
+     [
+      24000.0,
+      0.004
+     ],
+     [
+      24600.0,
+      0.004854850470201481
+     ],
+     [
+      25200.0,
+      0.004224048966424366
+     ],
+     [
+      25800.0,
+      0.0059889281875545606
+     ],
+     [
+      26400.0,
+      0.005649728220181942
+     ],
+     [
+      27000.0,
+      0.00607725959474853
+     ],
+     [
+      27600.0,
+      0.006317544292342027
+     ],
+     [
+      28200.0,
+      0.005378820390396687
+     ],
+     [
+      28800.0,
+      0.005141350449562896
+     ]
+    ],
+    "suspension_solid_fraction": [
+     [
+      0.0,
+      0.2841665832836023
+     ],
+     [
+      600.0,
+      0.29489733684402386
+     ],
+     [
+      1200.0,
+      0.2912657210115232
+     ],
+     [
+      1800.0,
+      0.2942621327358748
+     ],
+     [
+      2400.0,
+      0.2937333657398298
+     ],
+     [
+      3000.0,
+      0.294612018716968
+     ],
+     [
+      3600.0,
+      0.29400183217078124
+     ],
+     [
+      4200.0,
+      0.30077331184513384
+     ],
+     [
+      4800.0,
+      0.29070824086231173
+     ],
+     [
+      5400.0,
+      0.2891439506005421
+     ],
+     [
+      6000.0,
+      0.29256063246740677
+     ],
+     [
+      6600.0,
+      0.2954692756341354
+     ],
+     [
+      7200.0,
+      0.28805445245922034
+     ],
+     [
+      7800.0,
+      0.28783444103201494
+     ],
+     [
+      8400.0,
+      0.2871780242702851
+     ],
+     [
+      9000.0,
+      0.3057046684601409
+     ],
+     [
+      9600.0,
+      0.2892730276391212
+     ],
+     [
+      10200.0,
+      0.29127421471666487
+     ],
+     [
+      10800.0,
+      0.2937939774230673
+     ],
+     [
+      11400.0,
+      0.2969655900753477
+     ],
+     [
+      12000.0,
+      0.3004988403137038
+     ],
+     [
+      12600.0,
+      0.31000430762882525
+     ],
+     [
+      13200.0,
+      0.31495373705217666
+     ],
+     [
+      13800.0,
+      0.30808758424278926
+     ],
+     [
+      14400.0,
+      0.3037339666863043
+     ],
+     [
+      15000.0,
+      0.2956811921587487
+     ],
+     [
+      15600.0,
+      0.2887634723453814
+     ],
+     [
+      16200.0,
+      0.2790847582680817
+     ],
+     [
+      16800.0,
+      0.2860806714508769
+     ],
+     [
+      17400.0,
+      0.2955078841740677
+     ],
+     [
+      18000.0,
+      0.291647333811728
+     ],
+     [
+      18600.0,
+      0.29391223651706455
+     ],
+     [
+      19200.0,
+      0.2918824693022409
+     ],
+     [
+      19800.0,
+      0.29041850613636483
+     ],
+     [
+      20400.0,
+      0.29581920790705807
+     ],
+     [
+      21000.0,
+      0.3048697040041267
+     ],
+     [
+      21600.0,
+      0.29819786936893045
+     ],
+     [
+      22200.0,
+      0.2951992161572007
+     ],
+     [
+      22800.0,
+      0.29928645669909076
+     ],
+     [
+      23400.0,
+      0.3038110375868042
+     ],
+     [
+      24000.0,
+      0.3023361398317807
+     ],
+     [
+      24600.0,
+      0.302588599559751
+     ],
+     [
+      25200.0,
+      0.30654671932863636
+     ],
+     [
+      25800.0,
+      0.3135509875362631
+     ],
+     [
+      26400.0,
+      0.32013899554766795
+     ],
+     [
+      27000.0,
+      0.33994539188826484
+     ],
+     [
+      27600.0,
+      0.3373120698758207
+     ],
+     [
+      28200.0,
+      0.3337163738078372
+     ],
+     [
+      28800.0,
+      0.3395618637919437
+     ]
+    ]
+   },
+   "database_sha256": "250dbb22102a28fed0740f1185936903c39d295bcfab655ae578de16b8555f5f",
+   "workers": 4,
+   "attempts_that_never_started": 1,
+   "run": {
+    "returncode": -9,
+    "wall_s": 3600.0679670000027,
+    "simulation_s": 3496.517,
+    "job_s": null,
+    "peak_bytes": 1034092544,
+    "messages": [
+     "Error: stopped at the wall-time limit of 3600 s"
+    ],
+    "ok": false,
+    "result_bytes": 1409155760,
+    "export_bytes": null,
+    "process_seconds": 28800.0,
+    "wall_s_per_process_second": 0.12500235996527786,
+    "simulation_s_per_process_second": 0.12140684027777777,
+    "wall_limit_s": 3600.0,
+    "stopped_at_wall_limit": true,
+    "logged_times": 685,
+    "last_logged_process_s": 28798.855377,
+    "times_the_last_one_was_logged": 1,
+    "stuck": false
+   },
+   "messages": {
+    "lines": 1,
+    "errors": 1,
+    "kinds": {
+     "Error: stopped at the wall-time limit of # s": 1
+    },
+    "first": [
+     "Error: stopped at the wall-time limit of 3600 s"
+    ]
+   }
+  },
+  "probe_star_overspray_high": {
+   "provenance": {
+    "git/commit": "c0a9b8d675fe16de2395a07ae4a73648de2d4a3a",
+    "git/dirty": false,
+    "python": "3.14.2",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "code/package_dir": "src/twinlink_ml",
+    "code/interpreter": "twinlink_venv/Scripts/python.exe",
+    "code/root_checked": true,
+    "preset/new_study_version": 2,
+    "solver/bed_temperature_bracket": "T_amb+10 K; fallback [T_amb+0.5 K, T_amb+10 K] iff the residual at T_amb+10 K is negative",
+    "heatnetwork/approach_check": "not used",
+    "heatnetwork/fingerprint": "not used"
+   },
+   "dyssol/version": "Version: 1.6.0",
+   "dyssol/materials_db_sha256": "30188fb7a5678054b1819187359b0f5a04517f429ff52d35f0fda33c9b7ae30a",
+   "memory_total_bytes": 33461846016,
+   "spec": {
+    "name": "probe_star_overspray_high",
+    "pool": "batch2",
+    "plant": "star:overspray_high",
+    "form": "training",
+    "seed": 9001,
+    "duration_s": 28800.0,
+    "disturbed": false,
+    "class_width_m": 2.5e-05,
+    "wall_limit_s": 3600.0
+   },
+   "constants": {
+    "overspray": 0.25,
+    "elutriation_share_per_s": 2.25e-05,
+    "heat_loss_gas_w_per_m2_k": 6.0
+   },
+   "setup": {
+    "diameter_m": 0.15,
+    "height_m": 0.6,
+    "spray_type": "bottom",
+    "discharge": "const_holdup",
+    "bed_height_set_m": 0.25,
+    "cut_size_m": 0.00075,
+    "separation_stages": 5,
+    "zigzag_width_m": 0.03,
+    "zigzag_depth_m": 0.03,
+    "spray_zone_fraction": 0.05,
+    "spray_zone_residence_s": 10.0,
+    "growth_moment": 2,
+    "overspray": 0.25,
+    "elutriation_share_per_s": 2.25e-05,
+    "heat_loss_gas_w_per_m2_k": 6.0,
+    "ambient_kelvin": 293.0,
+    "equilibrium_moisture": 0.01,
+    "critical_moisture": 0.2,
+    "drying_exponent": 1.2,
+    "relative_tolerance": 1e-05,
+    "absolute_tolerance": 1e-08,
+    "min_liquid_mass_kg": 0.0001,
+    "suspension_solid_fraction": 0.3,
+    "suspension_kelvin": 293.15,
+    "nuclei_per_spray_solids": 0.008064516129032258,
+    "nuclei_fixed_kg_per_s": null,
+    "nuclei_diameter_m": 0.00015,
+    "nuclei_kelvin": 293.15,
+    "class_gas_kg_per_s": 0.003,
+    "class_gas_kelvin": 293.15,
+    "gas_vapour_fraction": 0.01,
+    "pressure_pa": 101325.0,
+    "bed_solids_kg": 2.0,
+    "bed_kelvin": 313.15,
+    "bed_liquid_fraction": 0.05,
+    "bed_gas_fraction": 0.005,
+    "bed_mean_diameter_m": 0.0004,
+    "bed_diameter_sd_m": 5e-05,
+    "classes": 60,
+    "size_min_m": 0.0001,
+    "size_max_m": 0.0016
+   },
+   "plan": {
+    "seed": 9001,
+    "duration_s": 28800.0,
+    "hold_min_s": 300,
+    "hold_max_s": 900,
+    "channels": [
+     {
+      "name": "gas_temperature_kelvin",
+      "low": 343.15,
+      "high": 373.15
+     },
+     {
+      "name": "gas_mass_flow_kg_per_s",
+      "low": 0.026,
+      "high": 0.04
+     },
+     {
+      "name": "spray_rate_kg_per_s",
+      "low": 0.00025,
+      "high": 0.0005
+     }
+    ],
+    "edge_s": 240.0
+   },
+   "plan_holds": {
+    "gas_temperature_kelvin": 46,
+    "gas_mass_flow_kg_per_s": 45,
+    "spray_rate_kg_per_s": 46
+   },
+   "ambient_kelvin": 293.0,
+   "drift": null,
+   "database_sha256": "250dbb22102a28fed0740f1185936903c39d295bcfab655ae578de16b8555f5f",
+   "workers": 4,
+   "attempts_that_never_started": 1,
+   "run": {
+    "returncode": 0,
+    "wall_s": 2154.840453799996,
+    "simulation_s": 2053.574,
+    "job_s": 2151.226,
+    "peak_bytes": 1068265472,
+    "messages": [],
+    "ok": true,
+    "result_bytes": 1498224672,
+    "export_bytes": 123837933,
+    "process_seconds": 28800.0,
+    "wall_s_per_process_second": 0.07482084909027764,
+    "simulation_s_per_process_second": 0.07130465277777778,
+    "wall_limit_s": 3600.0,
+    "stopped_at_wall_limit": false,
+    "logged_times": 397,
+    "last_logged_process_s": 28797.108458,
+    "times_the_last_one_was_logged": 1,
+    "stuck": false
+   },
+   "messages": {
+    "lines": 0,
+    "errors": 0,
+    "kinds": {},
+    "first": []
+   },
+   "native_grid": {
+    "points": 12597,
+    "end_s": 28800.0,
+    "step_min_s": 2.2524103738199997e-07,
+    "step_median_s": 0.5606374999988475,
+    "step_max_s": 26.327785080000467,
+    "steps_below_1ms": 121
+   },
+   "plan_applied_max_abs_deviation_on_1s_grid": {
+    "gas_temperature_kelvin": 4.986873136658687e-10,
+    "gas_mass_flow_kg_per_s": 4.97241137153992e-14,
+    "spray_rate_kg_per_s": 4.937456693498987e-16
+   },
+   "feed_compositions": {
+    "gas_vapour_fraction_in": {
+     "planned_min_max": [
+      0.01,
+      0.01
+     ],
+     "exported_min_max": [
+      0.01,
+      0.01
+     ],
+     "max_abs_deviation_on_1s_grid": 0.0
+    },
+    "suspension_solid_fraction_in": {
+     "planned_min_max": [
+      0.3,
+      0.3
+     ],
+     "exported_min_max": [
+      0.3,
+      0.3
+     ],
+     "max_abs_deviation_on_1s_grid": 0.0
+    }
+   },
+   "all_values_finite": true,
+   "not_finite": [],
+   "balances_native": {
+    "solids": {
+     "in_kg": 3.2917605846064064,
+     "out_kg": 3.2917605438829933,
+     "holdup_change_kg": -1.938629998754493e-07,
+     "residual_kg": 2.3458641296159044e-07,
+     "residual_relative_to_in": 7.126472504063955e-08
+    },
+    "water": {
+     "in_kg": 18.02343324669825,
+     "out_kg": 18.106344504796358,
+     "holdup_change_kg": -0.08291003767607039,
+     "residual_kg": -1.2204220371236918e-06,
+     "residual_relative_to_in": -6.771307222208972e-08
+    },
+    "dry_gas": {
+     "in_kg": 1030.0063699394004,
+     "out_kg": 1030.0068683662103,
+     "holdup_change_kg": -0.0004927982710709999,
+     "residual_kg": -5.628538755924131e-06,
+     "residual_relative_to_in": -5.464566938799885e-09
+    },
+    "heat": {
+     "in_j": 82129198.24771434,
+     "out_j": 79572089.7126447,
+     "stored_change_j": 27291.673976787202,
+     "residual_j": 2529816.861092857,
+     "residual_relative_to_in": 0.030802892455647
+    }
+   },
+   "first_last": {
+    "product_moisture_kg_per_kg": [
+     0.05291004670634869,
+     0.011403349008620701
+    ],
+    "product_temperature_kelvin": [
+     313.150000379,
+     331.464329177
+    ],
+    "exhaust_temperature_kelvin": [
+     313.066964883,
+     331.180656176
+    ],
+    "exhaust_humidity_kg_per_kg": [
+     0.010101010101009795,
+     0.01886853582617385
+    ],
+    "bed_moisture_kg_per_kg": [
+     0.05291005291016755,
+     0.011412947155366995
+    ],
+    "bed_solids_kg": [
+     1.9999999999929998,
+     1.99999980613
+    ],
+    "product_solids_kg_per_s": [
+     6.64181161118399e-05,
+     6.724083440091589e-05
+    ],
+    "dust_solids_kg_per_s": [
+     8.17442710645337e-05,
+     8.201558655787977e-05
+    ],
+    "product_d10_m": [
+     0.0003340347042361845,
+     0.00048345352514450845
+    ],
+    "product_d50_m": [
+     0.0004000000000644092,
+     0.0006095660078833105
+    ],
+    "product_d90_m": [
+     0.00046596529603234484,
+     0.0007350244533551234
+    ],
+    "bed_d10_m": [
+     0.00033403470423616085,
+     0.0004834542035420283
+    ],
+    "bed_d50_m": [
+     0.00040000000006441133,
+     0.0006095670584358268
+    ],
+    "bed_d90_m": [
+     0.0004659652960323772,
+     0.0007350258017109716
+    ]
+   },
+   "min_max_after_900_s": {
+    "product_moisture_kg_per_kg": [
+     0.010223938290806533,
+     0.011590402520145272
+    ],
+    "product_temperature_kelvin": [
+     322.2258206963984,
+     353.777713342615
+    ],
+    "exhaust_temperature_kelvin": [
+     322.1072660772265,
+     353.4467243718621
+    ],
+    "exhaust_humidity_kg_per_kg": [
+     0.013545073520071744,
+     0.018983266801166996
+    ],
+    "bed_moisture_kg_per_kg": [
+     0.010224889262668816,
+     0.011599341346665262
+    ],
+    "bed_solids_kg": [
+     1.99999980613,
+     1.999999994065409
+    ],
+    "product_solids_kg_per_s": [
+     1.3123917956324614e-05,
+     6.836899108997129e-05
+    ],
+    "dust_solids_kg_per_s": [
+     6.4168536613835e-05,
+     8.238767789139648e-05
+    ],
+    "product_d10_m": [
+     0.00033901476542932014,
+     0.00048345352514450845
+    ],
+    "product_d50_m": [
+     0.00040706029622336295,
+     0.0006095660078833105
+    ],
+    "product_d90_m": [
+     0.0004742662421411792,
+     0.0007350244533551234
+    ],
+    "bed_d10_m": [
+     0.00033901516098847723,
+     0.0004834542035420283
+    ],
+    "bed_d50_m": [
+     0.0004070607981185675,
+     0.0006095670584358268
+    ],
+    "bed_d90_m": [
+     0.00047426678523298447,
+     0.0007350258017109716
+    ]
+   },
+   "top_class_share_at_end": 1.0434220532559133e-31,
+   "samples": {
+    "time_s": [
+     0.0,
+     900.0,
+     1800.0,
+     2700.0,
+     3600.0,
+     4500.0,
+     5400.0,
+     6300.0,
+     7200.0,
+     8100.0,
+     9000.0,
+     9900.0,
+     10800.0,
+     11700.0,
+     12600.0,
+     13500.0,
+     14400.0,
+     15300.0,
+     16200.0,
+     17100.0,
+     18000.0,
+     18900.0,
+     19800.0,
+     20700.0,
+     21600.0,
+     22500.0,
+     23400.0,
+     24300.0,
+     25200.0,
+     26100.0,
+     27000.0,
+     27900.0,
+     28800.0
+    ],
+    "bed_d10_m": [
+     0.00033403470423616085,
+     0.00033901516098847723,
+     0.00034274428324112865,
+     0.0003465819977152983,
+     0.00035093392428944007,
+     0.00035446138397180295,
+     0.00035769552993357754,
+     0.0003605301647461312,
+     0.00036459900268624403,
+     0.0003700051021155668,
+     0.0003758014790690211,
+     0.0003795589901401944,
+     0.00038367145367534234,
+     0.0003887189478266702,
+     0.00039241709079208435,
+     0.0003984591192291268,
+     0.00040252967782795554,
+     0.00040603069671216933,
+     0.00041069839401072637,
+     0.0004153081526450086,
+     0.0004201781505056406,
+     0.00042605943018213704,
+     0.00042982524684197443,
+     0.00043508597870501643,
+     0.0004393646381326993,
+     0.00044458552048141014,
+     0.00044997204459115524,
+     0.00045493003053366255,
+     0.0004604992404365263,
+     0.0004658881723252116,
+     0.0004724855782481913,
+     0.0004777080220789897,
+     0.0004834542035420283
+    ],
+    "bed_d50_m": [
+     0.00040000000006441133,
+     0.0004070607981185675,
+     0.00041163756670593187,
+     0.00041591966459032266,
+     0.0004211453764103546,
+     0.0004273021629185937,
+     0.00043243385207255035,
+     0.0004365347564315334,
+     0.00044196797010133653,
+     0.00044855739311728366,
+     0.00045555119931071876,
+     0.0004617985664430401,
+     0.00046805890585958047,
+     0.0004751470469468243,
+     0.00047993384890452116,
+     0.00048692749595360203,
+     0.0004928095673250144,
+     0.0004984015904320335,
+     0.0005054471941606678,
+     0.0005116870989678495,
+     0.0005176755116299326,
+     0.0005250023563424693,
+     0.000531295430720887,
+     0.0005393297347041198,
+     0.0005452835983632312,
+     0.0005520856078422893,
+     0.0005584776639507695,
+     0.0005668533473824131,
+     0.0005755903374479484,
+     0.0005833354792818334,
+     0.0005918799905301732,
+     0.0005997826771103025,
+     0.0006095670584358268
+    ],
+    "bed_d90_m": [
+     0.0004659652960323772,
+     0.00047426678523298447,
+     0.0004819424626607116,
+     0.0004883549725154641,
+     0.0004949673352966578,
+     0.0005026346749492103,
+     0.0005105382482523184,
+     0.0005160137708610572,
+     0.000522446523864224,
+     0.0005318227740275598,
+     0.0005411581871177246,
+     0.0005483535106907092,
+     0.0005574082214238875,
+     0.0005667363933643125,
+     0.0005720729001999951,
+     0.0005815250752065017,
+     0.0005894343674546699,
+     0.0005959757898653593,
+     0.00060484670353267,
+     0.0006132727700585811,
+     0.0006203950779885251,
+     0.0006295636264705706,
+     0.0006378699670509982,
+     0.0006472971014140879,
+     0.0006550102248283048,
+     0.0006638622385139399,
+     0.0006712234326923379,
+     0.0006820176887162894,
+     0.0006929267648615342,
+     0.0007018172023738191,
+     0.0007132735476595724,
+     0.0007223734995824195,
+     0.0007350258017109716
+    ]
+   },
+   "export_sha256": "8d48bcfe6da1a7627395e96d2ea85f13f39d929fc9d7beb086ca124276f5c70b",
+   "export_gz_bytes": 44945149,
+   "analysis_wall_s": 9.221298399999796
+  },
+  "probe_star_elutriation_high": {
+   "provenance": {
+    "git/commit": "c0a9b8d675fe16de2395a07ae4a73648de2d4a3a",
+    "git/dirty": false,
+    "python": "3.14.2",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "code/package_dir": "src/twinlink_ml",
+    "code/interpreter": "twinlink_venv/Scripts/python.exe",
+    "code/root_checked": true,
+    "preset/new_study_version": 2,
+    "solver/bed_temperature_bracket": "T_amb+10 K; fallback [T_amb+0.5 K, T_amb+10 K] iff the residual at T_amb+10 K is negative",
+    "heatnetwork/approach_check": "not used",
+    "heatnetwork/fingerprint": "not used"
+   },
+   "dyssol/version": "Version: 1.6.0",
+   "dyssol/materials_db_sha256": "30188fb7a5678054b1819187359b0f5a04517f429ff52d35f0fda33c9b7ae30a",
+   "memory_total_bytes": 33461846016,
+   "spec": {
+    "name": "probe_star_elutriation_high",
+    "pool": "batch2",
+    "plant": "star:elutriation_share_per_s_high",
+    "form": "training",
+    "seed": 9001,
+    "duration_s": 28800.0,
+    "disturbed": false,
+    "class_width_m": 2.5e-05,
+    "wall_limit_s": 3600.0
+   },
+   "constants": {
+    "overspray": 0.125,
+    "elutriation_share_per_s": 4e-05,
+    "heat_loss_gas_w_per_m2_k": 6.0
+   },
+   "setup": {
+    "diameter_m": 0.15,
+    "height_m": 0.6,
+    "spray_type": "bottom",
+    "discharge": "const_holdup",
+    "bed_height_set_m": 0.25,
+    "cut_size_m": 0.00075,
+    "separation_stages": 5,
+    "zigzag_width_m": 0.03,
+    "zigzag_depth_m": 0.03,
+    "spray_zone_fraction": 0.05,
+    "spray_zone_residence_s": 10.0,
+    "growth_moment": 2,
+    "overspray": 0.125,
+    "elutriation_share_per_s": 4e-05,
+    "heat_loss_gas_w_per_m2_k": 6.0,
+    "ambient_kelvin": 293.0,
+    "equilibrium_moisture": 0.01,
+    "critical_moisture": 0.2,
+    "drying_exponent": 1.2,
+    "relative_tolerance": 1e-05,
+    "absolute_tolerance": 1e-08,
+    "min_liquid_mass_kg": 0.0001,
+    "suspension_solid_fraction": 0.3,
+    "suspension_kelvin": 293.15,
+    "nuclei_per_spray_solids": 0.008064516129032258,
+    "nuclei_fixed_kg_per_s": null,
+    "nuclei_diameter_m": 0.00015,
+    "nuclei_kelvin": 293.15,
+    "class_gas_kg_per_s": 0.003,
+    "class_gas_kelvin": 293.15,
+    "gas_vapour_fraction": 0.01,
+    "pressure_pa": 101325.0,
+    "bed_solids_kg": 2.0,
+    "bed_kelvin": 313.15,
+    "bed_liquid_fraction": 0.05,
+    "bed_gas_fraction": 0.005,
+    "bed_mean_diameter_m": 0.0004,
+    "bed_diameter_sd_m": 5e-05,
+    "classes": 60,
+    "size_min_m": 0.0001,
+    "size_max_m": 0.0016
+   },
+   "plan": {
+    "seed": 9001,
+    "duration_s": 28800.0,
+    "hold_min_s": 300,
+    "hold_max_s": 900,
+    "channels": [
+     {
+      "name": "gas_temperature_kelvin",
+      "low": 343.15,
+      "high": 373.15
+     },
+     {
+      "name": "gas_mass_flow_kg_per_s",
+      "low": 0.026,
+      "high": 0.04
+     },
+     {
+      "name": "spray_rate_kg_per_s",
+      "low": 0.00025,
+      "high": 0.0005
+     }
+    ],
+    "edge_s": 240.0
+   },
+   "plan_holds": {
+    "gas_temperature_kelvin": 46,
+    "gas_mass_flow_kg_per_s": 45,
+    "spray_rate_kg_per_s": 46
+   },
+   "ambient_kelvin": 293.0,
+   "drift": null,
+   "database_sha256": "250dbb22102a28fed0740f1185936903c39d295bcfab655ae578de16b8555f5f",
+   "workers": 4,
+   "attempts_that_never_started": 1,
+   "run": {
+    "returncode": 0,
+    "wall_s": 2129.4215506000037,
+    "simulation_s": 2025.487,
+    "job_s": 2125.811,
+    "peak_bytes": 1050578944,
+    "messages": [],
+    "ok": true,
+    "result_bytes": 1436776504,
+    "export_bytes": 128965358,
+    "process_seconds": 28800.0,
+    "wall_s_per_process_second": 0.07393824828472235,
+    "simulation_s_per_process_second": 0.07032940972222222,
+    "wall_limit_s": 3600.0,
+    "stopped_at_wall_limit": false,
+    "logged_times": 394,
+    "last_logged_process_s": 28701.832398,
+    "times_the_last_one_was_logged": 1,
+    "stuck": false
+   },
+   "messages": {
+    "lines": 0,
+    "errors": 0,
+    "kinds": {},
+    "first": []
+   },
+   "native_grid": {
+    "points": 13298,
+    "end_s": 28800.0,
+    "step_min_s": 2.25241038085e-07,
+    "step_median_s": 0.37123240000073565,
+    "step_max_s": 30.569059950000337,
+    "steps_below_1ms": 121
+   },
+   "plan_applied_max_abs_deviation_on_1s_grid": {
+    "gas_temperature_kelvin": 4.986873136658687e-10,
+    "gas_mass_flow_kg_per_s": 4.97241137153992e-14,
+    "spray_rate_kg_per_s": 4.937456693498987e-16
+   },
+   "feed_compositions": {
+    "gas_vapour_fraction_in": {
+     "planned_min_max": [
+      0.01,
+      0.01
+     ],
+     "exported_min_max": [
+      0.01,
+      0.01
+     ],
+     "max_abs_deviation_on_1s_grid": 0.0
+    },
+    "suspension_solid_fraction_in": {
+     "planned_min_max": [
+      0.3,
+      0.3
+     ],
+     "exported_min_max": [
+      0.3,
+      0.3
+     ],
+     "max_abs_deviation_on_1s_grid": 0.0
+    }
+   },
+   "all_values_finite": false,
+   "not_finite": [
+    "product_moisture_kg_per_kg",
+    "product_d10_m",
+    "product_d50_m",
+    "product_d90_m"
+   ],
+   "balances_native": {
+    "solids": {
+     "in_kg": 3.2917577910134077,
+     "out_kg": 3.315459914539364,
+     "holdup_change_kg": -0.023709386645999864,
+     "residual_kg": 7.263120043621285e-06,
+     "residual_relative_to_in": 2.2064563995108658e-06
+    },
+    "water": {
+     "in_kg": 18.023422538348097,
+     "out_kg": 18.105572311637232,
+     "holdup_change_kg": -0.08214250336655665,
+     "residual_kg": -7.269922578545529e-06,
+     "residual_relative_to_in": -4.033597150084814e-07
+    },
+    "dry_gas": {
+     "in_kg": 1030.005949970158,
+     "out_kg": 1030.006392840097,
+     "holdup_change_kg": -0.00041126174324900185,
+     "residual_kg": -3.160819573012723e-05,
+     "residual_relative_to_in": -3.068739139909143e-08
+    },
+    "heat": {
+     "in_j": 82129181.7835419,
+     "out_j": 79689677.39928494,
+     "stored_change_j": 21293.524391493902,
+     "residual_j": 2418210.859865465,
+     "residual_relative_to_in": 0.029443990641948137
+    }
+   },
+   "first_last": {
+    "product_moisture_kg_per_kg": [
+     0.0529100467063487,
+     0.011915344887695896
+    ],
+    "product_temperature_kelvin": [
+     313.150000379,
+     328.329522829
+    ],
+    "exhaust_temperature_kelvin": [
+     313.108411895,
+     328.356409384
+    ],
+    "exhaust_humidity_kg_per_kg": [
+     0.010101010101006728,
+     0.02032873114626369
+    ],
+    "bed_moisture_kg_per_kg": [
+     0.052910052910088184,
+     0.011930096824334678
+    ],
+    "bed_solids_kg": [
+     1.9999999999959999,
+     1.97629061335
+    ],
+    "product_solids_kg_per_s": [
+     4.97902523355775e-05,
+     5.1697011257087774e-05
+    ],
+    "dust_solids_kg_per_s": [
+     9.837213553237106e-05,
+     9.755941999413117e-05
+    ],
+    "product_d10_m": [
+     0.0003340347042361845,
+     0.000515729630456014
+    ],
+    "product_d50_m": [
+     0.0004000000000644092,
+     0.000654751643933508
+    ],
+    "product_d90_m": [
+     0.00046596529603234484,
+     0.0007908266560130799
+    ],
+    "bed_d10_m": [
+     0.00033403470423616085,
+     0.0005157307440627338
+    ],
+    "bed_d50_m": [
+     0.00040000000006441133,
+     0.0006547532171255463
+    ],
+    "bed_d90_m": [
+     0.0004659652960323772,
+     0.0007908285065036842
+    ]
+   },
+   "min_max_after_900_s": {
+    "product_moisture_kg_per_kg": [
+     0.010339631764731082,
+     0.01213564247403404
+    ],
+    "product_temperature_kelvin": [
+     0.0,
+     352.3130499953565
+    ],
+    "exhaust_temperature_kelvin": [
+     319.8707807235026,
+     352.1674016405409
+    ],
+    "exhaust_humidity_kg_per_kg": [
+     0.014118464372974301,
+     0.020455009650395577
+    ],
+    "bed_moisture_kg_per_kg": [
+     0.010327667986993642,
+     0.012149192893162526
+    ],
+    "bed_solids_kg": [
+     1.97629061335,
+     1.9999999935333068
+    ],
+    "product_solids_kg_per_s": [
+     0.0,
+     5.285092381764838e-05
+    ],
+    "dust_solids_kg_per_s": [
+     8.910764503762624e-05,
+     9.79269164384071e-05
+    ],
+    "product_d10_m": [
+     0.00033992586070853627,
+     0.000515729630456014
+    ],
+    "product_d50_m": [
+     0.00040823097641105573,
+     0.000654751643933508
+    ],
+    "product_d90_m": [
+     0.0004760527665427998,
+     0.0007908266560130799
+    ],
+    "bed_d10_m": [
+     0.0003399264187256784,
+     0.0005157307440627338
+    ],
+    "bed_d50_m": [
+     0.00040823166735690043,
+     0.0006547532171255463
+    ],
+    "bed_d90_m": [
+     0.00047605408575635775,
+     0.0007908285065036842
+    ]
+   },
+   "top_class_share_at_end": 2.293648436887268e-13,
+   "samples": {
+    "time_s": [
+     0.0,
+     900.0,
+     1800.0,
+     2700.0,
+     3600.0,
+     4500.0,
+     5400.0,
+     6300.0,
+     7200.0,
+     8100.0,
+     9000.0,
+     9900.0,
+     10800.0,
+     11700.0,
+     12600.0,
+     13500.0,
+     14400.0,
+     15300.0,
+     16200.0,
+     17100.0,
+     18000.0,
+     18900.0,
+     19800.0,
+     20700.0,
+     21600.0,
+     22500.0,
+     23400.0,
+     24300.0,
+     25200.0,
+     26100.0,
+     27000.0,
+     27900.0,
+     28800.0
+    ],
+    "bed_d10_m": [
+     0.00033403470423616085,
+     0.0003399264187256784,
+     0.00034444473677715,
+     0.00034919224874252567,
+     0.0003530747861013152,
+     0.0003575112258542243,
+     0.00036168200007467773,
+     0.0003654297444033089,
+     0.0003709489782900698,
+     0.00037704246512255783,
+     0.00038217806087840366,
+     0.0003874387326144521,
+     0.00039341389791328085,
+     0.00040063967907323715,
+     0.0004041099162146376,
+     0.0004097239738652128,
+     0.0004150372434382295,
+     0.0004206044640003182,
+     0.00042709578607471905,
+     0.0004319339955142188,
+     0.00043704605223490246,
+     0.0004439155178707799,
+     0.0004503117187116082,
+     0.0004563766036149428,
+     0.00046135322403601973,
+     0.00046748150631207414,
+     0.00047389642937207215,
+     0.000480430248869239,
+     0.0004874837342296849,
+     0.0004944406856660967,
+     0.0005020623409449672,
+     0.0005078828400061282,
+     0.0005157307440627338
+    ],
+    "bed_d50_m": [
+     0.00040000000006441133,
+     0.00040823166735690043,
+     0.0004135847849758019,
+     0.0004186377768201758,
+     0.0004248835062370202,
+     0.000432122602336258,
+     0.00043808660733563254,
+     0.00044294338609105805,
+     0.0004495216685582758,
+     0.00045752781868439366,
+     0.0004656706428307747,
+     0.00047316461744719454,
+     0.0004808959819458813,
+     0.0004893664138324212,
+     0.0004949927826110147,
+     0.0005035826731940551,
+     0.0005108082377440466,
+     0.0005175620683127804,
+     0.0005260390702486954,
+     0.0005337338346032245,
+     0.0005410661023691844,
+     0.0005500214675195732,
+     0.000557710360692443,
+     0.0005675727218842734,
+     0.000574946127914776,
+     0.0005833280875744865,
+     0.0005911465669053277,
+     0.0006016084469294803,
+     0.0006124509428065584,
+     0.0006219786919439578,
+     0.000632739489620658,
+     0.0006425435560780075,
+     0.0006547532171255463
+    ],
+    "bed_d90_m": [
+     0.0004659652960323772,
+     0.00047605408575635775,
+     0.0004851152677669728,
+     0.0004920440885114168,
+     0.0004991905248321326,
+     0.0005103014471346412,
+     0.0005181568607584292,
+     0.0005236818540707735,
+     0.0005334359554129112,
+     0.0005437249273042101,
+     0.0005541348028578786,
+     0.0005645960633410612,
+     0.0005733952842969534,
+     0.0005853545364681238,
+     0.0005924259729264444,
+     0.0006025923888494647,
+     0.0006125658291794021,
+     0.0006206272358949146,
+     0.0006314684377366441,
+     0.0006412551623147612,
+     0.0006494610832095523,
+     0.0006617529612783416,
+     0.0006707313539326636,
+     0.000683443088062086,
+     0.0006925202518842995,
+     0.0007021857655071651,
+     0.0007126275027141247,
+     0.0007245661305714502,
+     0.0007389181549242586,
+     0.000749708403155933,
+     0.000763831478633382,
+     0.0007749371856059406,
+     0.0007908285065036842
+    ]
+   },
+   "export_sha256": "1d26ca1ddf8fa408fe214c8e912238815c151565a1b1f067f7681e321f5d25c1",
+   "export_gz_bytes": 46599961,
+   "analysis_wall_s": 9.589770099999441
+  },
+  "probe_s_train_alone": {
+   "provenance": {
+    "git/commit": "c0a9b8d675fe16de2395a07ae4a73648de2d4a3a",
+    "git/dirty": false,
+    "python": "3.14.2",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "code/package_dir": "src/twinlink_ml",
+    "code/interpreter": "twinlink_venv/Scripts/python.exe",
+    "code/root_checked": true,
+    "preset/new_study_version": 2,
+    "solver/bed_temperature_bracket": "T_amb+10 K; fallback [T_amb+0.5 K, T_amb+10 K] iff the residual at T_amb+10 K is negative",
+    "heatnetwork/approach_check": "not used",
+    "heatnetwork/fingerprint": "not used"
+   },
+   "dyssol/version": "Version: 1.6.0",
+   "dyssol/materials_db_sha256": "30188fb7a5678054b1819187359b0f5a04517f429ff52d35f0fda33c9b7ae30a",
+   "memory_total_bytes": 33461846016,
+   "spec": {
+    "name": "probe_s_train_alone",
+    "pool": "alone",
+    "plant": "S",
+    "form": "training",
+    "seed": 9001,
+    "duration_s": 28800.0,
+    "disturbed": false,
+    "class_width_m": 2.5e-05,
+    "wall_limit_s": 3600.0
+   },
+   "constants": {
+    "overspray": 0.0,
+    "elutriation_share_per_s": 1e-05,
+    "heat_loss_gas_w_per_m2_k": 0.0
+   },
+   "setup": {
+    "diameter_m": 0.15,
+    "height_m": 0.6,
+    "spray_type": "bottom",
+    "discharge": "const_holdup",
+    "bed_height_set_m": 0.25,
+    "cut_size_m": 0.00075,
+    "separation_stages": 5,
+    "zigzag_width_m": 0.03,
+    "zigzag_depth_m": 0.03,
+    "spray_zone_fraction": 0.05,
+    "spray_zone_residence_s": 10.0,
+    "growth_moment": 2,
+    "overspray": 0.0,
+    "elutriation_share_per_s": 1e-05,
+    "heat_loss_gas_w_per_m2_k": 0.0,
+    "ambient_kelvin": 293.0,
+    "equilibrium_moisture": 0.01,
+    "critical_moisture": 0.2,
+    "drying_exponent": 1.2,
+    "relative_tolerance": 1e-05,
+    "absolute_tolerance": 1e-08,
+    "min_liquid_mass_kg": 0.0001,
+    "suspension_solid_fraction": 0.3,
+    "suspension_kelvin": 293.15,
+    "nuclei_per_spray_solids": 0.008064516129032258,
+    "nuclei_fixed_kg_per_s": null,
+    "nuclei_diameter_m": 0.00015,
+    "nuclei_kelvin": 293.15,
+    "class_gas_kg_per_s": 0.003,
+    "class_gas_kelvin": 293.15,
+    "gas_vapour_fraction": 0.01,
+    "pressure_pa": 101325.0,
+    "bed_solids_kg": 2.0,
+    "bed_kelvin": 313.15,
+    "bed_liquid_fraction": 0.05,
+    "bed_gas_fraction": 0.005,
+    "bed_mean_diameter_m": 0.0004,
+    "bed_diameter_sd_m": 5e-05,
+    "classes": 60,
+    "size_min_m": 0.0001,
+    "size_max_m": 0.0016
+   },
+   "plan": {
+    "seed": 9001,
+    "duration_s": 28800.0,
+    "hold_min_s": 300,
+    "hold_max_s": 900,
+    "channels": [
+     {
+      "name": "gas_temperature_kelvin",
+      "low": 343.15,
+      "high": 373.15
+     },
+     {
+      "name": "gas_mass_flow_kg_per_s",
+      "low": 0.026,
+      "high": 0.04
+     },
+     {
+      "name": "spray_rate_kg_per_s",
+      "low": 0.00025,
+      "high": 0.0005
+     }
+    ],
+    "edge_s": 240.0
+   },
+   "plan_holds": {
+    "gas_temperature_kelvin": 46,
+    "gas_mass_flow_kg_per_s": 45,
+    "spray_rate_kg_per_s": 46
+   },
+   "ambient_kelvin": 293.0,
+   "drift": null,
+   "database_sha256": "250dbb22102a28fed0740f1185936903c39d295bcfab655ae578de16b8555f5f",
+   "workers": 1,
+   "attempts_that_never_started": 0,
+   "run": {
+    "returncode": -9,
+    "wall_s": 120.31494670000393,
+    "simulation_s": null,
+    "job_s": null,
+    "peak_bytes": 24850432,
+    "messages": [
+     "Error: no start of the job within 120 s, stopped"
+    ],
+    "ok": false,
+    "result_bytes": null,
+    "export_bytes": null,
+    "process_seconds": 28800.0,
+    "wall_s_per_process_second": 0.004177602315972358,
+    "wall_limit_s": 3600.0,
+    "stopped_at_wall_limit": true,
+    "logged_times": 0,
+    "last_logged_process_s": null,
+    "times_the_last_one_was_logged": 0,
+    "stuck": false
+   },
+   "messages": {
+    "lines": 1,
+    "errors": 1,
+    "kinds": {
+     "Error: no start of the job within # s, stopped": 1
+    },
+    "first": [
+     "Error: no start of the job within 120 s, stopped"
+    ]
+   }
+  }
+ },
+ "table": {
+  "probe_s_train": {
+   "duration_s": 28800.0,
+   "commit": "c0a9b8d675fe16de2395a07ae4a73648de2d4a3a",
+   "dirty": false,
+   "returncode": 0,
+   "wall_s": 1644.9541219999956,
+   "simulation_s": 1567.111,
+   "job_s": 1641.844,
+   "peak_bytes": 893009920,
+   "result_bytes": 1186110224,
+   "export_bytes": 99413970,
+   "wall_limit_s": 3600.0,
+   "stopped_at_wall_limit": false,
+   "logged_times": 301,
+   "last_logged_process_s": 28349.748969,
+   "times_the_last_one_was_logged": 1,
+   "stuck": false,
+   "saved_points": 10030,
+   "messages": 0,
+   "failure": null,
+   "top_class_share_at_end": 1.972802286774458e-11,
+   "feed_compositions": {
+    "gas_vapour_fraction_in": {
+     "planned_min_max": [
+      0.01,
+      0.01
+     ],
+     "exported_min_max": [
+      0.01,
+      0.01
+     ],
+     "max_abs_deviation_on_1s_grid": 0.0
+    },
+    "suspension_solid_fraction_in": {
+     "planned_min_max": [
+      0.3,
+      0.3
+     ],
+     "exported_min_max": [
+      0.3,
+      0.3
+     ],
+     "max_abs_deviation_on_1s_grid": 0.0
+    }
+   },
+   "plan_applied_max_abs_deviation_on_1s_grid": {
+    "gas_temperature_kelvin": 4.986873136658687e-10,
+    "gas_mass_flow_kg_per_s": 4.97241137153992e-14,
+    "spray_rate_kg_per_s": 4.937456693498987e-16
+   },
+   "balance_residuals_native": {
+    "solids": 8.287258172225401e-08,
+    "water": -7.23929305116322e-07,
+    "dry_gas": -2.8269474403725696e-08,
+    "heat": -1.6393048984115138e-05
+   }
+  },
+  "probe_pl_train": {
+   "duration_s": 28800.0,
+   "commit": "c0a9b8d675fe16de2395a07ae4a73648de2d4a3a",
+   "dirty": false,
+   "returncode": 0,
+   "wall_s": 3175.2368824000005,
+   "simulation_s": 3052.87,
+   "job_s": 3170.337,
+   "peak_bytes": 1171263488,
+   "result_bytes": 1707592256,
+   "export_bytes": 141368665,
+   "wall_limit_s": 3600.0,
+   "stopped_at_wall_limit": false,
+   "logged_times": 587,
+   "last_logged_process_s": 28784.979647,
+   "times_the_last_one_was_logged": 1,
+   "stuck": false,
+   "saved_points": 14321,
+   "messages": 0,
+   "failure": null,
+   "top_class_share_at_end": 2.8449384755890784e-14,
+   "feed_compositions": {
+    "gas_vapour_fraction_in": {
+     "planned_min_max": [
+      0.004,
+      0.010556562364264685
+     ],
+     "exported_min_max": [
+      0.004,
+      0.0105565623643
+     ],
+     "max_abs_deviation_on_1s_grid": 4.8752668568852187e-14
+    },
+    "suspension_solid_fraction_in": {
+     "planned_min_max": [
+      0.2790847582680817,
+      0.33994539188826484
+     ],
+     "exported_min_max": [
+      0.279084758268,
+      0.339945391888
+     ],
+     "max_abs_deviation_on_1s_grid": 4.989897384177766e-13
+    }
+   },
+   "plan_applied_max_abs_deviation_on_1s_grid": {
+    "gas_temperature_kelvin": 4.986873136658687e-10,
+    "gas_mass_flow_kg_per_s": 4.97241137153992e-14,
+    "spray_rate_kg_per_s": 4.937456693498987e-16
+   },
+   "balance_residuals_native": {
+    "solids": 3.0234759288734267e-07,
+    "water": -4.6946655677123756e-07,
+    "dry_gas": -1.6218485485386844e-09,
+    "heat": 0.038268790728581546
+   }
+  },
+  "probe_pl_slow": {
+   "duration_s": 28800.0,
+   "commit": "c0a9b8d675fe16de2395a07ae4a73648de2d4a3a",
+   "dirty": false,
+   "returncode": -9,
+   "wall_s": 3600.077709099998,
+   "simulation_s": null,
+   "job_s": null,
+   "peak_bytes": 1210478592,
+   "result_bytes": null,
+   "export_bytes": null,
+   "wall_limit_s": 3600.0,
+   "stopped_at_wall_limit": true,
+   "logged_times": 697,
+   "last_logged_process_s": 17107.108231,
+   "times_the_last_one_was_logged": 1,
+   "stuck": false,
+   "saved_points": null,
+   "messages": 1,
+   "failure": null,
+   "top_class_share_at_end": null,
+   "feed_compositions": null,
+   "plan_applied_max_abs_deviation_on_1s_grid": null,
+   "balance_residuals_native": {}
+  },
+  "probe_pl_fast": {
+   "duration_s": 28800.0,
+   "commit": "c0a9b8d675fe16de2395a07ae4a73648de2d4a3a",
+   "dirty": false,
+   "returncode": 0,
+   "wall_s": 411.13919090000127,
+   "simulation_s": 314.577,
+   "job_s": 406.85,
+   "peak_bytes": 945692672,
+   "result_bytes": 1321629544,
+   "export_bytes": 104550565,
+   "wall_limit_s": 3600.0,
+   "stopped_at_wall_limit": false,
+   "logged_times": 61,
+   "last_logged_process_s": 28309.227105,
+   "times_the_last_one_was_logged": 1,
+   "stuck": false,
+   "saved_points": 10638,
+   "messages": 0,
+   "failure": null,
+   "top_class_share_at_end": 2.0483831433931842e-14,
+   "feed_compositions": {
+    "gas_vapour_fraction_in": {
+     "planned_min_max": [
+      0.004,
+      0.010556562364264685
+     ],
+     "exported_min_max": [
+      0.004,
+      0.0105565623643
+     ],
+     "max_abs_deviation_on_1s_grid": 4.8981652067681125e-14
+    },
+    "suspension_solid_fraction_in": {
+     "planned_min_max": [
+      0.2790847582680817,
+      0.33994539188826484
+     ],
+     "exported_min_max": [
+      0.279084758268,
+      0.339945391888
+     ],
+     "max_abs_deviation_on_1s_grid": 4.991007607202391e-13
+    }
+   },
+   "plan_applied_max_abs_deviation_on_1s_grid": {
+    "gas_temperature_kelvin": 4.985167834092863e-10,
+    "gas_mass_flow_kg_per_s": 4.9606152519032776e-14,
+    "spray_rate_kg_per_s": 4.994377307554476e-16
+   },
+   "balance_residuals_native": {
+    "solids": -2.189558862725732e-07,
+    "water": 1.424221926126514e-06,
+    "dry_gas": -7.753107651129062e-09,
+    "heat": 0.037861171396154615
+   }
+  },
+  "probe_s_train_50um": {
+   "duration_s": 28800.0,
+   "commit": "c0a9b8d675fe16de2395a07ae4a73648de2d4a3a",
+   "dirty": false,
+   "returncode": -9,
+   "wall_s": 3600.0295218999963,
+   "simulation_s": null,
+   "job_s": null,
+   "peak_bytes": 307736576,
+   "result_bytes": null,
+   "export_bytes": null,
+   "wall_limit_s": 3600.0,
+   "stopped_at_wall_limit": true,
+   "logged_times": 707,
+   "last_logged_process_s": 3075.301287,
+   "times_the_last_one_was_logged": 691,
+   "stuck": true,
+   "saved_points": null,
+   "messages": 1,
+   "failure": null,
+   "top_class_share_at_end": null,
+   "feed_compositions": null,
+   "plan_applied_max_abs_deviation_on_1s_grid": null,
+   "balance_residuals_native": {}
+  },
+  "probe_pl_train_50um": {
+   "duration_s": 28800.0,
+   "commit": "c0a9b8d675fe16de2395a07ae4a73648de2d4a3a",
+   "dirty": false,
+   "returncode": -9,
+   "wall_s": 3600.0679670000027,
+   "simulation_s": 3496.517,
+   "job_s": null,
+   "peak_bytes": 1034092544,
+   "result_bytes": 1409155760,
+   "export_bytes": null,
+   "wall_limit_s": 3600.0,
+   "stopped_at_wall_limit": true,
+   "logged_times": 685,
+   "last_logged_process_s": 28798.855377,
+   "times_the_last_one_was_logged": 1,
+   "stuck": false,
+   "saved_points": null,
+   "messages": 1,
+   "failure": null,
+   "top_class_share_at_end": null,
+   "feed_compositions": null,
+   "plan_applied_max_abs_deviation_on_1s_grid": null,
+   "balance_residuals_native": {}
+  },
+  "probe_star_overspray_high": {
+   "duration_s": 28800.0,
+   "commit": "c0a9b8d675fe16de2395a07ae4a73648de2d4a3a",
+   "dirty": false,
+   "returncode": 0,
+   "wall_s": 2154.840453799996,
+   "simulation_s": 2053.574,
+   "job_s": 2151.226,
+   "peak_bytes": 1068265472,
+   "result_bytes": 1498224672,
+   "export_bytes": 123837933,
+   "wall_limit_s": 3600.0,
+   "stopped_at_wall_limit": false,
+   "logged_times": 397,
+   "last_logged_process_s": 28797.108458,
+   "times_the_last_one_was_logged": 1,
+   "stuck": false,
+   "saved_points": 12597,
+   "messages": 0,
+   "failure": null,
+   "top_class_share_at_end": 1.0434220532559133e-31,
+   "feed_compositions": {
+    "gas_vapour_fraction_in": {
+     "planned_min_max": [
+      0.01,
+      0.01
+     ],
+     "exported_min_max": [
+      0.01,
+      0.01
+     ],
+     "max_abs_deviation_on_1s_grid": 0.0
+    },
+    "suspension_solid_fraction_in": {
+     "planned_min_max": [
+      0.3,
+      0.3
+     ],
+     "exported_min_max": [
+      0.3,
+      0.3
+     ],
+     "max_abs_deviation_on_1s_grid": 0.0
+    }
+   },
+   "plan_applied_max_abs_deviation_on_1s_grid": {
+    "gas_temperature_kelvin": 4.986873136658687e-10,
+    "gas_mass_flow_kg_per_s": 4.97241137153992e-14,
+    "spray_rate_kg_per_s": 4.937456693498987e-16
+   },
+   "balance_residuals_native": {
+    "solids": 7.126472504063955e-08,
+    "water": -6.771307222208972e-08,
+    "dry_gas": -5.464566938799885e-09,
+    "heat": 0.030802892455647
+   }
+  },
+  "probe_star_elutriation_high": {
+   "duration_s": 28800.0,
+   "commit": "c0a9b8d675fe16de2395a07ae4a73648de2d4a3a",
+   "dirty": false,
+   "returncode": 0,
+   "wall_s": 2129.4215506000037,
+   "simulation_s": 2025.487,
+   "job_s": 2125.811,
+   "peak_bytes": 1050578944,
+   "result_bytes": 1436776504,
+   "export_bytes": 128965358,
+   "wall_limit_s": 3600.0,
+   "stopped_at_wall_limit": false,
+   "logged_times": 394,
+   "last_logged_process_s": 28701.832398,
+   "times_the_last_one_was_logged": 1,
+   "stuck": false,
+   "saved_points": 13298,
+   "messages": 0,
+   "failure": null,
+   "top_class_share_at_end": 2.293648436887268e-13,
+   "feed_compositions": {
+    "gas_vapour_fraction_in": {
+     "planned_min_max": [
+      0.01,
+      0.01
+     ],
+     "exported_min_max": [
+      0.01,
+      0.01
+     ],
+     "max_abs_deviation_on_1s_grid": 0.0
+    },
+    "suspension_solid_fraction_in": {
+     "planned_min_max": [
+      0.3,
+      0.3
+     ],
+     "exported_min_max": [
+      0.3,
+      0.3
+     ],
+     "max_abs_deviation_on_1s_grid": 0.0
+    }
+   },
+   "plan_applied_max_abs_deviation_on_1s_grid": {
+    "gas_temperature_kelvin": 4.986873136658687e-10,
+    "gas_mass_flow_kg_per_s": 4.97241137153992e-14,
+    "spray_rate_kg_per_s": 4.937456693498987e-16
+   },
+   "balance_residuals_native": {
+    "solids": 2.2064563995108658e-06,
+    "water": -4.033597150084814e-07,
+    "dry_gas": -3.068739139909143e-08,
+    "heat": 0.029443990641948137
+   }
+  },
+  "probe_s_train_alone": {
+   "duration_s": 28800.0,
+   "commit": "c0a9b8d675fe16de2395a07ae4a73648de2d4a3a",
+   "dirty": false,
+   "returncode": -9,
+   "wall_s": 120.31494670000393,
+   "simulation_s": null,
+   "job_s": null,
+   "peak_bytes": 24850432,
+   "result_bytes": null,
+   "export_bytes": null,
+   "wall_limit_s": 3600.0,
+   "stopped_at_wall_limit": true,
+   "logged_times": 0,
+   "last_logged_process_s": null,
+   "times_the_last_one_was_logged": 0,
+   "stuck": false,
+   "saved_points": null,
+   "messages": 1,
+   "failure": null,
+   "top_class_share_at_end": null,
+   "feed_compositions": null,
+   "plan_applied_max_abs_deviation_on_1s_grid": null,
+   "balance_residuals_native": {}
+  }
+ },
+ "decisions": {
+  "class_width": {
+   "pairs": {},
+   "class_width_m": 2.5e-05,
+   "both_pairs_finished": false
+  },
+  "test_form": {
+   "training_wall_s": 3175.2368824000005,
+   "candidates": {
+    "slow": {
+     "finished_without_sticking": false,
+     "wall_s": null
+    },
+    "fast": {
+     "finished_without_sticking": true,
+     "wall_s": 411.13919090000127
+    }
+   },
+   "test_form": "fast",
+   "holds_and_ramp_s": [
+    100,
+    300,
+    80.0
+   ]
+  },
+  "alone": {
+   "probe_s_train": {
+    "wall_s_in_batch": 1644.9541219999956,
+    "wall_s_alone": null,
+    "simulation_s_in_batch": 1567.111,
+    "simulation_s_alone": null
+   }
+  },
+  "memory": {
+   "peak_bytes_max": 1210478592,
+   "memory_total_bytes": 33461846016,
+   "four_at_the_peak_within_80_percent": true
+  },
+  "stuck_or_stopped": {
+   "probe_pl_slow": {
+    "stuck": false,
+    "stopped_at_wall_limit": true,
+    "last_logged_process_s": 17107.108231,
+    "wall_s": 3600.077709099998
+   },
+   "probe_s_train_50um": {
+    "stuck": true,
+    "stopped_at_wall_limit": true,
+    "last_logged_process_s": 3075.301287,
+    "wall_s": 3600.0295218999963
+   },
+   "probe_pl_train_50um": {
+    "stuck": false,
+    "stopped_at_wall_limit": true,
+    "last_logged_process_s": 28798.855377,
+    "wall_s": 3600.0679670000027
+   },
+   "probe_s_train_alone": {
+    "stuck": false,
+    "stopped_at_wall_limit": true,
+    "last_logged_process_s": null,
+    "wall_s": 120.31494670000393
+   }
+  },
+  "projection": {
+   "kind_wall_s_in_a_batch_of_four": {
+    "s_training": 1644.9541219999956,
+    "plant_training": 3175.2368824000005,
+    "plant_test": 411.13919090000127,
+    "star_training": 2154.840453799996,
+    "star_test": 279.0152021742344
+   },
+   "dry_batch_s": 25.505397300003096,
+   "budget_s": 86400.0,
+   "spent_s": 7251.297282700005,
+   "blocks": [
+    {
+     "block": "S training and validation",
+     "runs": 40,
+     "batches": 10,
+     "kind": "s_training",
+     "only_after_the_gate": false,
+     "wall_s_at_8_h": 16449.541219999956,
+     "dry_wall_s": 255.05397300003096
+    },
+    {
+     "block": "plants in the training form (P calibration 2 x 8, PP tuning 8)",
+     "runs": 24,
+     "batches": 6,
+     "kind": "plant_training",
+     "only_after_the_gate": false,
+     "wall_s_at_8_h": 19051.421294400003,
+     "dry_wall_s": 153.03238380001858
+    },
+    {
+     "block": "plants in the test form (P test 2 x 8, PP check 4)",
+     "runs": 20,
+     "batches": 5,
+     "kind": "plant_test",
+     "only_after_the_gate": false,
+     "wall_s_at_8_h": 2055.6959545000063,
+     "dry_wall_s": 127.52698650001548
+    },
+    {
+     "block": "star design on the calibration plans (7 x 8)",
+     "runs": 56,
+     "batches": 14,
+     "kind": "star_training",
+     "only_after_the_gate": true,
+     "wall_s_at_8_h": 30167.766353199942,
+     "dry_wall_s": 357.07556220004335
+    },
+    {
+     "block": "star design on the test plans (7 x 8)",
+     "runs": 56,
+     "batches": 14,
+     "kind": "star_test",
+     "only_after_the_gate": true,
+     "wall_s_at_8_h": 3906.2128304392813,
+     "dry_wall_s": 357.07556220004335
+    },
+    {
+     "block": "check of the response surface on P-large (3 x 8)",
+     "runs": 24,
+     "batches": 6,
+     "kind": "plant_test",
+     "only_after_the_gate": true,
+     "wall_s_at_8_h": 2466.8351454000076,
+     "dry_wall_s": 153.03238380001858
+    }
+   ],
+   "by_run_length_s": {
+    "28800": {
+     "total_s": 82751.56693213937,
+     "up_to_the_gate_s": 45343.569094900035,
+     "within_budget": true
+    },
+    "21600": {
+     "total_s": 64227.19873265457,
+     "up_to_the_gate_s": 35954.404477675045,
+     "within_budget": true
+    }
+   },
+   "run_length_s": 28800.0
+  },
+  "run_length_s": 28800.0
+ },
+ "kept_files": {
+  "probe_s_train": {
+   "script.txt": {
+    "bytes": 84803,
+    "sha256": "4af52c0d06121b5bb7b35b4602d948397aa778213d4572cd9a4a51b1e21f2fd4"
+   },
+   "dyssol.log": {
+    "bytes": 7194,
+    "sha256": "049af2325cdd60e70304243bfb30e0e17de99fa41ae114c8e9c9a7b3a00db128"
+   },
+   "export.txt.gz": {
+    "bytes": 37458990,
+    "sha256": "bfb17f0594826b49c805df68d19b81938495b402a8cfa7612f200ca25d7057d6"
+   },
+   "grid_1s.npz": {
+    "bytes": 5420257,
+    "sha256": "360c85467da51a305379df9e869ea209a625837b99496a203f955afe42958f5d"
+   },
+   "grid_25s.npz": {
+    "bytes": 235704,
+    "sha256": "7a848b3d35430addf31c1b16fa576577e24fbfde9219a8d85a3dc32dfd54e417"
+   }
+  },
+  "probe_pl_train": {
+   "script.txt": {
+    "bytes": 109149,
+    "sha256": "c00ebc9879b0a101f396f398c07b3e0b10abc3220bac6df24298dba70bd1dc18"
+   },
+   "dyssol.log": {
+    "bytes": 12228,
+    "sha256": "03f25c3634155ba72e4ac398e1170ac4111216b31519163689739163e622775f"
+   },
+   "export.txt.gz": {
+    "bytes": 50424025,
+    "sha256": "0a1f55f6562d95241d51f15bdaa839542932d848d1841695aacb70889238591c"
+   },
+   "grid_1s.npz": {
+    "bytes": 6003778,
+    "sha256": "bde05db84ef1eea27fb372fdf0a935abadc3d95484e031b4210198634a93513c"
+   },
+   "grid_25s.npz": {
+    "bytes": 257689,
+    "sha256": "4f0503f17cde070d584e2b06def916701d8c2e15960c1761c504b3d0b04f5182"
+   }
+  },
+  "probe_pl_slow": {
+   "script.txt": {
+    "bytes": 63517,
+    "sha256": "7c34b66101d4ad9ed5788c2ddfcddb002869ecabfb98971a46ab1ec7f6b893f0"
+   },
+   "dyssol.log": {
+    "bytes": 13287,
+    "sha256": "6850e16386a2efcb51c036d6f7b45042862176720fa6ec9e900704e73a82619c"
+   }
+  },
+  "probe_pl_fast": {
+   "script.txt": {
+    "bytes": 260650,
+    "sha256": "4b7d0394b1661caec33756f461d7c4b5c21bb229eedb19b71e79540a6d6736d1"
+   },
+   "dyssol.log": {
+    "bytes": 2876,
+    "sha256": "a05b8aa73f13f229aa0f3047b2af92630f7dc06d27cb6fddde32e6f7d5d734ea"
+   },
+   "export.txt.gz": {
+    "bytes": 40377235,
+    "sha256": "f3386324c57075946985947d215f2eb8d41ca8ee62f6cba26031296e25808694"
+   },
+   "grid_1s.npz": {
+    "bytes": 6093527,
+    "sha256": "cd88b26e454da954b897873f7d0e3995db861186b6b47e4888d31492353cabf9"
+   },
+   "grid_25s.npz": {
+    "bytes": 261737,
+    "sha256": "bda14abb0cc1a60a744f91717974f32089df866261ae3456615efcaa3f398005"
+   }
+  },
+  "probe_s_train_50um": {
+   "script.txt": {
+    "bytes": 66572,
+    "sha256": "825369bfdc9c9ac016c9ddf8e7a40fd152f9b3f71785edfac3e5a4b1aa3e845e"
+   },
+   "dyssol.log": {
+    "bytes": 13019,
+    "sha256": "7f4d985784849f76457e2e8da4df6fe661d0d5b17f829111fac9b4240f383f19"
+   }
+  },
+  "probe_pl_train_50um": {
+   "script.txt": {
+    "bytes": 88098,
+    "sha256": "a9897fa8117d936d4e2f080d526220319d030395c76a55181082eea714376906"
+   },
+   "dyssol.log": {
+    "bytes": 13811,
+    "sha256": "35cbd3ee05c1f16f659321bda2bf8c9d99d27f2fa529319902b4b59c173e92ca"
+   }
+  },
+  "probe_star_overspray_high": {
+   "script.txt": {
+    "bytes": 84833,
+    "sha256": "14053595737fbb2b01f52a39e81aa5cf621afd736f5a9b9d8672ac0f7beeffd2"
+   },
+   "dyssol.log": {
+    "bytes": 8945,
+    "sha256": "2337519d2e0bb0c4f2ee39830bd3bbcfff052bf5d8b40388d3a87e5a914cfe45"
+   },
+   "export.txt.gz": {
+    "bytes": 44945149,
+    "sha256": "20872167c4e8182310ff64c23fc8d51688dbba347e9eaa5e9cc98dbe4c430b28"
+   },
+   "grid_1s.npz": {
+    "bytes": 5426458,
+    "sha256": "59cef322f24b7f004d7212bc4d8ee35e7c16ea52816843cfa0a2983257b09aae"
+   },
+   "grid_25s.npz": {
+    "bytes": 236701,
+    "sha256": "93133c9c143846c886ec2423cd63035340c1f600bd26de9261d33b2fd7e0cc99"
+   }
+  },
+  "probe_star_elutriation_high": {
+   "script.txt": {
+    "bytes": 84835,
+    "sha256": "a81fc7b46fa8ce2ed88ad5c1ac3e12c18b849cbfb8de0a6df21d5a366d8a5283"
+   },
+   "dyssol.log": {
+    "bytes": 8887,
+    "sha256": "63ba9a0f0a81a140397903b11168a717d42b114d884d18256e265998b0166a82"
+   },
+   "export.txt.gz": {
+    "bytes": 46599961,
+    "sha256": "e96adc20520e73acc3852ff4ff4852874c0ef812776006887a54a55396d5e8d1"
+   },
+   "grid_1s.npz": {
+    "bytes": 5243544,
+    "sha256": "cae487d442161514c7e925d9729474c65c5cce5acfece9624edc5fd493369d68"
+   },
+   "grid_25s.npz": {
+    "bytes": 228643,
+    "sha256": "c170ad1c4ecc89eecf68a2865617accb5b2dedec58f4563e03ecb89e00a25422"
+   }
+  },
+  "probe_s_train_alone": {
+   "script.txt": {
+    "bytes": 84815,
+    "sha256": "e4169dbff1508c62a41bfedead0551dde3fee94eecb92a925ae915e0302436fa"
+   },
+   "dyssol.log": {
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   }
+  }
+ },
+ "not_run": [],
+ "dry_run": {
+  "runs_folder": "C:\\twinlink_runs\\dyssol-sprgran-transfer\\probe_v1_dry",
+  "groups": {
+   "alone": {
+    "group": "alone",
+    "workers": 1,
+    "runs": [
+     "probe_pl_train_alone",
+     "probe_pl_slow_alone"
+    ],
+    "wall_s": 29.622858700000506,
+    "resumed": false
+   },
+   "batch1": {
+    "group": "batch1",
+    "workers": 4,
+    "runs": [
+     "probe_s_train",
+     "probe_pl_train",
+     "probe_pl_slow",
+     "probe_pl_fast"
+    ],
+    "wall_s": 24.372198700002627,
+    "resumed": false
+   },
+   "batch2": {
+    "group": "batch2",
+    "workers": 4,
+    "runs": [
+     "probe_s_train_50um",
+     "probe_pl_train_50um",
+     "probe_star_overspray_high",
+     "probe_star_elutriation_high"
+    ],
+    "wall_s": 25.505397300003096,
+    "resumed": false
+   }
+  },
+  "runs": {
+   "probe_s_train": {
+    "duration_s": 150.0,
+    "commit": "c0a9b8d675fe16de2395a07ae4a73648de2d4a3a",
+    "dirty": false,
+    "returncode": 0,
+    "wall_s": 21.584998900005303,
+    "simulation_s": 6.155,
+    "job_s": 19.151,
+    "peak_bytes": 277864448,
+    "result_bytes": 42336664,
+    "export_bytes": 2896750,
+    "wall_limit_s": 420.0,
+    "stopped_at_wall_limit": false,
+    "logged_times": 1,
+    "last_logged_process_s": 41.696592,
+    "times_the_last_one_was_logged": 1,
+    "stuck": false,
+    "saved_points": 322,
+    "messages": 0,
+    "failure": null,
+    "top_class_share_at_end": -1.4597336951323725e-183,
+    "feed_compositions": {
+     "gas_vapour_fraction_in": {
+      "planned_min_max": [
+       0.01,
+       0.01
+      ],
+      "exported_min_max": [
+       0.01,
+       0.01
+      ],
+      "max_abs_deviation_on_1s_grid": 0.0
+     },
+     "suspension_solid_fraction_in": {
+      "planned_min_max": [
+       0.3,
+       0.3
+      ],
+      "exported_min_max": [
+       0.3,
+       0.3
+      ],
+      "max_abs_deviation_on_1s_grid": 0.0
+     }
+    },
+    "plan_applied_max_abs_deviation_on_1s_grid": {
+     "gas_temperature_kelvin": 2.9615421226480976e-10,
+     "gas_mass_flow_kg_per_s": 1.1074474670635936e-14,
+     "spray_rate_kg_per_s": 3.2146594414195206e-16
+    },
+    "balance_residuals_native": {
+     "solids": -7.599264708018445e-10,
+     "water": 3.1802880709436625e-05,
+     "dry_gas": -7.543171860289678e-07,
+     "heat": 3.982629477058481e-06
+    }
+   },
+   "probe_pl_train": {
+    "duration_s": 150.0,
+    "commit": "c0a9b8d675fe16de2395a07ae4a73648de2d4a3a",
+    "dirty": false,
+    "returncode": 0,
+    "wall_s": 24.20320840000204,
+    "simulation_s": 7.437,
+    "job_s": 20.195,
+    "peak_bytes": 273215488,
+    "result_bytes": 40155116,
+    "export_bytes": 2723233,
+    "wall_limit_s": 420.0,
+    "stopped_at_wall_limit": false,
+    "logged_times": 1,
+    "last_logged_process_s": 0.063197,
+    "times_the_last_one_was_logged": 1,
+    "stuck": false,
+    "saved_points": 304,
+    "messages": 0,
+    "failure": null,
+    "top_class_share_at_end": -3.770670788992462e-131,
+    "feed_compositions": {
+     "gas_vapour_fraction_in": {
+      "planned_min_max": [
+       0.008792643881871252,
+       0.0090622778565996
+      ],
+      "exported_min_max": [
+       0.00879264388187,
+       0.0090622778566
+      ],
+      "max_abs_deviation_on_1s_grid": 1.2524703496552547e-15
+     },
+     "suspension_solid_fraction_in": {
+      "planned_min_max": [
+       0.2841665832836023,
+       0.28684927167370766
+      ],
+      "exported_min_max": [
+       0.284166583284,
+       0.286849271674
+      ],
+      "max_abs_deviation_on_1s_grid": 3.9773739857196233e-13
+     }
+    },
+    "plan_applied_max_abs_deviation_on_1s_grid": {
+     "gas_temperature_kelvin": 2.9615421226480976e-10,
+     "gas_mass_flow_kg_per_s": 1.1074474670635936e-14,
+     "spray_rate_kg_per_s": 3.2146594414195206e-16
+    },
+    "balance_residuals_native": {
+     "solids": 1.1340650122864969e-10,
+     "water": 7.96168134290316e-05,
+     "dry_gas": -5.369931400851483e-08,
+     "heat": 0.008969861506194275
+    }
+   },
+   "probe_pl_slow": {
+    "duration_s": 150.0,
+    "commit": "c0a9b8d675fe16de2395a07ae4a73648de2d4a3a",
+    "dirty": false,
+    "returncode": 0,
+    "wall_s": 23.74491549999948,
+    "simulation_s": 7.133,
+    "job_s": 20.31,
+    "peak_bytes": 273379328,
+    "result_bytes": 40155116,
+    "export_bytes": 2723233,
+    "wall_limit_s": 420.0,
+    "stopped_at_wall_limit": false,
+    "logged_times": 1,
+    "last_logged_process_s": 0.124655,
+    "times_the_last_one_was_logged": 1,
+    "stuck": false,
+    "saved_points": 304,
+    "messages": 0,
+    "failure": null,
+    "top_class_share_at_end": -3.770670788992462e-131,
+    "feed_compositions": {
+     "gas_vapour_fraction_in": {
+      "planned_min_max": [
+       0.008792643881871252,
+       0.0090622778565996
+      ],
+      "exported_min_max": [
+       0.00879264388187,
+       0.0090622778566
+      ],
+      "max_abs_deviation_on_1s_grid": 1.2524703496552547e-15
+     },
+     "suspension_solid_fraction_in": {
+      "planned_min_max": [
+       0.2841665832836023,
+       0.28684927167370766
+      ],
+      "exported_min_max": [
+       0.284166583284,
+       0.286849271674
+      ],
+      "max_abs_deviation_on_1s_grid": 3.9773739857196233e-13
+     }
+    },
+    "plan_applied_max_abs_deviation_on_1s_grid": {
+     "gas_temperature_kelvin": 2.9615421226480976e-10,
+     "gas_mass_flow_kg_per_s": 1.1074474670635936e-14,
+     "spray_rate_kg_per_s": 3.2146594414195206e-16
+    },
+    "balance_residuals_native": {
+     "solids": 1.1340650122864969e-10,
+     "water": 7.96168134290316e-05,
+     "dry_gas": -5.369931400851483e-08,
+     "heat": 0.008969861506194275
+    }
+   },
+   "probe_pl_fast": {
+    "duration_s": 150.0,
+    "commit": "c0a9b8d675fe16de2395a07ae4a73648de2d4a3a",
+    "dirty": false,
+    "returncode": 0,
+    "wall_s": 22.969020899996394,
+    "simulation_s": 6.953,
+    "job_s": 19.776,
+    "peak_bytes": 278511616,
+    "result_bytes": 42581748,
+    "export_bytes": 2907030,
+    "wall_limit_s": 420.0,
+    "stopped_at_wall_limit": false,
+    "logged_times": 1,
+    "last_logged_process_s": 0.177881,
+    "times_the_last_one_was_logged": 1,
+    "stuck": false,
+    "saved_points": 324,
+    "messages": 0,
+    "failure": null,
+    "top_class_share_at_end": -3.760731058564391e-131,
+    "feed_compositions": {
+     "gas_vapour_fraction_in": {
+      "planned_min_max": [
+       0.008792643881871252,
+       0.0090622778565996
+      ],
+      "exported_min_max": [
+       0.00879264388187,
+       0.0090622778566
+      ],
+      "max_abs_deviation_on_1s_grid": 4.560588018343026e-15
+     },
+     "suspension_solid_fraction_in": {
+      "planned_min_max": [
+       0.2841665832836023,
+       0.28684927167370766
+      ],
+      "exported_min_max": [
+       0.284166583284,
+       0.286849271674
+      ],
+      "max_abs_deviation_on_1s_grid": 4.2543746303636e-13
+     }
+    },
+    "plan_applied_max_abs_deviation_on_1s_grid": {
+     "gas_temperature_kelvin": 2.9615421226480976e-10,
+     "gas_mass_flow_kg_per_s": 1.1074474670635936e-14,
+     "spray_rate_kg_per_s": 4.531965080989409e-16
+    },
+    "balance_residuals_native": {
+     "solids": -2.5531489139567276e-06,
+     "water": 2.169899726597207e-05,
+     "dry_gas": -7.152800411672498e-07,
+     "heat": 0.008541359592731303
+    }
+   },
+   "probe_s_train_50um": {
+    "duration_s": 150.0,
+    "commit": "c0a9b8d675fe16de2395a07ae4a73648de2d4a3a",
+    "dirty": false,
+    "returncode": 0,
+    "wall_s": 19.049297199999273,
+    "simulation_s": 4.535,
+    "job_s": 16.291,
+    "peak_bytes": 269402112,
+    "result_bytes": 39053200,
+    "export_bytes": 1879605,
+    "wall_limit_s": 420.0,
+    "stopped_at_wall_limit": false,
+    "logged_times": 0,
+    "last_logged_process_s": null,
+    "times_the_last_one_was_logged": 0,
+    "stuck": false,
+    "saved_points": 368,
+    "messages": 0,
+    "failure": null,
+    "top_class_share_at_end": 1.2901622524008717e-117,
+    "feed_compositions": {
+     "gas_vapour_fraction_in": {
+      "planned_min_max": [
+       0.01,
+       0.01
+      ],
+      "exported_min_max": [
+       0.01,
+       0.01
+      ],
+      "max_abs_deviation_on_1s_grid": 0.0
+     },
+     "suspension_solid_fraction_in": {
+      "planned_min_max": [
+       0.3,
+       0.3
+      ],
+      "exported_min_max": [
+       0.3,
+       0.3
+      ],
+      "max_abs_deviation_on_1s_grid": 0.0
+     }
+    },
+    "plan_applied_max_abs_deviation_on_1s_grid": {
+     "gas_temperature_kelvin": 2.9615421226480976e-10,
+     "gas_mass_flow_kg_per_s": 1.1074474670635936e-14,
+     "spray_rate_kg_per_s": 3.2146594414195206e-16
+    },
+    "balance_residuals_native": {
+     "solids": -2.793328807122192e-10,
+     "water": -8.845159390003018e-06,
+     "dry_gas": -1.2321525238032046e-07,
+     "heat": -6.890518082884408e-06
+    }
+   },
+   "probe_pl_train_50um": {
+    "duration_s": 150.0,
+    "commit": "c0a9b8d675fe16de2395a07ae4a73648de2d4a3a",
+    "dirty": false,
+    "returncode": 0,
+    "wall_s": 21.535028500002227,
+    "simulation_s": 5.329,
+    "job_s": 18.196,
+    "peak_bytes": 269287424,
+    "result_bytes": 38289688,
+    "export_bytes": 1842889,
+    "wall_limit_s": 420.0,
+    "stopped_at_wall_limit": false,
+    "logged_times": 1,
+    "last_logged_process_s": 99.642514,
+    "times_the_last_one_was_logged": 1,
+    "stuck": false,
+    "saved_points": 360,
+    "messages": 0,
+    "failure": null,
+    "top_class_share_at_end": 5.70682049854017e-92,
+    "feed_compositions": {
+     "gas_vapour_fraction_in": {
+      "planned_min_max": [
+       0.008792643881871252,
+       0.0090622778565996
+      ],
+      "exported_min_max": [
+       0.00879264388187,
+       0.0090622778566
+      ],
+      "max_abs_deviation_on_1s_grid": 1.2524703496552547e-15
+     },
+     "suspension_solid_fraction_in": {
+      "planned_min_max": [
+       0.2841665832836023,
+       0.28684927167370766
+      ],
+      "exported_min_max": [
+       0.284166583284,
+       0.286849271674
+      ],
+      "max_abs_deviation_on_1s_grid": 3.9773739857196233e-13
+     }
+    },
+    "plan_applied_max_abs_deviation_on_1s_grid": {
+     "gas_temperature_kelvin": 2.9615421226480976e-10,
+     "gas_mass_flow_kg_per_s": 1.1074474670635936e-14,
+     "spray_rate_kg_per_s": 3.2146594414195206e-16
+    },
+    "balance_residuals_native": {
+     "solids": -1.4208432392424428e-09,
+     "water": -6.625471843491374e-06,
+     "dry_gas": 1.1335823760862033e-07,
+     "heat": 0.008945015905667727
+    }
+   },
+   "probe_star_overspray_high": {
+    "duration_s": 150.0,
+    "commit": "c0a9b8d675fe16de2395a07ae4a73648de2d4a3a",
+    "dirty": false,
+    "returncode": 0,
+    "wall_s": 23.1912330999985,
+    "simulation_s": 6.656,
+    "job_s": 19.215,
+    "peak_bytes": 277843968,
+    "result_bytes": 42732104,
+    "export_bytes": 2905799,
+    "wall_limit_s": 420.0,
+    "stopped_at_wall_limit": false,
+    "logged_times": 1,
+    "last_logged_process_s": 31.849248,
+    "times_the_last_one_was_logged": 1,
+    "stuck": false,
+    "saved_points": 325,
+    "messages": 0,
+    "failure": null,
+    "top_class_share_at_end": 6.618904141261984e-217,
+    "feed_compositions": {
+     "gas_vapour_fraction_in": {
+      "planned_min_max": [
+       0.01,
+       0.01
+      ],
+      "exported_min_max": [
+       0.01,
+       0.01
+      ],
+      "max_abs_deviation_on_1s_grid": 0.0
+     },
+     "suspension_solid_fraction_in": {
+      "planned_min_max": [
+       0.3,
+       0.3
+      ],
+      "exported_min_max": [
+       0.3,
+       0.3
+      ],
+      "max_abs_deviation_on_1s_grid": 0.0
+     }
+    },
+    "plan_applied_max_abs_deviation_on_1s_grid": {
+     "gas_temperature_kelvin": 2.9615421226480976e-10,
+     "gas_mass_flow_kg_per_s": 1.1074474670635936e-14,
+     "spray_rate_kg_per_s": 3.2146594414195206e-16
+    },
+    "balance_residuals_native": {
+     "solids": -9.587757110036612e-11,
+     "water": 1.29411719208047e-05,
+     "dry_gas": 1.3982203918524764e-07,
+     "heat": 0.011052361010697053
+    }
+   },
+   "probe_star_elutriation_high": {
+    "duration_s": 150.0,
+    "commit": "c0a9b8d675fe16de2395a07ae4a73648de2d4a3a",
+    "dirty": false,
+    "returncode": 0,
+    "wall_s": 25.31912719999673,
+    "simulation_s": 8.733,
+    "job_s": 21.565,
+    "peak_bytes": 277889024,
+    "result_bytes": 43302948,
+    "export_bytes": 2967711,
+    "wall_limit_s": 420.0,
+    "stopped_at_wall_limit": false,
+    "logged_times": 1,
+    "last_logged_process_s": 0.045916,
+    "times_the_last_one_was_logged": 1,
+    "stuck": false,
+    "saved_points": 330,
+    "messages": 0,
+    "failure": null,
+    "top_class_share_at_end": -9.407612061110029e-165,
+    "feed_compositions": {
+     "gas_vapour_fraction_in": {
+      "planned_min_max": [
+       0.01,
+       0.01
+      ],
+      "exported_min_max": [
+       0.01,
+       0.01
+      ],
+      "max_abs_deviation_on_1s_grid": 0.0
+     },
+     "suspension_solid_fraction_in": {
+      "planned_min_max": [
+       0.3,
+       0.3
+      ],
+      "exported_min_max": [
+       0.3,
+       0.3
+      ],
+      "max_abs_deviation_on_1s_grid": 0.0
+     }
+    },
+    "plan_applied_max_abs_deviation_on_1s_grid": {
+     "gas_temperature_kelvin": 2.9615421226480976e-10,
+     "gas_mass_flow_kg_per_s": 1.1074474670635936e-14,
+     "spray_rate_kg_per_s": 3.2146594414195206e-16
+    },
+    "balance_residuals_native": {
+     "solids": 2.558778050023527e-10,
+     "water": 0.00011557843725292878,
+     "dry_gas": -8.375415124267015e-07,
+     "heat": 0.010613338244115835
+    }
+   },
+   "probe_pl_train_alone": {
+    "duration_s": 150.0,
+    "commit": "c0a9b8d675fe16de2395a07ae4a73648de2d4a3a",
+    "dirty": false,
+    "returncode": 0,
+    "wall_s": 17.244776799998363,
+    "simulation_s": 7.266,
+    "job_s": 13.264,
+    "peak_bytes": 273375232,
+    "result_bytes": 40155116,
+    "export_bytes": 2723233,
+    "wall_limit_s": 420.0,
+    "stopped_at_wall_limit": false,
+    "logged_times": 1,
+    "last_logged_process_s": 0.063197,
+    "times_the_last_one_was_logged": 1,
+    "stuck": false,
+    "saved_points": 304,
+    "messages": 0,
+    "failure": null,
+    "top_class_share_at_end": -3.770670788992462e-131,
+    "feed_compositions": {
+     "gas_vapour_fraction_in": {
+      "planned_min_max": [
+       0.008792643881871252,
+       0.0090622778565996
+      ],
+      "exported_min_max": [
+       0.00879264388187,
+       0.0090622778566
+      ],
+      "max_abs_deviation_on_1s_grid": 1.2524703496552547e-15
+     },
+     "suspension_solid_fraction_in": {
+      "planned_min_max": [
+       0.2841665832836023,
+       0.28684927167370766
+      ],
+      "exported_min_max": [
+       0.284166583284,
+       0.286849271674
+      ],
+      "max_abs_deviation_on_1s_grid": 3.9773739857196233e-13
+     }
+    },
+    "plan_applied_max_abs_deviation_on_1s_grid": {
+     "gas_temperature_kelvin": 2.9615421226480976e-10,
+     "gas_mass_flow_kg_per_s": 1.1074474670635936e-14,
+     "spray_rate_kg_per_s": 3.2146594414195206e-16
+    },
+    "balance_residuals_native": {
+     "solids": 1.1340650122864969e-10,
+     "water": 7.96168134290316e-05,
+     "dry_gas": -5.369931400851483e-08,
+     "heat": 0.008969861506194275
+    }
+   },
+   "probe_pl_slow_alone": {
+    "duration_s": 150.0,
+    "commit": "c0a9b8d675fe16de2395a07ae4a73648de2d4a3a",
+    "dirty": false,
+    "returncode": 0,
+    "wall_s": 12.099342499997874,
+    "simulation_s": 4.617,
+    "job_s": 9.586,
+    "peak_bytes": 273498112,
+    "result_bytes": 40155116,
+    "export_bytes": 2723233,
+    "wall_limit_s": 420.0,
+    "stopped_at_wall_limit": false,
+    "logged_times": 0,
+    "last_logged_process_s": null,
+    "times_the_last_one_was_logged": 0,
+    "stuck": false,
+    "saved_points": 304,
+    "messages": 0,
+    "failure": null,
+    "top_class_share_at_end": -3.770670788992462e-131,
+    "feed_compositions": {
+     "gas_vapour_fraction_in": {
+      "planned_min_max": [
+       0.008792643881871252,
+       0.0090622778565996
+      ],
+      "exported_min_max": [
+       0.00879264388187,
+       0.0090622778566
+      ],
+      "max_abs_deviation_on_1s_grid": 1.2524703496552547e-15
+     },
+     "suspension_solid_fraction_in": {
+      "planned_min_max": [
+       0.2841665832836023,
+       0.28684927167370766
+      ],
+      "exported_min_max": [
+       0.284166583284,
+       0.286849271674
+      ],
+      "max_abs_deviation_on_1s_grid": 3.9773739857196233e-13
+     }
+    },
+    "plan_applied_max_abs_deviation_on_1s_grid": {
+     "gas_temperature_kelvin": 2.9615421226480976e-10,
+     "gas_mass_flow_kg_per_s": 1.1074474670635936e-14,
+     "spray_rate_kg_per_s": 3.2146594414195206e-16
+    },
+    "balance_residuals_native": {
+     "solids": 1.1340650122864969e-10,
+     "water": 7.96168134290316e-05,
+     "dry_gas": -5.369931400851483e-08,
+     "heat": 0.008969861506194275
+    }
+   }
+  }
+ }
+}

@@ -70,6 +70,7 @@ from ..simulation.base import Trajectory
 from .splits import RunSplit, SplitName
 
 __all__ = [
+    "HISTORY_ONLY_SUFFIX",
     "FutureActions",
     "SequenceDataset",
     "Standardizer",
@@ -84,6 +85,10 @@ FutureActions = Literal["realised", "planned"]
 """Which action series enters ``future_exogenous``: the ``realised`` one (after the safety
 projection of the simulator) or the ``planned`` one (the set points as requested, before any
 projection). See :attr:`WindowConfig.future_actions`."""
+
+HISTORY_ONLY_SUFFIX: Final = "@history"
+"""Appended to the name of a channel of :attr:`WindowConfig.history_input_names` in
+``exogenous_names`` (such a channel may be a target, and the names of a data set stay unique)."""
 
 _SCALE_FLOOR: Final[float] = 1e-12
 
@@ -185,6 +190,20 @@ class WindowConfig:
         soft sensor (estimate of the current target), not a multi-step forecast. Must not contain a
         target. Default ``()``: no extra input, behaviour bit for bit as before the option
         (test).
+    history_input_names
+        Measured process responses that are **known in the history only** (transfer study on the
+        spray granulator, decision of 2026-12-03): a forecast over many steps knows the
+        measurements up to its origin and none after it. Output channels of the trajectory, taken
+        from ``Trajectory.measurements``, appended after ``measured_input_names`` in
+        ``history_inputs`` and ``future_exogenous`` and, with :data:`HISTORY_ONLY_SUFFIX`, in
+        ``exogenous_names``. In ``future_exogenous`` the channel is the standardised training
+        mean (zero) at every step, so a model has the same channels in both blocks and no path
+        to a measurement after the origin (leak test). May contain observed targets (in a
+        composite with one network per target every network then sees the measurements of the
+        other targets), but no unobserved target. Not for models that fit one step and roll out
+        with lagged inputs (``LinearARXModel``): they would see the measurement in training and
+        the mask in the rollout. Default ``()``: behaviour bit for bit as before the option
+        (test).
     """
 
     history_length: int
@@ -195,6 +214,7 @@ class WindowConfig:
     observed_target_names: tuple[str, ...] | None = None
     future_actions: FutureActions = "realised"
     measured_input_names: tuple[str, ...] = ()
+    history_input_names: tuple[str, ...] = ()
 
     @property
     def observed_targets(self) -> tuple[str, ...]:
@@ -235,6 +255,18 @@ class WindowConfig:
             raise ValueError(f"measured_input_names must not contain targets: {sorted(leaked)}")
         if len(set(self.measured_input_names)) != len(self.measured_input_names):
             raise ValueError("measured_input_names contains duplicates")
+        if len(set(self.history_input_names)) != len(self.history_input_names):
+            raise ValueError("history_input_names contains duplicates")
+        twice = set(self.history_input_names) & set(self.measured_input_names)
+        if twice:
+            raise ValueError(
+                f"history_input_names and measured_input_names share channels: {sorted(twice)}"
+            )
+        hidden = set(self.history_input_names) & set(self.unobserved_targets)
+        if hidden:
+            raise ValueError(
+                f"history_input_names must not contain unobserved targets: {sorted(hidden)}"
+            )
 
 
 def future_actions_of(trajectory: Trajectory, config: WindowConfig) -> FloatArray:
@@ -441,6 +473,18 @@ class TrajectoryWindowDataset(SequenceDataset):
             measured_inputs = trajectory.measurements[rows][..., measured_cols]
             exogenous = np.concatenate([exogenous, measured_inputs], axis=-1)
             future_exogenous = np.concatenate([future_exogenous, measured_inputs], axis=-1)
+        n_known = exogenous.shape[-1]
+        if config.history_input_names:
+            missing_history = set(config.history_input_names) - set(output_names)
+            if missing_history:
+                raise ValueError(f"unknown history inputs: {sorted(missing_history)}")
+            history_cols = np.asarray(
+                [output_names.index(name) for name in config.history_input_names], dtype=np.intp
+            )
+            history_only = trajectory.measurements[rows][..., history_cols]
+            exogenous = np.concatenate([exogenous, history_only], axis=-1)
+            # placeholder of the right shape; the standardised channel is set to zero below
+            future_exogenous = np.concatenate([future_exogenous, history_only], axis=-1)
         observed = (
             trajectory.measurements[rows][..., target_cols]
             if config.target_source == "measurement"
@@ -490,13 +534,21 @@ class TrajectoryWindowDataset(SequenceDataset):
             tuple(trajectory.metadata.get("action_names", ()))
             + tuple(trajectory.metadata.get("disturbance_names", ()))
             + config.measured_input_names
+            + tuple(name + HISTORY_ONLY_SUFFIX for name in config.history_input_names)
         )
+        future_standardised = input_scaler.select(range(len(exogenous_names))).transform(
+            future_exogenous
+        )
+        if config.history_input_names:
+            # Known in the history only: after the origin the channel is the standardised
+            # training mean, whatever was measured there.
+            future_standardised[..., n_known:] = 0.0
         return cls(
             _config=config,
             _exogenous_names=exogenous_names,
             _target_names=config.target_names,
             _inputs=standardised,
-            _exogenous=input_scaler.select(range(len(exogenous_names))).transform(future_exogenous),
+            _exogenous=future_standardised,
             _targets=target_scaler.transform(observed),
             _targets_truth=target_scaler.transform(truth),
             _index=index,

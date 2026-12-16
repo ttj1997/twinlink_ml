@@ -1,0 +1,5096 @@
+{
+ "provenance": {
+  "git/commit": "f60c5603e3614adceff0925f6b265e35df7b7cbd",
+  "git/dirty": false,
+  "python": "3.14.2",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "code/package_dir": "src/twinlink_ml",
+  "code/interpreter": "twinlink_venv/Scripts/python.exe",
+  "code/root_checked": true,
+  "preset/new_study_version": 2,
+  "solver/bed_temperature_bracket": "T_amb+10 K; fallback [T_amb+0.5 K, T_amb+10 K] iff the residual at T_amb+10 K is negative",
+  "heatnetwork/approach_check": "not used",
+  "heatnetwork/fingerprint": "not used",
+  "git/dirty_ignored_paths": [
+   "C:\\twinlink_work\\sprgran-transfer\\artifacts\\runs\\dyssol_sprgran_transfer_calibration_check_efg_v1.json"
+  ]
+ },
+ "training_ef_artifact": "dyssol_sprgran_transfer_training_efg_v1",
+ "points_per_constant": 101,
+ "grid_step": 0.020000000000000018,
+ "calibrations": 240,
+ "inline_targets": [
+  "exhaust_temperature_kelvin",
+  "exhaust_humidity_kg_per_kg",
+  "product_solids_kg_per_s"
+ ],
+ "observed_quantities": [
+  "bed_d10_m",
+  "bed_d50_m",
+  "bed_d90_m"
+ ],
+ "rise_of_cost_along_each_constant": {
+  "median": [
+   15.497739647735468,
+   0.03690345893636594,
+   0.00010286371983616933
+  ],
+  "min": [
+   4.400928513631891,
+   0.004079739355772229,
+   6.785747900034329e-07
+  ],
+  "max": [
+   50.54010724952629,
+   0.19501943605569633,
+   0.0005300180057196161
+  ]
+ },
+ "largest_relative_deviation_of_the_stored_cost": 6.4833320837074695e-15,
+ "largest_share_by_which_a_grid_point_lies_below_the_stored_cost": 2.6392101098043436e-06,
+ "calibrations_with_a_grid_point_below_the_stored_cost": 1,
+ "largest_distance_grid_minimum_to_stored_constants": 1.1999999999999633,
+ "calibrations_further_than_one_grid_step": 121,
+ "records": {
+  "P-large_15min_1pct_s1/n1": {
+   "cost_stored": 44.35912186844804,
+   "cost_of_stored_constants_recomputed": 44.359121868448014,
+   "lowest_cost_on_grid": 44.3706041522226,
+   "grid_point": [
+    0.52,
+    0.98,
+    -0.05999999999999994
+   ],
+   "stored_point": [
+    0.5241912535125437,
+    0.9999999998225132,
+    -0.09843350040723764
+   ],
+   "largest_distance": 0.0384335004072377,
+   "rise_of_cost_along_each_constant": [
+    43.365152917737944,
+    0.04464861486748189,
+    5.923334611020291e-05
+   ]
+  },
+  "P-large_15min_1pct_s1/n2": {
+   "cost_stored": 141.02717064018236,
+   "cost_of_stored_constants_recomputed": 141.0271706401824,
+   "lowest_cost_on_grid": 141.04922327325863,
+   "grid_point": [
+    0.3400000000000001,
+    -0.52,
+    1.0
+   ],
+   "stored_point": [
+    0.3437152110765292,
+    -0.5239362677295455,
+    0.9995453420062975
+   ],
+   "largest_distance": 0.003936267729545473,
+   "rise_of_cost_along_each_constant": [
+    21.616088096479533,
+    0.04528192370901936,
+    0.0002458993446881084
+   ]
+  },
+  "P-large_15min_1pct_s1/n4": {
+   "cost_stored": 262.7347427178113,
+   "cost_of_stored_constants_recomputed": 262.73474271781123,
+   "lowest_cost_on_grid": 262.8830860999377,
+   "grid_point": [
+    0.26,
+    -0.52,
+    1.0
+   ],
+   "stored_point": [
+    0.2667999443844997,
+    -0.5103374855911548,
+    0.97333862712675
+   ],
+   "largest_distance": 0.02666137287324999,
+   "rise_of_cost_along_each_constant": [
+    20.672119307853713,
+    0.06464513509270362,
+    0.00022852327229416994
+   ]
+  },
+  "P-large_15min_1pct_s1/n8": {
+   "cost_stored": 477.8286919762646,
+   "cost_of_stored_constants_recomputed": 477.8286919762644,
+   "lowest_cost_on_grid": 478.16137972899764,
+   "grid_point": [
+    0.21999999999999997,
+    -0.52,
+    0.8800000000000001
+   ],
+   "stored_point": [
+    0.22729211551985817,
+    -0.5119125009177918,
+    0.8379073883815803
+   ],
+   "largest_distance": 0.04209261161841982,
+   "rise_of_cost_along_each_constant": [
+    20.75904298922291,
+    0.06800133435244284,
+    0.0001046087248761422
+   ]
+  },
+  "P-large_15min_1pct_s2/n1": {
+   "cost_stored": 45.581117810776874,
+   "cost_of_stored_constants_recomputed": 45.58111781077673,
+   "lowest_cost_on_grid": 45.582554523499084,
+   "grid_point": [
+    0.43999999999999995,
+    1.0,
+    -0.52
+   ],
+   "stored_point": [
+    0.4386393326708331,
+    0.9999999999990885,
+    -0.5027339489051876
+   ],
+   "largest_distance": 0.017266051094812385,
+   "rise_of_cost_along_each_constant": [
+    37.3597125013368,
+    0.05172010016050605,
+    0.00013202449022001091
+   ]
+  },
+  "P-large_15min_1pct_s2/n2": {
+   "cost_stored": 101.21303163173437,
+   "cost_of_stored_constants_recomputed": 101.21303163173415,
+   "lowest_cost_on_grid": 101.32238859587275,
+   "grid_point": [
+    0.40000000000000013,
+    1.0,
+    1.0
+   ],
+   "stored_point": [
+    0.3915628698687377,
+    0.9999999999999748,
+    0.9999999999971941
+   ],
+   "largest_distance": 0.00843713013126246,
+   "rise_of_cost_along_each_constant": [
+    31.153449427866587,
+    0.1570884047905042,
+    0.00022541656038030651
+   ]
+  },
+  "P-large_15min_1pct_s2/n4": {
+   "cost_stored": 237.2688008983805,
+   "cost_of_stored_constants_recomputed": 237.2688008983804,
+   "lowest_cost_on_grid": 237.4142866015594,
+   "grid_point": [
+    0.24,
+    -0.28,
+    0.3600000000000001
+   ],
+   "stored_point": [
+    0.23300914545981266,
+    -0.514561526477452,
+    0.3647280445104241
+   ],
+   "largest_distance": 0.234561526477452,
+   "rise_of_cost_along_each_constant": [
+    21.3129268901526,
+    0.054831090511440764,
+    0.00022584084836833852
+   ]
+  },
+  "P-large_15min_1pct_s2/n8": {
+   "cost_stored": 443.7568523739968,
+   "cost_of_stored_constants_recomputed": 443.7568523739969,
+   "lowest_cost_on_grid": 444.2118418935334,
+   "grid_point": [
+    0.21999999999999997,
+    -0.14,
+    0.76
+   ],
+   "stored_point": [
+    0.210524542677304,
+    -0.517707760596981,
+    0.8932775419886704
+   ],
+   "largest_distance": 0.37770776059698097,
+   "rise_of_cost_along_each_constant": [
+    21.715701530030433,
+    0.06672119534880899,
+    8.239850613448028e-05
+   ]
+  },
+  "P-large_15min_1pct_s3/n1": {
+   "cost_stored": 43.026175836854456,
+   "cost_of_stored_constants_recomputed": 43.02617583685443,
+   "lowest_cost_on_grid": 43.047805499231984,
+   "grid_point": [
+    0.17999999999999994,
+    -0.5,
+    1.0
+   ],
+   "stored_point": [
+    0.17464368188384574,
+    -0.5186016232794368,
+    0.9985847694858815
+   ],
+   "largest_distance": 0.01860162327943682,
+   "rise_of_cost_along_each_constant": [
+    25.41078293099238,
+    0.05429088415500389,
+    0.00010426309173937088
+   ]
+  },
+  "P-large_15min_1pct_s3/n2": {
+   "cost_stored": 88.28815359847488,
+   "cost_of_stored_constants_recomputed": 88.28815359847486,
+   "lowest_cost_on_grid": 88.37495148856716,
+   "grid_point": [
+    0.14000000000000012,
+    -0.52,
+    1.0
+   ],
+   "stored_point": [
+    0.14738064649503677,
+    -0.5119077741622952,
+    0.9957834825442803
+   ],
+   "largest_distance": 0.008092225837704858,
+   "rise_of_cost_along_each_constant": [
+    24.966591964448043,
+    0.04125565308828372,
+    0.00017610242598711418
+   ]
+  },
+  "P-large_15min_1pct_s3/n4": {
+   "cost_stored": 213.99621819151602,
+   "cost_of_stored_constants_recomputed": 213.99621819151602,
+   "lowest_cost_on_grid": 214.2872220225678,
+   "grid_point": [
+    0.17999999999999994,
+    -0.5,
+    -0.040000000000000036
+   ],
+   "stored_point": [
+    0.1895966867583114,
+    -0.5017087675928972,
+    -0.0042193756873113095
+   ],
+   "largest_distance": 0.035780624312688726,
+   "rise_of_cost_along_each_constant": [
+    21.945754599564925,
+    0.10748428042254836,
+    8.263092065705947e-05
+   ]
+  },
+  "P-large_15min_1pct_s3/n8": {
+   "cost_stored": 461.6182673709733,
+   "cost_of_stored_constants_recomputed": 461.61826737097357,
+   "lowest_cost_on_grid": 461.95882164705813,
+   "grid_point": [
+    0.21999999999999997,
+    -0.52,
+    0.26
+   ],
+   "stored_point": [
+    0.22737597794338676,
+    -0.5034773469341699,
+    0.2637063555655569
+   ],
+   "largest_distance": 0.016522653065830117,
+   "rise_of_cost_along_each_constant": [
+    21.478620299264296,
+    0.07737072727108081,
+    0.00013688051939744617
+   ]
+  },
+  "P-large_15min_1pct_s4/n1": {
+   "cost_stored": 53.08413202573667,
+   "cost_of_stored_constants_recomputed": 53.084132025736714,
+   "lowest_cost_on_grid": 53.1032572719243,
+   "grid_point": [
+    0.08000000000000007,
+    1.0,
+    0.8800000000000001
+   ],
+   "stored_point": [
+    0.07522175729326148,
+    0.9999999999999999,
+    0.9999999999999999
+   ],
+   "largest_distance": 0.11999999999999977,
+   "rise_of_cost_along_each_constant": [
+    19.135856775738063,
+    0.018660852228649955,
+    0.00017802141098960598
+   ]
+  },
+  "P-large_15min_1pct_s4/n2": {
+   "cost_stored": 117.01699963703739,
+   "cost_of_stored_constants_recomputed": 117.01699963703734,
+   "lowest_cost_on_grid": 117.01841648311836,
+   "grid_point": [
+    0.15999999999999992,
+    -0.5,
+    0.040000000000000036
+   ],
+   "stored_point": [
+    0.16093508242640808,
+    -0.49776937225238627,
+    0.04396921367852166
+   ],
+   "largest_distance": 0.003969213678521627,
+   "rise_of_cost_along_each_constant": [
+    19.44380639522367,
+    0.14495435417462152,
+    0.0003810455232804044
+   ]
+  },
+  "P-large_15min_1pct_s4/n4": {
+   "cost_stored": 274.07436442990445,
+   "cost_of_stored_constants_recomputed": 274.07436442990456,
+   "lowest_cost_on_grid": 274.16107637605495,
+   "grid_point": [
+    0.26,
+    -0.5,
+    0.28
+   ],
+   "stored_point": [
+    0.25472440261029256,
+    -0.49889441101685017,
+    0.28254712946456556
+   ],
+   "largest_distance": 0.005275597389707454,
+   "rise_of_cost_along_each_constant": [
+    18.847212159111326,
+    0.08478960869315279,
+    0.00041943268127272765
+   ]
+  },
+  "P-large_15min_1pct_s4/n8": {
+   "cost_stored": 478.789299887647,
+   "cost_of_stored_constants_recomputed": 478.7892998876472,
+   "lowest_cost_on_grid": 478.8291577609365,
+   "grid_point": [
+    0.21999999999999997,
+    -0.5,
+    0.41999999999999993
+   ],
+   "stored_point": [
+    0.2225196538554538,
+    -0.5039296964294433,
+    0.44619433244379736
+   ],
+   "largest_distance": 0.02619433244379743,
+   "rise_of_cost_along_each_constant": [
+    20.541403724361285,
+    0.07108447776228896,
+    0.00019671191567977172
+   ]
+  },
+  "P-large_15min_1pct_s5/n1": {
+   "cost_stored": 57.38515716709832,
+   "cost_of_stored_constants_recomputed": 57.3851571670982,
+   "lowest_cost_on_grid": 57.41200694496996,
+   "grid_point": [
+    0.3400000000000001,
+    1.0,
+    0.19999999999999996
+   ],
+   "stored_point": [
+    0.3340500070258046,
+    0.9999999992811489,
+    -0.000664812247298589
+   ],
+   "largest_distance": 0.20066481224729854,
+   "rise_of_cost_along_each_constant": [
+    24.967798185134008,
+    0.1380059406867301,
+    3.4471525151614864e-05
+   ]
+  },
+  "P-large_15min_1pct_s5/n2": {
+   "cost_stored": 106.4695058775359,
+   "cost_of_stored_constants_recomputed": 106.4695058775358,
+   "lowest_cost_on_grid": 106.47809453526207,
+   "grid_point": [
+    0.24,
+    0.6400000000000001,
+    -0.48
+   ],
+   "stored_point": [
+    0.2302068610930745,
+    0.5276420169840143,
+    -0.46771658251448966
+   ],
+   "largest_distance": 0.11235798301598587,
+   "rise_of_cost_along_each_constant": [
+    23.306769322219015,
+    0.036183489805510935,
+    9.379499536747257e-05
+   ]
+  },
+  "P-large_15min_1pct_s5/n4": {
+   "cost_stored": 222.41164505891481,
+   "cost_of_stored_constants_recomputed": 222.41164505891476,
+   "lowest_cost_on_grid": 222.54650517119876,
+   "grid_point": [
+    0.32000000000000006,
+    1.0,
+    1.0
+   ],
+   "stored_point": [
+    0.31340261752373977,
+    0.9999999999996251,
+    0.9999999999487325
+   ],
+   "largest_distance": 0.006597382476260294,
+   "rise_of_cost_along_each_constant": [
+    25.391119695043358,
+    0.09065131280487192,
+    0.00010367319238078265
+   ]
+  },
+  "P-large_15min_1pct_s5/n8": {
+   "cost_stored": 474.20993929317507,
+   "cost_of_stored_constants_recomputed": 474.20993929317524,
+   "lowest_cost_on_grid": 474.3308698421561,
+   "grid_point": [
+    0.21999999999999997,
+    -0.48,
+    0.28
+   ],
+   "stored_point": [
+    0.2155995273551329,
+    -0.5030293823209613,
+    0.2852836496382423
+   ],
+   "largest_distance": 0.0230293823209613,
+   "rise_of_cost_along_each_constant": [
+    20.512495403590627,
+    0.07094518209285508,
+    0.00016921603985244987
+   ]
+  },
+  "P-large_15min_2pct_s1/n1": {
+   "cost_stored": 42.53465449059523,
+   "cost_of_stored_constants_recomputed": 42.53465449059529,
+   "lowest_cost_on_grid": 42.54276103749791,
+   "grid_point": [
+    0.5800000000000001,
+    0.96,
+    -0.26
+   ],
+   "stored_point": [
+    0.5870717225002461,
+    0.9999999999607239,
+    -0.30281938755628124
+   ],
+   "largest_distance": 0.04281938755628123,
+   "rise_of_cost_along_each_constant": [
+    12.296675699722297,
+    0.012420152500544,
+    3.150568628731457e-05
+   ]
+  },
+  "P-large_15min_2pct_s1/n2": {
+   "cost_stored": 113.32851376138373,
+   "cost_of_stored_constants_recomputed": 113.32851376138385,
+   "lowest_cost_on_grid": 113.36297910389796,
+   "grid_point": [
+    0.3800000000000001,
+    -0.52,
+    1.0
+   ],
+   "stored_point": [
+    0.38928587702946243,
+    -0.5258559550652733,
+    0.9999892617877147
+   ],
+   "largest_distance": 0.00928587702946232,
+   "rise_of_cost_along_each_constant": [
+    7.205212273075048,
+    0.015027863959088221,
+    8.990620880966958e-05
+   ]
+  },
+  "P-large_15min_2pct_s1/n4": {
+   "cost_stored": 217.65209750920732,
+   "cost_of_stored_constants_recomputed": 217.65209750920755,
+   "lowest_cost_on_grid": 217.65774667585936,
+   "grid_point": [
+    0.30000000000000004,
+    -0.52,
+    1.0
+   ],
+   "stored_point": [
+    0.29733426043127653,
+    -0.525502152225854,
+    0.9937380019376413
+   ],
+   "largest_distance": 0.00626199806235872,
+   "rise_of_cost_along_each_constant": [
+    6.5598565929085115,
+    0.01662870847379247,
+    7.339019887110203e-05
+   ]
+  },
+  "P-large_15min_2pct_s1/n8": {
+   "cost_stored": 414.91519406291854,
+   "cost_of_stored_constants_recomputed": 414.91519406291826,
+   "lowest_cost_on_grid": 414.9620201678251,
+   "grid_point": [
+    0.24,
+    -0.54,
+    1.0
+   ],
+   "stored_point": [
+    0.2454838788684921,
+    -0.5543877382476119,
+    0.999938322973272
+   ],
+   "largest_distance": 0.014387738247611859,
+   "rise_of_cost_along_each_constant": [
+    6.160786798063922,
+    0.017024482256395416,
+    2.9042025776056908e-05
+   ]
+  },
+  "P-large_15min_2pct_s2/n1": {
+   "cost_stored": 44.65064611436607,
+   "cost_of_stored_constants_recomputed": 44.650646114366054,
+   "lowest_cost_on_grid": 44.652089482312945,
+   "grid_point": [
+    0.41999999999999993,
+    1.0,
+    -0.8
+   ],
+   "stored_point": [
+    0.4172691576501645,
+    0.9999999999985039,
+    -0.7993378343568389
+   ],
+   "largest_distance": 0.0027308423498354495,
+   "rise_of_cost_along_each_constant": [
+    9.223852058124146,
+    0.015806172876348185,
+    7.233429082663028e-05
+   ]
+  },
+  "P-large_15min_2pct_s2/n2": {
+   "cost_stored": 95.56509999548238,
+   "cost_of_stored_constants_recomputed": 95.56509999548244,
+   "lowest_cost_on_grid": 95.58139672198398,
+   "grid_point": [
+    0.3800000000000001,
+    1.0,
+    1.0
+   ],
+   "stored_point": [
+    0.3734805793831921,
+    0.9999999999999128,
+    0.9999999999926734
+   ],
+   "largest_distance": 0.0065194206168079916,
+   "rise_of_cost_along_each_constant": [
+    8.01600768479538,
+    0.045531421021071036,
+    5.769698106804765e-05
+   ]
+  },
+  "P-large_15min_2pct_s2/n4": {
+   "cost_stored": 202.3663811598356,
+   "cost_of_stored_constants_recomputed": 202.3663811598356,
+   "lowest_cost_on_grid": 202.3880956251727,
+   "grid_point": [
+    0.28,
+    0.8400000000000001,
+    0.40000000000000013
+   ],
+   "stored_point": [
+    0.27089364135515276,
+    0.7215426750873181,
+    0.45683566443285684
+   ],
+   "largest_distance": 0.11845732491268202,
+   "rise_of_cost_along_each_constant": [
+    6.624185776205763,
+    0.006158663423838203,
+    4.288959440411301e-05
+   ]
+  },
+  "P-large_15min_2pct_s2/n8": {
+   "cost_stored": 394.185201422623,
+   "cost_of_stored_constants_recomputed": 394.18520142262287,
+   "lowest_cost_on_grid": 394.19753398359,
+   "grid_point": [
+    0.21999999999999997,
+    0.10000000000000009,
+    1.0
+   ],
+   "stored_point": [
+    0.22559315789097514,
+    0.22866056360634474,
+    0.9999999999999474
+   ],
+   "largest_distance": 0.12866056360634465,
+   "rise_of_cost_along_each_constant": [
+    6.258521328688182,
+    0.00950517457721367,
+    1.420146819831224e-05
+   ]
+  },
+  "P-large_15min_2pct_s3/n1": {
+   "cost_stored": 42.29939674431692,
+   "cost_of_stored_constants_recomputed": 42.29939674431693,
+   "lowest_cost_on_grid": 42.30206777235686,
+   "grid_point": [
+    0.15999999999999992,
+    -0.72,
+    1.0
+   ],
+   "stored_point": [
+    0.16569775985724164,
+    -0.999999999997395,
+    0.9999999999999999
+   ],
+   "largest_distance": 0.279999999997395,
+   "rise_of_cost_along_each_constant": [
+    6.350223331076629,
+    0.008206191372308227,
+    2.507979407202615e-05
+   ]
+  },
+  "P-large_15min_2pct_s3/n2": {
+   "cost_stored": 86.17440664906786,
+   "cost_of_stored_constants_recomputed": 86.1744066490679,
+   "lowest_cost_on_grid": 86.17599292917068,
+   "grid_point": [
+    0.15999999999999992,
+    -0.94,
+    1.0
+   ],
+   "stored_point": [
+    0.15738548823936932,
+    -0.7700503657934982,
+    0.99999942703593
+   ],
+   "largest_distance": 0.16994963420650178,
+   "rise_of_cost_along_each_constant": [
+    6.504800191884153,
+    0.005848874369808316,
+    6.783076240935613e-05
+   ]
+  },
+  "P-large_15min_2pct_s3/n4": {
+   "cost_stored": 199.99305723971747,
+   "cost_of_stored_constants_recomputed": 199.99305723971742,
+   "lowest_cost_on_grid": 200.03945734172558,
+   "grid_point": [
+    0.19999999999999996,
+    -0.52,
+    -0.040000000000000036
+   ],
+   "stored_point": [
+    0.2076675790951214,
+    -0.5039983198079823,
+    0.17103652970780078
+   ],
+   "largest_distance": 0.21103652970780082,
+   "rise_of_cost_along_each_constant": [
+    6.0512926428228235,
+    0.027441150610256527,
+    1.1039566501472824e-05
+   ]
+  },
+  "P-large_15min_2pct_s3/n8": {
+   "cost_stored": 405.79789058316334,
+   "cost_of_stored_constants_recomputed": 405.79789058316317,
+   "lowest_cost_on_grid": 405.8478920022268,
+   "grid_point": [
+    0.24,
+    -0.5,
+    0.17999999999999994
+   ],
+   "stored_point": [
+    0.24565231896470913,
+    -0.5030944886128917,
+    0.20834399234526507
+   ],
+   "largest_distance": 0.028343992345265134,
+   "rise_of_cost_along_each_constant": [
+    6.293655868861091,
+    0.021584120813670036,
+    3.90599724318482e-05
+   ]
+  },
+  "P-large_15min_2pct_s4/n1": {
+   "cost_stored": 51.35641495660036,
+   "cost_of_stored_constants_recomputed": 51.35641495660036,
+   "lowest_cost_on_grid": 51.35849913001475,
+   "grid_point": [
+    0.040000000000000036,
+    1.0,
+    1.0
+   ],
+   "stored_point": [
+    0.04315242083140573,
+    0.9999999999999998,
+    0.9999999999999716
+   ],
+   "largest_distance": 0.0031524208314056973,
+   "rise_of_cost_along_each_constant": [
+    4.644211445980824,
+    0.007571416779522054,
+    9.012510665805233e-05
+   ]
+  },
+  "P-large_15min_2pct_s4/n2": {
+   "cost_stored": 99.52198549856087,
+   "cost_of_stored_constants_recomputed": 99.52198549856084,
+   "lowest_cost_on_grid": 99.54370098981158,
+   "grid_point": [
+    0.14000000000000012,
+    -0.5,
+    0.08000000000000007
+   ],
+   "stored_point": [
+    0.14735815432303473,
+    -0.4978109784201421,
+    0.08854664801936796
+   ],
+   "largest_distance": 0.008546648019367886,
+   "rise_of_cost_along_each_constant": [
+    5.572421477015198,
+    0.043221022302693916,
+    0.00014165083758805314
+   ]
+  },
+  "P-large_15min_2pct_s4/n4": {
+   "cost_stored": 218.03608542280597,
+   "cost_of_stored_constants_recomputed": 218.03608542280602,
+   "lowest_cost_on_grid": 218.03745897795133,
+   "grid_point": [
+    0.26,
+    -0.5,
+    0.28
+   ],
+   "stored_point": [
+    0.2613325745033484,
+    -0.49686970429667543,
+    0.2628757051275625
+   ],
+   "largest_distance": 0.01712429487243755,
+   "rise_of_cost_along_each_constant": [
+    5.98113692070304,
+    0.026397249270802364,
+    0.00016378529475623302
+   ]
+  },
+  "P-large_15min_2pct_s4/n8": {
+   "cost_stored": 406.3770053777569,
+   "cost_of_stored_constants_recomputed": 406.3770053777567,
+   "lowest_cost_on_grid": 406.401705445277,
+   "grid_point": [
+    0.24,
+    -0.48,
+    0.43999999999999995
+   ],
+   "stored_point": [
+    0.2360140438455364,
+    -0.50302013562639,
+    0.45599898316346404
+   ],
+   "largest_distance": 0.023020135626390048,
+   "rise_of_cost_along_each_constant": [
+    6.186154891205564,
+    0.019587179106297557,
+    7.723858447824619e-05
+   ]
+  },
+  "P-large_15min_2pct_s5/n1": {
+   "cost_stored": 57.51207724728731,
+   "cost_of_stored_constants_recomputed": 57.51207724728732,
+   "lowest_cost_on_grid": 57.513480652555444,
+   "grid_point": [
+    0.30000000000000004,
+    0.9000000000000001,
+    -0.09999999999999998
+   ],
+   "stored_point": [
+    0.2905510436448869,
+    0.8302921676956473,
+    -0.10694251818758893
+   ],
+   "largest_distance": 0.06970783230435285,
+   "rise_of_cost_along_each_constant": [
+    5.818256377882557,
+    0.020769901437409453,
+    1.841931423184679e-05
+   ]
+  },
+  "P-large_15min_2pct_s5/n2": {
+   "cost_stored": 102.23919134178968,
+   "cost_of_stored_constants_recomputed": 102.23919134178973,
+   "lowest_cost_on_grid": 102.25487626397485,
+   "grid_point": [
+    0.17999999999999994,
+    -1.0,
+    -0.17999999999999994
+   ],
+   "stored_point": [
+    0.16757743518683202,
+    -0.528817523858161,
+    -0.1939971402781335
+   ],
+   "largest_distance": 0.47118247614183895,
+   "rise_of_cost_along_each_constant": [
+    5.47300840883908,
+    0.03490243317600362,
+    4.089843414811994e-05
+   ]
+  },
+  "P-large_15min_2pct_s5/n4": {
+   "cost_stored": 196.98281418417716,
+   "cost_of_stored_constants_recomputed": 196.98281418417722,
+   "lowest_cost_on_grid": 197.0240727627778,
+   "grid_point": [
+    0.32000000000000006,
+    1.0,
+    0.8400000000000001
+   ],
+   "stored_point": [
+    0.31270375054613736,
+    0.9999999999998128,
+    0.7969493411934212
+   ],
+   "largest_distance": 0.04305065880657888,
+   "rise_of_cost_along_each_constant": [
+    7.163900804034546,
+    0.02806717657266017,
+    3.473394372641996e-05
+   ]
+  },
+  "P-large_15min_2pct_s5/n8": {
+   "cost_stored": 421.1582163186654,
+   "cost_of_stored_constants_recomputed": 421.1582163186653,
+   "lowest_cost_on_grid": 421.1693414334394,
+   "grid_point": [
+    0.21999999999999997,
+    -0.5,
+    0.21999999999999997
+   ],
+   "stored_point": [
+    0.22266542754591714,
+    -0.5013346739419939,
+    0.23042831898623287
+   ],
+   "largest_distance": 0.010428318986232893,
+   "rise_of_cost_along_each_constant": [
+    5.844458212782281,
+    0.018300021210705963,
+    5.78980371638485e-05
+   ]
+  },
+  "P-large_30min_1pct_s1/n1": {
+   "cost_stored": 27.636050628598795,
+   "cost_of_stored_constants_recomputed": 27.636050628598753,
+   "lowest_cost_on_grid": 27.661285348490754,
+   "grid_point": [
+    0.54,
+    1.0,
+    0.08000000000000007
+   ],
+   "stored_point": [
+    0.5321224138880591,
+    0.9999999999999999,
+    0.15253264607903655
+   ],
+   "largest_distance": 0.07253264607903648,
+   "rise_of_cost_along_each_constant": [
+    36.792070680854366,
+    0.04523266297505456,
+    0.00010369187845920897
+   ]
+  },
+  "P-large_30min_1pct_s1/n2": {
+   "cost_stored": 80.87048273205176,
+   "cost_of_stored_constants_recomputed": 80.87048273205177,
+   "lowest_cost_on_grid": 80.88060381043893,
+   "grid_point": [
+    0.3400000000000001,
+    -0.52,
+    1.0
+   ],
+   "stored_point": [
+    0.3365091913296076,
+    -0.5218092696005876,
+    0.9994986377610776
+   ],
+   "largest_distance": 0.0034908086703924757,
+   "rise_of_cost_along_each_constant": [
+    19.459323649135772,
+    0.04207354453353837,
+    0.00020173814456721006
+   ]
+  },
+  "P-large_30min_1pct_s1/n4": {
+   "cost_stored": 137.2829547312091,
+   "cost_of_stored_constants_recomputed": 137.28295473120917,
+   "lowest_cost_on_grid": 137.32666286030624,
+   "grid_point": [
+    0.26,
+    -0.52,
+    0.8600000000000001
+   ],
+   "stored_point": [
+    0.2651118780355038,
+    -0.5103752758026859,
+    0.8045283030878929
+   ],
+   "largest_distance": 0.05547169691210718,
+   "rise_of_cost_along_each_constant": [
+    20.566839549458418,
+    0.06250736268284991,
+    0.00024945340308342456
+   ]
+  },
+  "P-large_30min_1pct_s1/n8": {
+   "cost_stored": 247.30774700601498,
+   "cost_of_stored_constants_recomputed": 247.30774700601498,
+   "lowest_cost_on_grid": 247.32878600761657,
+   "grid_point": [
+    0.24,
+    -0.5,
+    0.52
+   ],
+   "stored_point": [
+    0.23746245807516042,
+    -0.5108254685997269,
+    0.5517320711861667
+   ],
+   "largest_distance": 0.03173207118616672,
+   "rise_of_cost_along_each_constant": [
+    21.24979480442005,
+    0.07033153554699309,
+    0.0001141626248605265
+   ]
+  },
+  "P-large_30min_1pct_s2/n1": {
+   "cost_stored": 26.93865897063371,
+   "cost_of_stored_constants_recomputed": 26.938658970633668,
+   "lowest_cost_on_grid": 26.938664560042625,
+   "grid_point": [
+    0.43999999999999995,
+    1.0,
+    -0.29999999999999993
+   ],
+   "stored_point": [
+    0.4401159846099586,
+    0.9999999999999999,
+    -0.30655018478661594
+   ],
+   "largest_distance": 0.006550184786616009,
+   "rise_of_cost_along_each_constant": [
+    33.06291048587783,
+    0.06688635309052175,
+    0.0002279646228296284
+   ]
+  },
+  "P-large_30min_1pct_s2/n2": {
+   "cost_stored": 52.61531315869677,
+   "cost_of_stored_constants_recomputed": 52.61531315869676,
+   "lowest_cost_on_grid": 52.64639532199086,
+   "grid_point": [
+    0.3600000000000001,
+    1.0,
+    1.0
+   ],
+   "stored_point": [
+    0.36622420511308146,
+    0.9999999999999729,
+    0.9999999999986212
+   ],
+   "largest_distance": 0.00622420511308136,
+   "rise_of_cost_along_each_constant": [
+    30.115075987563436,
+    0.18223749002515813,
+    0.00028861520215789013
+   ]
+  },
+  "P-large_30min_1pct_s2/n4": {
+   "cost_stored": 113.81021496385218,
+   "cost_of_stored_constants_recomputed": 113.81021496385225,
+   "lowest_cost_on_grid": 113.82225917549763,
+   "grid_point": [
+    0.21999999999999997,
+    0.06000000000000005,
+    0.40000000000000013
+   ],
+   "stored_point": [
+    0.21503832662576786,
+    -0.11579308887149665,
+    0.4087503624685014
+   ],
+   "largest_distance": 0.1757930888714967,
+   "rise_of_cost_along_each_constant": [
+    22.489736197244568,
+    0.043531972993573934,
+    0.0002655835885984007
+   ]
+  },
+  "P-large_30min_1pct_s2/n8": {
+   "cost_stored": 214.17084335914728,
+   "cost_of_stored_constants_recomputed": 214.17084335914737,
+   "lowest_cost_on_grid": 214.2013618329215,
+   "grid_point": [
+    0.19999999999999996,
+    -0.5,
+    1.0
+   ],
+   "stored_point": [
+    0.19693782894447207,
+    -0.5209574786629223,
+    0.9985688129464085
+   ],
+   "largest_distance": 0.020957478662922302,
+   "rise_of_cost_along_each_constant": [
+    22.902503690122177,
+    0.06930343626322907,
+    0.00012490295110462112
+   ]
+  },
+  "P-large_30min_1pct_s3/n1": {
+   "cost_stored": 25.3166591115668,
+   "cost_of_stored_constants_recomputed": 25.316659111566814,
+   "lowest_cost_on_grid": 25.338539345972748,
+   "grid_point": [
+    0.15999999999999992,
+    -0.5,
+    1.0
+   ],
+   "stored_point": [
+    0.15254385925525546,
+    -0.5176234346203512,
+    0.9984037603622891
+   ],
+   "largest_distance": 0.017623434620351208,
+   "rise_of_cost_along_each_constant": [
+    21.582300562875425,
+    0.06046926560287535,
+    0.00012237684788200137
+   ]
+  },
+  "P-large_30min_1pct_s3/n2": {
+   "cost_stored": 44.59106666091512,
+   "cost_of_stored_constants_recomputed": 44.59106666091512,
+   "lowest_cost_on_grid": 44.63912757279375,
+   "grid_point": [
+    0.14000000000000012,
+    -0.5,
+    1.0
+   ],
+   "stored_point": [
+    0.13239211976433374,
+    -0.510621500427797,
+    0.9960106423448278
+   ],
+   "largest_distance": 0.01062150042779697,
+   "rise_of_cost_along_each_constant": [
+    25.038819523822248,
+    0.051058720601700955,
+    0.00014030895232292387
+   ]
+  },
+  "P-large_30min_1pct_s3/n4": {
+   "cost_stored": 107.71936201373532,
+   "cost_of_stored_constants_recomputed": 107.71936201373528,
+   "lowest_cost_on_grid": 107.75758633789486,
+   "grid_point": [
+    0.17999999999999994,
+    -0.5,
+    0.0
+   ],
+   "stored_point": [
+    0.17517871965926213,
+    -0.5009837147231665,
+    -0.034458341620711215
+   ],
+   "largest_distance": 0.034458341620711215,
+   "rise_of_cost_along_each_constant": [
+    22.14020666633304,
+    0.10793211002711087,
+    0.00010842220868336112
+   ]
+  },
+  "P-large_30min_1pct_s3/n8": {
+   "cost_stored": 224.24037521988805,
+   "cost_of_stored_constants_recomputed": 224.24037521988794,
+   "lowest_cost_on_grid": 224.31706849373407,
+   "grid_point": [
+    0.21999999999999997,
+    -0.5,
+    0.17999999999999994
+   ],
+   "stored_point": [
+    0.22484592649716068,
+    -0.503160143339529,
+    0.20329273206165652
+   ],
+   "largest_distance": 0.02329273206165658,
+   "rise_of_cost_along_each_constant": [
+    22.943532835849904,
+    0.07970487244548793,
+    0.00014388619953633727
+   ]
+  },
+  "P-large_30min_1pct_s4/n1": {
+   "cost_stored": 28.02282255677929,
+   "cost_of_stored_constants_recomputed": 28.022822556779293,
+   "lowest_cost_on_grid": 28.05752056885512,
+   "grid_point": [
+    0.1200000000000001,
+    1.0,
+    0.32000000000000006
+   ],
+   "stored_point": [
+    0.11108780675614471,
+    0.9999999999999479,
+    0.4086435956378645
+   ],
+   "largest_distance": 0.08864359563786445,
+   "rise_of_cost_along_each_constant": [
+    20.184882071650915,
+    0.020494331484392756,
+    0.00023002490422806678
+   ]
+  },
+  "P-large_30min_1pct_s4/n2": {
+   "cost_stored": 60.06731527263777,
+   "cost_of_stored_constants_recomputed": 60.067315272637764,
+   "lowest_cost_on_grid": 60.144703357087586,
+   "grid_point": [
+    0.19999999999999996,
+    -0.48,
+    0.06000000000000005
+   ],
+   "stored_point": [
+    0.19038665053430665,
+    -0.4955334414552351,
+    0.03696341885546798
+   ],
+   "largest_distance": 0.023036581144532074,
+   "rise_of_cost_along_each_constant": [
+    20.792987927990822,
+    0.12945814659862911,
+    0.0004272377938255392
+   ]
+  },
+  "P-large_30min_1pct_s4/n4": {
+   "cost_stored": 134.8282416656071,
+   "cost_of_stored_constants_recomputed": 134.8282416656072,
+   "lowest_cost_on_grid": 134.8491167485161,
+   "grid_point": [
+    0.28,
+    -0.5,
+    0.26
+   ],
+   "stored_point": [
+    0.27641924041826443,
+    -0.49818452204419594,
+    0.25415261670777534
+   ],
+   "largest_distance": 0.005847383292224673,
+   "rise_of_cost_along_each_constant": [
+    20.69164292082909,
+    0.08359093396082731,
+    0.0004610947093782694
+   ]
+  },
+  "P-large_30min_1pct_s4/n8": {
+   "cost_stored": 247.9804076771253,
+   "cost_of_stored_constants_recomputed": 247.98040767712536,
+   "lowest_cost_on_grid": 248.18064774819345,
+   "grid_point": [
+    0.21999999999999997,
+    -0.52,
+    0.3600000000000001
+   ],
+   "stored_point": [
+    0.22783481755997576,
+    -0.5037424649676207,
+    0.3895499190103849
+   ],
+   "largest_distance": 0.029549919010384784,
+   "rise_of_cost_along_each_constant": [
+    20.8497506134196,
+    0.07367362892945302,
+    0.00019988979625541105
+   ]
+  },
+  "P-large_30min_1pct_s5/n1": {
+   "cost_stored": 38.22920026583401,
+   "cost_of_stored_constants_recomputed": 38.22920026583401,
+   "lowest_cost_on_grid": 38.23758441181608,
+   "grid_point": [
+    0.3600000000000001,
+    1.0,
+    0.24
+   ],
+   "stored_point": [
+    0.3553923620780698,
+    0.9999999999999946,
+    0.13795603696765904
+   ],
+   "largest_distance": 0.10204396303234095,
+   "rise_of_cost_along_each_constant": [
+    20.132594292712128,
+    0.12436662705571741,
+    5.370945116768894e-05
+   ]
+  },
+  "P-large_30min_1pct_s5/n2": {
+   "cost_stored": 63.44175894243902,
+   "cost_of_stored_constants_recomputed": 63.441758942439044,
+   "lowest_cost_on_grid": 63.473415754449306,
+   "grid_point": [
+    0.28,
+    1.0,
+    -1.0
+   ],
+   "stored_point": [
+    0.2737314276163229,
+    0.9999999999999991,
+    -0.9999999999999403
+   ],
+   "largest_distance": 0.006268572383677118,
+   "rise_of_cost_along_each_constant": [
+    21.741054220883495,
+    0.11604757280684144,
+    9.519768272382888e-05
+   ]
+  },
+  "P-large_30min_1pct_s5/n4": {
+   "cost_stored": 120.42849109336031,
+   "cost_of_stored_constants_recomputed": 120.42849109336024,
+   "lowest_cost_on_grid": 120.43685649243018,
+   "grid_point": [
+    0.32000000000000006,
+    1.0,
+    1.0
+   ],
+   "stored_point": [
+    0.3222764205286239,
+    0.9999999999999999,
+    0.9999999999999999
+   ],
+   "largest_distance": 0.0022764205286238126,
+   "rise_of_cost_along_each_constant": [
+    24.76702798056925,
+    0.10191201364744853,
+    0.00011488676127248756
+   ]
+  },
+  "P-large_30min_1pct_s5/n8": {
+   "cost_stored": 260.0174393214037,
+   "cost_of_stored_constants_recomputed": 260.0174393214037,
+   "lowest_cost_on_grid": 260.17285975706255,
+   "grid_point": [
+    0.21999999999999997,
+    -0.5,
+    0.21999999999999997
+   ],
+   "stored_point": [
+    0.22690351807401254,
+    -0.5004231421549972,
+    0.23775828319847628
+   ],
+   "largest_distance": 0.017758283198476305,
+   "rise_of_cost_along_each_constant": [
+    19.84910213644811,
+    0.06686996056219001,
+    0.00019462013531068467
+   ]
+  },
+  "P-large_30min_2pct_s1/n1": {
+   "cost_stored": 26.58609412225315,
+   "cost_of_stored_constants_recomputed": 26.58609412225313,
+   "lowest_cost_on_grid": 26.590585021296015,
+   "grid_point": [
+    0.6000000000000001,
+    1.0,
+    0.14000000000000012
+   ],
+   "stored_point": [
+    0.6066429072013199,
+    0.9999999999999999,
+    0.10445840294820308
+   ],
+   "largest_distance": 0.03554159705179705,
+   "rise_of_cost_along_each_constant": [
+    10.548731463806705,
+    0.013869326769555374,
+    4.145083283631261e-05
+   ]
+  },
+  "P-large_30min_2pct_s1/n2": {
+   "cost_stored": 66.56595765724968,
+   "cost_of_stored_constants_recomputed": 66.56595765724971,
+   "lowest_cost_on_grid": 66.56815909476356,
+   "grid_point": [
+    0.3800000000000001,
+    -0.52,
+    1.0
+   ],
+   "stored_point": [
+    0.37673499552065354,
+    -0.5220040325394155,
+    0.9979805670718277
+   ],
+   "largest_distance": 0.0032650044793465782,
+   "rise_of_cost_along_each_constant": [
+    6.279052111492623,
+    0.013869999241677321,
+    6.649309090607453e-05
+   ]
+  },
+  "P-large_30min_2pct_s1/n4": {
+   "cost_stored": 114.3947379823841,
+   "cost_of_stored_constants_recomputed": 114.39473798238404,
+   "lowest_cost_on_grid": 114.4070454274366,
+   "grid_point": [
+    0.30000000000000004,
+    -0.54,
+    1.0
+   ],
+   "stored_point": [
+    0.29457357305198306,
+    -0.5311017403182596,
+    0.9977370049252392
+   ],
+   "largest_distance": 0.008898259681740406,
+   "rise_of_cost_along_each_constant": [
+    6.471989432044141,
+    0.015685571470339537,
+    8.251472604013993e-05
+   ]
+  },
+  "P-large_30min_2pct_s1/n8": {
+   "cost_stored": 216.4200509206528,
+   "cost_of_stored_constants_recomputed": 216.42005092065284,
+   "lowest_cost_on_grid": 216.44546398756995,
+   "grid_point": [
+    0.26,
+    -0.52,
+    0.8
+   ],
+   "stored_point": [
+    0.2655829246987939,
+    -0.5363370424285331,
+    0.6804388543309737
+   ],
+   "largest_distance": 0.11956114566902631,
+   "rise_of_cost_along_each_constant": [
+    6.356407440745487,
+    0.018020334786774044,
+    2.6833196502019885e-05
+   ]
+  },
+  "P-large_30min_2pct_s2/n1": {
+   "cost_stored": 26.864151721802713,
+   "cost_of_stored_constants_recomputed": 26.864151721802717,
+   "lowest_cost_on_grid": 26.866268701438692,
+   "grid_point": [
+    0.41999999999999993,
+    1.0,
+    -0.38
+   ],
+   "stored_point": [
+    0.42458279018753176,
+    0.9999999999999999,
+    -0.3931208593026153
+   ],
+   "largest_distance": 0.013120859302615306,
+   "rise_of_cost_along_each_constant": [
+    8.069231244626621,
+    0.023481293124757704,
+    0.00011394870028702951
+   ]
+  },
+  "P-large_30min_2pct_s2/n2": {
+   "cost_stored": 49.91306662086805,
+   "cost_of_stored_constants_recomputed": 49.913066620868044,
+   "lowest_cost_on_grid": 49.91908317856207,
+   "grid_point": [
+    0.32000000000000006,
+    1.0,
+    1.0
+   ],
+   "stored_point": [
+    0.32548476461955966,
+    0.9999999999999956,
+    0.9999999999999605
+   ],
+   "largest_distance": 0.005484764619559601,
+   "rise_of_cost_along_each_constant": [
+    7.436409726813128,
+    0.059487802723213204,
+    9.162159414606656e-05
+   ]
+  },
+  "P-large_30min_2pct_s2/n4": {
+   "cost_stored": 96.20644974609195,
+   "cost_of_stored_constants_recomputed": 96.20644974609198,
+   "lowest_cost_on_grid": 96.21062532968776,
+   "grid_point": [
+    0.24,
+    1.0,
+    0.54
+   ],
+   "stored_point": [
+    0.2431909835707154,
+    0.9999999999784276,
+    0.521719415036043
+   ],
+   "largest_distance": 0.018280584963957014,
+   "rise_of_cost_along_each_constant": [
+    6.9402033951173765,
+    0.0179078601496875,
+    5.888454653540631e-05
+   ]
+  },
+  "P-large_30min_2pct_s2/n8": {
+   "cost_stored": 190.33696266469158,
+   "cost_of_stored_constants_recomputed": 190.3369626646916,
+   "lowest_cost_on_grid": 190.3474616003324,
+   "grid_point": [
+    0.19999999999999996,
+    0.3400000000000001,
+    1.0
+   ],
+   "stored_point": [
+    0.20717855481214267,
+    0.457628449541251,
+    0.9999999999999946
+   ],
+   "largest_distance": 0.1176284495412509,
+   "rise_of_cost_along_each_constant": [
+    6.538856844239946,
+    0.006105406690616437,
+    3.2284109443154596e-05
+   ]
+  },
+  "P-large_30min_2pct_s3/n1": {
+   "cost_stored": 24.67300390925627,
+   "cost_of_stored_constants_recomputed": 24.67300390925625,
+   "lowest_cost_on_grid": 24.674265163914683,
+   "grid_point": [
+    0.1200000000000001,
+    -0.54,
+    1.0
+   ],
+   "stored_point": [
+    0.11641141083933043,
+    -0.5319165984526028,
+    0.9972643127954591
+   ],
+   "largest_distance": 0.008083401547397284,
+   "rise_of_cost_along_each_constant": [
+    5.175233217280776,
+    0.01420574329550913,
+    3.785797986177575e-05
+   ]
+  },
+  "P-large_30min_2pct_s3/n2": {
+   "cost_stored": 44.00095756245011,
+   "cost_of_stored_constants_recomputed": 44.00095756245011,
+   "lowest_cost_on_grid": 44.007934628564634,
+   "grid_point": [
+    0.1200000000000001,
+    -0.54,
+    1.0
+   ],
+   "stored_point": [
+    0.125791823259595,
+    -0.5387685385389138,
+    0.9993501177183572
+   ],
+   "largest_distance": 0.005791823259594903,
+   "rise_of_cost_along_each_constant": [
+    6.267378958599744,
+    0.009831786287577603,
+    7.354056721410022e-05
+   ]
+  },
+  "P-large_30min_2pct_s3/n4": {
+   "cost_stored": 100.69568418208021,
+   "cost_of_stored_constants_recomputed": 100.69568418208017,
+   "lowest_cost_on_grid": 100.69587437896587,
+   "grid_point": [
+    0.17999999999999994,
+    -0.5,
+    -0.16000000000000003
+   ],
+   "stored_point": [
+    0.17931767480467992,
+    -0.5047953084088199,
+    -0.11248046116229701
+   ],
+   "largest_distance": 0.04751953883770302,
+   "rise_of_cost_along_each_constant": [
+    5.961744400363141,
+    0.027146981640694696,
+    3.156460211038415e-05
+   ]
+  },
+  "P-large_30min_2pct_s3/n8": {
+   "cost_stored": 198.3581070677845,
+   "cost_of_stored_constants_recomputed": 198.35810706778452,
+   "lowest_cost_on_grid": 198.35814339959856,
+   "grid_point": [
+    0.24,
+    -0.5,
+    0.06000000000000005
+   ],
+   "stored_point": [
+    0.23977635618127607,
+    -0.5017006736460142,
+    0.07651729082308373
+   ],
+   "largest_distance": 0.016517290823083675,
+   "rise_of_cost_along_each_constant": [
+    6.645244077272825,
+    0.021148390333174373,
+    3.981866770617228e-05
+   ]
+  },
+  "P-large_30min_2pct_s4/n1": {
+   "cost_stored": 27.09594353409596,
+   "cost_of_stored_constants_recomputed": 27.095943534095962,
+   "lowest_cost_on_grid": 27.10168716230235,
+   "grid_point": [
+    0.1200000000000001,
+    1.0,
+    0.43999999999999995
+   ],
+   "stored_point": [
+    0.11274645106083034,
+    0.9999999999999998,
+    0.504213923014139
+   ],
+   "largest_distance": 0.06421392301413908,
+   "rise_of_cost_along_each_constant": [
+    5.234475524017915,
+    0.008524416112653074,
+    0.00010875193908680934
+   ]
+  },
+  "P-large_30min_2pct_s4/n2": {
+   "cost_stored": 51.547958414737266,
+   "cost_of_stored_constants_recomputed": 51.547958414737316,
+   "lowest_cost_on_grid": 51.55629684262927,
+   "grid_point": [
+    0.19999999999999996,
+    -0.5,
+    0.06000000000000005
+   ],
+   "stored_point": [
+    0.20631217510170172,
+    -0.4941481460667836,
+    0.08032938558901108
+   ],
+   "largest_distance": 0.020329385589011026,
+   "rise_of_cost_along_each_constant": [
+    6.222190368925402,
+    0.034596578170769235,
+    0.00016436012955435445
+   ]
+  },
+  "P-large_30min_2pct_s4/n4": {
+   "cost_stored": 107.44298756572132,
+   "cost_of_stored_constants_recomputed": 107.44298756572134,
+   "lowest_cost_on_grid": 107.44895406749737,
+   "grid_point": [
+    0.30000000000000004,
+    -0.5,
+    0.26
+   ],
+   "stored_point": [
+    0.3038348871211763,
+    -0.49694618642585064,
+    0.2644229734291901
+   ],
+   "largest_distance": 0.004422973429190069,
+   "rise_of_cost_along_each_constant": [
+    6.778301733364317,
+    0.023731479825236112,
+    0.00018055239518969876
+   ]
+  },
+  "P-large_30min_2pct_s4/n8": {
+   "cost_stored": 210.53926488721703,
+   "cost_of_stored_constants_recomputed": 210.539264887217,
+   "lowest_cost_on_grid": 210.56740265976092,
+   "grid_point": [
+    0.24,
+    -0.52,
+    0.3600000000000001
+   ],
+   "stored_point": [
+    0.245875154148006,
+    -0.504750730629372,
+    0.3823190421658452
+   ],
+   "largest_distance": 0.022319042165845127,
+   "rise_of_cost_along_each_constant": [
+    6.323776594873405,
+    0.02070836059783558,
+    7.779635428775125e-05
+   ]
+  },
+  "P-large_30min_2pct_s5/n1": {
+   "cost_stored": 38.08220047723813,
+   "cost_of_stored_constants_recomputed": 38.082200477238125,
+   "lowest_cost_on_grid": 38.0822546475948,
+   "grid_point": [
+    0.3600000000000001,
+    1.0,
+    0.08000000000000007
+   ],
+   "stored_point": [
+    0.3592579397784843,
+    0.9999999999999999,
+    0.08008415360900759
+   ],
+   "largest_distance": 0.0007420602215157945,
+   "rise_of_cost_along_each_constant": [
+    5.054357905754195,
+    0.034476109849370176,
+    2.14229944278292e-05
+   ]
+  },
+  "P-large_30min_2pct_s5/n2": {
+   "cost_stored": 58.48086276930154,
+   "cost_of_stored_constants_recomputed": 58.48086276930154,
+   "lowest_cost_on_grid": 58.49092257146388,
+   "grid_point": [
+    0.26,
+    1.0,
+    -0.48
+   ],
+   "stored_point": [
+    0.2529220638231739,
+    0.9999999999999996,
+    -0.5559879161387469
+   ],
+   "largest_distance": 0.07598791613874689,
+   "rise_of_cost_along_each_constant": [
+    5.686395446402876,
+    0.03208042670913435,
+    3.8821283320949675e-05
+   ]
+  },
+  "P-large_30min_2pct_s5/n4": {
+   "cost_stored": 105.59103819204972,
+   "cost_of_stored_constants_recomputed": 105.59103819204977,
+   "lowest_cost_on_grid": 105.616489714209,
+   "grid_point": [
+    0.3400000000000001,
+    1.0,
+    0.8800000000000001
+   ],
+   "stored_point": [
+    0.33205272690427,
+    0.9999999999982736,
+    0.8379457970008337
+   ],
+   "largest_distance": 0.0420542029991664,
+   "rise_of_cost_along_each_constant": [
+    7.162092474773169,
+    0.03589264163544612,
+    3.844403010246335e-05
+   ]
+  },
+  "P-large_30min_2pct_s5/n8": {
+   "cost_stored": 227.3403652403068,
+   "cost_of_stored_constants_recomputed": 227.34036524030697,
+   "lowest_cost_on_grid": 227.36250618892356,
+   "grid_point": [
+    0.24,
+    -0.5,
+    0.15999999999999992
+   ],
+   "stored_point": [
+    0.2452230493530964,
+    -0.49142641082720423,
+    0.16966679517342004
+   ],
+   "largest_distance": 0.009666795173420117,
+   "rise_of_cost_along_each_constant": [
+    5.846693732260764,
+    0.017233043391109284,
+    7.350500815684336e-05
+   ]
+  },
+  "P-large_60min_1pct_s1/n1": {
+   "cost_stored": 12.654010268712664,
+   "cost_of_stored_constants_recomputed": 12.65401026871268,
+   "lowest_cost_on_grid": 12.65473777848473,
+   "grid_point": [
+    0.45999999999999996,
+    -0.05999999999999994,
+    0.6000000000000001
+   ],
+   "stored_point": [
+    0.46794167657600627,
+    0.22810945885186384,
+    0.6548867663421144
+   ],
+   "largest_distance": 0.2881094588518638,
+   "rise_of_cost_along_each_constant": [
+    40.01144763179842,
+    0.026096622172211238,
+    6.761237023012244e-05
+   ]
+  },
+  "P-large_60min_1pct_s1/n2": {
+   "cost_stored": 40.90048066671118,
+   "cost_of_stored_constants_recomputed": 40.900480666711196,
+   "lowest_cost_on_grid": 40.90504533155538,
+   "grid_point": [
+    0.30000000000000004,
+    -0.52,
+    1.0
+   ],
+   "stored_point": [
+    0.3031871647792805,
+    -0.5203291116216393,
+    0.9990609681746168
+   ],
+   "largest_distance": 0.003187164779280438,
+   "rise_of_cost_along_each_constant": [
+    19.756035457412356,
+    0.05383176232141632,
+    0.00022391995665299016
+   ]
+  },
+  "P-large_60min_1pct_s1/n4": {
+   "cost_stored": 66.15375186575812,
+   "cost_of_stored_constants_recomputed": 66.15375186575812,
+   "lowest_cost_on_grid": 66.239205586846,
+   "grid_point": [
+    0.26,
+    -0.54,
+    1.0
+   ],
+   "stored_point": [
+    0.25028240799809515,
+    -0.5321188702431782,
+    0.9989208798841549
+   ],
+   "largest_distance": 0.009717592001904862,
+   "rise_of_cost_along_each_constant": [
+    22.562854116108397,
+    0.06286107075157497,
+    0.00021492440386187243
+   ]
+  },
+  "P-large_60min_1pct_s1/n8": {
+   "cost_stored": 118.32175776353438,
+   "cost_of_stored_constants_recomputed": 118.32175776353438,
+   "lowest_cost_on_grid": 118.45537996758073,
+   "grid_point": [
+    0.24,
+    -0.4,
+    0.3800000000000001
+   ],
+   "stored_point": [
+    0.23127350896111248,
+    -0.5184532664142132,
+    0.44212535591410335
+   ],
+   "largest_distance": 0.11845326641421317,
+   "rise_of_cost_along_each_constant": [
+    23.8338596794218,
+    0.08052531135207008,
+    6.766724962053278e-05
+   ]
+  },
+  "P-large_60min_1pct_s2/n1": {
+   "cost_stored": 14.8520964052797,
+   "cost_of_stored_constants_recomputed": 14.852096405279713,
+   "lowest_cost_on_grid": 14.853058333241131,
+   "grid_point": [
+    0.48,
+    1.0,
+    -0.48
+   ],
+   "stored_point": [
+    0.47790064503458013,
+    0.9999999998989454,
+    -0.48365845668864554
+   ],
+   "largest_distance": 0.0036584566886455616,
+   "rise_of_cost_along_each_constant": [
+    34.250206503810105,
+    0.07824219708690999,
+    0.00028090885448111354
+   ]
+  },
+  "P-large_60min_1pct_s2/n2": {
+   "cost_stored": 35.62995428162719,
+   "cost_of_stored_constants_recomputed": 35.62995428162721,
+   "lowest_cost_on_grid": 35.63312902764125,
+   "grid_point": [
+    0.3600000000000001,
+    1.0,
+    1.0
+   ],
+   "stored_point": [
+    0.3572902257828494,
+    0.9999999999999923,
+    0.9999999999999644
+   ],
+   "largest_distance": 0.0027097742171506844,
+   "rise_of_cost_along_each_constant": [
+    23.851798497441372,
+    0.19501943605569633,
+    0.00034508900035069053
+   ]
+  },
+  "P-large_60min_1pct_s2/n4": {
+   "cost_stored": 68.17424573421178,
+   "cost_of_stored_constants_recomputed": 68.17424573421171,
+   "lowest_cost_on_grid": 68.1798488628162,
+   "grid_point": [
+    0.24,
+    0.7,
+    0.41999999999999993
+   ],
+   "stored_point": [
+    0.24450284727180507,
+    0.7608595916594457,
+    0.4159872708915034
+   ],
+   "largest_distance": 0.060859591659445766,
+   "rise_of_cost_along_each_constant": [
+    21.35268586267386,
+    0.024743702231052808,
+    0.0002940993494820776
+   ]
+  },
+  "P-large_60min_1pct_s2/n8": {
+   "cost_stored": 117.69065093258418,
+   "cost_of_stored_constants_recomputed": 117.69065093258415,
+   "lowest_cost_on_grid": 117.69385824207986,
+   "grid_point": [
+    0.21999999999999997,
+    0.21999999999999997,
+    1.0
+   ],
+   "stored_point": [
+    0.21724966669037335,
+    0.1660692430066777,
+    0.999999999992619
+   ],
+   "largest_distance": 0.05393075699332228,
+   "rise_of_cost_along_each_constant": [
+    23.3674519325272,
+    0.04158004559639516,
+    0.00015287200085561354
+   ]
+  },
+  "P-large_60min_1pct_s3/n1": {
+   "cost_stored": 13.088668508078783,
+   "cost_of_stored_constants_recomputed": 13.088668508078788,
+   "lowest_cost_on_grid": 13.091779290719122,
+   "grid_point": [
+    0.1200000000000001,
+    -0.9,
+    -1.0
+   ],
+   "stored_point": [
+    0.11515457723651766,
+    -0.5770346397082944,
+    -0.9999205222105513
+   ],
+   "largest_distance": 0.32296536029170564,
+   "rise_of_cost_along_each_constant": [
+    21.137375373897466,
+    0.04381017280303126,
+    0.0001238437404054847
+   ]
+  },
+  "P-large_60min_1pct_s3/n2": {
+   "cost_stored": 23.731756876018935,
+   "cost_of_stored_constants_recomputed": 23.731756876018927,
+   "lowest_cost_on_grid": 23.73367446957204,
+   "grid_point": [
+    0.10000000000000009,
+    -0.52,
+    1.0
+   ],
+   "stored_point": [
+    0.10206486035820583,
+    -0.5194410417629061,
+    0.9995852582787319
+   ],
+   "largest_distance": 0.0020648603582057445,
+   "rise_of_cost_along_each_constant": [
+    24.005330565964076,
+    0.03343589217023667,
+    0.00012029690708317553
+   ]
+  },
+  "P-large_60min_1pct_s3/n4": {
+   "cost_stored": 53.768276087434614,
+   "cost_of_stored_constants_recomputed": 53.76827608743459,
+   "lowest_cost_on_grid": 53.78282893926272,
+   "grid_point": [
+    0.15999999999999992,
+    -0.5,
+    0.020000000000000018
+   ],
+   "stored_point": [
+    0.15596231173127062,
+    -0.49982733338740926,
+    0.0257885833792181
+   ],
+   "largest_distance": 0.005788583379218084,
+   "rise_of_cost_along_each_constant": [
+    23.277466069957562,
+    0.12457257923002511,
+    0.00014917626597373834
+   ]
+  },
+  "P-large_60min_1pct_s3/n8": {
+   "cost_stored": 108.22097139755269,
+   "cost_of_stored_constants_recomputed": 108.22097139755262,
+   "lowest_cost_on_grid": 108.29920410265875,
+   "grid_point": [
+    0.21999999999999997,
+    -0.43999999999999995,
+    0.17999999999999994
+   ],
+   "stored_point": [
+    0.21331290894777655,
+    -0.5031154496688963,
+    0.17133643853400735
+   ],
+   "largest_distance": 0.06311544966889637,
+   "rise_of_cost_along_each_constant": [
+    25.275030173381396,
+    0.08825051403784177,
+    0.00022454127410692732
+   ]
+  },
+  "P-large_60min_1pct_s4/n1": {
+   "cost_stored": 14.417550772449758,
+   "cost_of_stored_constants_recomputed": 14.417550772449758,
+   "lowest_cost_on_grid": 14.419978522341294,
+   "grid_point": [
+    0.10000000000000009,
+    1.0,
+    0.54
+   ],
+   "stored_point": [
+    0.0967937390970436,
+    0.999999999999998,
+    0.6006214788003311
+   ],
+   "largest_distance": 0.060621478800331086,
+   "rise_of_cost_along_each_constant": [
+    20.558128562881357,
+    0.015196908111717183,
+    0.0003220772501774517
+   ]
+  },
+  "P-large_60min_1pct_s4/n2": {
+   "cost_stored": 31.66775874997878,
+   "cost_of_stored_constants_recomputed": 31.66775874997878,
+   "lowest_cost_on_grid": 31.70650979938702,
+   "grid_point": [
+    0.19999999999999996,
+    -0.5,
+    0.020000000000000018
+   ],
+   "stored_point": [
+    0.20922919438287524,
+    -0.49623052429743914,
+    0.039886875715156735
+   ],
+   "largest_distance": 0.019886875715156717,
+   "rise_of_cost_along_each_constant": [
+    22.142495945233975,
+    0.18307503251667023,
+    0.0005300180057196161
+   ]
+  },
+  "P-large_60min_1pct_s4/n4": {
+   "cost_stored": 63.61557877003568,
+   "cost_of_stored_constants_recomputed": 63.615578770035675,
+   "lowest_cost_on_grid": 63.701370080259316,
+   "grid_point": [
+    0.26,
+    -0.5,
+    0.28
+   ],
+   "stored_point": [
+    0.269871512867501,
+    -0.500089782331352,
+    0.3063566217688885
+   ],
+   "largest_distance": 0.026356621768888477,
+   "rise_of_cost_along_each_constant": [
+    23.58462219112673,
+    0.10568653259052907,
+    0.00047670602113302087
+   ]
+  },
+  "P-large_60min_1pct_s4/n8": {
+   "cost_stored": 118.09142391191448,
+   "cost_of_stored_constants_recomputed": 118.09142391191443,
+   "lowest_cost_on_grid": 118.22117940387153,
+   "grid_point": [
+    0.21999999999999997,
+    -0.48,
+    0.3800000000000001
+   ],
+   "stored_point": [
+    0.21141247298638555,
+    -0.5035763733519376,
+    0.4005348704599003
+   ],
+   "largest_distance": 0.02357637335193763,
+   "rise_of_cost_along_each_constant": [
+    23.091536866769957,
+    0.09356055555777876,
+    0.0001805604333153255
+   ]
+  },
+  "P-large_60min_1pct_s5/n1": {
+   "cost_stored": 19.55358621818524,
+   "cost_of_stored_constants_recomputed": 19.553586218185252,
+   "lowest_cost_on_grid": 19.569382472857832,
+   "grid_point": [
+    0.32000000000000006,
+    0.96,
+    1.0
+   ],
+   "stored_point": [
+    0.3305944741417446,
+    0.9999999999997976,
+    0.9999999988991161
+   ],
+   "largest_distance": 0.03999999999979764,
+   "rise_of_cost_along_each_constant": [
+    20.72989321276439,
+    0.12498763525462989,
+    0.0001575222852914011
+   ]
+  },
+  "P-large_60min_1pct_s5/n2": {
+   "cost_stored": 36.059271667065204,
+   "cost_of_stored_constants_recomputed": 36.059271667065225,
+   "lowest_cost_on_grid": 36.0596412195377,
+   "grid_point": [
+    0.19999999999999996,
+    0.52,
+    -1.0
+   ],
+   "stored_point": [
+    0.19548668004245684,
+    0.46610799059795743,
+    -0.9999999999999999
+   ],
+   "largest_distance": 0.053892009402042584,
+   "rise_of_cost_along_each_constant": [
+    18.38780382263669,
+    0.03825839076615414,
+    3.06970755791911e-05
+   ]
+  },
+  "P-large_60min_1pct_s5/n4": {
+   "cost_stored": 67.97487879744364,
+   "cost_of_stored_constants_recomputed": 67.97487879744364,
+   "lowest_cost_on_grid": 68.0189941416476,
+   "grid_point": [
+    0.32000000000000006,
+    1.0,
+    1.0
+   ],
+   "stored_point": [
+    0.32710623124928456,
+    0.9999999999999999,
+    0.9999999999999999
+   ],
+   "largest_distance": 0.0071062312492845,
+   "rise_of_cost_along_each_constant": [
+    24.04987527851783,
+    0.11843774462834647,
+    0.00018574165949800423
+   ]
+  },
+  "P-large_60min_1pct_s5/n8": {
+   "cost_stored": 155.8216398719342,
+   "cost_of_stored_constants_recomputed": 155.8216398719342,
+   "lowest_cost_on_grid": 155.82878302834044,
+   "grid_point": [
+    0.21999999999999997,
+    -0.5,
+    0.26
+   ],
+   "stored_point": [
+    0.2179914229349932,
+    -0.4978536639571594,
+    0.2782595726878919
+   ],
+   "largest_distance": 0.018259572687891912,
+   "rise_of_cost_along_each_constant": [
+    17.714052065573075,
+    0.061409719382684504,
+    0.0002315737010371284
+   ]
+  },
+  "P-large_60min_2pct_s1/n1": {
+   "cost_stored": 11.802591005843466,
+   "cost_of_stored_constants_recomputed": 11.802591005843476,
+   "lowest_cost_on_grid": 11.806339269524793,
+   "grid_point": [
+    0.5,
+    -0.52,
+    1.0
+   ],
+   "stored_point": [
+    0.5082708471534534,
+    -0.4891749808081885,
+    0.9717919835079203
+   ],
+   "largest_distance": 0.03082501919181152,
+   "rise_of_cost_along_each_constant": [
+    11.358834245219933,
+    0.014259669708226699,
+    2.0109876673386815e-05
+   ]
+  },
+  "P-large_60min_2pct_s1/n2": {
+   "cost_stored": 33.663957402496436,
+   "cost_of_stored_constants_recomputed": 33.663957402496436,
+   "lowest_cost_on_grid": 33.67170521864473,
+   "grid_point": [
+    0.32000000000000006,
+    -0.52,
+    1.0
+   ],
+   "stored_point": [
+    0.3116966305735534,
+    -0.5207499034597384,
+    0.996980745507117
+   ],
+   "largest_distance": 0.00830336942644666,
+   "rise_of_cost_along_each_constant": [
+    6.080353258236758,
+    0.019877119101601663,
+    8.627433621298747e-05
+   ]
+  },
+  "P-large_60min_2pct_s1/n4": {
+   "cost_stored": 55.82979623532854,
+   "cost_of_stored_constants_recomputed": 55.82979623532856,
+   "lowest_cost_on_grid": 55.846092419384654,
+   "grid_point": [
+    0.28,
+    0.19999999999999996,
+    1.0
+   ],
+   "stored_point": [
+    0.27119994037085954,
+    -0.9999999999999634,
+    0.9999999999730114
+   ],
+   "largest_distance": 1.1999999999999633,
+   "rise_of_cost_along_each_constant": [
+    6.914991991553319,
+    0.011193825916417486,
+    6.532329088363335e-05
+   ]
+  },
+  "P-large_60min_2pct_s1/n8": {
+   "cost_stored": 105.07954118166475,
+   "cost_of_stored_constants_recomputed": 105.07954118166478,
+   "lowest_cost_on_grid": 105.09168434344396,
+   "grid_point": [
+    0.26,
+    -0.8,
+    -1.0
+   ],
+   "stored_point": [
+    0.2541446633633525,
+    -0.5707588756692403,
+    -0.9978431936235911
+   ],
+   "largest_distance": 0.22924112433075972,
+   "rise_of_cost_along_each_constant": [
+    6.964846841403163,
+    0.02043126814733593,
+    5.496821711363938e-06
+   ]
+  },
+  "P-large_60min_2pct_s2/n1": {
+   "cost_stored": 15.070519003256777,
+   "cost_of_stored_constants_recomputed": 15.070519003256777,
+   "lowest_cost_on_grid": 15.073090099702815,
+   "grid_point": [
+    0.5,
+    1.0,
+    -0.62
+   ],
+   "stored_point": [
+    0.5068839302434406,
+    0.9999999999997248,
+    -0.6182505353598169
+   ],
+   "largest_distance": 0.006883930243440584,
+   "rise_of_cost_along_each_constant": [
+    8.73317352067831,
+    0.02800156076022274,
+    0.00014086388352021337
+   ]
+  },
+  "P-large_60min_2pct_s2/n2": {
+   "cost_stored": 33.50937408491514,
+   "cost_of_stored_constants_recomputed": 33.509374084915166,
+   "lowest_cost_on_grid": 33.51339424040728,
+   "grid_point": [
+    0.32000000000000006,
+    1.0,
+    1.0
+   ],
+   "stored_point": [
+    0.313891626950386,
+    0.9999999999999999,
+    0.9999999999999999
+   ],
+   "largest_distance": 0.006108373049614035,
+   "rise_of_cost_along_each_constant": [
+    5.911362113361546,
+    0.07222586635810178,
+    0.00013545919364823644
+   ]
+  },
+  "P-large_60min_2pct_s2/n4": {
+   "cost_stored": 57.60684109593353,
+   "cost_of_stored_constants_recomputed": 57.60684109593356,
+   "lowest_cost_on_grid": 57.60726279244948,
+   "grid_point": [
+    0.24,
+    1.0,
+    0.74
+   ],
+   "stored_point": [
+    0.2413789718715192,
+    0.9999999999999999,
+    0.7271148661889674
+   ],
+   "largest_distance": 0.012885133811032623,
+   "rise_of_cost_along_each_constant": [
+    6.2737678036308235,
+    0.027358279938082784,
+    8.177463741077433e-05
+   ]
+  },
+  "P-large_60min_2pct_s2/n8": {
+   "cost_stored": 104.46090129582794,
+   "cost_of_stored_constants_recomputed": 104.46090129582788,
+   "lowest_cost_on_grid": 104.46096000637897,
+   "grid_point": [
+    0.26,
+    1.0,
+    1.0
+   ],
+   "stored_point": [
+    0.25963403706429294,
+    0.9999999999999973,
+    0.9999999999999999
+   ],
+   "largest_distance": 0.00036596293570706484,
+   "rise_of_cost_along_each_constant": [
+    7.026925606935107,
+    0.019084362154324373,
+    4.760989671773441e-05
+   ]
+  },
+  "P-large_60min_2pct_s3/n1": {
+   "cost_stored": 12.627451048805277,
+   "cost_of_stored_constants_recomputed": 12.627451048805277,
+   "lowest_cost_on_grid": 12.631568332955657,
+   "grid_point": [
+    0.08000000000000007,
+    1.0,
+    -1.0
+   ],
+   "stored_point": [
+    0.08881870275354045,
+    0.9999999999999826,
+    -0.9999999999999414
+   ],
+   "largest_distance": 0.00881870275354038,
+   "rise_of_cost_along_each_constant": [
+    5.179342859777092,
+    0.01389961447798724,
+    7.372447978540496e-05
+   ]
+  },
+  "P-large_60min_2pct_s3/n2": {
+   "cost_stored": 22.877547055807803,
+   "cost_of_stored_constants_recomputed": 22.877547055807806,
+   "lowest_cost_on_grid": 22.880051237238433,
+   "grid_point": [
+    0.10000000000000009,
+    1.0,
+    1.0
+   ],
+   "stored_point": [
+    0.0952743062864939,
+    0.9999999999999989,
+    0.9999999999999792
+   ],
+   "largest_distance": 0.004725693713506188,
+   "rise_of_cost_along_each_constant": [
+    6.122699749656301,
+    0.008794281934326225,
+    6.62256231319211e-05
+   ]
+  },
+  "P-large_60min_2pct_s3/n4": {
+   "cost_stored": 49.51567529441858,
+   "cost_of_stored_constants_recomputed": 49.51567529441855,
+   "lowest_cost_on_grid": 49.517586616495024,
+   "grid_point": [
+    0.14000000000000012,
+    -0.5,
+    -0.07999999999999996
+   ],
+   "stored_point": [
+    0.14292589313885856,
+    -0.5017783339798234,
+    -0.04269287239140507
+   ],
+   "largest_distance": 0.03730712760859489,
+   "rise_of_cost_along_each_constant": [
+    6.175831509390022,
+    0.03303133570989437,
+    5.9202094459683294e-05
+   ]
+  },
+  "P-large_60min_2pct_s3/n8": {
+   "cost_stored": 93.53711993200271,
+   "cost_of_stored_constants_recomputed": 93.5371199320027,
+   "lowest_cost_on_grid": 93.54234687940505,
+   "grid_point": [
+    0.21999999999999997,
+    -0.45999999999999996,
+    0.08000000000000007
+   ],
+   "stored_point": [
+    0.21653284170735673,
+    -0.501744715471121,
+    0.0816049690514544
+   ],
+   "largest_distance": 0.04174471547112102,
+   "rise_of_cost_along_each_constant": [
+    7.344947095401554,
+    0.02341641338680812,
+    8.266315155399123e-05
+   ]
+  },
+  "P-large_60min_2pct_s4/n1": {
+   "cost_stored": 14.438796694847335,
+   "cost_of_stored_constants_recomputed": 14.438796694847337,
+   "lowest_cost_on_grid": 14.43887584014658,
+   "grid_point": [
+    0.08000000000000007,
+    1.0,
+    0.7
+   ],
+   "stored_point": [
+    0.08115801010843392,
+    0.9999999999999984,
+    0.6838980730869071
+   ],
+   "largest_distance": 0.016101926913092868,
+   "rise_of_cost_along_each_constant": [
+    4.983084297340024,
+    0.005553307468600801,
+    0.00015526883692262812
+   ]
+  },
+  "P-large_60min_2pct_s4/n2": {
+   "cost_stored": 26.33236907844841,
+   "cost_of_stored_constants_recomputed": 26.33236907844839,
+   "lowest_cost_on_grid": 26.335616672921955,
+   "grid_point": [
+    0.24,
+    -0.5,
+    0.020000000000000018
+   ],
+   "stored_point": [
+    0.2453399045213245,
+    -0.49574717421219383,
+    0.05471263122105809
+   ],
+   "largest_distance": 0.034712631221058075,
+   "rise_of_cost_along_each_constant": [
+    7.079066566808018,
+    0.06539926247525787,
+    0.000235488428888555
+   ]
+  },
+  "P-large_60min_2pct_s4/n4": {
+   "cost_stored": 49.97206003943885,
+   "cost_of_stored_constants_recomputed": 49.972060039438865,
+   "lowest_cost_on_grid": 49.983961252756174,
+   "grid_point": [
+    0.30000000000000004,
+    -0.48,
+    0.32000000000000006
+   ],
+   "stored_point": [
+    0.2926368868652235,
+    -0.4996573084853701,
+    0.33445729547512465
+   ],
+   "largest_distance": 0.019657308485370117,
+   "rise_of_cost_along_each_constant": [
+    7.7864286285616515,
+    0.032753231094152464,
+    0.00018043738571043053
+   ]
+  },
+  "P-large_60min_2pct_s4/n8": {
+   "cost_stored": 99.05135799723709,
+   "cost_of_stored_constants_recomputed": 99.05135799723706,
+   "lowest_cost_on_grid": 99.07325651336316,
+   "grid_point": [
+    0.21999999999999997,
+    -0.5,
+    0.3600000000000001
+   ],
+   "stored_point": [
+    0.21294665940415486,
+    -0.5037765565040513,
+    0.40091272643990467
+   ],
+   "largest_distance": 0.04091272643990457,
+   "rise_of_cost_along_each_constant": [
+    6.89633893867077,
+    0.029443999484338595,
+    6.130850985830434e-05
+   ]
+  },
+  "P-large_60min_2pct_s5/n1": {
+   "cost_stored": 19.3438243166301,
+   "cost_of_stored_constants_recomputed": 19.343824316630098,
+   "lowest_cost_on_grid": 19.346127236735313,
+   "grid_point": [
+    0.30000000000000004,
+    0.9199999999999999,
+    1.0
+   ],
+   "stored_point": [
+    0.3123135531798804,
+    0.9999999999985667,
+    0.9999999997385983
+   ],
+   "largest_distance": 0.07999999999856677,
+   "rise_of_cost_along_each_constant": [
+    5.076391889956965,
+    0.030179139282097468,
+    7.437491192619027e-05
+   ]
+  },
+  "P-large_60min_2pct_s5/n2": {
+   "cost_stored": 32.784112376897816,
+   "cost_of_stored_constants_recomputed": 32.78411237689779,
+   "lowest_cost_on_grid": 32.78561889859699,
+   "grid_point": [
+    0.1200000000000001,
+    -0.72,
+    1.0
+   ],
+   "stored_point": [
+    0.11580973816461117,
+    -0.5248022557685509,
+    0.9856633677778461
+   ],
+   "largest_distance": 0.1951977442314491,
+   "rise_of_cost_along_each_constant": [
+    4.400928513631891,
+    0.032622316431953596,
+    1.6396929322266266e-05
+   ]
+  },
+  "P-large_60min_2pct_s5/n4": {
+   "cost_stored": 59.83105974728837,
+   "cost_of_stored_constants_recomputed": 59.83105974728838,
+   "lowest_cost_on_grid": 59.8354995341762,
+   "grid_point": [
+    0.3400000000000001,
+    1.0,
+    1.0
+   ],
+   "stored_point": [
+    0.34450809782859476,
+    0.9999999999999999,
+    0.9999999999999999
+   ],
+   "largest_distance": 0.0045080978285946816,
+   "rise_of_cost_along_each_constant": [
+    7.019685015729382,
+    0.04375918413140661,
+    8.190437278885699e-05
+   ]
+  },
+  "P-large_60min_2pct_s5/n8": {
+   "cost_stored": 136.39038767891967,
+   "cost_of_stored_constants_recomputed": 136.3903876789196,
+   "lowest_cost_on_grid": 136.4246457194129,
+   "grid_point": [
+    0.24,
+    -0.07999999999999996,
+    0.21999999999999997
+   ],
+   "stored_point": [
+    0.22947661491405655,
+    -0.4829486025095309,
+    0.2297539285617692
+   ],
+   "largest_distance": 0.40294860250953096,
+   "rise_of_cost_along_each_constant": [
+    5.159368939229803,
+    0.01591493034347993,
+    9.820352703293957e-05
+   ]
+  },
+  "P-small_15min_1pct_s1/n1": {
+   "cost_stored": 44.56929890606685,
+   "cost_of_stored_constants_recomputed": 44.56929890606685,
+   "lowest_cost_on_grid": 44.619054770650955,
+   "grid_point": [
+    -0.26,
+    0.8600000000000001,
+    0.0
+   ],
+   "stored_point": [
+    -0.2487580484810119,
+    0.9999999999993956,
+    -0.03609253892492463
+   ],
+   "largest_distance": 0.1399999999993955,
+   "rise_of_cost_along_each_constant": [
+    25.496408847420852,
+    0.042156420730264085,
+    5.5329738038335644e-05
+   ]
+  },
+  "P-small_15min_1pct_s1/n2": {
+   "cost_stored": 148.7237042454803,
+   "cost_of_stored_constants_recomputed": 148.72370424548026,
+   "lowest_cost_on_grid": 148.73049010165903,
+   "grid_point": [
+    -0.43999999999999995,
+    -0.52,
+    1.0
+   ],
+   "stored_point": [
+    -0.4420788273101524,
+    -0.522986404254575,
+    0.9996348360251907
+   ],
+   "largest_distance": 0.0029864042545749703,
+   "rise_of_cost_along_each_constant": [
+    20.70812300003961,
+    0.042828541142059494,
+    0.00024802948229004414
+   ]
+  },
+  "P-small_15min_1pct_s1/n4": {
+   "cost_stored": 276.3413131307761,
+   "cost_of_stored_constants_recomputed": 276.3413131307759,
+   "lowest_cost_on_grid": 276.4223547775172,
+   "grid_point": [
+    -0.52,
+    -0.5,
+    0.8400000000000001
+   ],
+   "stored_point": [
+    -0.5250671043295344,
+    -0.5089054813515274,
+    0.8989284896257912
+   ],
+   "largest_distance": 0.058928489625791114,
+   "rise_of_cost_along_each_constant": [
+    24.95539403593157,
+    0.060284644588606606,
+    0.0002321770090944992
+   ]
+  },
+  "P-small_15min_1pct_s1/n8": {
+   "cost_stored": 499.4801619288163,
+   "cost_of_stored_constants_recomputed": 499.48016192881647,
+   "lowest_cost_on_grid": 499.8842855658991,
+   "grid_point": [
+    -0.56,
+    -0.45999999999999996,
+    0.74
+   ],
+   "stored_point": [
+    -0.5681150303814994,
+    -0.5094023118527139,
+    0.8306453745655407
+   ],
+   "largest_distance": 0.09064537456554067,
+   "rise_of_cost_along_each_constant": [
+    28.43999832254206,
+    0.06187518876827815,
+    0.00010859238585196584
+   ]
+  },
+  "P-small_15min_1pct_s2/n1": {
+   "cost_stored": 45.181219978147396,
+   "cost_of_stored_constants_recomputed": 45.18121997814743,
+   "lowest_cost_on_grid": 45.198015791805915,
+   "grid_point": [
+    -0.33999999999999997,
+    1.0,
+    -0.38
+   ],
+   "stored_point": [
+    -0.335312258502504,
+    0.9999999999999999,
+    -0.4173024984527043
+   ],
+   "largest_distance": 0.03730249845270428,
+   "rise_of_cost_along_each_constant": [
+    28.579031732251963,
+    0.04921740784366239,
+    0.00012312043345150827
+   ]
+  },
+  "P-small_15min_1pct_s2/n2": {
+   "cost_stored": 102.65199220427462,
+   "cost_of_stored_constants_recomputed": 102.65199220427482,
+   "lowest_cost_on_grid": 102.77600771571846,
+   "grid_point": [
+    -0.4,
+    1.0,
+    1.0
+   ],
+   "stored_point": [
+    -0.3909548906544872,
+    0.9999999999999999,
+    0.9999999999999999
+   ],
+   "largest_distance": 0.009045109345512836,
+   "rise_of_cost_along_each_constant": [
+    26.96030749801221,
+    0.1546221519408659,
+    0.00025478798489398166
+   ]
+  },
+  "P-small_15min_1pct_s2/n4": {
+   "cost_stored": 248.04813450130257,
+   "cost_of_stored_constants_recomputed": 248.0481345013026,
+   "lowest_cost_on_grid": 248.04824240964498,
+   "grid_point": [
+    -0.56,
+    -0.5,
+    0.3600000000000001
+   ],
+   "stored_point": [
+    -0.5600972722570929,
+    -0.5075679967983457,
+    0.36165084982796136
+   ],
+   "largest_distance": 0.007567996798345744,
+   "rise_of_cost_along_each_constant": [
+    28.615596577734816,
+    0.05157803285032569,
+    0.00024075273708672282
+   ]
+  },
+  "P-small_15min_1pct_s2/n8": {
+   "cost_stored": 456.7963121109261,
+   "cost_of_stored_constants_recomputed": 456.79631211092584,
+   "lowest_cost_on_grid": 456.9287635643044,
+   "grid_point": [
+    -0.5800000000000001,
+    -0.48,
+    0.76
+   ],
+   "stored_point": [
+    -0.5846471874318035,
+    -0.511862746740565,
+    0.758095768342393
+   ],
+   "largest_distance": 0.031862746740564996,
+   "rise_of_cost_along_each_constant": [
+    31.713244675876084,
+    0.06114154473774843,
+    9.081683839913541e-05
+   ]
+  },
+  "P-small_15min_1pct_s3/n1": {
+   "cost_stored": 44.0708324105279,
+   "cost_of_stored_constants_recomputed": 44.07083241052813,
+   "lowest_cost_on_grid": 44.08061537878911,
+   "grid_point": [
+    -0.62,
+    -0.5,
+    1.0
+   ],
+   "stored_point": [
+    -0.6236271936421555,
+    -0.5151768437364357,
+    0.9980949857958211
+   ],
+   "largest_distance": 0.015176843736435686,
+   "rise_of_cost_along_each_constant": [
+    41.6995284782074,
+    0.05163265378004709,
+    0.00011003614670020499
+   ]
+  },
+  "P-small_15min_1pct_s3/n2": {
+   "cost_stored": 90.66270647559472,
+   "cost_of_stored_constants_recomputed": 90.66270647559509,
+   "lowest_cost_on_grid": 90.68190319881971,
+   "grid_point": [
+    -0.6599999999999999,
+    -0.52,
+    1.0
+   ],
+   "stored_point": [
+    -0.6564932655702974,
+    -0.508665740770887,
+    0.9873413939297846
+   ],
+   "largest_distance": 0.012658606070215406,
+   "rise_of_cost_along_each_constant": [
+    44.41519101314555,
+    0.04098613508017856,
+    0.00018496077595820827
+   ]
+  },
+  "P-small_15min_1pct_s3/n4": {
+   "cost_stored": 220.6244551142575,
+   "cost_of_stored_constants_recomputed": 220.62445511425773,
+   "lowest_cost_on_grid": 220.9118863855285,
+   "grid_point": [
+    -0.6,
+    -0.48,
+    0.1200000000000001
+   ],
+   "stored_point": [
+    -0.6096246058338722,
+    -0.5010219252030605,
+    0.04515500153503007
+   ],
+   "largest_distance": 0.07484499846497003,
+   "rise_of_cost_along_each_constant": [
+    34.15956051546003,
+    0.10068983144497795,
+    9.280953279589909e-05
+   ]
+  },
+  "P-small_15min_1pct_s3/n8": {
+   "cost_stored": 479.4186892058757,
+   "cost_of_stored_constants_recomputed": 479.4186892058757,
+   "lowest_cost_on_grid": 479.8420838055274,
+   "grid_point": [
+    -0.56,
+    -0.48,
+    0.30000000000000004
+   ],
+   "stored_point": [
+    -0.5683020859334494,
+    -0.5026386220339221,
+    0.3265340080097767
+   ],
+   "largest_distance": 0.026534008009776677,
+   "rise_of_cost_along_each_constant": [
+    29.620537835762953,
+    0.07112575291638135,
+    0.00014009171759308493
+   ]
+  },
+  "P-small_15min_1pct_s4/n1": {
+   "cost_stored": 54.79765085191957,
+   "cost_of_stored_constants_recomputed": 54.797650851919215,
+   "lowest_cost_on_grid": 54.84031910838197,
+   "grid_point": [
+    -0.74,
+    1.0,
+    1.0
+   ],
+   "stored_point": [
+    -0.732813224078691,
+    0.9999999999999999,
+    0.9999999999999981
+   ],
+   "largest_distance": 0.007186775921309008,
+   "rise_of_cost_along_each_constant": [
+    42.06383585045041,
+    0.018666203890467425,
+    0.0001774186861598507
+   ]
+  },
+  "P-small_15min_1pct_s4/n2": {
+   "cost_stored": 123.2738680583345,
+   "cost_of_stored_constants_recomputed": 123.27386805833463,
+   "lowest_cost_on_grid": 123.2890723519101,
+   "grid_point": [
+    -0.64,
+    -0.5,
+    0.040000000000000036
+   ],
+   "stored_point": [
+    -0.6369006414418198,
+    -0.4973537686782906,
+    0.030227179353217472
+   ],
+   "largest_distance": 0.009772820646782563,
+   "rise_of_cost_along_each_constant": [
+    32.111696202483756,
+    0.13511403839396452,
+    0.000381882149559488
+   ]
+  },
+  "P-small_15min_1pct_s4/n4": {
+   "cost_stored": 291.0533620257887,
+   "cost_of_stored_constants_recomputed": 291.0533620257887,
+   "lowest_cost_on_grid": 291.11133727829963,
+   "grid_point": [
+    -0.54,
+    -0.5,
+    0.26
+   ],
+   "stored_point": [
+    -0.5356520918306074,
+    -0.49851200787520905,
+    0.2796933410912343
+   ],
+   "largest_distance": 0.019693341091234273,
+   "rise_of_cost_along_each_constant": [
+    23.3335801836969,
+    0.076049981465474,
+    0.0004105463744579331
+   ]
+  },
+  "P-small_15min_1pct_s4/n8": {
+   "cost_stored": 501.9045859595747,
+   "cost_of_stored_constants_recomputed": 501.904585959574,
+   "lowest_cost_on_grid": 502.2431172021888,
+   "grid_point": [
+    -0.5800000000000001,
+    -0.52,
+    0.41999999999999993
+   ],
+   "stored_point": [
+    -0.5725901772566322,
+    -0.5017365209591127,
+    0.4524900286030692
+   ],
+   "largest_distance": 0.032490028603069265,
+   "rise_of_cost_along_each_constant": [
+    28.444486744705802,
+    0.0641968250492967,
+    0.00019324911655134357
+   ]
+  },
+  "P-small_15min_1pct_s5/n1": {
+   "cost_stored": 57.036721922246045,
+   "cost_of_stored_constants_recomputed": 57.036721922245974,
+   "lowest_cost_on_grid": 57.03758368108225,
+   "grid_point": [
+    -0.45999999999999996,
+    1.0,
+    0.0
+   ],
+   "stored_point": [
+    -0.4589276504474477,
+    0.9999999999999999,
+    0.03814948125918108
+   ],
+   "largest_distance": 0.03814948125918108,
+   "rise_of_cost_along_each_constant": [
+    26.34413049166582,
+    0.13075751536850047,
+    3.7969871296797395e-05
+   ]
+  },
+  "P-small_15min_1pct_s5/n2": {
+   "cost_stored": 106.34595956477688,
+   "cost_of_stored_constants_recomputed": 106.34595956477692,
+   "lowest_cost_on_grid": 106.35466867659028,
+   "grid_point": [
+    -0.52,
+    0.98,
+    -0.54
+   ],
+   "stored_point": [
+    -0.5299198471489909,
+    0.9030454688614885,
+    -0.5540705939015567
+   ],
+   "largest_distance": 0.07695453113851147,
+   "rise_of_cost_along_each_constant": [
+    31.589756978841855,
+    0.09172168485727528,
+    9.228044775780447e-05
+   ]
+  },
+  "P-small_15min_1pct_s5/n4": {
+   "cost_stored": 230.92887020055656,
+   "cost_of_stored_constants_recomputed": 230.9288702005571,
+   "lowest_cost_on_grid": 230.93027106359202,
+   "grid_point": [
+    -0.48,
+    1.0,
+    1.0
+   ],
+   "stored_point": [
+    -0.4793228413530313,
+    0.9999999999995045,
+    0.999999999999156
+   ],
+   "largest_distance": 0.0006771586469686564,
+   "rise_of_cost_along_each_constant": [
+    27.2252738108759,
+    0.0860672512017448,
+    0.00011360744584202229
+   ]
+  },
+  "P-small_15min_1pct_s5/n8": {
+   "cost_stored": 492.6365812437858,
+   "cost_of_stored_constants_recomputed": 492.6365812437858,
+   "lowest_cost_on_grid": 492.6370470872252,
+   "grid_point": [
+    -0.5800000000000001,
+    -0.5,
+    0.28
+   ],
+   "stored_point": [
+    -0.5797177492959401,
+    -0.5004133567865243,
+    0.30563941467585304
+   ],
+   "largest_distance": 0.02563941467585301,
+   "rise_of_cost_along_each_constant": [
+    29.2523563359378,
+    0.06459439344251167,
+    0.00017029790850707
+   ]
+  },
+  "P-small_15min_2pct_s1/n1": {
+   "cost_stored": 42.60450025727517,
+   "cost_of_stored_constants_recomputed": 42.604500257275134,
+   "lowest_cost_on_grid": 42.61033269147744,
+   "grid_point": [
+    -0.17999999999999994,
+    1.0,
+    -0.28
+   ],
+   "stored_point": [
+    -0.18551727291426823,
+    0.9999999999971534,
+    -0.24452401256113934
+   ],
+   "largest_distance": 0.035475987438860684,
+   "rise_of_cost_along_each_constant": [
+    6.028152337216675,
+    0.011641681100993694,
+    2.92203706340807e-05
+   ]
+  },
+  "P-small_15min_2pct_s1/n2": {
+   "cost_stored": 115.44670228614385,
+   "cost_of_stored_constants_recomputed": 115.44670228614382,
+   "lowest_cost_on_grid": 115.45193991847555,
+   "grid_point": [
+    -0.4,
+    -0.52,
+    1.0
+   ],
+   "stored_point": [
+    -0.39635728764694017,
+    -0.5251227644489043,
+    0.9999208225175048
+   ],
+   "largest_distance": 0.005122764448904249,
+   "rise_of_cost_along_each_constant": [
+    6.266991811485278,
+    0.014742922337052992,
+    9.262893068854315e-05
+   ]
+  },
+  "P-small_15min_2pct_s1/n4": {
+   "cost_stored": 221.08171354083171,
+   "cost_of_stored_constants_recomputed": 221.0817135408318,
+   "lowest_cost_on_grid": 221.10902727958933,
+   "grid_point": [
+    -0.5,
+    -0.52,
+    1.0
+   ],
+   "stored_point": [
+    -0.4941252896785071,
+    -0.5196793901057829,
+    0.9999619295108877
+   ],
+   "largest_distance": 0.005874710321492893,
+   "rise_of_cost_along_each_constant": [
+    7.503883579275167,
+    0.016067351066464407,
+    7.690607871879513e-05
+   ]
+  },
+  "P-small_15min_2pct_s1/n8": {
+   "cost_stored": 420.91822048425615,
+   "cost_of_stored_constants_recomputed": 420.91822048425604,
+   "lowest_cost_on_grid": 421.0305774101072,
+   "grid_point": [
+    -0.54,
+    -0.94,
+    1.0
+   ],
+   "stored_point": [
+    -0.5497875099603322,
+    -0.5340898473034094,
+    0.9994624046900047
+   ],
+   "largest_distance": 0.4059101526965906,
+   "rise_of_cost_along_each_constant": [
+    8.24812049819665,
+    0.01598064896661806,
+    3.09063453257709e-05
+   ]
+  },
+  "P-small_15min_2pct_s2/n1": {
+   "cost_stored": 44.38746561209884,
+   "cost_of_stored_constants_recomputed": 44.38746561209881,
+   "lowest_cost_on_grid": 44.38878324754841,
+   "grid_point": [
+    -0.36,
+    1.0,
+    -0.72
+   ],
+   "stored_point": [
+    -0.3573712177810632,
+    0.99999999997904,
+    -0.7250759629944118
+   ],
+   "largest_distance": 0.00507596299441182,
+   "rise_of_cost_along_each_constant": [
+    7.490998548255012,
+    0.014804211364681222,
+    6.737628184465734e-05
+   ]
+  },
+  "P-small_15min_2pct_s2/n2": {
+   "cost_stored": 95.73887941223084,
+   "cost_of_stored_constants_recomputed": 95.73887941223079,
+   "lowest_cost_on_grid": 95.7702545744294,
+   "grid_point": [
+    -0.4,
+    1.0,
+    1.0
+   ],
+   "stored_point": [
+    -0.4091099982769305,
+    0.9999999999999999,
+    0.9999999999999999
+   ],
+   "largest_distance": 0.009109998276930487,
+   "rise_of_cost_along_each_constant": [
+    7.398746062984519,
+    0.04519726502289831,
+    6.616430634158224e-05
+   ]
+  },
+  "P-small_15min_2pct_s2/n4": {
+   "cost_stored": 204.64369514702386,
+   "cost_of_stored_constants_recomputed": 204.64369514702386,
+   "lowest_cost_on_grid": 204.66012689853105,
+   "grid_point": [
+    -0.52,
+    0.74,
+    0.40000000000000013
+   ],
+   "stored_point": [
+    -0.5280462088594975,
+    0.6289847460130091,
+    0.4471846334249491
+   ],
+   "largest_distance": 0.11101525398699086,
+   "rise_of_cost_along_each_constant": [
+    8.304055200624227,
+    0.004079739355772229,
+    4.9859425813627304e-05
+   ]
+  },
+  "P-small_15min_2pct_s2/n8": {
+   "cost_stored": 395.8547882047303,
+   "cost_of_stored_constants_recomputed": 395.8547882047302,
+   "lowest_cost_on_grid": 395.86468968051287,
+   "grid_point": [
+    -0.5800000000000001,
+    -1.0,
+    1.0
+   ],
+   "stored_point": [
+    -0.5711019540862938,
+    0.18597578872047632,
+    0.9999999999992979
+   ],
+   "largest_distance": 1.1859757887204763,
+   "rise_of_cost_along_each_constant": [
+    8.984707931867755,
+    0.009307880548352734,
+    1.6465602315081128e-05
+   ]
+  },
+  "P-small_15min_2pct_s3/n1": {
+   "cost_stored": 42.60037675581112,
+   "cost_of_stored_constants_recomputed": 42.60037675581107,
+   "lowest_cost_on_grid": 42.602909543077594,
+   "grid_point": [
+    -0.64,
+    -0.5800000000000001,
+    1.0
+   ],
+   "stored_point": [
+    -0.6357029841911368,
+    -0.7364419633086599,
+    0.9999998098019944
+   ],
+   "largest_distance": 0.15644196330865978,
+   "rise_of_cost_along_each_constant": [
+    10.925104561680614,
+    0.009194772766029296,
+    2.5946228255298098e-05
+   ]
+  },
+  "P-small_15min_2pct_s3/n2": {
+   "cost_stored": 86.79211166585763,
+   "cost_of_stored_constants_recomputed": 86.79211166585746,
+   "lowest_cost_on_grid": 86.81040720050737,
+   "grid_point": [
+    -0.64,
+    -0.88,
+    1.0
+   ],
+   "stored_point": [
+    -0.6471037699660002,
+    -0.5801419450859107,
+    0.9999834189616731
+   ],
+   "largest_distance": 0.29985805491408934,
+   "rise_of_cost_along_each_constant": [
+    11.464597332093655,
+    0.006420686979401478,
+    6.452331800397178e-05
+   ]
+  },
+  "P-small_15min_2pct_s3/n4": {
+   "cost_stored": 201.82644449454472,
+   "cost_of_stored_constants_recomputed": 201.8264444945445,
+   "lowest_cost_on_grid": 201.8811104559223,
+   "grid_point": [
+    -0.6,
+    -0.5,
+    0.0
+   ],
+   "stored_point": [
+    -0.591616829983617,
+    -0.5042468043374809,
+    0.15927786979460634
+   ],
+   "largest_distance": 0.15927786979460634,
+   "rise_of_cost_along_each_constant": [
+    9.12891218445012,
+    0.026387942609714096,
+    1.458854287264861e-05
+   ]
+  },
+  "P-small_15min_2pct_s3/n8": {
+   "cost_stored": 409.8137807694186,
+   "cost_of_stored_constants_recomputed": 409.8137807694184,
+   "lowest_cost_on_grid": 409.9630081098315,
+   "grid_point": [
+    -0.56,
+    -0.52,
+    0.19999999999999996
+   ],
+   "stored_point": [
+    -0.5501563793839687,
+    -0.5026419508211036,
+    0.25756418926431046
+   ],
+   "largest_distance": 0.057564189264310506,
+   "rise_of_cost_along_each_constant": [
+    8.466111621091912,
+    0.020500451958377092,
+    4.0991019416016945e-05
+   ]
+  },
+  "P-small_15min_2pct_s4/n1": {
+   "cost_stored": 52.11035433921305,
+   "cost_of_stored_constants_recomputed": 52.11035433921308,
+   "lowest_cost_on_grid": 52.11302708059209,
+   "grid_point": [
+    -0.76,
+    1.0,
+    1.0
+   ],
+   "stored_point": [
+    -0.7635996124511121,
+    0.9999999999999999,
+    0.9999999999999999
+   ],
+   "largest_distance": 0.0035996124511120664,
+   "rise_of_cost_along_each_constant": [
+    11.430751287727771,
+    0.007646861592913152,
+    8.96804323633661e-05
+   ]
+  },
+  "P-small_15min_2pct_s4/n2": {
+   "cost_stored": 101.63692066633821,
+   "cost_of_stored_constants_recomputed": 101.63692066633826,
+   "lowest_cost_on_grid": 101.6736931461344,
+   "grid_point": [
+    -0.64,
+    -0.5,
+    0.10000000000000009
+   ],
+   "stored_point": [
+    -0.6496443781343119,
+    -0.4966969973331771,
+    0.05517244858860007
+   ],
+   "largest_distance": 0.04482755141140002,
+   "rise_of_cost_along_each_constant": [
+    9.871631209599007,
+    0.041279065088074204,
+    0.00014430961027905853
+   ]
+  },
+  "P-small_15min_2pct_s4/n4": {
+   "cost_stored": 223.2728257597509,
+   "cost_of_stored_constants_recomputed": 223.272825759751,
+   "lowest_cost_on_grid": 223.33267431818695,
+   "grid_point": [
+    -0.52,
+    -0.48,
+    0.28
+   ],
+   "stored_point": [
+    -0.5288515451536876,
+    -0.49713027702992973,
+    0.3027925519492194
+   ],
+   "largest_distance": 0.022792551949219364,
+   "rise_of_cost_along_each_constant": [
+    7.5319371407691635,
+    0.024569557235314253,
+    0.00016359822986993538
+   ]
+  },
+  "P-small_15min_2pct_s4/n8": {
+   "cost_stored": 412.9965803679347,
+   "cost_of_stored_constants_recomputed": 412.99658036793505,
+   "lowest_cost_on_grid": 412.99940952879604,
+   "grid_point": [
+    -0.56,
+    -0.5,
+    0.43999999999999995
+   ],
+   "stored_point": [
+    -0.5586452198250341,
+    -0.5006140094268928,
+    0.4347738312887057
+   ],
+   "largest_distance": 0.005226168711294221,
+   "rise_of_cost_along_each_constant": [
+    8.491275334882529,
+    0.01815540998216695,
+    7.689624130587028e-05
+   ]
+  },
+  "P-small_15min_2pct_s5/n1": {
+   "cost_stored": 57.21732772087457,
+   "cost_of_stored_constants_recomputed": 57.217327720874565,
+   "lowest_cost_on_grid": 57.21738777476933,
+   "grid_point": [
+    -0.5,
+    0.8600000000000001,
+    -0.12
+   ],
+   "stored_point": [
+    -0.49814029202071947,
+    0.873311539861491,
+    -0.10531106648223221
+   ],
+   "largest_distance": 0.014688933517767788,
+   "rise_of_cost_along_each_constant": [
+    6.910125920558982,
+    0.021650095489162337,
+    1.8184838646491513e-05
+   ]
+  },
+  "P-small_15min_2pct_s5/n2": {
+   "cost_stored": 101.69150524766214,
+   "cost_of_stored_constants_recomputed": 101.69150524766225,
+   "lowest_cost_on_grid": 101.6912368624134,
+   "grid_point": [
+    -0.62,
+    -0.94,
+    -0.21999999999999997
+   ],
+   "stored_point": [
+    -0.6122847449368467,
+    0.09479886689638341,
+    -0.21511986588908247
+   ],
+   "largest_distance": 1.0347988668963835,
+   "rise_of_cost_along_each_constant": [
+    9.192381473737274,
+    0.021932073913458725,
+    3.9496603562135074e-05
+   ]
+  },
+  "P-small_15min_2pct_s5/n4": {
+   "cost_stored": 198.82793096722025,
+   "cost_of_stored_constants_recomputed": 198.82793096722023,
+   "lowest_cost_on_grid": 198.82811199813722,
+   "grid_point": [
+    -0.48,
+    1.0,
+    0.96
+   ],
+   "stored_point": [
+    -0.479513377382962,
+    0.9999999999999999,
+    0.9562498975003794
+   ],
+   "largest_distance": 0.0037501024996206,
+   "rise_of_cost_along_each_constant": [
+    7.911969811820533,
+    0.027651739192826343,
+    3.7902774041162204e-05
+   ]
+  },
+  "P-small_15min_2pct_s5/n8": {
+   "cost_stored": 425.5165589451549,
+   "cost_of_stored_constants_recomputed": 425.51655894515454,
+   "lowest_cost_on_grid": 425.60488420957074,
+   "grid_point": [
+    -0.5800000000000001,
+    -0.52,
+    0.21999999999999997
+   ],
+   "stored_point": [
+    -0.5724264445635002,
+    -0.4959827070514096,
+    0.2367544567404338
+   ],
+   "largest_distance": 0.024017292948590396,
+   "rise_of_cost_along_each_constant": [
+    8.39287105165831,
+    0.01703443060448401,
+    5.918636111665684e-05
+   ]
+  },
+  "P-small_30min_1pct_s1/n1": {
+   "cost_stored": 28.290089559321473,
+   "cost_of_stored_constants_recomputed": 28.290089559321476,
+   "lowest_cost_on_grid": 28.290840768573105,
+   "grid_point": [
+    -0.24,
+    1.0,
+    0.17999999999999994
+   ],
+   "stored_point": [
+    -0.2413701789632174,
+    0.9999999999656317,
+    0.20016213201247046
+   ],
+   "largest_distance": 0.020162132012470524,
+   "rise_of_cost_along_each_constant": [
+    20.738811963020442,
+    0.04022285076117717,
+    0.00010205424729155602
+   ]
+  },
+  "P-small_30min_1pct_s1/n2": {
+   "cost_stored": 84.7441921094929,
+   "cost_of_stored_constants_recomputed": 84.7441921094929,
+   "lowest_cost_on_grid": 84.8010485173934,
+   "grid_point": [
+    -0.43999999999999995,
+    -0.52,
+    1.0
+   ],
+   "stored_point": [
+    -0.44832927883218143,
+    -0.5207454851765796,
+    0.9990471958755155
+   ],
+   "largest_distance": 0.008329278832181486,
+   "rise_of_cost_along_each_constant": [
+    19.086361753612763,
+    0.040159982498653525,
+    0.00020614466195767743
+   ]
+  },
+  "P-small_30min_1pct_s1/n4": {
+   "cost_stored": 145.06448484860522,
+   "cost_of_stored_constants_recomputed": 145.06448484860525,
+   "lowest_cost_on_grid": 145.17278950109932,
+   "grid_point": [
+    -0.52,
+    -0.5,
+    0.6600000000000001
+   ],
+   "stored_point": [
+    -0.5281183932215698,
+    -0.5083545174581524,
+    0.733856703555396
+   ],
+   "largest_distance": 0.07385670355539586,
+   "rise_of_cost_along_each_constant": [
+    24.84200365164098,
+    0.057716021588257775,
+    0.0002565866017975817
+   ]
+  },
+  "P-small_30min_1pct_s1/n8": {
+   "cost_stored": 257.62737358318424,
+   "cost_of_stored_constants_recomputed": 257.62737358318407,
+   "lowest_cost_on_grid": 257.64002421879013,
+   "grid_point": [
+    -0.56,
+    -0.52,
+    0.48
+   ],
+   "stored_point": [
+    -0.5580240488578864,
+    -0.5083866872131844,
+    0.5221409857090253
+   ],
+   "largest_distance": 0.04214098570902536,
+   "rise_of_cost_along_each_constant": [
+    28.355379192075702,
+    0.06445487777850202,
+    0.00012325081817112922
+   ]
+  },
+  "P-small_30min_1pct_s2/n1": {
+   "cost_stored": 26.935598537103942,
+   "cost_of_stored_constants_recomputed": 26.935598537103978,
+   "lowest_cost_on_grid": 26.949240034786794,
+   "grid_point": [
+    -0.33999999999999997,
+    1.0,
+    -0.26
+   ],
+   "stored_point": [
+    -0.3341493762834763,
+    0.9999999999999999,
+    -0.28755957951939937
+   ],
+   "largest_distance": 0.027559579519399358,
+   "rise_of_cost_along_each_constant": [
+    24.946546144928636,
+    0.06162296841924273,
+    0.0002090887942068283
+   ]
+  },
+  "P-small_30min_1pct_s2/n2": {
+   "cost_stored": 54.36204731489186,
+   "cost_of_stored_constants_recomputed": 54.36204731489185,
+   "lowest_cost_on_grid": 54.36531322130935,
+   "grid_point": [
+    -0.42000000000000004,
+    1.0,
+    1.0
+   ],
+   "stored_point": [
+    -0.4179666084823667,
+    0.9999999999999999,
+    0.9999999999999999
+   ],
+   "largest_distance": 0.0020333915176333206,
+   "rise_of_cost_along_each_constant": [
+    27.54955655336021,
+    0.17540918828443472,
+    0.0003098165919065023
+   ]
+  },
+  "P-small_30min_1pct_s2/n4": {
+   "cost_stored": 120.77613838812519,
+   "cost_of_stored_constants_recomputed": 120.77613838812503,
+   "lowest_cost_on_grid": 120.78942446827742,
+   "grid_point": [
+    -0.5800000000000001,
+    -0.24,
+    0.3800000000000001
+   ],
+   "stored_point": [
+    -0.5835271201114085,
+    -0.5182292003102813,
+    0.3905515771014334
+   ],
+   "largest_distance": 0.2782292003102813,
+   "rise_of_cost_along_each_constant": [
+    31.528195967158673,
+    0.04501256495903103,
+    0.0002811296398284929
+   ]
+  },
+  "P-small_30min_1pct_s2/n8": {
+   "cost_stored": 221.21013850938346,
+   "cost_of_stored_constants_recomputed": 221.21013850938354,
+   "lowest_cost_on_grid": 221.2155351751719,
+   "grid_point": [
+    -0.6,
+    -0.52,
+    1.0
+   ],
+   "stored_point": [
+    -0.5987043229726084,
+    -0.5100249925987146,
+    0.9961461311550212
+   ],
+   "largest_distance": 0.00997500740128543,
+   "rise_of_cost_along_each_constant": [
+    34.6900245172873,
+    0.06358440426037362,
+    0.00013197861619477968
+   ]
+  },
+  "P-small_30min_1pct_s3/n1": {
+   "cost_stored": 25.294501441299197,
+   "cost_of_stored_constants_recomputed": 25.294501441299197,
+   "lowest_cost_on_grid": 25.311188454291702,
+   "grid_point": [
+    -0.64,
+    -0.5,
+    1.0
+   ],
+   "stored_point": [
+    -0.6465789694710637,
+    -0.5158358148119572,
+    0.9984753017025881
+   ],
+   "largest_distance": 0.015835814811957172,
+   "rise_of_cost_along_each_constant": [
+    38.913275176943905,
+    0.05931206130623293,
+    0.00013098336710834894
+   ]
+  },
+  "P-small_30min_1pct_s3/n2": {
+   "cost_stored": 45.062119232419434,
+   "cost_of_stored_constants_recomputed": 45.06211923241951,
+   "lowest_cost_on_grid": 45.0901990742414,
+   "grid_point": [
+    -0.6799999999999999,
+    -0.52,
+    1.0
+   ],
+   "stored_point": [
+    -0.6741255966389338,
+    -0.5079989756377383,
+    0.9903144525834728
+   ],
+   "largest_distance": 0.012001024362261692,
+   "rise_of_cost_along_each_constant": [
+    47.524134774856705,
+    0.05194493343888861,
+    0.00015450438928734582
+   ]
+  },
+  "P-small_30min_1pct_s3/n4": {
+   "cost_stored": 109.26622010108315,
+   "cost_of_stored_constants_recomputed": 109.26622010108332,
+   "lowest_cost_on_grid": 109.30662661075031,
+   "grid_point": [
+    -0.62,
+    -0.5,
+    0.020000000000000018
+   ],
+   "stored_point": [
+    -0.62500068537454,
+    -0.5002107009078457,
+    -0.034156900871018844
+   ],
+   "largest_distance": 0.05415690087101886,
+   "rise_of_cost_along_each_constant": [
+    36.589649258598705,
+    0.10360101415590425,
+    0.00012259119643287194
+   ]
+  },
+  "P-small_30min_1pct_s3/n8": {
+   "cost_stored": 230.47227578530894,
+   "cost_of_stored_constants_recomputed": 230.47227578530953,
+   "lowest_cost_on_grid": 230.72914463100466,
+   "grid_point": [
+    -0.5800000000000001,
+    -0.52,
+    0.17999999999999994
+   ],
+   "stored_point": [
+    -0.5710520546658773,
+    -0.50126442675266,
+    0.22528119064735358
+   ],
+   "largest_distance": 0.04528119064735364,
+   "rise_of_cost_along_each_constant": [
+    32.20499015567863,
+    0.07418856306413314,
+    0.00015440290912529936
+   ]
+  },
+  "P-small_30min_1pct_s4/n1": {
+   "cost_stored": 28.811099105180915,
+   "cost_of_stored_constants_recomputed": 28.811099105180887,
+   "lowest_cost_on_grid": 28.811157655128614,
+   "grid_point": [
+    -0.7,
+    1.0,
+    0.3400000000000001
+   ],
+   "stored_point": [
+    -0.7003684268867276,
+    0.9999999999999999,
+    0.33421866875050205
+   ],
+   "largest_distance": 0.005781331249498034,
+   "rise_of_cost_along_each_constant": [
+    40.15102689247186,
+    0.02108302561140581,
+    0.0002487475141800861
+   ]
+  },
+  "P-small_30min_1pct_s4/n2": {
+   "cost_stored": 63.23351445050437,
+   "cost_of_stored_constants_recomputed": 63.233514450504394,
+   "lowest_cost_on_grid": 63.31470657320618,
+   "grid_point": [
+    -0.62,
+    -0.5,
+    0.020000000000000018
+   ],
+   "stored_point": [
+    -0.6100748539595573,
+    -0.49469554635589874,
+    0.03184900408272598
+   ],
+   "largest_distance": 0.011849004082725961,
+   "rise_of_cost_along_each_constant": [
+    31.595717703224054,
+    0.120061130581154,
+    0.0004337085630476313
+   ]
+  },
+  "P-small_30min_1pct_s4/n4": {
+   "cost_stored": 143.6479969010151,
+   "cost_of_stored_constants_recomputed": 143.64799690101512,
+   "lowest_cost_on_grid": 143.6833659963306,
+   "grid_point": [
+    -0.52,
+    -0.5,
+    0.26
+   ],
+   "stored_point": [
+    -0.5152927003556761,
+    -0.4972617390708342,
+    0.25256821445811894
+   ],
+   "largest_distance": 0.007431785541881064,
+   "rise_of_cost_along_each_constant": [
+    24.020568702933037,
+    0.07469733100719235,
+    0.00045472424534338964
+   ]
+  },
+  "P-small_30min_1pct_s4/n8": {
+   "cost_stored": 259.84638974716603,
+   "cost_of_stored_constants_recomputed": 259.84638974716603,
+   "lowest_cost_on_grid": 260.0184784633348,
+   "grid_point": [
+    -0.56,
+    -0.48,
+    0.3600000000000001
+   ],
+   "stored_point": [
+    -0.5673379016719104,
+    -0.5023724203676992,
+    0.3978581692471914
+   ],
+   "largest_distance": 0.03785816924719132,
+   "rise_of_cost_along_each_constant": [
+    28.431953060999454,
+    0.06666792195962794,
+    0.00020119911623146637
+   ]
+  },
+  "P-small_30min_1pct_s5/n1": {
+   "cost_stored": 38.7731291294084,
+   "cost_of_stored_constants_recomputed": 38.77312912940839,
+   "lowest_cost_on_grid": 38.775079075182774,
+   "grid_point": [
+    -0.43999999999999995,
+    1.0,
+    0.1200000000000001
+   ],
+   "stored_point": [
+    -0.4422377680472356,
+    0.9999999999999999,
+    0.07571352312670908
+   ],
+   "largest_distance": 0.04428647687329103,
+   "rise_of_cost_along_each_constant": [
+    19.684529444704353,
+    0.11243026478135229,
+    5.190754854165182e-05
+   ]
+  },
+  "P-small_30min_1pct_s5/n2": {
+   "cost_stored": 64.05536370682198,
+   "cost_of_stored_constants_recomputed": 64.0553637068219,
+   "lowest_cost_on_grid": 64.0714228480743,
+   "grid_point": [
+    -0.52,
+    1.0,
+    -1.0
+   ],
+   "stored_point": [
+    -0.5244983769281812,
+    0.9999999999999999,
+    -0.9999999999999999
+   ],
+   "largest_distance": 0.004498376928181225,
+   "rise_of_cost_along_each_constant": [
+    27.02034148431657,
+    0.10804612807198649,
+    9.523199022889019e-05
+   ]
+  },
+  "P-small_30min_1pct_s5/n4": {
+   "cost_stored": 125.65873012481403,
+   "cost_of_stored_constants_recomputed": 125.6587301248139,
+   "lowest_cost_on_grid": 125.78805942406616,
+   "grid_point": [
+    -0.48,
+    1.0,
+    1.0
+   ],
+   "stored_point": [
+    -0.4709821398062652,
+    0.9999999999999999,
+    0.9999999999999999
+   ],
+   "largest_distance": 0.009017860193734795,
+   "rise_of_cost_along_each_constant": [
+    25.74827433166641,
+    0.0940835189431902,
+    0.00012231475426298664
+   ]
+  },
+  "P-small_30min_1pct_s5/n8": {
+   "cost_stored": 271.9942435900839,
+   "cost_of_stored_constants_recomputed": 271.9942435900838,
+   "lowest_cost_on_grid": 272.2743437463101,
+   "grid_point": [
+    -0.56,
+    -0.43999999999999995,
+    0.24
+   ],
+   "stored_point": [
+    -0.5693822006223638,
+    -0.49919724502713325,
+    0.24374570354579853
+   ],
+   "largest_distance": 0.059197245027133305,
+   "rise_of_cost_along_each_constant": [
+    27.225769260857135,
+    0.06172475337073614,
+    0.00019599305616895457
+   ]
+  },
+  "P-small_30min_2pct_s1/n1": {
+   "cost_stored": 26.920633271495515,
+   "cost_of_stored_constants_recomputed": 26.920633271495543,
+   "lowest_cost_on_grid": 26.92544314796113,
+   "grid_point": [
+    -0.16000000000000003,
+    1.0,
+    0.10000000000000009
+   ],
+   "stored_point": [
+    -0.16693360007639763,
+    0.9999999999999891,
+    0.13937311588794274
+   ],
+   "largest_distance": 0.03937311588794265,
+   "rise_of_cost_along_each_constant": [
+    4.830282857459723,
+    0.01225039567777999,
+    4.081892671637303e-05
+   ]
+  },
+  "P-small_30min_2pct_s1/n2": {
+   "cost_stored": 67.70592656705885,
+   "cost_of_stored_constants_recomputed": 67.70592656705885,
+   "lowest_cost_on_grid": 67.71874730759099,
+   "grid_point": [
+    -0.4,
+    -0.52,
+    1.0
+   ],
+   "stored_point": [
+    -0.4079175162151452,
+    -0.5210568028639572,
+    0.9970922206506192
+   ],
+   "largest_distance": 0.007917516215145193,
+   "rise_of_cost_along_each_constant": [
+    5.65069346451591,
+    0.013677591271781654,
+    6.943978575661346e-05
+   ]
+  },
+  "P-small_30min_2pct_s1/n4": {
+   "cost_stored": 116.38576595759562,
+   "cost_of_stored_constants_recomputed": 116.3857659575956,
+   "lowest_cost_on_grid": 116.38678624483155,
+   "grid_point": [
+    -0.5,
+    -0.52,
+    1.0
+   ],
+   "stored_point": [
+    -0.4984301677327012,
+    -0.5244954508125098,
+    0.9996378266620004
+   ],
+   "largest_distance": 0.004495450812509794,
+   "rise_of_cost_along_each_constant": [
+    7.455188995467482,
+    0.015112008465401169,
+    8.600086486204559e-05
+   ]
+  },
+  "P-small_30min_2pct_s1/n8": {
+   "cost_stored": 219.07680275899156,
+   "cost_of_stored_constants_recomputed": 219.07680275899162,
+   "lowest_cost_on_grid": 219.14621906418287,
+   "grid_point": [
+    -0.52,
+    -0.21999999999999997,
+    0.6200000000000001
+   ],
+   "stored_point": [
+    -0.5295957261228132,
+    -0.5249158020321995,
+    0.7152452906082596
+   ],
+   "largest_distance": 0.3049158020321995,
+   "rise_of_cost_along_each_constant": [
+    8.043054244290799,
+    0.017038755810236842,
+    3.0470633614106052e-05
+   ]
+  },
+  "P-small_30min_2pct_s2/n1": {
+   "cost_stored": 26.830212470927126,
+   "cost_of_stored_constants_recomputed": 26.830212470927137,
+   "lowest_cost_on_grid": 26.838962460413576,
+   "grid_point": [
+    -0.36,
+    1.0,
+    -0.36
+   ],
+   "stored_point": [
+    -0.35060899650531857,
+    0.9999999999976158,
+    -0.379746446974002
+   ],
+   "largest_distance": 0.01974644697400202,
+   "rise_of_cost_along_each_constant": [
+    6.383762435629123,
+    0.021512472835166125,
+    0.00010647902559189499
+   ]
+  },
+  "P-small_30min_2pct_s2/n2": {
+   "cost_stored": 50.436863177142776,
+   "cost_of_stored_constants_recomputed": 50.436863177142776,
+   "lowest_cost_on_grid": 50.437044178020294,
+   "grid_point": [
+    -0.45999999999999996,
+    1.0,
+    1.0
+   ],
+   "stored_point": [
+    -0.4590412991777756,
+    0.9999999999999999,
+    0.9999999999999999
+   ],
+   "largest_distance": 0.0009587008222243787,
+   "rise_of_cost_along_each_constant": [
+    7.825135457914375,
+    0.05798709552740446,
+    9.793795921231562e-05
+   ]
+  },
+  "P-small_30min_2pct_s2/n4": {
+   "cost_stored": 97.90874109106285,
+   "cost_of_stored_constants_recomputed": 97.9087410910629,
+   "lowest_cost_on_grid": 97.92426653118365,
+   "grid_point": [
+    -0.56,
+    1.0,
+    0.48
+   ],
+   "stored_point": [
+    -0.5537987326075079,
+    0.999999999975695,
+    0.46227746753824556
+   ],
+   "largest_distance": 0.017722532461754426,
+   "rise_of_cost_along_each_constant": [
+    9.329753621475719,
+    0.015531010135075948,
+    6.838207659105369e-05
+   ]
+  },
+  "P-small_30min_2pct_s2/n8": {
+   "cost_stored": 191.37862994531298,
+   "cost_of_stored_constants_recomputed": 191.37862994531284,
+   "lowest_cost_on_grid": 191.3939488177832,
+   "grid_point": [
+    -0.6,
+    0.24,
+    1.0
+   ],
+   "stored_point": [
+    -0.5912206231384242,
+    0.4106778399187756,
+    0.9999999999999393
+   ],
+   "largest_distance": 0.1706778399187756,
+   "rise_of_cost_along_each_constant": [
+    9.909901129449032,
+    0.006325449070159035,
+    3.581236898046342e-05
+   ]
+  },
+  "P-small_30min_2pct_s3/n1": {
+   "cost_stored": 24.559525242800575,
+   "cost_of_stored_constants_recomputed": 24.559525242800586,
+   "lowest_cost_on_grid": 24.560593676687947,
+   "grid_point": [
+    -0.6799999999999999,
+    -0.52,
+    1.0
+   ],
+   "stored_point": [
+    -0.6833362740267274,
+    -0.5276186025084263,
+    0.9966434426414225
+   ],
+   "largest_distance": 0.007618602508426275,
+   "rise_of_cost_along_each_constant": [
+    10.434547343807052,
+    0.014167057594500675,
+    3.939946311712277e-05
+   ]
+  },
+  "P-small_30min_2pct_s3/n2": {
+   "cost_stored": 43.83961444456115,
+   "cost_of_stored_constants_recomputed": 43.839614444561164,
+   "lowest_cost_on_grid": 43.83993567059214,
+   "grid_point": [
+    -0.6799999999999999,
+    -0.52,
+    1.0
+   ],
+   "stored_point": [
+    -0.6812609078904936,
+    -0.5261522449227123,
+    0.9988425698066086
+   ],
+   "largest_distance": 0.006152244922712269,
+   "rise_of_cost_along_each_constant": [
+    12.3114740394557,
+    0.010464813118583492,
+    6.700324808920781e-05
+   ]
+  },
+  "P-small_30min_2pct_s3/n4": {
+   "cost_stored": 100.65657339247704,
+   "cost_of_stored_constants_recomputed": 100.65657339247706,
+   "lowest_cost_on_grid": 100.65699547868252,
+   "grid_point": [
+    -0.62,
+    -0.5,
+    -0.09999999999999998
+   ],
+   "stored_point": [
+    -0.6210219822131993,
+    -0.5022817714570739,
+    -0.10844510204688138
+   ],
+   "largest_distance": 0.008445102046881398,
+   "rise_of_cost_along_each_constant": [
+    9.879303713556798,
+    0.026609247438017118,
+    3.584856785308817e-05
+   ]
+  },
+  "P-small_30min_2pct_s3/n8": {
+   "cost_stored": 198.92754650515965,
+   "cost_of_stored_constants_recomputed": 198.92754650515963,
+   "lowest_cost_on_grid": 198.93866101980984,
+   "grid_point": [
+    -0.56,
+    -0.5,
+    0.06000000000000005
+   ],
+   "stored_point": [
+    -0.5562772318064294,
+    -0.5012334701205676,
+    0.04158239641057828
+   ],
+   "largest_distance": 0.018417603589421773,
+   "rise_of_cost_along_each_constant": [
+    9.155591435703759,
+    0.020285154168061013,
+    4.36981899806118e-05
+   ]
+  },
+  "P-small_30min_2pct_s4/n1": {
+   "cost_stored": 27.34510882236341,
+   "cost_of_stored_constants_recomputed": 27.34510882236342,
+   "lowest_cost_on_grid": 27.346188070338787,
+   "grid_point": [
+    -0.7,
+    1.0,
+    0.45999999999999996
+   ],
+   "stored_point": [
+    -0.6968280876862432,
+    0.9999999999999986,
+    0.42649964785418926
+   ],
+   "largest_distance": 0.03350035214581071,
+   "rise_of_cost_along_each_constant": [
+    10.531640222638341,
+    0.00879935747467208,
+    0.00011480911811106222
+   ]
+  },
+  "P-small_30min_2pct_s4/n2": {
+   "cost_stored": 52.445834466556164,
+   "cost_of_stored_constants_recomputed": 52.44583446655615,
+   "lowest_cost_on_grid": 52.45751267804574,
+   "grid_point": [
+    -0.6,
+    -0.5,
+    0.06000000000000005
+   ],
+   "stored_point": [
+    -0.5924686924397359,
+    -0.49237804447232375,
+    0.07197302610662283
+   ],
+   "largest_distance": 0.011973026106622778,
+   "rise_of_cost_along_each_constant": [
+    9.318752718785433,
+    0.03279910996029541,
+    0.00016993616189756527
+   ]
+  },
+  "P-small_30min_2pct_s4/n4": {
+   "cost_stored": 109.90624051768572,
+   "cost_of_stored_constants_recomputed": 109.90624051768575,
+   "lowest_cost_on_grid": 109.92640135848835,
+   "grid_point": [
+    -0.48,
+    -0.43999999999999995,
+    0.26
+   ],
+   "stored_point": [
+    -0.4871418012960372,
+    -0.4952835743788193,
+    0.2617380600309474
+   ],
+   "largest_distance": 0.05528357437881937,
+   "rise_of_cost_along_each_constant": [
+    7.565368907896973,
+    0.021987298213164395,
+    0.0001823303951914276
+   ]
+  },
+  "P-small_30min_2pct_s4/n8": {
+   "cost_stored": 213.88275742257267,
+   "cost_of_stored_constants_recomputed": 213.8827574225726,
+   "lowest_cost_on_grid": 213.94276815200075,
+   "grid_point": [
+    -0.54,
+    -0.43999999999999995,
+    0.3600000000000001
+   ],
+   "stored_point": [
+    -0.5486831151301543,
+    -0.5035234628733368,
+    0.37079942633016433
+   ],
+   "largest_distance": 0.06352346287333688,
+   "rise_of_cost_along_each_constant": [
+    8.434568063417391,
+    0.019220919504384086,
+    7.905023170812422e-05
+   ]
+  },
+  "P-small_30min_2pct_s5/n1": {
+   "cost_stored": 38.26401718846087,
+   "cost_of_stored_constants_recomputed": 38.26401718846084,
+   "lowest_cost_on_grid": 38.264244640212326,
+   "grid_point": [
+    -0.43999999999999995,
+    1.0,
+    0.020000000000000018
+   ],
+   "stored_point": [
+    -0.441532156090588,
+    0.9999999999999999,
+    0.007908017716056804
+   ],
+   "largest_distance": 0.012091982283943214,
+   "rise_of_cost_along_each_constant": [
+    4.955981378459865,
+    0.030008301962263735,
+    1.949217905771975e-05
+   ]
+  },
+  "P-small_30min_2pct_s5/n2": {
+   "cost_stored": 58.57397468780886,
+   "cost_of_stored_constants_recomputed": 58.573974687808914,
+   "lowest_cost_on_grid": 58.58175555331256,
+   "grid_point": [
+    -0.54,
+    1.0,
+    -0.52
+   ],
+   "stored_point": [
+    -0.5462714444144333,
+    0.9999999999999999,
+    -0.5952508818742053
+   ],
+   "largest_distance": 0.07525088187420526,
+   "rise_of_cost_along_each_constant": [
+    7.575486275384506,
+    0.029579492940638063,
+    3.892535483585504e-05
+   ]
+  },
+  "P-small_30min_2pct_s5/n4": {
+   "cost_stored": 107.05261994850297,
+   "cost_of_stored_constants_recomputed": 107.05261994850297,
+   "lowest_cost_on_grid": 107.05339353601795,
+   "grid_point": [
+    -0.45999999999999996,
+    1.0,
+    1.0
+   ],
+   "stored_point": [
+    -0.4613959083257425,
+    0.9999999999999915,
+    0.9999999999991208
+   ],
+   "largest_distance": 0.0013959083257425453,
+   "rise_of_cost_along_each_constant": [
+    7.453278514652405,
+    0.03388516661324899,
+    4.0753856467119096e-05
+   ]
+  },
+  "P-small_30min_2pct_s5/n8": {
+   "cost_stored": 230.85315816380023,
+   "cost_of_stored_constants_recomputed": 230.85315816380026,
+   "lowest_cost_on_grid": 230.90908127630786,
+   "grid_point": [
+    -0.56,
+    -0.5,
+    0.15999999999999992
+   ],
+   "stored_point": [
+    -0.5516407343491281,
+    -0.49552282112894475,
+    0.15931843042913363
+   ],
+   "largest_distance": 0.008359265650871972,
+   "rise_of_cost_along_each_constant": [
+    7.839578000150091,
+    0.016682838832075345,
+    7.460008428470999e-05
+   ]
+  },
+  "P-small_60min_1pct_s1/n1": {
+   "cost_stored": 12.633928776235821,
+   "cost_of_stored_constants_recomputed": 12.633928776235841,
+   "lowest_cost_on_grid": 12.635309463057297,
+   "grid_point": [
+    -0.31999999999999995,
+    -0.28,
+    1.0
+   ],
+   "stored_point": [
+    -0.3228945710317508,
+    -0.48844330909052863,
+    0.9784816122798902
+   ],
+   "largest_distance": 0.2084433090905286,
+   "rise_of_cost_along_each_constant": [
+    28.452770591467885,
+    0.04508099761201162,
+    9.086524357613611e-05
+   ]
+  },
+  "P-small_60min_1pct_s1/n2": {
+   "cost_stored": 41.900189366551174,
+   "cost_of_stored_constants_recomputed": 41.90018936655119,
+   "lowest_cost_on_grid": 41.90640469266298,
+   "grid_point": [
+    -0.48,
+    -0.52,
+    1.0
+   ],
+   "stored_point": [
+    -0.4837516225814946,
+    -0.518752044818206,
+    0.9990135026638675
+   ],
+   "largest_distance": 0.0037516225814946402,
+   "rise_of_cost_along_each_constant": [
+    21.869017255418854,
+    0.0514049957580374,
+    0.00023316096431705708
+   ]
+  },
+  "P-small_60min_1pct_s1/n4": {
+   "cost_stored": 68.80378832195018,
+   "cost_of_stored_constants_recomputed": 68.80378832195021,
+   "lowest_cost_on_grid": 68.82374032878268,
+   "grid_point": [
+    -0.54,
+    -0.52,
+    1.0
+   ],
+   "stored_point": [
+    -0.5447354222268485,
+    -0.5265766981815454,
+    0.9990847042544081
+   ],
+   "largest_distance": 0.006576698181545382,
+   "rise_of_cost_along_each_constant": [
+    28.911618066053094,
+    0.0574140130477887,
+    0.00022972677720199095
+   ]
+  },
+  "P-small_60min_1pct_s1/n8": {
+   "cost_stored": 122.21113270172651,
+   "cost_of_stored_constants_recomputed": 122.2111327017267,
+   "lowest_cost_on_grid": 122.31824461257611,
+   "grid_point": [
+    -0.56,
+    -0.48,
+    0.43999999999999995
+   ],
+   "stored_point": [
+    -0.5678604073609714,
+    -0.514580929215379,
+    0.40311720952541363
+   ],
+   "largest_distance": 0.03688279047458631,
+   "rise_of_cost_along_each_constant": [
+    32.682150137092165,
+    0.07437524155769613,
+    8.108155174811377e-05
+   ]
+  },
+  "P-small_60min_1pct_s2/n1": {
+   "cost_stored": 14.921765319236863,
+   "cost_of_stored_constants_recomputed": 14.921765319236854,
+   "lowest_cost_on_grid": 14.924510781042862,
+   "grid_point": [
+    -0.29999999999999993,
+    1.0,
+    -0.45999999999999996
+   ],
+   "stored_point": [
+    -0.3035705664475323,
+    0.9999999999999999,
+    -0.44377820687838204
+   ],
+   "largest_distance": 0.016221793121617922,
+   "rise_of_cost_along_each_constant": [
+    23.173064132383196,
+    0.06789914402845071,
+    0.0002450835085610952
+   ]
+  },
+  "P-small_60min_1pct_s2/n2": {
+   "cost_stored": 36.80115619291579,
+   "cost_of_stored_constants_recomputed": 36.801156192915826,
+   "lowest_cost_on_grid": 36.82163082054561,
+   "grid_point": [
+    -0.43999999999999995,
+    1.0,
+    1.0
+   ],
+   "stored_point": [
+    -0.4330939767753869,
+    0.9999999999999999,
+    0.9999999999999999
+   ],
+   "largest_distance": 0.006906023224613034,
+   "rise_of_cost_along_each_constant": [
+    22.375388808195996,
+    0.18292962499050677,
+    0.0003617626710139822
+   ]
+  },
+  "P-small_60min_1pct_s2/n4": {
+   "cost_stored": 71.72237855809057,
+   "cost_of_stored_constants_recomputed": 71.7223785580907,
+   "lowest_cost_on_grid": 71.7231673498875,
+   "grid_point": [
+    -0.56,
+    0.6799999999999999,
+    0.43999999999999995
+   ],
+   "stored_point": [
+    -0.558435740094675,
+    0.6946792483787354,
+    0.4279043976596577
+   ],
+   "largest_distance": 0.014679248378735466,
+   "rise_of_cost_along_each_constant": [
+    27.730418873537197,
+    0.017335360940591085,
+    0.0002969934738204499
+   ]
+  },
+  "P-small_60min_1pct_s2/n8": {
+   "cost_stored": 121.07016940242634,
+   "cost_of_stored_constants_recomputed": 121.07016940242633,
+   "lowest_cost_on_grid": 121.09197389827573,
+   "grid_point": [
+    -0.5800000000000001,
+    0.19999999999999996,
+    1.0
+   ],
+   "stored_point": [
+    -0.587409484989393,
+    -0.002201887432983752,
+    0.999999999996778
+   ],
+   "largest_distance": 0.2022018874329837,
+   "rise_of_cost_along_each_constant": [
+    33.750959946215275,
+    0.045483666546716234,
+    0.00016108766041353446
+   ]
+  },
+  "P-small_60min_1pct_s3/n1": {
+   "cost_stored": 12.90713836205631,
+   "cost_of_stored_constants_recomputed": 12.907138362056298,
+   "lowest_cost_on_grid": 12.918184241283383,
+   "grid_point": [
+    -0.6799999999999999,
+    -0.14,
+    -1.0
+   ],
+   "stored_point": [
+    -0.6878797742334276,
+    -0.5311905220783447,
+    -0.9999193283354318
+   ],
+   "largest_distance": 0.3911905220783447,
+   "rise_of_cost_along_each_constant": [
+    43.20706803712349,
+    0.04440668472027561,
+    0.00010019324870042546
+   ]
+  },
+  "P-small_60min_1pct_s3/n2": {
+   "cost_stored": 23.728681365967276,
+   "cost_of_stored_constants_recomputed": 23.728681365967358,
+   "lowest_cost_on_grid": 23.742712458943533,
+   "grid_point": [
+    -0.7,
+    -0.45999999999999996,
+    1.0
+   ],
+   "stored_point": [
+    -0.705674993004774,
+    -0.5104187291532255,
+    0.9996474572989842
+   ],
+   "largest_distance": 0.05041872915322554,
+   "rise_of_cost_along_each_constant": [
+    50.54010724952629,
+    0.03453700217802853,
+    0.00011927858540715044
+   ]
+  },
+  "P-small_60min_1pct_s3/n4": {
+   "cost_stored": 54.33986070779227,
+   "cost_of_stored_constants_recomputed": 54.339860707792425,
+   "lowest_cost_on_grid": 54.3777546415119,
+   "grid_point": [
+    -0.64,
+    -0.48,
+    0.040000000000000036
+   ],
+   "stored_point": [
+    -0.6465821425895794,
+    -0.4974635493271934,
+    0.04670852920560779
+   ],
+   "largest_distance": 0.017463549327193406,
+   "rise_of_cost_along_each_constant": [
+    40.857120641974795,
+    0.11561677117503852,
+    0.0001582664366792766
+   ]
+  },
+  "P-small_60min_1pct_s3/n8": {
+   "cost_stored": 111.46903847782788,
+   "cost_of_stored_constants_recomputed": 111.46903847782816,
+   "lowest_cost_on_grid": 111.52463408413503,
+   "grid_point": [
+    -0.5800000000000001,
+    -0.48,
+    0.19999999999999996
+   ],
+   "stored_point": [
+    -0.5856734018938395,
+    -0.5011777271536749,
+    0.21080240383196264
+   ],
+   "largest_distance": 0.02117772715367494,
+   "rise_of_cost_along_each_constant": [
+    36.60865794526215,
+    0.08113290404536137,
+    0.00022881098308432025
+   ]
+  },
+  "P-small_60min_1pct_s4/n1": {
+   "cost_stored": 14.622483490988536,
+   "cost_of_stored_constants_recomputed": 14.622483490988492,
+   "lowest_cost_on_grid": 14.630178347427595,
+   "grid_point": [
+    -0.72,
+    1.0,
+    0.6000000000000001
+   ],
+   "stored_point": [
+    -0.714206696145088,
+    0.9999999999997902,
+    0.5034603595576327
+   ],
+   "largest_distance": 0.0965396404423674,
+   "rise_of_cost_along_each_constant": [
+    43.467637676457024,
+    0.01607273556201961,
+    0.0003238895972567205
+   ]
+  },
+  "P-small_60min_1pct_s4/n2": {
+   "cost_stored": 32.66482848351444,
+   "cost_of_stored_constants_recomputed": 32.66482848351448,
+   "lowest_cost_on_grid": 32.69442498448739,
+   "grid_point": [
+    -0.6,
+    -0.5,
+    0.020000000000000018
+   ],
+   "stored_point": [
+    -0.5918647073489403,
+    -0.49525173578242127,
+    0.051314338383043355
+   ],
+   "largest_distance": 0.03131433838304334,
+   "rise_of_cost_along_each_constant": [
+    32.414221312420935,
+    0.16853005067915872,
+    0.0005287270042590383
+   ]
+  },
+  "P-small_60min_1pct_s4/n4": {
+   "cost_stored": 66.37233500002041,
+   "cost_of_stored_constants_recomputed": 66.37233500002029,
+   "lowest_cost_on_grid": 66.38989144136316,
+   "grid_point": [
+    -0.52,
+    -0.5,
+    0.30000000000000004
+   ],
+   "stored_point": [
+    -0.5244982094415883,
+    -0.49930252490112986,
+    0.2890454857587881
+   ],
+   "largest_distance": 0.010954514241211966,
+   "rise_of_cost_along_each_constant": [
+    28.42439930956267,
+    0.09591820333583108,
+    0.00047587658793051994
+   ]
+  },
+  "P-small_60min_1pct_s4/n8": {
+   "cost_stored": 123.11222146842448,
+   "cost_of_stored_constants_recomputed": 123.11222146842435,
+   "lowest_cost_on_grid": 123.20629625296652,
+   "grid_point": [
+    -0.5800000000000001,
+    -0.48,
+    0.40000000000000013
+   ],
+   "stored_point": [
+    -0.587368044545203,
+    -0.5023888155665651,
+    0.43213090944671134
+   ],
+   "largest_distance": 0.03213090944671121,
+   "rise_of_cost_along_each_constant": [
+    33.2200832078191,
+    0.08493588454815126,
+    0.00018462221991332129
+   ]
+  },
+  "P-small_60min_1pct_s5/n1": {
+   "cost_stored": 19.218810826724773,
+   "cost_of_stored_constants_recomputed": 19.21881082672477,
+   "lowest_cost_on_grid": 19.225698640445078,
+   "grid_point": [
+    -0.48,
+    0.98,
+    1.0
+   ],
+   "stored_point": [
+    -0.47345039384375387,
+    0.9999999999966749,
+    0.9999999998651075
+   ],
+   "largest_distance": 0.0199999999966749,
+   "rise_of_cost_along_each_constant": [
+    22.35321829373563,
+    0.11403937657905712,
+    0.00015531802661279958
+   ]
+  },
+  "P-small_60min_1pct_s5/n2": {
+   "cost_stored": 35.52493059752886,
+   "cost_of_stored_constants_recomputed": 35.52493059752887,
+   "lowest_cost_on_grid": 35.52647282507344,
+   "grid_point": [
+    -0.6,
+    0.56,
+    -1.0
+   ],
+   "stored_point": [
+    -0.5906965528824799,
+    0.6577946987201506,
+    -0.9999999999304495
+   ],
+   "largest_distance": 0.09779469872015056,
+   "rise_of_cost_along_each_constant": [
+    28.720679631931276,
+    0.03762342806722095,
+    3.684993020548235e-05
+   ]
+  },
+  "P-small_60min_1pct_s5/n4": {
+   "cost_stored": 70.06574414480896,
+   "cost_of_stored_constants_recomputed": 70.06574414480903,
+   "lowest_cost_on_grid": 70.12288026856453,
+   "grid_point": [
+    -0.48,
+    1.0,
+    1.0
+   ],
+   "stored_point": [
+    -0.471869358185034,
+    0.9999999999999999,
+    0.9999999999999999
+   ],
+   "largest_distance": 0.008130641814965978,
+   "rise_of_cost_along_each_constant": [
+    24.976484086918624,
+    0.10985124113397568,
+    0.0001959141435461004
+   ]
+  },
+  "P-small_60min_1pct_s5/n8": {
+   "cost_stored": 161.29494842673057,
+   "cost_of_stored_constants_recomputed": 161.2949484267304,
+   "lowest_cost_on_grid": 161.29698695694466,
+   "grid_point": [
+    -0.5800000000000001,
+    -0.5,
+    0.28
+   ],
+   "stored_point": [
+    -0.5810775667999959,
+    -0.4971072912888948,
+    0.2860647104937891
+   ],
+   "largest_distance": 0.006064710493789094,
+   "rise_of_cost_along_each_constant": [
+    25.18703567235063,
+    0.05613356314057368,
+    0.0002291694153698191
+   ]
+  },
+  "P-small_60min_2pct_s1/n1": {
+   "cost_stored": 11.794024189911237,
+   "cost_of_stored_constants_recomputed": 11.794024189911232,
+   "lowest_cost_on_grid": 11.79847313027023,
+   "grid_point": [
+    -0.28,
+    -0.52,
+    1.0
+   ],
+   "stored_point": [
+    -0.2709443480264216,
+    -0.4964294139516574,
+    0.9907342072862361
+   ],
+   "largest_distance": 0.023570586048342612,
+   "rise_of_cost_along_each_constant": [
+    7.052373647764235,
+    0.014720957542391548,
+    2.8305815523625807e-05
+   ]
+  },
+  "P-small_60min_2pct_s1/n2": {
+   "cost_stored": 33.82996490793948,
+   "cost_of_stored_constants_recomputed": 33.82996490793947,
+   "lowest_cost_on_grid": 33.83330136281376,
+   "grid_point": [
+    -0.48,
+    -0.52,
+    1.0
+   ],
+   "stored_point": [
+    -0.4744988650391821,
+    -0.518829683266646,
+    0.9977471502574886
+   ],
+   "largest_distance": 0.005501134960817888,
+   "rise_of_cost_along_each_constant": [
+    6.6890343003156065,
+    0.01916642094817254,
+    8.979374994832745e-05
+   ]
+  },
+  "P-small_60min_2pct_s1/n4": {
+   "cost_stored": 56.36116913159203,
+   "cost_of_stored_constants_recomputed": 56.361169131592014,
+   "lowest_cost_on_grid": 56.36383184544414,
+   "grid_point": [
+    -0.52,
+    -1.0,
+    1.0
+   ],
+   "stored_point": [
+    -0.5234602199074412,
+    -0.9999999997049276,
+    0.9999999998690683
+   ],
+   "largest_distance": 0.0034602199074411644,
+   "rise_of_cost_along_each_constant": [
+    8.589586720303164,
+    0.010408335523249329,
+    6.62883168385283e-05
+   ]
+  },
+  "P-small_60min_2pct_s1/n8": {
+   "cost_stored": 105.77901509089581,
+   "cost_of_stored_constants_recomputed": 105.77901509089581,
+   "lowest_cost_on_grid": 105.78876677703884,
+   "grid_point": [
+    -0.54,
+    -0.64,
+    0.26
+   ],
+   "stored_point": [
+    -0.5448027924350626,
+    -0.5469064175402897,
+    0.05531420776792903
+   ],
+   "largest_distance": 0.20468579223207098,
+   "rise_of_cost_along_each_constant": [
+    9.16944031379404,
+    0.019438018880885505,
+    6.785747900034329e-07
+   ]
+  },
+  "P-small_60min_2pct_s2/n1": {
+   "cost_stored": 15.120778772203272,
+   "cost_of_stored_constants_recomputed": 15.120778772203266,
+   "lowest_cost_on_grid": 15.121458075644771,
+   "grid_point": [
+    -0.28,
+    1.0,
+    -0.5800000000000001
+   ],
+   "stored_point": [
+    -0.2764384651578719,
+    0.9999999999999999,
+    -0.5933357876339503
+   ],
+   "largest_distance": 0.013335787633950269,
+   "rise_of_cost_along_each_constant": [
+    5.455995752611918,
+    0.024248795584707983,
+    0.00012783724551408763
+   ]
+  },
+  "P-small_60min_2pct_s2/n2": {
+   "cost_stored": 33.940122697098786,
+   "cost_of_stored_constants_recomputed": 33.94012269709878,
+   "lowest_cost_on_grid": 33.941688746542695,
+   "grid_point": [
+    -0.48,
+    1.0,
+    1.0
+   ],
+   "stored_point": [
+    -0.47617441695930957,
+    0.9999999999999999,
+    0.9999999999999999
+   ],
+   "largest_distance": 0.0038255830406904168,
+   "rise_of_cost_along_each_constant": [
+    6.403914079875644,
+    0.06877576188712974,
+    0.00013867270265149052
+   ]
+  },
+  "P-small_60min_2pct_s2/n4": {
+   "cost_stored": 58.56944257028236,
+   "cost_of_stored_constants_recomputed": 58.56944257028235,
+   "lowest_cost_on_grid": 58.569933433752134,
+   "grid_point": [
+    -0.56,
+    1.0,
+    0.7
+   ],
+   "stored_point": [
+    -0.558502479620312,
+    0.9999999999999999,
+    0.6835370603914006
+   ],
+   "largest_distance": 0.016462939608599347,
+   "rise_of_cost_along_each_constant": [
+    8.473102516648254,
+    0.024656172591907343,
+    8.638815065370637e-05
+   ]
+  },
+  "P-small_60min_2pct_s2/n8": {
+   "cost_stored": 105.0190470816805,
+   "cost_of_stored_constants_recomputed": 105.01904708168041,
+   "lowest_cost_on_grid": 105.02036682497453,
+   "grid_point": [
+    -0.54,
+    1.0,
+    1.0
+   ],
+   "stored_point": [
+    -0.5417489794836703,
+    0.9999999999999215,
+    0.9999999999999999
+   ],
+   "largest_distance": 0.0017489794836702544,
+   "rise_of_cost_along_each_constant": [
+    9.146985581563476,
+    0.01698091143385535,
+    5.061709690124315e-05
+   ]
+  },
+  "P-small_60min_2pct_s3/n1": {
+   "cost_stored": 12.480805559974337,
+   "cost_of_stored_constants_recomputed": 12.480805559974353,
+   "lowest_cost_on_grid": 12.481604190106857,
+   "grid_point": [
+    -0.72,
+    1.0,
+    -1.0
+   ],
+   "stored_point": [
+    -0.7160743928041905,
+    0.9999999999999999,
+    -0.9999999999999999
+   ],
+   "largest_distance": 0.003925607195809477,
+   "rise_of_cost_along_each_constant": [
+    11.459224127642361,
+    0.012193544333939717,
+    6.527854393506876e-05
+   ]
+  },
+  "P-small_60min_2pct_s3/n2": {
+   "cost_stored": 22.7044766298958,
+   "cost_of_stored_constants_recomputed": 22.70447662989583,
+   "lowest_cost_on_grid": 22.708239947204863,
+   "grid_point": [
+    -0.72,
+    0.98,
+    1.0
+   ],
+   "stored_point": [
+    -0.7140766341361572,
+    0.9999999999999984,
+    0.9999999999999999
+   ],
+   "largest_distance": 0.019999999999998463,
+   "rise_of_cost_along_each_constant": [
+    13.281427229897863,
+    0.007337236976574445,
+    6.254228800591264e-05
+   ]
+  },
+  "P-small_60min_2pct_s3/n4": {
+   "cost_stored": 49.51040644529221,
+   "cost_of_stored_constants_recomputed": 49.51040644529218,
+   "lowest_cost_on_grid": 49.5108833842227,
+   "grid_point": [
+    -0.6599999999999999,
+    -0.5,
+    -0.040000000000000036
+   ],
+   "stored_point": [
+    -0.6585172216170719,
+    -0.49789782640992636,
+    0.00022051078392704756
+   ],
+   "largest_distance": 0.040220510783927084,
+   "rise_of_cost_along_each_constant": [
+    11.371161204154854,
+    0.03045967453942628,
+    5.8968796327290217e-05
+   ]
+  },
+  "P-small_60min_2pct_s3/n8": {
+   "cost_stored": 93.90763814657123,
+   "cost_of_stored_constants_recomputed": 93.90763814657116,
+   "lowest_cost_on_grid": 93.90958413859558,
+   "grid_point": [
+    -0.5800000000000001,
+    -0.48,
+    0.10000000000000009
+   ],
+   "stored_point": [
+    -0.5821243330626598,
+    -0.4981744436696167,
+    0.10451270297832997
+   ],
+   "largest_distance": 0.018174443669616736,
+   "rise_of_cost_along_each_constant": [
+    10.808356034776306,
+    0.021965377551930836,
+    8.483115268313785e-05
+   ]
+  },
+  "P-small_60min_2pct_s4/n1": {
+   "cost_stored": 14.481663478705743,
+   "cost_of_stored_constants_recomputed": 14.481663478705748,
+   "lowest_cost_on_grid": 14.486012176328826,
+   "grid_point": [
+    -0.72,
+    1.0,
+    0.52
+   ],
+   "stored_point": [
+    -0.7287095949922483,
+    0.9999999999999993,
+    0.6027798683945297
+   ],
+   "largest_distance": 0.08277986839452967,
+   "rise_of_cost_along_each_constant": [
+    11.15125967802899,
+    0.0058954326787661925,
+    0.00015521636128594762
+   ]
+  },
+  "P-small_60min_2pct_s4/n2": {
+   "cost_stored": 26.546950781646263,
+   "cost_of_stored_constants_recomputed": 26.546950781646277,
+   "lowest_cost_on_grid": 26.551633334259815,
+   "grid_point": [
+    -0.56,
+    -0.5,
+    0.040000000000000036
+   ],
+   "stored_point": [
+    -0.553534874351994,
+    -0.4946953240672077,
+    0.054198733192162854
+   ],
+   "largest_distance": 0.014198733192162818,
+   "rise_of_cost_along_each_constant": [
+    9.520412526257509,
+    0.06089110178748899,
+    0.000237342880828598
+   ]
+  },
+  "P-small_60min_2pct_s4/n4": {
+   "cost_stored": 50.46445306083374,
+   "cost_of_stored_constants_recomputed": 50.46445306083374,
+   "lowest_cost_on_grid": 50.464631055032704,
+   "grid_point": [
+    -0.5,
+    -0.5,
+    0.32000000000000006
+   ],
+   "stored_point": [
+    -0.500906437466893,
+    -0.49918273882896264,
+    0.3303272666448449
+   ],
+   "largest_distance": 0.010327266644844846,
+   "rise_of_cost_along_each_constant": [
+    9.069239516254704,
+    0.030404689672085844,
+    0.00018396199228242773
+   ]
+  },
+  "P-small_60min_2pct_s4/n8": {
+   "cost_stored": 100.32630703924951,
+   "cost_of_stored_constants_recomputed": 100.32630703924949,
+   "lowest_cost_on_grid": 100.33847912633135,
+   "grid_point": [
+    -0.5800000000000001,
+    -0.5,
+    0.3600000000000001
+   ],
+   "stored_point": [
+    -0.5853007251339267,
+    -0.5021386883185253,
+    0.41044052409222564
+   ],
+   "largest_distance": 0.05044052409222555,
+   "rise_of_cost_along_each_constant": [
+    10.159478800079253,
+    0.02737954897594889,
+    6.387037732249773e-05
+   ]
+  },
+  "P-small_60min_2pct_s5/n1": {
+   "cost_stored": 19.11872506107914,
+   "cost_of_stored_constants_recomputed": 19.118725061079136,
+   "lowest_cost_on_grid": 19.11876989724963,
+   "grid_point": [
+    -0.52,
+    0.78,
+    1.0
+   ],
+   "stored_point": [
+    -0.5164315880777468,
+    0.812698295809995,
+    0.9999999999999657
+   ],
+   "largest_distance": 0.03269829580999495,
+   "rise_of_cost_along_each_constant": [
+    5.934358438896575,
+    0.01591806862160153,
+    7.078103980247963e-05
+   ]
+  },
+  "P-small_60min_2pct_s5/n2": {
+   "cost_stored": 32.46545679131882,
+   "cost_of_stored_constants_recomputed": 32.465456791318836,
+   "lowest_cost_on_grid": 32.46709204232265,
+   "grid_point": [
+    -0.6799999999999999,
+    -0.8200000000000001,
+    1.0
+   ],
+   "stored_point": [
+    -0.6855116961863644,
+    -0.5341408028941763,
+    0.9999743709625882
+   ],
+   "largest_distance": 0.28585919710582375,
+   "rise_of_cost_along_each_constant": [
+    8.820731864675531,
+    0.029692524323581507,
+    1.6675055513321352e-05
+   ]
+  },
+  "P-small_60min_2pct_s5/n4": {
+   "cost_stored": 60.287868464915434,
+   "cost_of_stored_constants_recomputed": 60.287868464915455,
+   "lowest_cost_on_grid": 60.296340351411814,
+   "grid_point": [
+    -0.45999999999999996,
+    1.0,
+    1.0
+   ],
+   "stored_point": [
+    -0.45373918077162734,
+    0.9999999999999999,
+    0.9999999999999999
+   ],
+   "largest_distance": 0.006260819228372627,
+   "rise_of_cost_along_each_constant": [
+    7.087465705792702,
+    0.041885989983215896,
+    8.484349165851638e-05
+   ]
+  },
+  "P-small_60min_2pct_s5/n8": {
+   "cost_stored": 137.92356621593794,
+   "cost_of_stored_constants_recomputed": 137.92356621593794,
+   "lowest_cost_on_grid": 137.95444840814858,
+   "grid_point": [
+    -0.56,
+    -0.16000000000000003,
+    0.24
+   ],
+   "stored_point": [
+    -0.5693860340901752,
+    -0.4835049441688377,
+    0.24073801267683864
+   ],
+   "largest_distance": 0.3235049441688377,
+   "rise_of_cost_along_each_constant": [
+    7.2606498233600165,
+    0.01481434014549159,
+    9.765115938449782e-05
+   ]
+  }
+ }
+}
