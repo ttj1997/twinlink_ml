@@ -17,6 +17,14 @@ Baselines have no training history and no arm (:data:`NO_ARM`).
 
 A seed permutes the training pool once (nested over ``n_train``, different between seeds) and
 initialises the networks.
+
+Extension by the other architectures of Befund 94 (``docs/NN_dyssol_dynamic_lc_arch.md``)
+-------------------------------------------------------------------------------------------
+:data:`EXTENSION_NETWORKS` (xLSTM, Mamba, Transformer) are trained on the same data, cells and
+seeds with their capacity defaults of Befund 94 (``models/composite.py``), in the arms
+:data:`EXTENSION_ARMS`. Nothing of the study above changes: :data:`NETWORKS` and the defaults of
+:func:`all_cells` are those of Befund 136, and the model of a GRU or LSTM cell is built as
+before. :func:`extension_reading` is the pre-registered reading of the extension.
 """
 
 from __future__ import annotations
@@ -45,8 +53,11 @@ from twinlink_ml.models.base import SequenceModel
 from twinlink_ml.utils.seeding import SeedBundle
 
 __all__ = [
+    "ALL_NETWORKS",
     "ARMS",
     "BASELINES",
+    "EXTENSION_ARMS",
+    "EXTENSION_NETWORKS",
     "NETWORKS",
     "NO_ARM",
     "Cell",
@@ -54,20 +65,28 @@ __all__ = [
     "all_cells",
     "build_model",
     "evaluate_cell",
+    "extension_reading",
     "family_tests",
     "holm",
     "n_star",
     "n_star_range",
+    "network_config",
     "perturbed",
     "reading",
 ]
 
 NETWORKS: Final[tuple[str, ...]] = ("gru", "lstm")
+"""The networks of Befund 136 (default of :func:`all_cells`)."""
+EXTENSION_NETWORKS: Final[tuple[str, ...]] = ("xlstm", "mamba", "transformer")
+"""The other architectures of Befund 94, added by the extension."""
+ALL_NETWORKS: Final[tuple[str, ...]] = (*NETWORKS, *EXTENSION_NETWORKS)
 BASELINES: Final[tuple[str, ...]] = ("persistence", "arx")
 ARM_EARLY_STOPPING: Final = "V"
 ARM_FIXED_EPOCHS: Final = "F"
 ARM_REPRODUCTION: Final = "R"
 ARMS: Final[tuple[str, ...]] = (ARM_EARLY_STOPPING, ARM_FIXED_EPOCHS, ARM_REPRODUCTION)
+EXTENSION_ARMS: Final[tuple[str, ...]] = (ARM_EARLY_STOPPING, ARM_REPRODUCTION)
+"""Arms of the extension: the arm of the reading and its reproduction noise."""
 NO_ARM: Final = "none"
 TEST_SETS: Final[dict[str, str]] = {"excited": TEST_EXCITED, "constant": TEST_CONSTANT}
 """Name of a test set in the records -> role of its runs."""
@@ -86,7 +105,7 @@ class Cell:
     seed: int
 
     def __post_init__(self) -> None:
-        if self.model in NETWORKS:
+        if self.model in ALL_NETWORKS:
             if self.arm not in ARMS:
                 raise ValueError(f"unknown arm {self.arm!r}")
         elif self.model in BASELINES:
@@ -106,14 +125,21 @@ class Cell:
 
 
 def all_cells(
-    sizes: Sequence[int], seeds: Sequence[int], arms: Sequence[str] = ARMS
+    sizes: Sequence[int],
+    seeds: Sequence[int],
+    arms: Sequence[str] = ARMS,
+    networks: Sequence[str] = NETWORKS,
 ) -> tuple[Cell, ...]:
-    """Every cell: baselines once per (N, seed), networks once per (arm, N, seed)."""
+    """Every cell: baselines once per (N, seed), networks once per (arm, N, seed).
+
+    The defaults are the cells of Befund 136. The baselines are part of every set of cells: in
+    the extension they are the identity gate against the records of Befund 136.
+    """
     out = [Cell(model, NO_ARM, n, seed) for model in BASELINES for n in sizes for seed in seeds]
     out += [
         Cell(model, arm, n, seed)
         for arm in arms
-        for model in NETWORKS
+        for model in networks
         for n in sizes
         for seed in seeds
     ]
@@ -141,13 +167,41 @@ def build_model(cell: Cell, settings: TrainingSettings) -> SequenceModel:
     from twinlink_ml.models.composite import CompositeSequenceModel
     from twinlink_ml.models.torch_sequence import TorchSequenceConfig
 
+    patience = 0 if cell.arm == ARM_FIXED_EPOCHS else settings.patience
+    if cell.model in EXTENSION_NETWORKS:
+        return CompositeSequenceModel(
+            dataclasses.replace(
+                network_config(cell.model), max_epochs=settings.max_epochs, patience=patience
+            )
+        )
     return CompositeSequenceModel(
         TorchSequenceConfig(
             core=cell.model,  # type: ignore[arg-type]
             max_epochs=settings.max_epochs,
-            patience=0 if cell.arm == ARM_FIXED_EPOCHS else settings.patience,
+            patience=patience,
         )
     )
+
+
+def network_config(network: str) -> Any:
+    """Configuration of a network as in Befund 94: the default of its factory in ``composite.py``.
+
+    GRU, LSTM and xLSTM have the defaults of ``TorchSequenceConfig`` (hidden size 64); the
+    Transformer and Mamba have the small defaults fixed there (hidden size 16). Nothing is tuned
+    for the Dyssol data.
+    """
+    from twinlink_ml.models import composite
+
+    factories = {
+        "gru": composite.CompositeGruSequenceModel,
+        "lstm": composite.CompositeLstmSequenceModel,
+        "xlstm": composite.CompositeXLSTMSequenceModel,
+        "mamba": composite.CompositeMambaSequenceModel,
+        "transformer": composite.CompositeTransformerSequenceModel,
+    }
+    if network not in factories:
+        raise ValueError(f"unknown network {network!r}")
+    return factories[network]().config
 
 
 def perturbed(data: DyssolData, seed: int) -> DyssolData:
@@ -403,3 +457,79 @@ def reading(
         if code in per_network.values():
             return {"reading": code, "per_network": per_network}
     raise ValueError("no network")
+
+
+def _data_need(star: tuple[int | None, int | None], within: int) -> str:
+    lower, upper = star
+    if upper is not None and upper <= within:
+        return "within"
+    if lower is not None and lower <= within:
+        return "within/beyond"
+    return "beyond"
+
+
+def _rank(against: Mapping[str, Mapping[int, str]]) -> str:
+    better = {reference: "better" in verdicts.values() for reference, verdicts in against.items()}
+    worse = {reference: "worse" in verdicts.values() for reference, verdicts in against.items()}
+    if any(better.values()) and any(worse.values()):
+        return "mixed"
+    if all(better.values()):
+        return "ahead"
+    if any(better.values()):
+        return "partly ahead"
+    if any(worse.values()):
+        return "behind"
+    return "not distinguishable"
+
+
+def extension_reading(
+    ranges: Mapping[str, tuple[int | None, int | None]],
+    rank: Mapping[str, Mapping[str, Mapping[int, str]]],
+    *,
+    within: int = 16,
+) -> dict[str, Any]:
+    """The pre-registered reading of the extension (``docs/NN_dyssol_dynamic_lc_arch.md``).
+
+    On the product moisture, arm ``V``, excited test set, h = 36, as the reading of Befund 136.
+    ``ranges[network]`` is the N* of a new network as (lower, upper); ``rank[network][reference]
+    [n]`` is the verdict of the family (network against reference) at N, ``"better"``,
+    ``"worse"`` or ``"unresolved"`` (paired over the seeds, Holm over the seven N); the references
+    are the networks of Befund 136.
+
+    Per network, the **data need** against ``within`` (16 runs, the N* of the LSTM of Befund 136):
+
+    * ``within``         the upper end of N* is at or below ``within``;
+    * ``within/beyond``  only the lower end is (not separable within the reproduction noise);
+    * ``beyond``         N* lies above ``within`` or the network has none;
+
+    and the **rank** against the references:
+
+    * ``ahead``               better than every reference at one N or more, worse than none;
+    * ``partly ahead``        better than one reference somewhere, worse than none;
+    * ``behind``              worse than a reference at one N or more, better than none;
+    * ``mixed``               better somewhere and worse somewhere;
+    * ``not distinguishable`` no resolved verdict against any reference at any N.
+
+    The reading:
+
+    * ``E+``     a new network is ``within`` and ``ahead`` (a resolved gain at no larger need);
+    * ``E0``     a new network is ``within``, none of those is ``ahead``;
+    * ``E0/E-``  no new network is ``within``, one is ``within/beyond``;
+    * ``E-``     every new network is ``beyond``.
+    """
+    if not ranges:
+        raise ValueError("no network")
+    per_network = {
+        network: {"data_need": _data_need(star, within), "rank": _rank(rank.get(network, {}))}
+        for network, star in ranges.items()
+    }
+    needs = [entry["data_need"] for entry in per_network.values()]
+    if any(e["data_need"] == "within" and e["rank"] == "ahead" for e in per_network.values()):
+        code = "E+"
+    elif "within" in needs:
+        code = "E0"
+    elif "within/beyond" in needs:
+        code = "E0/E-"
+    else:
+        code = "E-"
+    return {"reading": code, "per_network": per_network, "within": within}

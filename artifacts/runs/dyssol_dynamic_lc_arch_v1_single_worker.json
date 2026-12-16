@@ -1,0 +1,388 @@
+{
+ "provenance": {
+  "git/commit": "4fb87b729339d8aaf41f65a8d6f9ca2485511d14",
+  "git/dirty": false,
+  "python": "3.14.2",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "code/package_dir": "src/twinlink_ml",
+  "code/interpreter": "twinlink_venv/Scripts/python.exe",
+  "code/root_checked": true,
+  "preset/new_study_version": 2,
+  "solver/bed_temperature_bracket": "T_amb+10 K; fallback [T_amb+0.5 K, T_amb+10 K] iff the residual at T_amb+10 K is negative",
+  "heatnetwork/approach_check": "not used",
+  "heatnetwork/fingerprint": "not used",
+  "git/dirty_ignored_paths": [
+   "C:\\twinlink_work\\dynlc-arch\\artifacts\\runs\\dyssol_dynamic_lc_arch_v1_single_worker.json"
+  ]
+ },
+ "records": [
+  {
+   "name": "dyssol_dynamic_lc_arch_refprobe_gru_1",
+   "sha256": "771bde00515c39adf6650fa112369bf3278edd38207ebf878b0abf0998bf035c"
+  },
+  {
+   "name": "dyssol_dynamic_lc_arch_refprobe_gru_2",
+   "sha256": "61f2846fda67c86e362100b9441a6cc3656a36ae6992317346137e813aac7ffd"
+  },
+  {
+   "name": "dyssol_dynamic_lc_arch_refprobe_lstm_1",
+   "sha256": "fd848ae4b437548aa4b891639ee754346c31829f36ae83617aa6d815dda0a9e7"
+  },
+  {
+   "name": "dyssol_dynamic_lc_arch_refprobe_lstm_2",
+   "sha256": "68d9713d9d64de390b17125b4cbb1fdde3be28cc72d4cf32c0f51701310041c9"
+  },
+  {
+   "name": "dyssol_dynamic_lc_arch_training_probe1",
+   "sha256": "ec0be63dda44b44f243070675c412aa7d194cae8b8760e212a848c11d4a0b46d"
+  }
+ ],
+ "records_are_local": "probe records outside the repository; this artifact holds their times",
+ "rule": {
+  "reference": "gru",
+  "arm": "V",
+  "number": "fit time per epoch: training/elapsed_s over the epochs run of the four targets",
+  "ratio": "number of a network over the mean of the measurements of the reference"
+ },
+ "conditions": {
+  "git/commit": "c6fa3169f1ae9ce6e3ee5a27ade33200f1bc8d95",
+  "code/interpreter": "twinlink_venv/Scripts/python.exe",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "python": "3.14.2",
+  "max_epochs": 200,
+  "patience": 20,
+  "sizes": [
+   1,
+   2,
+   4,
+   8,
+   16,
+   32,
+   64
+  ],
+  "seeds": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "thresholds": {
+   "product_moisture_kg_per_kg": 0.00013623124432601662,
+   "product_temperature_kelvin": 1.0235442060036548,
+   "exhaust_temperature_kelvin": 1.021840984165338,
+   "exhaust_humidity_kg_per_kg": 0.000398859119529715
+  },
+  "packed_grid_sha256": "c23e28e5e42b15af3394ba96ce63f7a69b053e0caa192751a68631f4ab5a065d",
+  "start_up_s": 1800.0,
+  "workers": 1,
+  "probe": true,
+  "n_train": 64,
+  "seed": 1
+ },
+ "networks": {
+  "gru": {
+   "n_measurements": 2,
+   "model": "composite_gru_h64_l1",
+   "n_parameters": 54020,
+   "epochs_run_sum": 645,
+   "wall_s": [
+    104.52308859996265,
+    105.08156550000422
+   ],
+   "fit_s_per_epoch": [
+    0.16181133162796987,
+    0.16267844217056915
+   ],
+   "fit_s_per_epoch_mean": 0.16224488689926952,
+   "relative_to_reference": [
+    0.9973277723595146,
+    1.0026722276404851
+   ],
+   "relative_to_reference_mean": 1.0,
+   "repeat_spread": 1.0053587751480404
+  },
+  "lstm": {
+   "n_measurements": 2,
+   "model": "composite_lstm_h64_l1",
+   "n_parameters": 71940,
+   "epochs_run_sum": 698,
+   "wall_s": [
+    130.6978787999833,
+    132.39936110004783
+   ],
+   "fit_s_per_epoch": [
+    0.1870002050143213,
+    0.1894426070200246
+   ],
+   "fit_s_per_epoch_mean": 0.18822140601717297,
+   "relative_to_reference": [
+    1.1525799585315821,
+    1.1676337580834883
+   ],
+   "relative_to_reference_mean": 1.1601068583075353,
+   "repeat_spread": 1.0130609589733672
+  },
+  "xlstm": {
+   "n_measurements": 1,
+   "model": "composite_xlstm_h64_l1",
+   "n_parameters": 7436,
+   "epochs_run_sum": 782,
+   "wall_s": [
+    907.4384999999893
+   ],
+   "fit_s_per_epoch": [
+    1.1597602681585533
+   ],
+   "fit_s_per_epoch_mean": 1.1597602681585533,
+   "relative_to_reference": [
+    7.148208429388568
+   ],
+   "relative_to_reference_mean": 7.148208429388568,
+   "repeat_spread": null
+  },
+  "mamba": {
+   "n_measurements": 1,
+   "model": "composite_mamba_h16_l1",
+   "n_parameters": 9812,
+   "epochs_run_sum": 642,
+   "wall_s": [
+    331.3739218999981
+   ],
+   "fit_s_per_epoch": [
+    0.5155744263240444
+   ],
+   "fit_s_per_epoch_mean": 0.5155744263240444,
+   "relative_to_reference": [
+    3.1777545423920883
+   ],
+   "relative_to_reference_mean": 3.1777545423920883,
+   "repeat_spread": null
+  },
+  "transformer": {
+   "n_measurements": 1,
+   "model": "composite_transformer_h16_l1",
+   "n_parameters": 31108,
+   "epochs_run_sum": 762,
+   "wall_s": [
+    1926.259544200031
+   ],
+   "fit_s_per_epoch": [
+    2.522963939632596
+   ],
+   "fit_s_per_epoch_mean": 2.522963939632596,
+   "relative_to_reference": [
+    15.550344838903857
+   ],
+   "relative_to_reference_mean": 15.550344838903857,
+   "repeat_spread": null
+  }
+ },
+ "measurements": [
+  {
+   "record": "dyssol_dynamic_lc_arch_refprobe_gru_1",
+   "cell": "gru_V_n64_s1",
+   "network": "gru",
+   "arm": "V",
+   "model": "composite_gru_h64_l1",
+   "n_parameters": 54020,
+   "n_train_windows": 1216,
+   "wall_s": 104.52308859996265,
+   "fit_s": 104.36830890004057,
+   "epochs_run": {
+    "product_moisture_kg_per_kg": 187,
+    "product_temperature_kelvin": 154,
+    "exhaust_temperature_kelvin": 147,
+    "exhaust_humidity_kg_per_kg": 157
+   },
+   "epochs_run_sum": 645,
+   "fit_s_per_epoch": 0.16181133162796987,
+   "peak_bytes_worker": 452395008
+  },
+  {
+   "record": "dyssol_dynamic_lc_arch_refprobe_gru_2",
+   "cell": "gru_V_n64_s1",
+   "network": "gru",
+   "arm": "V",
+   "model": "composite_gru_h64_l1",
+   "n_parameters": 54020,
+   "n_train_windows": 1216,
+   "wall_s": 105.08156550000422,
+   "fit_s": 104.9275952000171,
+   "epochs_run": {
+    "product_moisture_kg_per_kg": 187,
+    "product_temperature_kelvin": 154,
+    "exhaust_temperature_kelvin": 147,
+    "exhaust_humidity_kg_per_kg": 157
+   },
+   "epochs_run_sum": 645,
+   "fit_s_per_epoch": 0.16267844217056915,
+   "peak_bytes_worker": 452206592
+  },
+  {
+   "record": "dyssol_dynamic_lc_arch_refprobe_lstm_1",
+   "cell": "lstm_V_n64_s1",
+   "network": "lstm",
+   "arm": "V",
+   "model": "composite_lstm_h64_l1",
+   "n_parameters": 71940,
+   "n_train_windows": 1216,
+   "wall_s": 130.6978787999833,
+   "fit_s": 130.52614309999626,
+   "epochs_run": {
+    "product_moisture_kg_per_kg": 131,
+    "product_temperature_kelvin": 177,
+    "exhaust_temperature_kelvin": 190,
+    "exhaust_humidity_kg_per_kg": 200
+   },
+   "epochs_run_sum": 698,
+   "fit_s_per_epoch": 0.1870002050143213,
+   "peak_bytes_worker": 518971392
+  },
+  {
+   "record": "dyssol_dynamic_lc_arch_refprobe_lstm_2",
+   "cell": "lstm_V_n64_s1",
+   "network": "lstm",
+   "arm": "V",
+   "model": "composite_lstm_h64_l1",
+   "n_parameters": 71940,
+   "n_train_windows": 1216,
+   "wall_s": 132.39936110004783,
+   "fit_s": 132.23093969997717,
+   "epochs_run": {
+    "product_moisture_kg_per_kg": 131,
+    "product_temperature_kelvin": 177,
+    "exhaust_temperature_kelvin": 190,
+    "exhaust_humidity_kg_per_kg": 200
+   },
+   "epochs_run_sum": 698,
+   "fit_s_per_epoch": 0.1894426070200246,
+   "peak_bytes_worker": 518074368
+  },
+  {
+   "record": "dyssol_dynamic_lc_arch_training_probe1",
+   "cell": "xlstm_V_n64_s1",
+   "network": "xlstm",
+   "arm": "V",
+   "model": "composite_xlstm_h64_l1",
+   "n_parameters": 7436,
+   "n_train_windows": 1216,
+   "wall_s": 907.4384999999893,
+   "fit_s": 906.9325296999887,
+   "epochs_run": {
+    "product_moisture_kg_per_kg": 182,
+    "product_temperature_kelvin": 200,
+    "exhaust_temperature_kelvin": 200,
+    "exhaust_humidity_kg_per_kg": 200
+   },
+   "epochs_run_sum": 782,
+   "fit_s_per_epoch": 1.1597602681585533,
+   "peak_bytes_worker": 1106489344
+  },
+  {
+   "record": "dyssol_dynamic_lc_arch_training_probe1",
+   "cell": "mamba_V_n64_s1",
+   "network": "mamba",
+   "arm": "V",
+   "model": "composite_mamba_h16_l1",
+   "n_parameters": 9812,
+   "n_train_windows": 1216,
+   "wall_s": 331.3739218999981,
+   "fit_s": 330.9987817000365,
+   "epochs_run": {
+    "product_moisture_kg_per_kg": 97,
+    "product_temperature_kelvin": 145,
+    "exhaust_temperature_kelvin": 200,
+    "exhaust_humidity_kg_per_kg": 200
+   },
+   "epochs_run_sum": 642,
+   "fit_s_per_epoch": 0.5155744263240444,
+   "peak_bytes_worker": 1106489344
+  },
+  {
+   "record": "dyssol_dynamic_lc_arch_training_probe1",
+   "cell": "transformer_V_n64_s1",
+   "network": "transformer",
+   "arm": "V",
+   "model": "composite_transformer_h16_l1",
+   "n_parameters": 31108,
+   "n_train_windows": 1216,
+   "wall_s": 1926.259544200031,
+   "fit_s": 1922.498522000038,
+   "epochs_run": {
+    "product_moisture_kg_per_kg": 162,
+    "product_temperature_kelvin": 200,
+    "exhaust_temperature_kelvin": 200,
+    "exhaust_humidity_kg_per_kg": 200
+   },
+   "epochs_run_sum": 762,
+   "fit_s_per_epoch": 2.522963939632596,
+   "peak_bytes_worker": 1106489344
+  }
+ ],
+ "reported_not_used": [
+  {
+   "record": "dyssol_dynamic_lc_arch_training_probe1",
+   "cell": "xlstm_R_n64_s1",
+   "network": "xlstm",
+   "arm": "R",
+   "model": "composite_xlstm_h64_l1",
+   "n_parameters": 7436,
+   "n_train_windows": 1216,
+   "wall_s": 922.5181091999984,
+   "fit_s": 921.9833491999889,
+   "epochs_run": {
+    "product_moisture_kg_per_kg": 182,
+    "product_temperature_kelvin": 200,
+    "exhaust_temperature_kelvin": 200,
+    "exhaust_humidity_kg_per_kg": 200
+   },
+   "epochs_run_sum": 782,
+   "fit_s_per_epoch": 1.179006840409193,
+   "peak_bytes_worker": 1106489344,
+   "wall_s_over_arm_v_of_the_record": 1.0166177754195016
+  },
+  {
+   "record": "dyssol_dynamic_lc_arch_training_probe1",
+   "cell": "mamba_R_n64_s1",
+   "network": "mamba",
+   "arm": "R",
+   "model": "composite_mamba_h16_l1",
+   "n_parameters": 9812,
+   "n_train_windows": 1216,
+   "wall_s": 364.38102800003253,
+   "fit_s": 363.99538059998304,
+   "epochs_run": {
+    "product_moisture_kg_per_kg": 97,
+    "product_temperature_kelvin": 145,
+    "exhaust_temperature_kelvin": 200,
+    "exhaust_humidity_kg_per_kg": 200
+   },
+   "epochs_run_sum": 642,
+   "fit_s_per_epoch": 0.5669709978192882,
+   "peak_bytes_worker": 610979840,
+   "wall_s_over_arm_v_of_the_record": 1.0996068305881816
+  },
+  {
+   "record": "dyssol_dynamic_lc_arch_training_probe1",
+   "cell": "transformer_R_n64_s1",
+   "network": "transformer",
+   "arm": "R",
+   "model": "composite_transformer_h16_l1",
+   "n_parameters": 31108,
+   "n_train_windows": 1216,
+   "wall_s": 2099.5060365999816,
+   "fit_s": 2095.9391925000236,
+   "epochs_run": {
+    "product_moisture_kg_per_kg": 162,
+    "product_temperature_kelvin": 200,
+    "exhaust_temperature_kelvin": 200,
+    "exhaust_humidity_kg_per_kg": 200
+   },
+   "epochs_run_sum": 762,
+   "fit_s_per_epoch": 2.7505763681102673,
+   "peak_bytes_worker": 758640640,
+   "wall_s_over_arm_v_of_the_record": 1.0899393297863706
+  }
+ ]
+}

@@ -40,6 +40,12 @@ Stages
     seed 1 (networks fitted for 2 epochs; the cost does not depend on the weights), per window of
     36 steps and for the rollout over a whole run. Artifact ``artifacts/runs/<n>.json``.
 
+``--networks`` and ``--arms`` (training, timing) choose the networks and arms; their defaults are
+those of Befund 136 (GRU and LSTM, arms V, F, R). The extension by the other architectures of
+Befund 94 (``docs/NN_dyssol_dynamic_lc_arch.md``) runs the training stage with
+``--networks xlstm,mamba,transformer --arms V,R``; the baselines are part of every set of cells
+and serve there as the identity gate against the records of Befund 136.
+
 Runs folder: ``$TWINLINK_RUNS_DIR`` (default ``C:/twinlink_runs/<branch>``). ``$DYSSOL_HOME``
 (default ``C:/Program Files/Dyssol``). Clean tree required; start with
 ``tools/run_here.sh scripts/run_dyssol_dynamic_lc.py ...``.
@@ -761,18 +767,27 @@ def _run_cell(cell: lc.Cell, folder: str) -> tuple[str, bool, float, int | None]
 
 
 def stage_training(
-    name: str, data_name: str, workers: int, resume: bool, dry: bool, probe: bool
+    name: str,
+    data_name: str,
+    workers: int,
+    resume: bool,
+    dry: bool,
+    probe: bool,
+    networks: tuple[str, ...] = lc.NETWORKS,
+    arms: tuple[str, ...] = lc.ARMS,
 ) -> None:
     config = load_config()
     thresholds = config["reading"]["thresholds"]
     if thresholds is None:
         raise SystemExit("reading.thresholds is not set -- run and commit the pre-check first")
     sizes, seeds = config["learning_curve"]["sizes"], config["learning_curve"]["seeds"]
-    cells = list(lc.all_cells(sizes, seeds))
+    cells = list(lc.all_cells(sizes, seeds, arms, networks))
     max_epochs = 1 if dry else config["training"]["max_epochs"]
     if probe:
         cells = [
-            c for c in cells if c.model in lc.NETWORKS and c.n_train == max(sizes) and c.seed == 1
+            c
+            for c in cells
+            if c.model in lc.ALL_NETWORKS and c.n_train == max(sizes) and c.seed == 1
         ]
         workers = 1
     _, info = load_data(data_name, config)
@@ -815,6 +830,8 @@ def stage_training(
         "dry_run": dry,
         "probe": probe,
         "workers": workers,
+        "networks": list(networks),
+        "arms": list(arms),
         "max_epochs": max_epochs,
         "patience": config["training"]["patience"],
         "sizes": sizes,
@@ -841,7 +858,7 @@ def stage_training(
 # -------------------------------------------------------------------------------------- timing
 
 
-def stage_timing(name: str, data_name: str) -> None:
+def stage_timing(name: str, data_name: str, networks: tuple[str, ...] = lc.NETWORKS) -> None:
     for variable in ("OMP_NUM_THREADS", "MKL_NUM_THREADS", "OPENBLAS_NUM_THREADS"):
         if os.environ.get(variable) != "1":
             raise SystemExit(f"start the timing stage with {variable}=1")
@@ -882,7 +899,7 @@ def stage_timing(name: str, data_name: str) -> None:
 
     settings = lc.TrainingSettings(max_epochs=2, patience=config["training"]["patience"])
     results: dict[str, Any] = {}
-    for label in (*lc.BASELINES, *lc.NETWORKS):
+    for label in (*lc.BASELINES, *networks):
         arm = lc.NO_ARM if label in lc.BASELINES else lc.ARM_EARLY_STOPPING
         model = lc.build_model(lc.Cell(label, arm, n_train, 1), settings)
         model.fit(train, seed=1, validation=validation)
@@ -900,6 +917,7 @@ def stage_timing(name: str, data_name: str) -> None:
         "data": public_info(info),
         "threads": 1,
         "fit_epochs": 2,
+        "networks": list(networks),
         "n_train": n_train,
         "horizon_steps": window.horizon,
         "full_rollout_steps": full_horizon,
@@ -926,9 +944,25 @@ def main() -> None:
     parser.add_argument("--resume", action="store_true")
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument("--probe", action="store_true")
+    parser.add_argument(
+        "--networks",
+        default=",".join(lc.NETWORKS),
+        help="networks of the training and timing stage, comma-separated (default: Befund 136)",
+    )
+    parser.add_argument(
+        "--arms",
+        default=",".join(lc.ARMS),
+        help="arms of the training stage, comma-separated (default: Befund 136)",
+    )
     args = parser.parse_args()
     if args.workers > 8:
         raise SystemExit("at most 8 workers (physical cores)")
+    networks = tuple(args.networks.split(","))
+    arms = tuple(args.arms.split(","))
+    if not set(networks) <= set(lc.ALL_NETWORKS) or len(set(networks)) != len(networks):
+        raise SystemExit(f"--networks: distinct names of {lc.ALL_NETWORKS}")
+    if not set(arms) <= set(lc.ARMS) or len(set(arms)) != len(arms):
+        raise SystemExit(f"--arms: distinct names of {lc.ARMS}")
     require_clean_tree()
     if args.stage == "startup":
         stage_startup(args.name, args.workers, args.resume)
@@ -945,10 +979,17 @@ def main() -> None:
             stage_precheck(args.name, args.data)
         elif args.stage == "training":
             stage_training(
-                args.name, args.data, args.workers, args.resume, args.dry_run, args.probe
+                args.name,
+                args.data,
+                args.workers,
+                args.resume,
+                args.dry_run,
+                args.probe,
+                networks,
+                arms,
             )
         else:
-            stage_timing(args.name, args.data)
+            stage_timing(args.name, args.data, networks)
 
 
 if __name__ == "__main__":
