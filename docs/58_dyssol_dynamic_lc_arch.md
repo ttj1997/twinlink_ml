@@ -3,7 +3,8 @@
 Status: **results; pre-registered reading E-** (section 15): under the protocol of Befund 94
 (network sizes not matched, cap of 200 epochs, fits not trained out) none of the three networks
 reaches the threshold of the product moisture with up to 64 training runs; the limit of this
-statement is section 13. Sections 1 to 8 were committed BEFORE any run of this study (c6fa316:
+statement is section 13. The reading was accepted by the project lead on 2026-12-16 (section 21).
+Sections 1 to 8 were committed BEFORE any run of this study (c6fa316:
 dry run, probe and main run came after it) and are unchanged. The results below section 8 take
 their numbers only from the artifacts named there; numbers from local logs and records are
 labelled as local. Branch `dyssol-dynamic-lc-arch` (from `master` d829fa9), worktree
@@ -690,6 +691,9 @@ On this study:
 
 ## 20. Open for the project lead; left to the merge
 
+*Note of 2026-12-16: items 1, 3 and 4 are decided (section 21); item 2 is not addressed by that
+decision. The list below is kept as it was reported.*
+
 1. **Acceptance of E- as worded in section 15.**
 2. **Taken without asking after the decisions of section 9**, to be confirmed or reverted:
    (a) the inference time of GRU and LSTM was measured again under the conditions of the timing
@@ -710,3 +714,32 @@ On this study:
    addendum), the row of docs/12 and the README sentence. The branch `dyssol-sprgran-transfer`
    (not merged either) also appends an entry at the end of `docs/04_stand_ap1.md`; the second of
    the two merges has to keep both entries.
+
+## 21. Decisions of the project lead (2026-12-16, after the report)
+
+1. **The reading E- is accepted**, under the condition that section 15 is worded bound to the
+   protocol ("under the protocol of Befund 94: network sizes not matched, cap of 200 epochs, not
+   trained out") and makes no statement about the architectures in general. Check of section 15
+   against the condition: the points on the data need, on the resolved leads and on the leads
+   that are not resolved carried the bound wording; two sentences were not bound explicitly (the
+   closing sentence of the point on the data need, which named "the three architectures", and
+   the note that the direction is that of the grey-box model). Section 15 was therefore reworded
+   in three places in a commit of its own (1e1fd4b, documentation only): an opening sentence
+   binds every statement of the section to the protocol and says that none is a statement about
+   the architectures in general; "the three networks" in the point on the data need; the
+   agreement with the grey-box model under the same protocol is not read as a statement about
+   the architectures in general. No number, no class and no verdict changed; sections 1 to 8
+   are unchanged.
+2. **No follow-up study** (item 3 of section 20).
+3. **Open item for docs/12:** a size-matched comparison without an epoch cap, relevant for the
+   method paper, not for AP 2. It is open item 48 of docs/12, entered at the merge. Proposal,
+   left to the session that merges: add "not for AP 2" to the text of item 48.
+4. **The spray granulator** (item 4 of section 20): the task card is not started; no session ran
+   for it.
+5. **Released for the merge.** The merge (c90a021) and the numbering (003bb11) were on `master`
+   before the study session received these decisions. The rewording of section 15, this section
+   and the lab-book addendum of 2026-12-16 are documentation-only commits on top of 003bb11 on
+   the branch `dyssol-dynamic-lc-arch`; they are not merged and not pushed by the study session.
+
+Not addressed by these decisions: item 2 of section 20 (three steps taken without asking). The
+steps and their two artifacts stand as reported.
