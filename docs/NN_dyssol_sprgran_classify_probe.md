@@ -341,3 +341,27 @@ sets `diag_v1` and `variants_v1` (515.8 s and 385.6 s) counts as used, with that
 (398.9 s) and the probe.
 
 Dyssol wall time used before the probe: 398.9 + 515.8 + 385.6 = 1300.3 s (21.7 min) of the 6 h.
+
+## 11. Probe and the cut (2026-12-17, before the main run)
+
+Set `probe_v1` at a139554, two runs of 7200 s at once, 774.4 s for the set:
+
+| Run | Wall [s] | Simulation [s] | Wall per process second [s] | Saved time points | Peak [MiB] | Bed d50 [um] | Bed solids [kg] | Product solids at the end [g/s] | Solids balance (residual / inflow) |
+|---|---|---|---|---|---|---|---|---|---|
+| `probe_A_090` | 772.1 | 737.9 | 0.107 | 4549 | 535 | 400.0 -> 437.2 | 2.000 -> 2.386 | 0.001 | 3.6e-05 |
+| `probe_A_180` | 514.4 | 479.5 | 0.071 | 3043 | 445 | 400.0 -> 468.6 | 2.000 -> 2.893 | 0.009 | 5.8e-06 |
+
+No message, no stall. As in Befund 137, the bed of 400 um fills over two hours and discharges
+almost nothing. The excited runs of this probe cost 5 to 8 times what the test form "fast" cost
+in Befund 140 per process second (411 s for 8 h; there the gas moved as well), and the lower
+spray rate costs more than the higher one.
+
+**Cut** (`probe_v1/cut.json`, stage `cut` with the sets `diag_v1` and `variants_v1` counted):
+used 2074.7 s (dry 398.9, diagnosis 515.8, variants 385.6, probe 774.4), budget left after the
+reserve 17725.3 s; three runs with three processes are one round; projection of the main run
+1.6 x 0.107 s x 57600 s = 9882 s (2.7 h). **The 16 h fit; the process time is not cut.** Wall-time
+limit per run: three times the projection (29650 s) capped at the budget left, 17725 s (4.9 h).
+Processes: three (3 x 535 MiB against 80 % of 31.2 GiB). Entered in the YAML with this commit.
+
+The main run is started detached by `C:/twinlink_work/sprgran_classify_chain.sh main main_v1`
+(WMI process creation; log `C:/twinlink_work/sprgran_classify_main_v1.log`).
