@@ -419,3 +419,8 @@ it ends by 17:35 at the latest against 17:38:48). The stage also skips a run who
 exists in any folder `repeat_*` (the repetition of `cls_A_135` computes in `repeat_v1`); this
 one goes to `repeat_v2` (`sprgran_classify_chain.sh repeat repeat_v2 --main-name main_v1
 --wall-limit 16500`). The pack takes several folders of repetitions.
+
+**The repetition of `cls_A_090` stalled as well.** `cls_A_090_seed7102` (set `repeat_v2`, started
+12:57:46 on f2fd14f) stood still at **8306.14 s** of process time (2.31 h; the time printed 61
+times) and was stopped by the live rule after 1271.9 s of wall time (no export). Setting 15 allows
+one repetition; the level 0.9 kg/h has no run beyond 2 h of process time but the probe.
