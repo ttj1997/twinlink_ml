@@ -1,6 +1,7 @@
 # NN -- Classifying discharge of the stock spray granulator: does a steady size distribution set in?
 
-Status: **design, committed before the first Dyssol run of this probe (2026-12-17).
+Status: **design, committed before the first Dyssol run of this probe (2026-12-17); outcome in
+section 13 (2026-12-17).
 Descriptive probe: no training, no pre-registered reading.** Sections 1 to 9 are the design;
 the outcome is appended in its own sections. Branch `dyssol-sprgran-classify-probe` from
 `origin/master` 11716a8, worktree `C:/twinlink_work/sprgran-classify`. Document number and
@@ -429,5 +430,190 @@ one repetition; the level 0.9 kg/h has no run beyond 2 h of process time but the
 903 logged times, the last printed 61 times) and was stopped by the live rule after 4657.5 s of
 wall time (0.117 s of wall time per process second up to the stall, three to four processes; peak
 1.70 GB; no export). The main run ended at 13:37:45 with none of its three runs finished. Its
-repetition with seed 7102 follows setting 15 in `repeat_v3`, started at about 13:42 with the
-wall-time limit capped by setting 23 to 13500 s (ends by 17:27 at the latest against 17:38:48).
+repetition with seed 7102 follows setting 15 in `repeat_v3`, started at 13:38:16 with the
+wall-time limit capped by setting 23 to 13500 s (ends by 17:23 at the latest against 17:38:48).
+
+## 13. Outcome (artifact `dyssol_sprgran_classify_probe_v1`, packed at 1996f4d)
+
+Status from here on: **outcome, descriptive.** All numbers below are from
+`artifacts/runs/dyssol_sprgran_classify_probe_v1.json` unless named otherwise; numbers derived
+from it by hand say how.
+
+### 13.1 Which runs exist
+
+| Run | Level [kg/h] | Seed | Outcome | Process time reached [s] | Wall [s] | Peak [MiB] |
+|---|---|---|---|---|---|---|
+| `cls_A_090` | 0.9 | 7101 | stalled, stopped by the live rule | 10522.17 | 2188.6 | 960 |
+| `cls_A_135` | 1.35 | 7101 | stalled, stopped by the live rule | 6327.76 | 671.1 | 429 |
+| `cls_A_180` | 1.8 | 7101 | stalled, stopped by the live rule | 39949.73 | 4657.5 | 1621 |
+| `cls_A_090_seed7102` | 0.9 | 7102 | stalled, stopped by the live rule | 8306.14 | 1271.9 | 576 |
+| `cls_A_135_seed7102` | 1.35 | 7102 | **finished** (return code 0) | 57600 | 16503.1 | 3937 |
+| `cls_A_180_seed7102` | 1.8 | 7102 | **finished** (return code 0) | 57600 | 12149.8 | 3042 |
+
+Start bed A only (rule of setting 17, section 10.3: no run from the bed N got past 477.73 s
+of process time in any of the eight runs tried). Four of
+six attempts stalled, at 1.76, 2.31, 2.92 and 11.10 h of process time; a stalled run leaves no
+export, so it gives no data beyond its cost. The two finished runs are repetitions with seed 7102,
+which changes only the excitation plan; they stand in for their main runs (setting 22). **The
+level 0.9 kg/h has no run beyond the 2 h of the probe.** The pooled regression of setting 20 and
+every statement on the level below therefore rest on two runs (1.35 and 1.8 kg/h), one each. The
+memory of the start bed (setting 12) cannot be measured (`start_bed_agreement` is empty).
+
+### 13.2 Stationarity: none within 16 h
+
+By the criterion of setting 9 **neither run is stationary within the run**; no quantity of the
+criterion meets it; none oscillates by setting 10. Hourly changes of the window means [%/h]:
+
+| Quantity | 1.35 kg/h, hours 1 / 5 / 10 / 15 | 1.8 kg/h, hours 1 / 5 / 10 / 15 |
+|---|---|---|
+| Bed d10 | 5.64 / 3.58 / 1.64 / -0.99 | 7.25 / 3.78 / 0.57 / -1.04 |
+| Bed d50 | 6.49 / 3.68 / 2.23 / 2.10 | 8.23 / 3.81 / 2.60 / 1.95 |
+| Bed d90 | 7.53 / 3.28 / 1.92 / 2.41 | 9.37 / 3.05 / 2.51 / 3.13 |
+| Bed solids mass | 14.98 / 5.97 / -0.82 / -0.64 | 20.20 / 4.76 / -1.12 / -0.95 |
+| Product d50 | 10.06 / 2.02 / 1.55 / 1.57 | 11.78 / 1.74 / 2.05 / 1.80 |
+
+(Hour k is the change of the mean of hour k against hour k - 1, hours counted from 0.)
+
+Hourly means (selected hours; full table in the artifact, `repeat.<run>.hourly`):
+
+| Run | Hour | Bed d10 / d50 / d90 [um] | Product d10 / d50 / d90 [um] | Bed solids [kg] | Bed height [m] | Product / fed | Dust / fed |
+|---|---|---|---|---|---|---|---|
+| 1.35 | 0 | 344.9 / 414.0 / 485.0 | 442.9 / 513.4 / 587.4 | 2.164 | 0.272 | 0.005 | 0.190 |
+| 1.35 | 4 | 414.7 / 508.2 / 603.3 | 561.3 / 643.5 / 716.3 | 3.306 | 0.347 | 0.167 | 0.292 |
+| 1.35 | 8 | 465.7 / 573.5 / 666.9 | 608.9 / 681.6 / 746.5 | 3.756 | 0.359 | 0.704 | 0.330 |
+| 1.35 | 12 | 498.1 / 626.6 / 719.2 | 656.9 / 723.4 / 790.0 | 3.642 | 0.330 | 0.744 | 0.321 |
+| 1.35 | 15 | 496.0 / 668.1 / 770.0 | 692.7 / 758.8 / 833.4 | 3.569 | 0.313 | 0.740 | 0.316 |
+| 1.8 | 0 | 347.9 / 418.5 / 491.4 | 446.8 / 519.8 / 596.8 | 2.230 | 0.273 | 0.009 | 0.147 |
+| 1.8 | 4 | 433.5 / 532.7 / 629.3 | 577.8 / 657.1 / 727.1 | 3.709 | 0.371 | 0.337 | 0.246 |
+| 1.8 | 8 | 484.1 / 602.4 / 693.4 | 630.6 / 699.8 / 766.0 | 3.869 | 0.356 | 0.835 | 0.255 |
+| 1.8 | 12 | 479.8 / 666.8 / 769.6 | 689.7 / 757.3 / 833.2 | 3.699 | 0.324 | 0.826 | 0.244 |
+| 1.8 | 15 | 455.2 / 711.2 / 843.1 | 726.0 / 799.9 / 897.9 | 3.591 | 0.306 | 0.824 | 0.238 |
+
+What the runs show:
+
+* **Two phases.** For the first 6 to 8 hours the bed fills (2.0 to 3.756 kg in hour 8 at 1.35 kg/h,
+  to 3.953 kg in hour 6 at 1.8 kg/h) and discharges little; then the product flow settles within
+  the windows at 0.74 to 0.75 (1.35 kg/h, from hour 9) and 0.82 to 0.84 (1.8 kg/h, from hour 7)
+  of the solids fed and the bed mass falls slowly
+  (-0.6 to -1.0 %/h at the end). With the dust (0.32 and 0.24 of the solids fed; elutriation share
+  1e-5 1/s of Befund 140), product plus dust exceed the solids fed by 6 % in hour 15, which is the
+  falling bed mass. The product flow is the one quantity that levels off; it is not in the
+  criterion.
+* **The bed d50 keeps rising** by 13 to 16 um per hour in hours 8 to 15 (hourly differences of
+  the window means: 13.1 to 14.0 um/h at 1.35 kg/h, 13.6 to 16.3 um/h at 1.8 kg/h), after 26.9
+  and 34.4 um/h in hour 1. At the end the bed d50 is 675.2 um (1.35 kg/h) and 717.5 um (1.8 kg/h),
+  below the cut size of 750 um, and still rising by about 2 %/h.
+* **The bed distribution widens** in the second phase: d90 rises faster than d50 (2.4 and
+  3.1 %/h in hour 15), d10 falls from hour 14 (1.35 kg/h) and hour 11 (1.8 kg/h) on. At the end
+  17.8 % (1.35 kg/h) and 38.6 % (1.8 kg/h) of the bed mass lie in classes at or above 750 um, and
+  60.9 % and 82.8 % of the product (lower class edge >= 750 um, from the hourly size
+  distributions of the artifact, summed by hand).
+* **The bed height never reaches its set point** (0.25 m, setting of the mode): it rises to
+  0.363 m (1.35 kg/h) and 0.378 m (1.8 kg/h) and falls to 0.313 and 0.306 m by hour 15.
+* **Time to the steady state.** None within 16 h. In residence times of the design (start bed
+  over solids fed, section 4: 17636 s at 1.35 kg/h, 13227 s at 1.8 kg/h) the runs cover 3.27 and
+  4.35 residence times; counted with the bed mass of the runs (the integral of solids fed over
+  bed solids mass on the hourly means, by hand) they cover 1.99 and 2.52. The mean residence time
+  at the end of the run, bed mass over solids fed, is 8.8 h (1.35 kg/h) and 6.6 h (1.8 kg/h).
+
+### 13.3 d50 and the spray rate
+
+**Within a run** (section 7, point 4; +-5 % around the level; 186 windows after 1800 s): the
+spray rate alone explains 3.5 % (1.35 kg/h) and 2.9 % (1.8 kg/h) of the variance of the rate of
+change of the bed d50, 0.8 % and 1.2 % for d10, 2.1 % and 2.6 % for d90, 2.8 % and 3.2 % for the
+product d50. Mean rate of the bed d50 16.84 and 19.28 um/h. No phase after a time of stationarity
+exists. The caveat of setting 20 holds: with +-5 % the spray rate spans too little to resolve an
+integrator within a run.
+
+**Pooled per hour over the two levels** (setting 20; 1.28 to 1.89 kg/h; 12 windows in hour 0
+from 1800 s, 24 after), bed d50:
+
+| Hour | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Mean rate [um/h] | 31.7 | 29.0 | 25.9 | 22.7 | 20.6 | 18.4 | 16.5 | 15.1 | 14.7 | 14.7 | 14.5 | 14.8 | 15.0 | 14.6 | 14.2 | 13.4 |
+| Slope [um/h per kg/h] | 17.9 | 14.3 | 11.1 | 7.5 | 4.8 | 2.6 | 0.7 | 2.0 | 5.9 | 7.5 | 6.0 | 6.2 | 5.4 | 2.7 | 1.9 | -2.5 |
+| R2 spray rate alone | 0.972 | 0.919 | 0.866 | 0.820 | 0.601 | 0.336 | 0.091 | 0.537 | 0.943 | 0.977 | 0.981 | 0.929 | 0.945 | 0.857 | 0.373 | 0.615 |
+
+Read with the mean rate, as setting 20 says:
+
+* In the first hours the level difference of 0.45 kg/h moves the rate of the bed d50 by about
+  8 um/h at a mean of 32 um/h (slope times 0.45, by hand); the hourly rates of the two runs in
+  hour 1 (26.9 and 34.4 um/h) stand nearly in the ratio of the levels (1.33). This is the
+  integrator of Befund 137.
+* From hour 4 to 7, while the discharge starts, the slope falls to near zero and the pooled R2
+  with it: the run at 1.8 kg/h starts to discharge earlier, and its d50 rate falls to that of the
+  run at 1.35 kg/h.
+* From hour 8 on the pooled R2 is high again (0.86 to 0.98 in hours 8 to 13), but on a small
+  effect: the slope of about 6 um/h per kg/h moves the rate by about 2.7 um/h between the levels at
+  a mean of about 14.7 um/h, while the rate itself stays far from zero. In this phase the d50 is
+  neither stationary nor an integrator in proportion to the level: most of its growth does not
+  depend on the level, a small part does.
+* For the product d50 the pooled R2 stays below 0.4 in every hour but hours 8 (0.650) and 15
+  (0.673); for the bed d10 it lies between 0.48 and 0.97 from hour 8 on, with a negative slope in
+  hours 8 to 14 (more spray, faster fall of d10); for the bed d90 it lies between 0.48 and 0.84
+  from hour 8 on.
+
+With two runs per hour, the pooled R2 rests on two levels; the windows within a level differ only
+by the excitation. A high pooled R2 thus says that the two levels are separated by more than the
+scatter within a run, not more.
+
+### 13.4 Mass balance
+
+Residual relative to inflow on Dyssol's time points: solids 1.77e-05 (1.35 kg/h) and 1.30e-05
+(1.8 kg/h), water -5.2e-07 and 2.7e-07, dry gas 3.2e-09 and 8.5e-10, heat -1.35e-05 and
+-1.30e-05. The share of the top class of the grid (1.6 mm) at the end is -2.8e-23 and 9.1e-12.
+Moisture of the bed at the end 0.0106 and 0.0111 kg/kg, exhaust 339.1 and 333.3 K in hour 15.
+
+### 13.5 Cost
+
+| Run | Wall [s] | Simulation [s] | Wall per process second [s] | Saved time points | Export (gz) [MB] | Peak [MiB] |
+|---|---|---|---|---|---|---|
+| `cls_A_135_seed7102` | 16503.1 | 16140.4 | 0.287 | 67536 | 229.9 | 3937 |
+| `cls_A_180_seed7102` | 12149.8 | 11744.9 | 0.211 | 51554 | 184.7 | 3042 |
+| `probe_A_090` (2 h) | 772.1 | 737.9 | 0.107 | 4549 | 14.7 | 535 |
+| `probe_A_180` (2 h) | 514.4 | 479.5 | 0.071 | 3043 | 10.4 | 445 |
+
+The two repetitions computed mostly side by side (two processes; from 13:38 to 17:01 together,
+before that `cls_A_135_seed7102` beside the main run). At 1.8 kg/h the full run cost 3.0 times
+the probe at the same level per process second (0.211 against 0.071 s); against the projection
+of the cut (0.172 s per process second, the probe at 0.9 kg/h times the factor 1.6) the two runs
+cost 1.7 and 1.2 times. The cost per process second rises over the run: the
+2-h probe does not measure it. **Peak memory grew about 7 times beyond the probe's** (3937 and
+3042 MiB against 535 and 445 MiB), as the long-run rule warns; with four processes at 3937 MiB
+the machine stays below 80 % of its RAM (31.2 GiB).
+
+**Budget.** Counted as elapsed time from the first `DyssolC` start (setting 21, 11:38:48) to the
+end of the last run (17:12:33, chain log `sprgran_classify_repeat_v1.log`): 5 h 33 min 45 s,
+within the 6 h. Counted as the sum of the sets (section 8): dry 398.9, diagnosis 515.8, variants
+385.6, probe 774.4, main 4657.6, repetitions 16503.1, 1271.9 and 12149.8 s (run walls of the
+artifact), 36657.1 s or 10.2 h; the sets overlapped from 12:36 on (setting 21). No start hung; the
+licence dialog did not appear.
+
+## 14. What stays open
+
+* The level 0.9 kg/h beyond 2 h: both attempts stalled (2.92 and 2.31 h).
+* The start bed N (700 um): no run got past 477.73 s of process time in the eight runs tried
+  (section 10.3: dry runs, diagnosis, four solver variants), so the memory of the start bed is
+  not measured.
+* The steady state itself: at 1.8 kg/h the bed d50 still rises by about 2 %/h after 16 h
+  (2.5 residence times with the bed mass of the run). How long the unit takes, or whether its d50
+  settles below the cut at all, is not answered by these runs.
+* The stalls: four of six attempts stood still at process times between 1.76 and 11.10 h, with
+  both seeds; the export is written only at the end of a job, so a stalled run leaves nothing.
+  Their cause is not examined.
+* One run per level: whether the two phases and their times repeat with another excitation is not
+  measured.
+
+## 15. Settings made alone, complete list
+
+| No. | Setting | Section |
+|---|---|---|
+| 1 to 15 | design (table of section 9) | 9 |
+| 16 | Four diagnostic runs at 1.35 kg/h before the probe | 10 |
+| 17 | Variants of the bed N and the rule that picks one (outcome: main run with A only) | 10.2, 10.3 |
+| 18 | Probe runs A at 0.9 and A at 1.8 kg/h | 10.3 |
+| 19 | Cut rule with the number of rounds from the number of runs | 10.3 |
+| 20 | Pooled regression per hour over the levels, beside the measure within a run | 11.1 |
+| 21 | Repetition beside the main run; budget counted as elapsed time from the first start | 12 |
+| 22 | The stage `repeat` takes ended and failed runs only, one process by default | 12 |
+| 23 | Wall-time limit of a repetition capped at the end of the budget | 12 |

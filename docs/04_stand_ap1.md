@@ -11648,3 +11648,73 @@ Full suite on the commit of the results (a5d35e2: document, lab-book entry, test
 ### Addendum (2026-12-16) to Befund 140: supplement entered at the merge; reading C is the authoritative reading; the entry and the addenda above are unchanged
 
 **Supplement entered at the merge (2026-12-16).** Number 140 and document 59 (`docs/59_dyssol_sprgran_transfer.md`), merge commit 4da4d74; the branch was released for the merge by the project lead on 2026-12-16 (document section 2.8), and the merge was ordered explicitly. **Summary, descriptive, with reading C as the authoritative one** (every number is one of the addenda above, of document sections 29, 32 and 34 and of the artifacts `dyssol_sprgran_transfer_analysis_v2` and `_v3`): (1) **Arm E_g (the three constants calibrated on the sizes alone) has an n* of 1 in all twelve cells;** arm F_g (E_g plus a learned residual) has an n* in all twelve cells, 1 in 8 and 2 in 4. (2) **Point 3' (point 3 read again with E_g and F_g): M-phys in all twelve cells.** (3) **The hybrid F_g is better than D** (fine-tuned network): better in 28 (GRU) and 22 (LSTM) of 48 paired tests, worse in none; D is worse than E_g in 38 and 29 tests, better in none. (4) **The first reading is superseded:** the reading of the entry above (arm E calibrated with the weighting of the design, dominated by the exhaust signals: gate open in 4 of 12 cells, an n* of E in 4 cells, M-ml in 8 cells, M-open in 3, M-phys in 1, growth G1) stays as the record of the first run and of what a calibration on the exhaust signals does, but it is not the reading of the study; the statement "grows with the sampling interval and the sampling error" holds only for it (with E_g and F_g among the arms the n* of every cell is 1, code G0, named without a reading). (5) **Restrictions:** on P-small the uncalibrated simulation meets the threshold without a plant run (0.78 to 0.95 of it), so the n* of 1 there is the smallest n of the grid, not a need; E_g does not describe the other signals (the product stream, the exhaust temperature); the check of the surface at the constants of E_g (64 direct runs, 0.9 % to 22.3 % of the limit, no set fails, no cell is marked) holds with less reserve than at the constants of E (up to 2.5 %) and covers eight points of the box, with a gap at a small heat loss that was not run by decision. (6) **Everything is a lower bound for the laboratory, on a placeholder:** the stock unit "Fluidized bed spray granulator" with the design of Befund 137 stands in for the simulation, the same unit with changed constants for the plant; no statement holds for a real granulator. (7) **Entered at the merge:** row 140 of docs/12 (section J), item 43 done, new open items 49 (calibration of every constant on the signal that identifies it, for the experiment plan) and 50 (minimum spray rate as an operating limit), and a README sentence; docs/08 version 6 is unchanged. Appendix A of the document (the note for docs/02) is **not entered again**: it was entered on 2026-12-02 (docs/12, item 47) and stays in the document as the proposal. The two lab-book entries at the end of this file (Befund 139 and Befund 140) were both kept at the merge.
+
+### Befund NN (2026-12-17): classifying discharge of the stock spray granulator of Dyssol (descriptive probe, placeholder) -- no steady size distribution within 16 h of process time at 1.35 and 1.8 kg/h; the bed d50 keeps rising by 13 to 16 um/h after the discharge has set in (2 %/h at the end, below the cut of 750 um); the integrator of Befund 137 holds in the first hours only; four of six attempts stood still, the level 0.9 kg/h and the start bed near the cut could not be computed
+
+**Question and source.** Task of 2026-12-17: with a classifying product discharge, does a steady
+size distribution set in, how fast, and is d50 then more than an integrator of the spray rate?
+Background: in Befund 137 the classifying modes discharged almost nothing because the start bed
+(400 um) lay far below the cut. Descriptive probe: no training, no pre-registered reading.
+Document `docs/NN_dyssol_sprgran_classify_probe.md` (design committed before the first run,
+6c6d06a; outcome in section 13).
+
+**Placeholder.** The stock unit "Fluidized bed spray granulator" of Dyssol 1.6.0 with the design of
+Befund 137/140 (2.0 kg bed of sand, bottom spray, tolerances 1e-5/1e-8, size grid of Befund 140).
+No statement holds for a real granulator.
+
+**Design.** Mode "Target bed height" (the only classifying mode of the unit whose cut size is a
+parameter, from the help of the unit; the zig-zag mode computes it), cut size 750 um, set bed
+height 0.25 m. Start bed A (400 um) and N (700 um, same mass); three spray levels 0.9 / 1.35 /
+1.8 kg/h with +-5 % around the level in the moving form "fast", gas constant at 363.15 K and
+0.031 kg/s; 16 h of process time. Stationarity (setting 9): hourly window means, every change
+within 0.5 % to the end and at least three windows, for d10/d50/d90 and mass of the bed and d50
+of the product. Regression of the rate of change of d50 on the spray rate as in docs/56, within a
+run and (setting 20, made before any data of the main run) pooled over the levels per hour.
+
+**Runs.** Dry run: every run from N stood still at 292 to 383 s; diagnosis and four solver
+variants (settings 16 and 17): no run from N got past 477.73 s, so the main run was made with A
+alone at the three levels (rule of setting 17). Probe: A at 0.9 and 1.8 kg/h over 2 h, 772.1 and
+514.4 s of wall time; the cut rule kept the 16 h. Main run: all three runs stood still (0.9 kg/h at
+10522.17 s, 1.35 kg/h at 6327.76 s, 1.8 kg/h at 39949.73 s of process time) and left no export.
+One repetition each with seed 7102 (setting 15): 0.9 kg/h stood still again at 8306.14 s; **1.35
+and 1.8 kg/h finished** (16503.1 and 12149.8 s of wall time). Every statement below rests on these
+two runs, one per level.
+
+**Result (descriptive).** (1) **No steady state within 16 h**: no quantity of the criterion meets
+it in either run, none oscillates. 16 h are 3.27 and 4.35 residence times of the design (start
+bed over solids fed), 1.99 and 2.52 counted with the bed mass of the runs (by hand from the hourly
+means). (2) **Two phases.** For 6 to 8 h the bed fills (to 3.756 kg at 1.35 kg/h, 3.953 kg at
+1.8 kg/h) and discharges little; then the product flow levels off at 0.74 to 0.75 and 0.82 to 0.84
+of the solids fed and the bed mass falls by 0.6 to 1.0 %/h. The set bed height of 0.25 m is never
+reached (0.306 to 0.378 m). (3) **The bed d50 keeps rising**: 13.1 to 14.0 um/h (1.35 kg/h) and
+13.6 to 16.3 um/h (1.8 kg/h) in hours 8 to 15, after 26.9 and 34.4 um/h in hour 1; at the end
+675.2 and 717.5 um, below the cut, about 2 %/h. The bed distribution widens: d90 rises faster than
+d50, d10 falls from hour 14 and hour 11 on. (4) **d50 and the spray rate.** Within a run (+-5 %)
+the spray rate alone explains 3.5 % and 2.9 % of the variance of the rate of the bed d50 (too
+little span to resolve anything, caveat of setting 20). Pooled over the two levels per hour: R2
+0.97 in hour 0, falling to 0.09 in hour 6 while the discharge sets in, and 0.86 to 0.98 in hours
+8 to 13 again; the slope falls from 17.9 to about 6 um/h per kg/h. In the first hours the rate
+follows the level nearly in proportion (the integrator of Befund 137); from hour 8 on the level
+moves it by about 2.7 um/h at a mean of about 14.7 um/h: most of the growth does not depend on the
+level. Two runs per hour: a high pooled R2 says only that the two levels are separated by more
+than the scatter within a run. (5) Balances: solids 1.8e-05 and 1.3e-05 of the inflow, water,
+dry gas and heat at most 1.35e-05.
+
+**Cost.** 0.287 and 0.211 s of wall time per process second (mostly two processes at once), 1.7
+and 1.2 times the projection from the 2-h probe; at 1.8 kg/h 3.0 times the probe at the same
+level. Peak 3937 and 3042 MiB, about 7 times the probe. Budget: 5 h 33 min 45 s elapsed from the
+first start of `DyssolC` (setting 21); the sets summed are 10.2 h because they overlapped. No start
+hung.
+
+**Open.** The level 0.9 kg/h beyond 2 h; the start bed N and with it the memory of the start bed;
+the steady state itself (at 1.8 kg/h the d50 still rises by about 2 %/h after 16 h); the cause of
+the stalls (four of six attempts, at 1.76 to 11.10 h, with both seeds; a stalled run leaves no
+export); a second run per level. Settings 16 to 23 were made without the project lead (document
+section 15).
+
+**Code and artifacts.** `src/twinlink_ml/dyssol_dynamic/spray_classify.py`, driver
+`scripts/run_dyssol_sprgran_classify_probe.py`, tests `tests/test_dyssol_sprgran_classify.py`,
+config `conf/dyssol_dynamic/dyssol_sprgran_classify_probe.yaml`, artifact
+`artifacts/runs/dyssol_sprgran_classify_probe_v1.json` (1996f4d); run folders under
+`C:/twinlink_runs/dyssol-sprgran-classify-probe/`. Branch `dyssol-sprgran-classify-probe`, not
+merged; document number and finding number are assigned by the managing session.
