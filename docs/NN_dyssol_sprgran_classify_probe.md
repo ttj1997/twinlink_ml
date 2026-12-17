@@ -313,3 +313,31 @@ task (tolerances 1e-5/1e-8) and is named as such in the summary and the report. 
 the main run is made with the bed A alone at the three levels (three runs, one round, the cut
 rule with one round), the start bed N is reported as not computable with this unit, and the
 question of the memory of the start bed stays open.
+
+### 10.3 Outcome of the variants and what follows (settings 18 and 19, before the probe)
+
+Set `variants_v1` at 1335a43, 385.6 s for the set. **All four variants stood still**, each
+stopped by the live rule after its last process time had been printed 61 times:
+
+| Run | Last process time printed [s] | Wall [s] |
+|---|---|---|
+| `var_N_sd100_135` (sd 100 um) | 282.08 | 385.6 |
+| `var_N_minliq1e5_135` (`Min liquid mass` 1e-5 kg) | 281.91 | 335.5 |
+| `var_N_abs1e9_135` (absolute tolerance 1e-9) | 141.52 | 345.5 |
+| `var_N_rel1e4_135` (relative tolerance 1e-4) | 477.73 | 345.5 |
+
+By the rule of section 10.2: **the main run is made with the start bed A alone at the three
+levels; the start bed N is not computable with this unit** in any of the eight runs tried
+(three levels, const holdup, a dry start, four single changes), nor was state C (Befund 137 and
+`diag_C_bh_135`). The question of the memory of the start bed (task: two start beds) stays open.
+
+**Setting 18: probe runs A at 0.9 and A at 1.8 kg/h** (`PROBE_RUNS`) instead of A at 0.9 and N at
+1.8: the bed of the main run at both ends of the band.
+
+**Setting 19: the cut rule with the number of rounds from the number of runs.** Three main runs
+with at most four processes are one round (`main_duration(..., runs=3)`: three processes, one
+round; the factor 1.6 of four processes is kept as it is, conservative). The wall time of the
+sets `diag_v1` and `variants_v1` (515.8 s and 385.6 s) counts as used, with that of the dry run
+(398.9 s) and the probe.
+
+Dyssol wall time used before the probe: 398.9 + 515.8 + 385.6 = 1300.3 s (21.7 min) of the 6 h.

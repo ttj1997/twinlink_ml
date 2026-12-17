@@ -75,8 +75,13 @@ MAIN_DURATION_S = 57600.0
 1.26e-4 kg/s = 4.4 h, from the design of Befund 137)."""
 PROBE_DURATION_S = 7200.0
 DRY_DURATION_S = 600.0
-PROBE_RUNS = (("A", 0.9), ("N", 1.8))
-"""The two runs of the probe: both start beds, the two ends of the spray band."""
+MAIN_BEDS = ("A",)
+"""Start beds of the main run. Designed as A and N; N is dropped by the rule of setting 17
+(section 10.2 of the design document): every start bed other than A stalled with this unit, N
+also with each of four single changes."""
+PROBE_RUNS = (("A", 0.9), ("A", 1.8))
+"""The two runs of the probe: the bed A at the two ends of the spray band (designed as A at 0.9
+and N at 1.8 kg/h; N dropped by setting 17)."""
 
 
 def classify_setup(start_bed: str, discharge: str = DISCHARGE) -> SprayGranulatorSetup:
@@ -180,11 +185,13 @@ def run_name(start_bed: str, level_kg_per_h: float, prefix: str = "cls") -> str:
     return f"{prefix}_{start_bed}_{round(100 * level_kg_per_h):03d}"
 
 
-def main_runs(duration_s: float, wall_limit_s: float | None) -> tuple[ClassifyRun, ...]:
-    """Six runs: two start beds times three spray levels."""
+def main_runs(
+    duration_s: float, wall_limit_s: float | None, beds: tuple[str, ...] | None = None
+) -> tuple[ClassifyRun, ...]:
+    """The start beds of the main run (:data:`MAIN_BEDS` unless given) times three levels."""
     return tuple(
         ClassifyRun(run_name(bed, level), "main", bed, level, duration_s, wall_limit_s=wall_limit_s)
-        for bed in START_BEDS
+        for bed in (MAIN_BEDS if beds is None else beds)
         for level in LEVELS_KG_PER_H
     )
 
@@ -193,7 +200,7 @@ def dry_runs() -> tuple[ClassifyRun, ...]:
     """The six runs of the main run cut to 600 s; stopped after 2 s per process second + 2 min."""
     return tuple(
         replace(run, name=run_name(run.start_bed, run.level_kg_per_h, "dry"), pool="dry")
-        for run in main_runs(DRY_DURATION_S, 2.0 * DRY_DURATION_S + 120.0)
+        for run in main_runs(DRY_DURATION_S, 2.0 * DRY_DURATION_S + 120.0, tuple(START_BEDS))
     )
 
 
@@ -426,8 +433,6 @@ RESERVE_WALL_S = 1800.0
 CONTENTION_FACTOR = 1.6
 """Wall time of a run among four processes over that of a run alone: 122.8 s / 76.5 s in Befund
 137 (docs/56, section 12). Applied to the probe's runs, which ran two at once (conservative)."""
-ROUNDS = 2
-"""Six runs with at most four processes: two rounds."""
 MAX_PROCESSES = 4
 MEMORY_SHARE = 0.8
 LIMIT_FACTOR = 3.0
@@ -443,31 +448,36 @@ def main_duration(
     peak_bytes: int,
     memory_bytes: int | None,
     duration_s: float = MAIN_DURATION_S,
+    runs: int | None = None,
 ) -> dict[str, Any]:
     """The cut rule, fixed before the main run.
 
     ``probe_wall_per_process_s``: the largest wall time per process second of the probe runs.
-    The main run is projected as ``ROUNDS * CONTENTION_FACTOR * probe_wall_per_process_s * T``.
+    The main run is projected as ``rounds * CONTENTION_FACTOR * probe_wall_per_process_s * T``
+    with ``rounds`` the number of main runs over the number of processes, rounded up (designed:
+    six runs, two rounds; after setting 17 three runs, one round).
     If that does not fit into the budget left (``BUDGET_WALL_S - used_wall_s - RESERVE_WALL_S``),
     the process time is cut to the largest whole number of hours that fits, but not below the
     2 h of the probe; if even that does not fit, the main run does not start (``stop``). The
     number of processes is four unless four peaks exceed 80 % of the memory.
     """
+    runs = len(MAIN_BEDS) * len(LEVELS_KG_PER_H) if runs is None else runs
+    processes = min(MAX_PROCESSES, runs)
+    if memory_bytes is not None:
+        while processes > 1 and processes * peak_bytes > MEMORY_SHARE * memory_bytes:
+            processes -= 1
+    rounds = math.ceil(runs / processes)
     remaining = BUDGET_WALL_S - used_wall_s - RESERVE_WALL_S
     per_s = CONTENTION_FACTOR * probe_wall_per_process_s
 
     def projected(seconds: float) -> float:
-        return ROUNDS * per_s * seconds
+        return rounds * per_s * seconds
 
     chosen = duration_s
     if projected(duration_s) > remaining:
-        chosen = 3600.0 * math.floor(remaining / (ROUNDS * per_s) / 3600.0)
+        chosen = 3600.0 * math.floor(remaining / (rounds * per_s) / 3600.0)
     stop = chosen < PROBE_DURATION_S or projected(PROBE_DURATION_S) > remaining
-    processes = MAX_PROCESSES
-    if memory_bytes is not None:
-        while processes > 1 and processes * peak_bytes > MEMORY_SHARE * memory_bytes:
-            processes -= 1
-    limit = min(max(LIMIT_FACTOR * per_s * chosen, MIN_LIMIT_S), remaining / ROUNDS)
+    limit = min(max(LIMIT_FACTOR * per_s * chosen, MIN_LIMIT_S), remaining / rounds)
     return {
         "budget_wall_s": BUDGET_WALL_S,
         "used_wall_s": used_wall_s,
@@ -483,6 +493,8 @@ def main_duration(
         "projected_main_wall_s": None if stop else projected(chosen),
         "wall_limit_s": None if stop else limit,
         "processes": processes,
+        "runs": runs,
+        "rounds": rounds,
         "peak_bytes": peak_bytes,
         "memory_bytes": memory_bytes,
     }

@@ -20,7 +20,6 @@ from twinlink_ml.dyssol_dynamic.spray_classify import (
     MAIN_DURATION_S,
     MIN_LIMIT_S,
     RESERVE_WALL_S,
-    ROUNDS,
     START_BEDS,
     STEADY_QUANTITIES,
     ClassifyRun,
@@ -136,7 +135,12 @@ def test_plan_moves_the_spray_rate_around_its_level_and_holds_the_gas(level: flo
 
 
 def test_runs_with_the_same_level_share_the_plan() -> None:
-    runs = main_runs(MAIN_DURATION_S, 3600.0)
+    assert [run.name for run in main_runs(MAIN_DURATION_S, 3600.0)] == [
+        "cls_A_090",
+        "cls_A_135",
+        "cls_A_180",
+    ]
+    runs = main_runs(MAIN_DURATION_S, 3600.0, ("A", "N"))
     assert len(runs) == 6
     assert len({run.name for run in runs}) == 6
     for level in LEVELS_KG_PER_H:
@@ -152,7 +156,7 @@ def test_dry_probe_and_repeat_runs() -> None:
     probe = probe_runs()
     assert [(run.start_bed, run.level_kg_per_h, run.duration_s) for run in probe] == [
         ("A", 0.9, 7200.0),
-        ("N", 1.8, 7200.0),
+        ("A", 1.8, 7200.0),
     ]
     again = repeat_run(main_runs(MAIN_DURATION_S, 3600.0)[0])
     assert again.seed == 7102 and again.name == "cls_A_090_seed7102" and again.pool == "repeat"
@@ -172,7 +176,7 @@ def test_diagnostic_runs_change_one_thing_each() -> None:
     assert nb.bed_solids_kg == n.bed_solids_kg
     assert runs["diag_N_bh_135_250s"].duration_s == 250.0
     assert runs["diag_N_bh_135_250s"].setup() == n
-    assert len(main_runs(MAIN_DURATION_S, None)) == 6  # the diagnostic beds are not in the main run
+    assert {run.start_bed for run in main_runs(MAIN_DURATION_S, None)} == {"A"}
 
 
 def test_variant_runs_change_one_field_of_n_each() -> None:
@@ -273,22 +277,25 @@ def test_the_planned_duration_is_kept_when_the_projection_fits() -> None:
     decision = main_duration(0.02, 1200.0, 500 * 2**20, 32 * 2**30)
     assert not decision["cut"] and not decision["stop"]
     assert decision["duration_s"] == MAIN_DURATION_S
-    projected = ROUNDS * CONTENTION_FACTOR * 0.02 * MAIN_DURATION_S
+    assert (decision["runs"], decision["processes"], decision["rounds"]) == (3, 3, 1)
+    projected = CONTENTION_FACTOR * 0.02 * MAIN_DURATION_S
     assert decision["projected_main_wall_s"] == pytest.approx(projected)
     assert decision["wall_limit_s"] == pytest.approx(3.0 * CONTENTION_FACTOR * 0.02 * 57600.0)
-    assert decision["processes"] == 4
+    six = main_duration(0.02, 1200.0, 500 * 2**20, 32 * 2**30, runs=6)
+    assert (six["processes"], six["rounds"]) == (4, 2)
+    assert six["projected_main_wall_s"] == pytest.approx(2.0 * projected)
 
 
 def test_the_duration_is_cut_to_whole_hours_that_fit() -> None:
     used = 3600.0
     remaining = BUDGET_WALL_S - used - RESERVE_WALL_S
     per_s = 0.2
-    decision = main_duration(per_s, used, 500 * 2**20, None)
+    decision = main_duration(per_s, used, 500 * 2**20, None, runs=6)
     assert decision["cut"] and not decision["stop"]
-    hours = math.floor(remaining / (ROUNDS * CONTENTION_FACTOR * per_s) / 3600.0)
+    hours = math.floor(remaining / (2 * CONTENTION_FACTOR * per_s) / 3600.0)
     assert decision["duration_s"] == 3600.0 * hours
     assert decision["projected_main_wall_s"] <= remaining
-    assert MIN_LIMIT_S <= decision["wall_limit_s"] <= remaining / ROUNDS
+    assert MIN_LIMIT_S <= decision["wall_limit_s"] <= remaining / 2
 
 
 def test_the_main_run_stops_when_two_hours_do_not_fit() -> None:
@@ -298,4 +305,4 @@ def test_the_main_run_stops_when_two_hours_do_not_fit() -> None:
 
 def test_memory_rule_reduces_the_processes() -> None:
     decision = main_duration(0.02, 0.0, 10 * 2**30, 32 * 2**30)
-    assert decision["processes"] == 2
+    assert (decision["processes"], decision["rounds"]) == (2, 2)

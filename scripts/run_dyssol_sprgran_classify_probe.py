@@ -22,8 +22,9 @@ Stages
     The four runs of the diagnosis after the dry run (section 10 of the design), four at once.
 ``--stage runs --set variants --name <folder>``
     Four single changes of the bed N after the diagnosis (section 10 of the design), four at once.
-``--stage cut --dry-name <folder> --probe-name <folder>``
-    No Dyssol run. The cut rule of the design from the records of dry run and probe; writes
+``--stage cut --dry-name <folder> --probe-name <folder> [--extra-names <folders>]``
+    No Dyssol run. The cut rule of the design from the records of dry run and probe (the wall
+    time of the sets in ``--extra-names``, diagnosis and variants, counts as used); writes
     ``cut.json`` into the probe folder and prints the entries for the YAML.
 ``--stage pack --name <main folder> --dry-name <folder> --probe-name <folder> --artifact <name> [--repeat-name <folder>]``
     No Dyssol run. Stationarity, regressions, hourly tables, size distributions at every hour,
@@ -167,7 +168,16 @@ def group_wall(out: Path, group: str) -> float:
     return float(base.read_json(out / f"group_{group}.json")["wall_s"])
 
 
-def stage_cut(dry: Path, probe: Path) -> None:
+def extra_walls(folders: list[Path]) -> dict[str, float]:
+    """Wall time of every set in further folders (diagnosis, variants): part of the budget."""
+    return {
+        f"{folder.name}/{path.stem}": float(base.read_json(path)["wall_s"])
+        for folder in folders
+        for path in sorted(folder.glob("group_*.json"))
+    }
+
+
+def stage_cut(dry: Path, probe: Path, extra: list[Path]) -> None:
     dry_records = records_of(dry, list(dry_runs()))
     probe_records = records_of(probe, list(probe_runs()))
     if len(probe_records) != len(probe_runs()) or any(failed(r) for r in probe_records.values()):
@@ -178,9 +188,14 @@ def stage_cut(dry: Path, probe: Path) -> None:
         for r in (*dry_records.values(), *probe_records.values())
         if r.get("run", {}).get("peak_bytes")
     ]
-    used = group_wall(dry, "dry") + group_wall(probe, "probe")
+    walls = {
+        "dry": group_wall(dry, "dry"),
+        "probe": group_wall(probe, "probe"),
+        **extra_walls(extra),
+    }
     memory = next(iter(probe_records.values())).get("memory_total_bytes")
-    decision = main_duration(per_s, used, max(peaks), memory)
+    decision = main_duration(per_s, sum(walls.values()), max(peaks), memory)
+    decision["used_wall_s_by_set"] = walls
     decision["dry_runs_failed"] = sorted(n for n, r in dry_records.items() if failed(r))
     decision["dry_runs"] = len(dry_records)
     chain.write_json(probe / "cut.json", decision)
@@ -297,6 +312,7 @@ def stage_pack(
     probe_name: str,
     artifact: str,
     repeat_name: str | None,
+    extra_names: list[str],
 ) -> None:
     out, dry, probe = (base.output_dir(n) for n in (name, dry_name, probe_name))
     main = load_config()["main"]
@@ -368,6 +384,15 @@ def stage_pack(
             for n, r in records_of(probe, list(probe_runs())).items()
         },
         "cut": base.read_json(probe / "cut.json"),
+        "diagnosis": {
+            extra: {
+                path.stem: cost(base.read_json(path))
+                for path in sorted(base.output_dir(extra).glob("*.json"))
+                if path.stem not in ("database",) and not path.stem.startswith("group_")
+            }
+            for extra in extra_names
+        },
+        "extra_set_walls": extra_walls([base.output_dir(n) for n in extra_names]),
         "groups": {
             group: base.read_json(folder / f"group_{group}.json")
             for group, folder in (("dry", dry), ("probe", probe), ("main", out))
@@ -388,6 +413,12 @@ def main() -> None:
     parser.add_argument("--probe-name")
     parser.add_argument("--main-name", help="runs --set repeat: folder of the main run")
     parser.add_argument("--repeat-name", help="pack: folder of the repetitions, if any")
+    parser.add_argument(
+        "--extra-names",
+        nargs="*",
+        default=[],
+        help="cut, pack: folders of the diagnosis and the variants (their wall time counts)",
+    )
     parser.add_argument("--artifact")
     parser.add_argument("--resume", action="store_true")
     args = parser.parse_args()
@@ -401,11 +432,19 @@ def main() -> None:
     elif args.stage == "cut":
         if not (args.dry_name and args.probe_name):
             raise SystemExit("--dry-name and --probe-name are required for --stage cut")
-        stage_cut(base.output_dir(args.dry_name), base.output_dir(args.probe_name))
+        extra = [base.output_dir(n) for n in args.extra_names]
+        stage_cut(base.output_dir(args.dry_name), base.output_dir(args.probe_name), extra)
     else:
         if not (args.name and args.dry_name and args.probe_name and args.artifact):
             raise SystemExit("--name, --dry-name, --probe-name and --artifact are required")
-        stage_pack(args.name, args.dry_name, args.probe_name, args.artifact, args.repeat_name)
+        stage_pack(
+            args.name,
+            args.dry_name,
+            args.probe_name,
+            args.artifact,
+            args.repeat_name,
+            args.extra_names,
+        )
 
 
 if __name__ == "__main__":
