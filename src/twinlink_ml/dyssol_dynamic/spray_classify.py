@@ -142,6 +142,8 @@ class ClassifyRun:
     seed: int = SEED
     wall_limit_s: float | None = None
     discharge: str = DISCHARGE
+    overrides: tuple[tuple[str, Any], ...] = ()
+    """Fields of :class:`SprayGranulatorSetup` that differ (variants of the diagnosis)."""
 
     def __post_init__(self) -> None:
         if self.start_bed not in BEDS:
@@ -150,7 +152,7 @@ class ClassifyRun:
             raise ValueError(f"level_kg_per_h must be one of {LEVELS_KG_PER_H}")
 
     def setup(self) -> SprayGranulatorSetup:
-        return classify_setup(self.start_bed, self.discharge)
+        return replace(classify_setup(self.start_bed, self.discharge), **dict(self.overrides))
 
     def plan(self) -> ExcitationPlan:
         return classify_plan(self.level_kg_per_h, self.seed, self.duration_s)
@@ -235,6 +237,34 @@ def diagnostic_runs() -> tuple[ClassifyRun, ...]:
         ClassifyRun("diag_C_bh_135", "diag", "C", 1.35, DRY_DURATION_S, wall_limit_s=limit),
         ClassifyRun("diag_NB_bh_135", "diag", "NB", 1.35, DRY_DURATION_S, wall_limit_s=limit),
         ClassifyRun("diag_N_bh_135_250s", "diag", "N", 1.35, 250.0, wall_limit_s=limit),
+    )
+
+
+VARIANTS: dict[str, tuple[tuple[str, Any], ...]] = {
+    "sd100": (("bed_diameter_sd_m", 1.0e-4),),
+    "minliq1e5": (("min_liquid_mass_kg", 1.0e-5),),
+    "abs1e9": (("absolute_tolerance", 1.0e-9),),
+    "rel1e4": (("relative_tolerance", 1.0e-4),),
+}
+"""Single changes of the bed N after the diagnosis (section 10 of the design), in the order of
+preference: the width of its distribution (changes N only), the unit's ``Min liquid mass`` (a
+stabiliser of the drying, 1e-4 kg by default), the absolute and the relative tolerance."""
+
+
+def variant_runs() -> tuple[ClassifyRun, ...]:
+    """N at 1.35 kg/h for 600 s with one change of :data:`VARIANTS` each, four at once."""
+    limit = 2.0 * DRY_DURATION_S + 120.0
+    return tuple(
+        ClassifyRun(
+            f"var_N_{key}_135",
+            "variants",
+            "N",
+            1.35,
+            DRY_DURATION_S,
+            wall_limit_s=limit,
+            overrides=fields,
+        )
+        for key, fields in VARIANTS.items()
     )
 
 

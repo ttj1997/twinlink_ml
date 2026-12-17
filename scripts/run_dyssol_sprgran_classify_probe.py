@@ -20,6 +20,8 @@ Stages
     whose last process time is printed more than 60 times is stopped while it runs.
 ``--stage runs --set diag --name <folder>``
     The four runs of the diagnosis after the dry run (section 10 of the design), four at once.
+``--stage runs --set variants --name <folder>``
+    Four single changes of the bed N after the diagnosis (section 10 of the design), four at once.
 ``--stage cut --dry-name <folder> --probe-name <folder>``
     No Dyssol run. The cut rule of the design from the records of dry run and probe; writes
     ``cut.json`` into the probe folder and prints the entries for the YAML.
@@ -70,13 +72,14 @@ from twinlink_ml.dyssol_dynamic.spray_classify import (  # noqa: E402
     repeat_run,
     run_name,
     stationarity,
+    variant_runs,
     window_means,
 )
 from twinlink_ml.dyssol_dynamic.spray_granulator import SPRAY_RATE  # noqa: E402
 
 chain = base.chain
 CONFIG = ROOT / "conf" / "dyssol_dynamic" / "dyssol_sprgran_classify_probe.yaml"
-SETS = ("dry", "diag", "probe", "main", "repeat")
+SETS = ("dry", "diag", "variants", "probe", "main", "repeat")
 RATE_TARGETS = ("bed_d50_m", "bed_d10_m", "bed_d90_m", "product_d50_m")
 SNAPSHOT_S = 3600.0
 HOURLY = (
@@ -114,6 +117,8 @@ def stage_runs(out: Path, which: str, resume: bool, main_name: str | None) -> No
         runs = list(dry_runs())
     elif which == "diag":
         runs = list(diagnostic_runs())
+    elif which == "variants":
+        runs = list(variant_runs())
     elif which == "probe":
         runs, workers = list(probe_runs()), 2
     elif which == "main":

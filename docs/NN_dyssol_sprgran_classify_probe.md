@@ -273,3 +273,43 @@ What follows from them for the start bed N is decided after they ran and entered
 here, before the probe; the start bed A, the levels, the excitation, the discharge and the
 tolerances of the task stay unchanged unless the diagnosis leaves no other way, in which case the
 change is a setting with its reason and goes into the report.
+
+### 10.1 Outcome of the diagnosis (set `diag_v1` at 874df17, 515.8 s for the set)
+
+| Run | Outcome | Last process time printed [s] (times) |
+|---|---|---|
+| `diag_N_ch_135` (N, const holdup) | **stood still**, stopped by the live rule after 515.8 s of wall time | 310.92 (61) |
+| `diag_C_bh_135` (state C, 450 um) | **stood still** | 337.50 (61) |
+| `diag_NB_bh_135` (N, 333.15 K, 1 % liquid) | **stood still** | 377.77 (61) |
+| `diag_N_bh_135_250s` (N, 250 s) | finished in 22.8 s, no message | -- |
+
+So the stall is not the classifying discharge (N sticks with const holdup), not the start
+moisture (NB starts at 1 % liquid and sticks), and not the nearness to the cut (C at 450 um
+sticks). In the 250 s export of N nothing approaches a bound: bed height 0.287 m at the start,
+0.160 m after 30 s (below `h_bed_set`, the coarse bed expands less), product 0.069 g/s against
+0.113 g/s fed, bed moisture 0.0529 -> 0.0115 kg/kg, exhaust temperature 307 -> 332 K, the bed
+d50 700.0 -> 703.1 um. The stalls (292 to 383 s in seven runs) come at the end of the thermal
+start-up and the drying of the bed to just above `X_eq`. Every start bed tried other than the
+distribution of state A stalls there, with the tolerances of the task; the unit ships without
+source, so the cause cannot be looked up (question to the supplier of the unit, docs/56, section 16).
+
+### 10.2 Variants of the bed N and the rule that picks one (setting 17, before they run)
+
+One batch of four runs, N at 1.35 kg/h for 600 s, one change each (`spray_classify.VARIANTS`, set
+`variants`):
+
+| Run | Change |
+|---|---|
+| `var_N_sd100_135` | standard deviation of the start bed 100 um instead of 50 um |
+| `var_N_minliq1e5_135` | `Min liquid mass` 1e-5 kg instead of the unit default 1e-4 kg |
+| `var_N_abs1e9_135` | absolute tolerance 1e-9 instead of 1e-8 |
+| `var_N_rel1e4_135` | relative tolerance 1e-4 instead of 1e-5 |
+
+Rule, fixed before the batch: the first variant in this order that finishes is taken. The width
+changes the bed N only and keeps its mean at 700 um; it is taken for N alone. Any of the other
+three changes the unit or its solver; it would be taken for all six runs, so that A and N stay
+comparable, and the dry run of A is repeated with it before the probe; it is a deviation from the
+task (tolerances 1e-5/1e-8) and is named as such in the summary and the report. If none finishes,
+the main run is made with the bed A alone at the three levels (three runs, one round, the cut
+rule with one round), the start bed N is reported as not computable with this unit, and the
+question of the memory of the start bed stays open.

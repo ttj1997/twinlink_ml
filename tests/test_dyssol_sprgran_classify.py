@@ -36,6 +36,7 @@ from twinlink_ml.dyssol_dynamic.spray_classify import (
     repeat_run,
     stationarity,
     steady_from,
+    variant_runs,
     window_means,
 )
 from twinlink_ml.dyssol_dynamic.spray_granulator import (
@@ -172,6 +173,24 @@ def test_diagnostic_runs_change_one_thing_each() -> None:
     assert runs["diag_N_bh_135_250s"].duration_s == 250.0
     assert runs["diag_N_bh_135_250s"].setup() == n
     assert len(main_runs(MAIN_DURATION_S, None)) == 6  # the diagnostic beds are not in the main run
+
+
+def test_variant_runs_change_one_field_of_n_each() -> None:
+    n = classify_setup("N")
+    changed = set()
+    for run in variant_runs():
+        setup = run.setup()
+        differing = {
+            name for name in n.__dataclass_fields__ if getattr(setup, name) != getattr(n, name)
+        }
+        assert len(differing) == 1
+        changed |= differing
+    assert changed == {
+        "bed_diameter_sd_m",
+        "min_liquid_mass_kg",
+        "absolute_tolerance",
+        "relative_tolerance",
+    }
 
 
 def test_residence_time_at_the_nominal_rate_is_that_of_befund_137() -> None:
