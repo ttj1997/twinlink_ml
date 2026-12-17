@@ -239,3 +239,37 @@ documented for a decision of the project lead.
 | 13 | Projection with the factor 1.6 of Befund 137, two rounds, 30 min kept back | | 6 |
 | 14 | Wall-time limit 3 times the projection, 30 min to `R / 2` | | 6 |
 | 15 | One repetition with seed 7102 for a run that stuck or hit its limit | | 5 |
+
+## 10. Dry run and the diagnosis it calls for (2026-12-17, before the probe)
+
+Dry run `dry_v1` at 6c6d06a (records in `C:/twinlink_runs/dyssol-sprgran-classify-probe/dry_v1/`),
+six runs of 600 s, four processes, 398.9 s for the set:
+
+| Run | Outcome | Wall [s] | Last process time printed [s] (times) | Peak [MiB] |
+|---|---|---|---|---|
+| `dry_A_090`, `dry_A_135`, `dry_A_180` | finished, no message; bed d50 400.0 -> 403.3 / 404.9 / 406.5 um, bed solids 2.000 -> 2.033 / 2.056 / 2.078 kg | 28.2 to 28.8 | -- | 274 to 275 |
+| `dry_N_090` | **stood still**, stopped by the live rule | 335.4 | 382.94 (61) | 263 |
+| `dry_N_135` | **stood still** | 370.4 | 370.56 (61) | 277 |
+| `dry_N_180` | **stood still** | 350.4 | 291.62 (61) | 268 |
+
+All three runs from the bed near the cut stopped advancing between 292 and 383 s of process time;
+none wrote an export (Dyssol writes it at the end of a job). This repeats what Befund 137 saw for
+state C (as A with a mean of 450 um, constant inputs): stuck within 601 s in all three discharge
+modes, const holdup included (docs/56, section 7). Every finished run of Befund 137 and Befund 140
+started from the size distribution of state A.
+
+The probe of section 5 contains `probe_N_180`, which would stick. **Setting 16: before the probe,
+four diagnostic runs at 1.35 kg/h** (`spray_classify.diagnostic_runs`, set `diag`, four at once,
+600 s, limit 1320 s), each changing one thing against `dry_N_135`:
+
+| Run | Change | Question |
+|---|---|---|
+| `diag_N_ch_135` | discharge const holdup | does N stick without the classifying discharge? |
+| `diag_C_bh_135` | start bed C of Befund 137 (450 um) | does a bed other than A stick in this mode with this excitation? |
+| `diag_NB_bh_135` | N at 333.15 K with 1 % liquid (temperature and liquid of state B) | does the drying of the start bed matter? |
+| `diag_N_bh_135_250s` | process time 250 s | an export of N shortly before the time it stuck (370.6 s) |
+
+What follows from them for the start bed N is decided after they ran and entered as a setting
+here, before the probe; the start bed A, the levels, the excitation, the discharge and the
+tolerances of the task stay unchanged unless the diagnosis leaves no other way, in which case the
+change is a setting with its reason and goes into the report.

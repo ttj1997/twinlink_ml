@@ -63,6 +63,13 @@ START_BEDS: dict[str, tuple[float, float, float]] = {
 """Bed temperature [K], liquid fraction and mean diameter [m] (standard deviation 50 um as in
 Befund 137); the same solids mass of 2.0 kg. A is state A of Befund 137, N ("near the cut") has
 a mean of 700 um, 50 um below the cut size of 750 um."""
+DIAGNOSTIC_BEDS: dict[str, tuple[float, float, float]] = {
+    "C": (313.15, 0.05, 4.5e-4),
+    "NB": (333.15, 0.01, 7.0e-4),
+}
+"""Beds of the diagnosis after the dry run (section 10 of the design document): C is state C of
+Befund 137 (as A with a mean of 450 um), NB is N with the temperature and liquid of state B."""
+BEDS = {**START_BEDS, **DIAGNOSTIC_BEDS}
 MAIN_DURATION_S = 57600.0
 """16 h of process time, about 3.6 residence times of the solids at 1.5 kg/h (2 kg over
 1.26e-4 kg/s = 4.4 h, from the design of Befund 137)."""
@@ -72,15 +79,15 @@ PROBE_RUNS = (("A", 0.9), ("N", 1.8))
 """The two runs of the probe: both start beds, the two ends of the spray band."""
 
 
-def classify_setup(start_bed: str) -> SprayGranulatorSetup:
+def classify_setup(start_bed: str, discharge: str = DISCHARGE) -> SprayGranulatorSetup:
     """The simulation S of Befund 140 with the classifying discharge and a start bed."""
-    if start_bed not in START_BEDS:
-        raise ValueError(f"start_bed must be one of {sorted(START_BEDS)}")
+    if start_bed not in BEDS:
+        raise ValueError(f"start_bed must be one of {sorted(BEDS)}")
     base = SprayGranulatorSetup()
     simulation = PLANTS["S"]
     setup = replace(
         base,
-        discharge=DISCHARGE,
+        discharge=discharge,
         classes=round((SIZE_MAX_M - base.size_min_m) / CLASS_WIDTH_M),
         size_max_m=SIZE_MAX_M,
         overspray=simulation.overspray,
@@ -88,7 +95,7 @@ def classify_setup(start_bed: str) -> SprayGranulatorSetup:
         heat_loss_gas_w_per_m2_k=simulation.heat_loss_gas_w_per_m2_k,
         ambient_kelvin=AMBIENT_KELVIN_S,
     )
-    return setup.with_initial_state(*START_BEDS[start_bed])
+    return setup.with_initial_state(*BEDS[start_bed])
 
 
 GAS_CHANNELS = (GAS_TEMPERATURE, GAS_FLOW)
@@ -128,21 +135,22 @@ class ClassifyRun:
 
     name: str
     pool: str
-    """``dry``, ``probe``, ``main`` or ``repeat``."""
+    """``dry``, ``probe``, ``main``, ``repeat`` or ``diag``."""
     start_bed: str
     level_kg_per_h: float
     duration_s: float
     seed: int = SEED
     wall_limit_s: float | None = None
+    discharge: str = DISCHARGE
 
     def __post_init__(self) -> None:
-        if self.start_bed not in START_BEDS:
-            raise ValueError(f"start_bed must be one of {sorted(START_BEDS)}")
+        if self.start_bed not in BEDS:
+            raise ValueError(f"start_bed must be one of {sorted(BEDS)}")
         if self.level_kg_per_h not in LEVELS_KG_PER_H:
             raise ValueError(f"level_kg_per_h must be one of {LEVELS_KG_PER_H}")
 
     def setup(self) -> SprayGranulatorSetup:
-        return classify_setup(self.start_bed)
+        return classify_setup(self.start_bed, self.discharge)
 
     def plan(self) -> ExcitationPlan:
         return classify_plan(self.level_kg_per_h, self.seed, self.duration_s)
@@ -202,6 +210,31 @@ def probe_runs() -> tuple[ClassifyRun, ...]:
             wall_limit_s=PROBE_WALL_LIMIT_S,
         )
         for bed, level in PROBE_RUNS
+    )
+
+
+def diagnostic_runs() -> tuple[ClassifyRun, ...]:
+    """Four runs of the diagnosis after the dry run, at 1.35 kg/h (section 10 of the design).
+
+    N with the const-holdup discharge (does the bed stick without the classifying discharge?);
+    state C of Befund 137 with the classifying discharge (does a bed other than A stick?); N with
+    the temperature and liquid of state B (does the drying of the start bed matter?); N cut to
+    250 s (an export just before the time at which the dry run of N at this level stuck, 370.6 s).
+    """
+    limit = 2.0 * DRY_DURATION_S + 120.0
+    return (
+        ClassifyRun(
+            "diag_N_ch_135",
+            "diag",
+            "N",
+            1.35,
+            DRY_DURATION_S,
+            wall_limit_s=limit,
+            discharge="const_holdup",
+        ),
+        ClassifyRun("diag_C_bh_135", "diag", "C", 1.35, DRY_DURATION_S, wall_limit_s=limit),
+        ClassifyRun("diag_NB_bh_135", "diag", "NB", 1.35, DRY_DURATION_S, wall_limit_s=limit),
+        ClassifyRun("diag_N_bh_135_250s", "diag", "N", 1.35, 250.0, wall_limit_s=limit),
     )
 
 

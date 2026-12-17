@@ -26,6 +26,7 @@ from twinlink_ml.dyssol_dynamic.spray_classify import (
     ClassifyRun,
     classify_plan,
     classify_setup,
+    diagnostic_runs,
     dry_runs,
     main_duration,
     main_runs,
@@ -92,7 +93,7 @@ def test_start_beds_have_the_same_solids_and_differ_in_size_only() -> None:
 
 def test_unknown_start_bed_or_level_is_refused() -> None:
     with pytest.raises(ValueError, match="start_bed"):
-        classify_setup("C")
+        classify_setup("X")
     with pytest.raises(ValueError, match="level"):
         ClassifyRun("x", "main", "A", 1.5, 3600.0)
 
@@ -154,6 +155,23 @@ def test_dry_probe_and_repeat_runs() -> None:
     ]
     again = repeat_run(main_runs(MAIN_DURATION_S, 3600.0)[0])
     assert again.seed == 7102 and again.name == "cls_A_090_seed7102" and again.pool == "repeat"
+
+
+def test_diagnostic_runs_change_one_thing_each() -> None:
+    runs = {run.name: run for run in diagnostic_runs()}
+    assert len(runs) == 4 and all(run.level_kg_per_h == 1.35 for run in runs.values())
+    n = classify_setup("N")
+    assert runs["diag_N_ch_135"].setup() == classify_setup("N", "const_holdup")
+    assert runs["diag_N_ch_135"].setup().discharge == "const_holdup"
+    c = runs["diag_C_bh_135"].setup()
+    assert c.bed_mean_diameter_m == pytest.approx(4.5e-4) and c.discharge == "bed_height"
+    nb = runs["diag_NB_bh_135"].setup()
+    assert (nb.bed_kelvin, nb.bed_liquid_fraction) == (333.15, 0.01)
+    assert nb.bed_mean_diameter_m == n.bed_mean_diameter_m
+    assert nb.bed_solids_kg == n.bed_solids_kg
+    assert runs["diag_N_bh_135_250s"].duration_s == 250.0
+    assert runs["diag_N_bh_135_250s"].setup() == n
+    assert len(main_runs(MAIN_DURATION_S, None)) == 6  # the diagnostic beds are not in the main run
 
 
 def test_residence_time_at_the_nominal_rate_is_that_of_befund_137() -> None:
