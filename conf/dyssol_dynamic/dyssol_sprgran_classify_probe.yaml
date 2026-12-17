@@ -1,0 +1,7 @@
+# Classifying discharge of the stock spray granulator (docs/NN_dyssol_sprgran_classify_probe.md).
+# The entries of `main` are filled from the stage `cut` (record cut.json in the probe folder) by
+# an own commit before the main run; while one is null the main run does not start.
+main:
+  duration_s: null
+  wall_limit_s: null
+  processes: null
