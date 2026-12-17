@@ -26,7 +26,7 @@ Stages
     No Dyssol run. The cut rule of the design from the records of dry run and probe (the wall
     time of the sets in ``--extra-names``, diagnosis and variants, counts as used); writes
     ``cut.json`` into the probe folder and prints the entries for the YAML.
-``--stage pack --name <main folder> --dry-name <folder> --probe-name <folder> --artifact <name> [--repeat-name <folder>]``
+``--stage pack --name <main folder> --dry-name <folder> --probe-name <folder> --artifact <name> [--repeat-names <folders>] [--extra-names <folders>]``
     No Dyssol run. Stationarity, regressions, hourly tables, size distributions at every hour,
     balances and cost of every run into ``artifacts/runs/<artifact>.json``.
 
@@ -40,7 +40,7 @@ import argparse
 import gzip
 import json
 import sys
-from dataclasses import asdict
+from dataclasses import asdict, replace
 from pathlib import Path
 from typing import Any
 
@@ -111,8 +111,21 @@ def failed(record: dict[str, Any]) -> bool:
     return run.get("returncode") != 0 or "native_grid" not in record
 
 
+def repeated_anywhere(runs_dir: Path, name: str) -> bool:
+    """Whether a folder ``repeat_*`` beside the output folder holds this repetition already."""
+    return any(
+        (folder / f"{name}.json").exists() or (folder / name).exists()
+        for folder in runs_dir.glob("repeat_*")
+    )
+
+
 def stage_runs(
-    out: Path, which: str, resume: bool, main_name: str | None, workers_given: int | None
+    out: Path,
+    which: str,
+    resume: bool,
+    main_name: str | None,
+    workers_given: int | None,
+    wall_limit: float | None = None,
 ) -> None:
     if not (out / base.SUPPLEMENTED_DB).exists():
         base.stage_database(out)
@@ -142,12 +155,17 @@ def stage_runs(
             for run in main_runs(float(main["duration_s"]), float(main["wall_limit_s"]))
             if (source / f"{run.name}.json").exists()
             and failed(base.read_json(source / f"{run.name}.json"))
-            and not (out / f"{repeat_run(run).name}.json").exists()
+            and not repeated_anywhere(out.parent, repeat_run(run).name)
         ]
         if not runs:
             print("no run of the main run failed -- nothing to repeat", flush=True)
             return
         workers = min(len(runs), workers_given or 1)
+        if wall_limit is not None:  # setting 23: a repetition ends before the budget does
+            runs = [
+                replace(run, wall_limit_s=min(run.wall_limit_s or wall_limit, wall_limit))
+                for run in runs
+            ]
     if workers > MAX_PROCESSES:
         raise SystemExit(f"at most {MAX_PROCESSES} DyssolC processes at once")
     base.require_dyssol_start()
@@ -346,7 +364,7 @@ def stage_pack(
     dry_name: str,
     probe_name: str,
     artifact: str,
-    repeat_name: str | None,
+    repeat_names: list[str],
     extra_names: list[str],
 ) -> None:
     out, dry, probe = (base.output_dir(n) for n in (name, dry_name, probe_name))
@@ -399,8 +417,7 @@ def stage_pack(
     }
     repeats: dict[str, Any] = {}
     repeated: list[ClassifyRun] = []
-    if repeat_name:
-        folder = base.output_dir(repeat_name)
+    for folder in (base.output_dir(n) for n in repeat_names):
         for path in sorted(folder.glob("cls_*.json")):
             record = base.read_json(path)
             entry: dict[str, Any] = {"cost": cost(record)}
@@ -473,7 +490,14 @@ def main() -> None:
     parser.add_argument("--dry-name")
     parser.add_argument("--probe-name")
     parser.add_argument("--main-name", help="runs --set repeat: folder of the main run")
-    parser.add_argument("--repeat-name", help="pack: folder of the repetitions, if any")
+    parser.add_argument(
+        "--repeat-names", nargs="*", default=[], help="pack: folders of the repetitions, if any"
+    )
+    parser.add_argument(
+        "--wall-limit",
+        type=float,
+        help="runs --set repeat: cap of the wall-time limit [s] (setting 23: the end of the budget)",
+    )
     parser.add_argument(
         "--workers",
         type=int,
@@ -495,7 +519,7 @@ def main() -> None:
             raise SystemExit("--set and --name are required for --stage runs")
         out = base.output_dir(args.name)
         out.mkdir(parents=True, exist_ok=True)
-        stage_runs(out, args.set, args.resume, args.main_name, args.workers)
+        stage_runs(out, args.set, args.resume, args.main_name, args.workers, args.wall_limit)
     elif args.stage == "cut":
         if not (args.dry_name and args.probe_name):
             raise SystemExit("--dry-name and --probe-name are required for --stage cut")
@@ -509,7 +533,7 @@ def main() -> None:
             args.dry_name,
             args.probe_name,
             args.artifact,
-            args.repeat_name,
+            args.repeat_names,
             args.extra_names,
         )
 

@@ -408,3 +408,14 @@ and runs on one process unless `--workers` says otherwise. A repetition that fin
 for its main run in the pooled regression of setting 20 and is packed with the same measures
 (`repeat` of the artifact). Started by
 `C:/twinlink_work/sprgran_classify_chain.sh repeat repeat_v1 --main-name main_v1`.
+
+**A second stall.** At 12:56 `cls_A_090` stood still at **10522.17 s** of process time (2.92 h)
+and was stopped by the live rule after 2188.6 s of wall time (no export). Its repetition with seed
+7102 follows setting 15.
+
+**Setting 23: the wall-time limit of a repetition is capped so that it ends before the budget
+does** (`--wall-limit`, 16500 s for the repetition of `cls_A_090`, started at about 13:00, so
+it ends by 17:35 at the latest against 17:38:48). The stage also skips a run whose repetition
+exists in any folder `repeat_*` (the repetition of `cls_A_135` computes in `repeat_v1`); this
+one goes to `repeat_v2` (`sprgran_classify_chain.sh repeat repeat_v2 --main-name main_v1
+--wall-limit 16500`). The pack takes several folders of repetitions.
