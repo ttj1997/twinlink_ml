@@ -68,6 +68,7 @@ from twinlink_ml.dyssol_dynamic.spray_classify import (  # noqa: E402
     dry_runs,
     main_duration,
     main_runs,
+    pooled_rate_regression,
     probe_runs,
     rate_regression,
     repeat_run,
@@ -270,6 +271,34 @@ def regressions(
     }
 
 
+def pooled_by_hour(
+    grids: dict[str, dict[str, NDArray[np.float64]]], runs: list[ClassifyRun]
+) -> dict[str, Any]:
+    """Per hour of process time, the regression of the rate on the spray rate pooled over the
+    runs of one start bed at the three levels (setting 20); the first hour from 1800 s on."""
+    out: dict[str, Any] = {}
+    for bed in sorted({run.start_bed for run in runs}):
+        members = [run for run in runs if run.start_bed == bed and run.name in grids]
+        if len(members) < 2:
+            continue
+        hours = int(min(run.duration_s for run in members) // WINDOW_S)
+        out[bed] = {
+            target: [
+                pooled_rate_regression(
+                    [
+                        (grids[r.name]["time_s"], grids[r.name][target], grids[r.name][SPRAY_RATE])
+                        for r in members
+                    ],
+                    max(k * WINDOW_S, 1800.0),
+                    (k + 1) * WINDOW_S,
+                )
+                for k in range(hours)
+            ]
+            for target in RATE_TARGETS
+        }
+    return out
+
+
 def snapshots(folder: Path, run: ClassifyRun) -> dict[str, Any]:
     """Mass fractions of the size classes of bed and product at every full hour."""
     with gzip.open(folder / "export.txt.gz", "rt", encoding="utf-8") as packed:
@@ -373,6 +402,7 @@ def stage_pack(
         "config": load_config(),
         "runs": per_run,
         "start_bed_agreement": start_beds,
+        "pooled_rate_regression_by_hour": pooled_by_hour(grids, runs),
         "repeat": repeats,
         "dry_run": {n: cost(r) for n, r in records_of(dry, list(dry_runs())).items()},
         "probe": {

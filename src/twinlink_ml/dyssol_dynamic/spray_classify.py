@@ -21,7 +21,7 @@ spray rate (as in Befund 137), the projection and the cut of the process time, t
 from __future__ import annotations
 
 import math
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, replace
 from typing import Any
 
@@ -377,19 +377,18 @@ RATE_START_S = 1800.0
 """The first 30 min are left out (Befund 137)."""
 
 
-def rate_regression(
+def window_rates(
     t: ArrayLike,
     series: ArrayLike,
     spray: ArrayLike,
     start_s: float = RATE_START_S,
     end_s: float | None = None,
     window_steps: int = RATE_WINDOW_STEPS,
-) -> dict[str, Any] | None:
-    """Rate of change of a quantity over windows on the spray rate's window means (Befund 137).
+) -> tuple[NDArray[np.float64], NDArray[np.float64], float, float] | None:
+    """Rates of change over windows, the spray rate's window means, first and last time.
 
-    Least squares with an intercept; the share of the variance of the rate that the spray rate
-    alone explains (R2), the slope, the mean rate. ``None`` if fewer than three windows or the
-    rate does not vary.
+    The windows start at the first grid time at or after ``start_s``; the mean of a window takes
+    both its end points (Befund 137). ``None`` if fewer than three windows fit.
     """
     t, series, spray = (np.asarray(v, dtype=float) for v in (t, series, spray))
     keep = (t >= start_s) & (t <= (np.inf if end_s is None else end_s))
@@ -407,21 +406,68 @@ def rate_regression(
     means = np.array(
         [spray[i * window_steps : (i + 1) * window_steps + 1].mean() for i in range(blocks)]
     )
+    return rate, means, float(t[0]), float(t[blocks * window_steps])
+
+
+def _fit(rate: NDArray[np.float64], means: NDArray[np.float64]) -> dict[str, Any] | None:
     if not np.all(np.isfinite(rate)) or np.ptp(rate) == 0.0:
         return None
-    design = np.column_stack([np.ones(blocks), means])
+    design = np.column_stack([np.ones(rate.size), means])
     coefficients, *_ = np.linalg.lstsq(design, rate, rcond=None)
     residual = rate - design @ coefficients
     return {
-        "windows": int(blocks),
-        "from_s": float(t[0]),
-        "to_s": float(t[blocks * window_steps]),
+        "windows": int(rate.size),
         "rate_mean_per_s": float(rate.mean()),
         "rate_sd_per_s": float(rate.std()),
         "intercept_per_s": float(coefficients[0]),
         "slope_per_s_per_kg_per_s": float(coefficients[1]),
         "r2_spray_rate_only": float(1.0 - residual.var() / rate.var()),
     }
+
+
+def rate_regression(
+    t: ArrayLike,
+    series: ArrayLike,
+    spray: ArrayLike,
+    start_s: float = RATE_START_S,
+    end_s: float | None = None,
+    window_steps: int = RATE_WINDOW_STEPS,
+) -> dict[str, Any] | None:
+    """Rate of change of a quantity over windows on the spray rate's window means (Befund 137).
+
+    Least squares with an intercept; the share of the variance of the rate that the spray rate
+    alone explains (R2), the slope, the mean rate. ``None`` if fewer than three windows or the
+    rate does not vary.
+    """
+    windows = window_rates(t, series, spray, start_s, end_s, window_steps)
+    if windows is None:
+        return None
+    rate, means, first, last = windows
+    fit = _fit(rate, means)
+    return None if fit is None else {**fit, "from_s": first, "to_s": last}
+
+
+def pooled_rate_regression(
+    runs: Sequence[tuple[ArrayLike, ArrayLike, ArrayLike]],
+    start_s: float,
+    end_s: float,
+    window_steps: int = RATE_WINDOW_STEPS,
+) -> dict[str, Any] | None:
+    """The regression of :func:`rate_regression` on the windows of several runs at once.
+
+    ``runs``: (time, quantity, spray rate) per run. Pooled over the levels of the main run, the
+    spray rate varies by a factor of two (0.9 to 1.89 kg/h) instead of +-5 % within a run, which
+    is the span of the excitation of Befund 137 (setting 20 of the design document).
+    """
+    rates, means = [], []
+    for t, series, spray in runs:
+        windows = window_rates(t, series, spray, start_s, end_s, window_steps)
+        if windows is None:
+            return None
+        rates.append(windows[0])
+        means.append(windows[1])
+    fit = _fit(np.concatenate(rates), np.concatenate(means))
+    return None if fit is None else {**fit, "from_s": start_s, "to_s": end_s, "runs": len(runs)}
 
 
 # ------------------------------------------------------------------------- projection and cut

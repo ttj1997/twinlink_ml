@@ -365,3 +365,23 @@ Processes: three (3 x 535 MiB against 80 % of 31.2 GiB). Entered in the YAML wit
 
 The main run is started detached by `C:/twinlink_work/sprgran_classify_chain.sh main main_v1`
 (WMI process creation; log `C:/twinlink_work/sprgran_classify_main_v1.log`).
+
+### 11.1 Setting 20: a pooled regression per hour (2026-12-17, while the main run computes, before any of its data)
+
+Trying the stage `pack` on the two probe runs showed that the measure of section 7, point 4, has
+little resolution with this excitation: over 1800 to 7200 s the spray rate alone explains 36 %
+(`probe_A_090`) and 0.6 % (`probe_A_180`) of the variance of the rate of change of the bed d50,
+while the mean rates of the two runs, 18.3 and 33.1 um/h, are nearly in proportion to the levels
+(0.9 and 1.8 kg/h). Within a run the spray rate moves by +-5 % only; in Befund 137 it moved over a
+factor of two (0.9 to 1.8 kg/h), so the R2 of the two probes are not comparable with the 90 to
+97 % of Befund 137.
+
+**Setting 20**: in addition, without replacing the measure of section 7, the same regression
+pooled over the three runs of the main run, per hour of process time (the first hour from 1800 s
+on; 12 windows of 300 s per run and hour, 36 per hour), for bed d50, d10, d90 and product d50
+(`spray_classify.pooled_rate_regression`, `pooled_rate_regression_by_hour` of the artifact).
+Pooled, the spray rate spans 0.855 to 1.89 kg/h, the span of Befund 137. Read with the mean
+rate: while d50 integrates the spray rate the pooled R2 is high and the intercept small; once it is
+stationary the mean rate goes to zero whatever the level. On the probe the pooled R2 was 0.994
+(first hour, 12 windows) and 0.982 (second hour, 24 windows; two runs only). The R2 within a run
+stays in the artifact and is reported, with this caveat.

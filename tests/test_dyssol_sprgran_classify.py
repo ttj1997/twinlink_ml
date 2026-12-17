@@ -30,6 +30,7 @@ from twinlink_ml.dyssol_dynamic.spray_classify import (
     main_duration,
     main_runs,
     oscillates,
+    pooled_rate_regression,
     probe_runs,
     rate_regression,
     repeat_run,
@@ -262,6 +263,23 @@ def test_rate_regression_of_an_integrator_explains_everything() -> None:
     assert result["r2_spray_rate_only"] == pytest.approx(144.0 / 145.0, abs=1e-3)
     assert result["slope_per_s_per_kg_per_s"] == pytest.approx(0.02 * 156.0 / 145.0, rel=1e-2)
     assert result["windows"] == (t[t >= 1800.0].size - 1) // 12
+
+
+def test_pooled_regression_sees_the_levels_that_a_single_run_does_not() -> None:
+    t = np.arange(0.0, 7200.0 + 1e-9, 25.0)
+    rng = np.random.default_rng(2)
+    runs = []
+    for level in (0.9, 1.35, 1.8):
+        spray = level * np.repeat(rng.uniform(0.95, 1.05, t.size // 12 + 1), 12)[: t.size] / 3600
+        growth = np.concatenate([[0.0], np.cumsum(0.02 * spray[:-1] * 25.0)])
+        # a disturbance of the rate that does not follow the spray rate
+        wiggle = 2e-6 * np.sin(2.0 * np.pi * t / 600.0)
+        runs.append((t, 4e-4 + growth + wiggle, spray))
+    single = [rate_regression(*run, start_s=3600.0, end_s=7200.0) for run in runs]
+    pooled = pooled_rate_regression(runs, 3600.0, 7200.0)
+    assert pooled is not None and pooled["runs"] == 3 and pooled["windows"] == 36
+    assert pooled["r2_spray_rate_only"] > max(r["r2_spray_rate_only"] for r in single)
+    assert pooled["r2_spray_rate_only"] > 0.9
 
 
 def test_rate_regression_without_variation_or_windows_is_none() -> None:
