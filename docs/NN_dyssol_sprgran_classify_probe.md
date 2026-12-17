@@ -385,3 +385,26 @@ rate: while d50 integrates the spray rate the pooled R2 is high and the intercep
 stationary the mean rate goes to zero whatever the level. On the probe the pooled R2 was 0.994
 (first hour, 12 windows) and 0.982 (second hour, 24 windows; two runs only). The R2 within a run
 stays in the artifact and is reported, with this caveat.
+
+## 12. Main run: a stall and the repetition (settings 21 and 22)
+
+The main run `main_v1` started detached at 12:20:03 on c21f71a (three processes). At 12:31
+`cls_A_135` stood still at **6327.76 s** of process time (1.76 h; the time printed 61 times) and
+was stopped by the live rule after 671.1 s of wall time; it left no export. `cls_A_090` and
+`cls_A_180` kept computing.
+
+**Setting 21: the repetition of setting 15 runs at once, beside the main run, as a fourth
+process.** Counted as the sum of the sets (section 8), the wall-time limit of 17725 s would not
+fit after the main run. But the task's budget is wall time and the sets may overlap: counted from
+the first start of `DyssolC` of this probe (11:38:48, the dry run), the 6 h end at 17:38:48; the
+repetition, started at about 12:40 with the limit of the main run (17725 s), ends by 17:36 at the
+latest. From here on **the budget is counted as elapsed time from 11:38:48**, which counts no
+overlap twice; nothing is started that could end after 17:38:48. A fourth process is within the
+limit of four; it can raise the wall time per process second of the other two runs a little.
+
+**Setting 22: the stage `runs --set repeat` takes only the runs of the main run that have
+ended and failed** (the main run may still compute the others), skips a repetition that exists,
+and runs on one process unless `--workers` says otherwise. A repetition that finishes stands in
+for its main run in the pooled regression of setting 20 and is packed with the same measures
+(`repeat` of the artifact). Started by
+`C:/twinlink_work/sprgran_classify_chain.sh repeat repeat_v1 --main-name main_v1`.

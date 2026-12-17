@@ -111,7 +111,9 @@ def failed(record: dict[str, Any]) -> bool:
     return run.get("returncode") != 0 or "native_grid" not in record
 
 
-def stage_runs(out: Path, which: str, resume: bool, main_name: str | None) -> None:
+def stage_runs(
+    out: Path, which: str, resume: bool, main_name: str | None, workers_given: int | None
+) -> None:
     if not (out / base.SUPPLEMENTED_DB).exists():
         base.stage_database(out)
     workers = MAX_PROCESSES
@@ -134,14 +136,18 @@ def stage_runs(out: Path, which: str, resume: bool, main_name: str | None) -> No
             raise SystemExit("--main-name is required for --set repeat")
         source = base.output_dir(main_name)
         main = load_config()["main"]
+        # only runs that have ended and failed: the main run may still be computing the others
         runs = [
             repeat_run(run)
             for run in main_runs(float(main["duration_s"]), float(main["wall_limit_s"]))
-            if failed(base.read_json(source / f"{run.name}.json"))
+            if (source / f"{run.name}.json").exists()
+            and failed(base.read_json(source / f"{run.name}.json"))
+            and not (out / f"{repeat_run(run).name}.json").exists()
         ]
         if not runs:
             print("no run of the main run failed -- nothing to repeat", flush=True)
             return
+        workers = min(len(runs), workers_given or 1)
     if workers > MAX_PROCESSES:
         raise SystemExit(f"at most {MAX_PROCESSES} DyssolC processes at once")
     base.require_dyssol_start()
@@ -392,17 +398,42 @@ def stage_pack(
         if run_name("A", level) in grids and run_name("N", level) in grids
     }
     repeats: dict[str, Any] = {}
+    repeated: list[ClassifyRun] = []
     if repeat_name:
         folder = base.output_dir(repeat_name)
         for path in sorted(folder.glob("cls_*.json")):
-            repeats[path.stem] = cost(base.read_json(path))
+            record = base.read_json(path)
+            entry: dict[str, Any] = {"cost": cost(record)}
+            if not failed(record):
+                spec = record["spec"]
+                run = ClassifyRun(
+                    **{k: v for k, v in spec.items() if k != "overrides"},
+                    overrides=tuple(tuple(x) for x in spec.get("overrides", ())),
+                )
+                grid = base.load_grid(folder, run.name, "25s")
+                steady = stationarity(grid)
+                entry.update(
+                    {
+                        "balances_native": record["balances_native"],
+                        "first_last": record["first_last"],
+                        "top_class_share_at_end": record["top_class_share_at_end"],
+                        "stationarity": steady,
+                        "hourly": hourly(grid, run),
+                        "rate_regression": regressions(grid, steady["steady_from_s"]),
+                        "size_distributions": snapshots(folder / run.name, run),
+                    }
+                )
+                grids[run.name] = grid
+                repeated.append(run)
+            repeats[path.stem] = entry
     payload = {
         "_provenance": provenance(NO_HEAT_NETWORK),
         "design": "docs/NN_dyssol_sprgran_classify_probe.md",
         "config": load_config(),
         "runs": per_run,
         "start_bed_agreement": start_beds,
-        "pooled_rate_regression_by_hour": pooled_by_hour(grids, runs),
+        # a repetition that finished stands in for its main run (which has no grid)
+        "pooled_rate_regression_by_hour": pooled_by_hour(grids, [*runs, *repeated]),
         "repeat": repeats,
         "dry_run": {n: cost(r) for n, r in records_of(dry, list(dry_runs())).items()},
         "probe": {
@@ -444,6 +475,12 @@ def main() -> None:
     parser.add_argument("--main-name", help="runs --set repeat: folder of the main run")
     parser.add_argument("--repeat-name", help="pack: folder of the repetitions, if any")
     parser.add_argument(
+        "--workers",
+        type=int,
+        help="runs --set repeat: processes for the repetitions (default 1; the main run may "
+        "still hold processes)",
+    )
+    parser.add_argument(
         "--extra-names",
         nargs="*",
         default=[],
@@ -458,7 +495,7 @@ def main() -> None:
             raise SystemExit("--set and --name are required for --stage runs")
         out = base.output_dir(args.name)
         out.mkdir(parents=True, exist_ok=True)
-        stage_runs(out, args.set, args.resume, args.main_name)
+        stage_runs(out, args.set, args.resume, args.main_name, args.workers)
     elif args.stage == "cut":
         if not (args.dry_name and args.probe_name):
             raise SystemExit("--dry-name and --probe-name are required for --stage cut")
