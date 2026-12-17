@@ -424,3 +424,10 @@ one goes to `repeat_v2` (`sprgran_classify_chain.sh repeat repeat_v2 --main-name
 12:57:46 on f2fd14f) stood still at **8306.14 s** of process time (2.31 h; the time printed 61
 times) and was stopped by the live rule after 1271.9 s of wall time (no export). Setting 15 allows
 one repetition; the level 0.9 kg/h has no run beyond 2 h of process time but the probe.
+
+**A third stall.** At 13:37 `cls_A_180` stood still at **39949.73 s** of process time (11.10 h;
+903 logged times, the last printed 61 times) and was stopped by the live rule after 4657.5 s of
+wall time (0.117 s of wall time per process second up to the stall, three to four processes; peak
+1.70 GB; no export). The main run ended at 13:37:45 with none of its three runs finished. Its
+repetition with seed 7102 follows setting 15 in `repeat_v3`, started at about 13:42 with the
+wall-time limit capped by setting 23 to 13500 s (ends by 17:27 at the latest against 17:38:48).
