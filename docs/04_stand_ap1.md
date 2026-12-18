@@ -11718,3 +11718,43 @@ config `conf/dyssol_dynamic/dyssol_sprgran_classify_probe.yaml`, artifact
 `artifacts/runs/dyssol_sprgran_classify_probe_v1.json` (1996f4d); run folders under
 `C:/twinlink_runs/dyssol-sprgran-classify-probe/`. Branch `dyssol-sprgran-classify-probe`, not
 merged; document number and finding number are assigned by the managing session.
+
+### Addendum (2026-12-18) to Befund NN: decisions of the project lead (settings 16 to 23 confirmed), the discharge mechanism of the mode "Target bed height" from the help, placement, observation for the experiment plan, lesson for long runs; released for the merge; the entry above is unchanged
+
+**Decisions of the project lead (2026-12-17).** Settings 16 to 23 are confirmed; setting 21 on the
+condition that at no time more than four `DyssolC` processes ran. Evidence (document section 16.1,
+from the run records and chain logs): at most four, reached only inside the dry run, the diagnosis
+and the variants (four workers each, one after the other); from the main run on (12:20:07) at most
+three; no run had a second process. Then released for the merge; no further runs.
+
+**Discharge mechanism (section 16.2).** From the help of the unit (no source code): the separator
+flow is `2 h / (h_set + h)` times the expected flow, limited from above by 20 times the solids fed;
+the product is the separator flow times the separation efficiency of the bed under the grade
+efficiency with the cut of 750 um. The bed stands above the set height of 0.25 m from the first
+minutes on, so the controller asks for more than is fed from the start; while the bed is far below
+the cut the cap binds and the product is 20 times the solids fed times a separation efficiency of
+0.0005 to 0.04 (phase 1, the bed fills); once that exceeds the controller's demand, the product is
+`2 h / (h_set + h)` times the solids fed minus the elutriated part and the bed is drawn down
+(phase 2). Checked against the exports: the observed product is 0.947 to 0.992 of the capped branch
+in hours 1 to 9 (1.35 kg/h) and 1 to 7 (1.8 kg/h), and 0.952 to 0.984 of the controller branch
+(whole dust subtracted) after that. Open: the help is the only source; the gap of 1 to 5 % is not
+resolved; phase 2 is the behaviour of the unit by its help, not a measured classification.
+
+**Placement (project lead).** The stock units of Dyssol are not workable for long runs with a
+classifying withdrawal: 4 of the 8 runs with 2 h of process time or more stood still (4 of the 6
+attempts with 16 h), and the start bed near the cut could not be computed. Further work on the
+size dynamics is done on the model of TUHH-A.
+
+**Observation for the experiment plan (no reading).** With a small start bed there is a long
+start-up phase without product (product below 0.10 of the solids fed for 3 h, half of it only in
+hour 7 at 1.35 kg/h and hour 5 at 1.8 kg/h). After the filling phase the growth rate of d50 hardly
+depends on the spray rate (about 14.7 um/h, of which the level difference moves about 2.7 um/h).
+
+**Lesson for long runs.** `DyssolC` writes the export only at the end of a job; a stalled run leaves
+nothing. Before runs of more than 8 h of process time are planned again, runs in sections with an
+intermediate export are to be checked. Peak working set 3.9 GB per process over 16 h (about 7 times
+the 2-h probe).
+
+**State.** Documentation only; nothing was computed again (the checks of sections 16.1 and 16.2 read
+existing records, exports and the artifact). Branch `dyssol-sprgran-classify-probe` released for the
+merge; document number and finding number are with the managing session.

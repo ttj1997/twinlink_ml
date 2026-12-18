@@ -1,7 +1,7 @@
 # NN -- Classifying discharge of the stock spray granulator: does a steady size distribution set in?
 
 Status: **design, committed before the first Dyssol run of this probe (2026-12-17); outcome in
-section 13 (2026-12-17).
+section 13 (2026-12-17); decisions of the project lead and additions in section 16 (2026-12-18).
 Descriptive probe: no training, no pre-registered reading.** Sections 1 to 9 are the design;
 the outcome is appended in its own sections. Branch `dyssol-sprgran-classify-probe` from
 `origin/master` 11716a8, worktree `C:/twinlink_work/sprgran-classify`. Document number and
@@ -510,6 +510,10 @@ What the runs show:
   distributions of the artifact, summed by hand).
 * **The bed height never reaches its set point** (0.25 m, setting of the mode): it rises to
   0.363 m (1.35 kg/h) and 0.378 m (1.8 kg/h) and falls to 0.313 and 0.306 m by hour 15.
+  *Addition 2026-12-18:* "never reaches" means from above -- the bed stands above the set point
+  from the first minutes on and is not drawn down to it; the two phases are the two branches of
+  the separator flow of the help (capped by 20 times the solids fed, then the bed-height
+  controller), section 16.2.
 * **Time to the steady state.** None within 16 h. In residence times of the design (start bed
   over solids fed, section 4: 17636 s at 1.35 kg/h, 13227 s at 1.8 kg/h) the runs cover 3.27 and
   4.35 residence times; counted with the bed mass of the runs (the integral of solids fed over
@@ -617,3 +621,133 @@ licence dialog did not appear.
 | 21 | Repetition beside the main run; budget counted as elapsed time from the first start | 12 |
 | 22 | The stage `repeat` takes ended and failed runs only, one process by default | 12 |
 | 23 | Wall-time limit of a repetition capped at the end of the budget | 12 |
+
+## 16. Decisions of the project lead (2026-12-17) and additions before the merge (2026-12-18)
+
+**Decisions.** Settings 16 to 23 are confirmed. Setting 21 (the repetition beside the main run,
+the budget counted as elapsed time) is confirmed on the condition that at no time more than four
+`DyssolC` processes ran; the evidence is section 16.1. Four additions before the merge (sections
+16.2 to 16.5); then released for the merge. No further runs: everything below comes from the
+existing records, exports and the artifact.
+
+### 16.1 Evidence: at most four `DyssolC` processes at any time
+
+Source: the run records of all eight sets under `C:/twinlink_runs/dyssol-sprgran-classify-probe/`
+(each record is written when its run ends: end = modification time of the record, start = end
+minus the wall time of the run in the record) and the chain logs
+`C:/twinlink_work/sprgran_classify_<set>.log` (START and EXIT lines of the main run and the
+repetitions). Counted by a scratch script outside the repository
+(`C:/twinlink_work/sprgran_classify_drafts/tools/concurrency.py`); it writes nothing.
+
+| Set | Workers (record `group_*.json`) | Runs | First start -- last end |
+|---|---|---|---|
+| `dry_v1` | 4 | 6 | 11:38:50 -- 11:45:29 |
+| `diag_v1` | 4 | 4 | 11:47:45 -- 11:56:21 |
+| `variants_v1` | 4 | 4 | 11:58:20 -- 12:04:45 |
+| `probe_v1` | 2 | 2 | 12:06:22 -- 12:19:15 |
+| `main_v1` | 3 | 3 | 12:20:07 -- 13:37:45 |
+| `repeat_v1` | 1 | 1 | 12:36:51 -- 17:12:33 |
+| `repeat_v2` | 1 | 1 | 12:57:50 -- 13:19:02 |
+| `repeat_v3` | 1 | 1 | 13:38:21 -- 17:01:29 |
+
+(Starts of the repetitions from the process list taken in the session; the record-based start lies
+up to 40 s later because the wall time of a record is counted from the first output of the
+process.) No attempt of any run failed to start (`attempts_that_never_started` is 0 in all 22
+records), so no run had a second process. The sets up to the probe ran one after the other (each
+started on the commit that documented the end of the one before). **Maximum: four processes,
+reached only inside the sets with four workers** (dry run, diagnosis, variants). From the main run
+on, the count was: 3 (12:20:07, main run), 2 (12:31:19, `cls_A_135` stopped), 3 (12:36:51,
+`repeat_v1`), 2 (12:56:36, `cls_A_090` stopped), 3 (12:57:50, `repeat_v2`), 2 (13:19:02), 1
+(13:37:45, main run ended), 2 (13:38:21, `repeat_v3`), 1 (17:01:29), 0 (17:12:33). **At most three
+from 12:20 on.** The one test of the suite that starts `DyssolC` ran after 17:13:26, when no run of
+this probe was left. The process lists taken in the session during the repetitions (13:30, 14:09,
+14:29, 14:49, 15:18, 15:48, 16:18, 16:47) showed no `DyssolC` process other than those of this probe.
+
+### 16.2 How the discharge works in the mode "Target bed height" (help of the unit, checked against the exports)
+
+**Source.** The unit has no source code (copy-protected; section 2). The help of the unit
+(`Help/003_models/unit_fluidizedbedspraygranulator.html`, "Separation functions" and the list of
+modes) gives, for the mode "Target bed height":
+
+* "A simple controller attempts to adjust the mass flow to a value that maintains a constant bed
+  height."
+* Mass flow of solids to the separator at the granules output:
+  `m_sep = 2 h_bed / (h_bed,set + h_bed) * m_sep,exp`, limited from above by
+  `20 * (solids of nuclei and suspension fed)` "for stability reasons";
+* `m_sep,exp = (solids fed - elutriated) / eta_sep` per zone, with the total separation efficiency
+  `eta_sep = sum_i q3_i dd_i T_i` of the zone;
+* grade efficiency `T_i = 1 / (1 + B^((1 - (d_i / d_cut)^0.5) z))`, `B = rho_sol / (mu rho_cls)`
+  limited from below by 1.1, `mu = m_sep / m_cls` (solids load of the classification gas);
+* product of a zone: its share of `m_sep` times its `eta_sep`.
+
+**What follows from the help.** The discharge is not triggered by reaching the set height. The
+bed starts **at or above** it: on the 25-s grid 0.265 m at 25 s, a minimum of 0.2498 m at 150 s
+(1.35 kg/h; the only grid point below 0.25 m) and 0.2513 m at 175 s (1.8 kg/h), then 0.27 to 0.38 m
+(the value at 0 s, -0.80 m, is the unit's initial value and is left out). Section 13.2 reads "never
+reaches its set point": correctly, the bed stands above it from the first minutes on and is never
+drawn down to it. The controller therefore asks for more than the solids fed (`2 h / (h_set + h)`
+= 1.07 to 1.21 in the hourly check below). The product is then the smaller of two branches:
+
+* **capped**: `m_sep = 20 * solids fed`, product `= 20 * solids fed * eta_sep`. With the bed far
+  below the cut, `eta_sep` is small (for the bed of the runs, 0.0005 after 1 h), so the product is
+  small and the bed fills. As the bed grows towards the cut, `eta_sep` rises;
+* **controller**: once `20 * eta_sep` exceeds about `2 h / (h_set + h) * (1 - elutriated share)`,
+  the product is `2 h / (h_set + h) * (solids fed - elutriated)` (with the same `eta_sep` in both
+  zones it does not depend on `eta_sep`). Since the bed stands above the set height, this exceeds
+  the solids fed minus the elutriated part, and the bed mass and height fall towards 0.25 m.
+
+Within both branches the product carries the grade efficiency: its distribution is the bed's
+weighted by `T_i`, so the product is coarser than the bed (section 13.2).
+
+**Check against the exports** (scratch script
+`C:/twinlink_work/sprgran_classify_drafts/tools/mechanism.py`, nothing written; bed distribution
+of the hourly snapshots of the artifact taken for both zones, flows as means over the 300 s
+before each full hour from the 25-s grid, sand 2200 kg/m3 (docs/56, section 5), classification
+gas air at 293.15 K, 1.204 kg/m3, z = 5, d_cut = 750 um, 0.003 kg/s; the elutriated part of the
+help is not exported by zone and is bounded by the whole dust flow):
+
+| Run | Hours in the capped branch | Product observed / capped branch | Hours in the controller branch | Product observed / controller branch (whole dust subtracted) |
+|---|---|---|---|---|
+| 1.35 kg/h | 1 to 9 | 0.951 to 0.992 | 10 to 16 | 0.957 to 0.973 |
+| 1.8 kg/h | 1 to 7 | 0.947 to 0.992 | 8 to 16 | 0.952 to 0.984 |
+
+`eta_sep` of the bed rises from 0.0005 (1 h) to 0.040 (9 h) at 1.35 kg/h and from 0.0009 (1 h)
+to 0.042 (7 h) at 1.8 kg/h; the change of branch (between hours 9 and 10, and 7 and 8) lies close to the
+end of the filling phase in the hourly table of section 13.2 (bed mass highest in hour 8 and hour
+6). **So the two phases are the two branches of the separator
+flow of the help: phase 1 is the cap at 20 times the solids fed times a small separation
+efficiency (the classification limits the discharge), phase 2 is the bed-height controller
+drawing the bed down from above its set point.** What stays open: the help is the only source (no
+source code); the observed product lies 1 to 5 % below both branches, a gap this check does not
+resolve (the split of the elutriation and the distributions of the two zones are not exported);
+and whether the bed would settle at 0.25 m is not shown within 16 h. Phase 2 is therefore
+described as the behaviour of the unit by its help, consistent with its exports to within 5 %,
+not as a measured classification.
+
+### 16.3 Placement (project lead)
+
+The stock units of Dyssol are not workable for long runs with a classifying withdrawal: of the 8
+runs of this probe with 2 h of process time or more, 4 stood still (4 of the 6 attempts with
+16 h; the runs of 2 h of the probe finished), and the start bed near the cut could not be computed
+at all (no run of the bed N got past 477.73 s). Further work on the size dynamics is done on the
+model of TUHH-A.
+
+### 16.4 Observation for the experiment plan (project lead; no reading)
+
+* With a small start bed (400 um against a cut of 750 um) there is a long start-up phase without
+  product: the hourly mean of the product flow stays below 0.10 of the solids fed for the first
+  3 h at both levels and reaches half of it only in hour 7 (1.35 kg/h, 0.542) and hour 5 (1.8 kg/h,
+  0.515).
+* After the filling phase the growth rate of d50 hardly depends on the spray rate any more (from
+  hour 8 on about 14.7 um/h, of which the level difference of 0.45 kg/h moves about 2.7 um/h;
+  section 13.3).
+
+### 16.5 Lesson for long runs
+
+* `DyssolC` writes the export only at the end of a job; a run that stands still leaves nothing
+  (here 39949.73 s of process time of `cls_A_180` and 4657.5 s of wall time without data).
+  **Before runs of more than 8 h of process time are planned again, runs in sections with an
+  intermediate export are to be checked** (each section a job that writes its export and hands its
+  end state to the next).
+* Peak working set **3.9 GB per process** for 16 h (3937 MiB at 1.35 kg/h, 3042 MiB at 1.8 kg/h),
+  about 7 times the 2-h probe; the worker count of a long run is to be planned with it.
