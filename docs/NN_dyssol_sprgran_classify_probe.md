@@ -741,6 +741,10 @@ model of TUHH-A.
 * After the filling phase the growth rate of d50 hardly depends on the spray rate any more (from
   hour 8 on about 14.7 um/h, of which the level difference of 0.45 kg/h moves about 2.7 um/h;
   section 13.3).
+* The length of the start-up phase (the numbers of hours) follows from the limit of the unit (the
+  flow to the separator is at most 20 times the solids fed, section 16.2) and from a start bed far
+  below the cut. Only the qualitative statement carries over (a classifying withdrawal with a small
+  start bed gives a long start-up phase; choose a start bed near the product size), not the numbers.
 
 ### 16.5 Lesson for long runs
 
