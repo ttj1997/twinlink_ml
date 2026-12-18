@@ -15,8 +15,9 @@ lab book (`04_stand_ap1.md`), process setup, and synthesis documents.
   guess real names.
 - Raw plant data is never in the repository.
 - `tests/test_denylist.py` checks `local/denylist.txt` against all git-tracked files before a
-  commit is trusted. Every worktree gets a copy of `local/denylist.txt` at creation; the
-  denylist test fails (not skips) when the list is missing.
+  commit is trusted. When a worktree is created, copy every file from `local/` that the tests
+  need, not only `local/denylist.txt` (the price file was missing last time); the denylist
+  test fails (not skips) when the list is missing.
 
 ## Working rules
 

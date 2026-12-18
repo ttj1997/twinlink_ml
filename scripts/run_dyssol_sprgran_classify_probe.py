@@ -1,6 +1,6 @@
 """Classifying discharge of the stock spray granulator: the Dyssol stages and the pack.
 
-Design and rules: ``docs/NN_dyssol_sprgran_classify_probe.md``. The runs are
+Design and rules: ``docs/60_dyssol_sprgran_classify_probe.md``. The runs are
 :class:`twinlink_ml.dyssol_dynamic.spray_classify.ClassifyRun`; script, run, export, balances and
 the live check for a run that stands still are those of the transfer study of Befund 140
 (``run_dyssol_sprgran_transfer.run_one``) and of the probe of Befund 137, imported, not copied.
@@ -445,7 +445,7 @@ def stage_pack(
             repeats[path.stem] = entry
     payload = {
         "_provenance": provenance(NO_HEAT_NETWORK),
-        "design": "docs/NN_dyssol_sprgran_classify_probe.md",
+        "design": "docs/60_dyssol_sprgran_classify_probe.md",
         "config": load_config(),
         "runs": per_run,
         "start_bed_agreement": start_beds,

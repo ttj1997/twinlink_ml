@@ -1,6 +1,6 @@
 """Classifying discharge of the stock spray granulator: does a steady size distribution set in.
 
-Design and rules: ``docs/NN_dyssol_sprgran_classify_probe.md``. A descriptive probe on the stock
+Design and rules: ``docs/60_dyssol_sprgran_classify_probe.md``. A descriptive probe on the stock
 unit "Fluidized bed spray granulator" of Dyssol with the setup of the simulation S of Befund 140
 (the setup of Befund 137 on the size grid of Befund 140), but with the classifying discharge
 "Target bed height" instead of "Const holdup". Nothing here comes from a plant or a partner model;

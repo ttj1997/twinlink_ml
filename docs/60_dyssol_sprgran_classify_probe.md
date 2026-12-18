@@ -1,11 +1,11 @@
-# NN -- Classifying discharge of the stock spray granulator: does a steady size distribution set in?
+# 60 -- Classifying discharge of the stock spray granulator: does a steady size distribution set in?
 
 Status: **design, committed before the first Dyssol run of this probe (2026-12-17); outcome in
 section 13 (2026-12-17); decisions of the project lead and additions in section 16 (2026-12-18).
 Descriptive probe: no training, no pre-registered reading.** Sections 1 to 9 are the design;
 the outcome is appended in its own sections. Branch `dyssol-sprgran-classify-probe` from
 `origin/master` 11716a8, worktree `C:/twinlink_work/sprgran-classify`. Document number and
-finding number "NN" are assigned by the managing session at the merge. Code:
+finding number 141 were assigned by the managing session at the merge (2026-12-18). Code:
 `src/twinlink_ml/dyssol_dynamic/spray_classify.py` (runs and rules), driver
 `scripts/run_dyssol_sprgran_classify_probe.py` (stages), tests
 `tests/test_dyssol_sprgran_classify.py`, config `conf/dyssol_dynamic/dyssol_sprgran_classify_probe.yaml`.
@@ -40,7 +40,7 @@ Cut of the task:
   variance of the rate of change of d50 that the spray rate alone explains (as docs/56); mass
   balance; compute time per process second.
 * Design committed before the first run; then run through alone, settings with their reasons in
-  this document. Result: this document and a lab-book entry "Befund NN", descriptive; a report in
+  this document. Result: this document and a lab-book entry "Befund 141", descriptive; a report in
   German in `local/reports/`. Branch pushed to origin, not merged.
 
 ## 2. The two classifying modes of the unit

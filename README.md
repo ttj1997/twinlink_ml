@@ -226,6 +226,8 @@ replace a product-moisture measurement.
 
 **Calibration and transfer on the Dyssol spray granulator (Befund 140; rehearsal on a placeholder, a lower bound for the laboratory).** With the three constants calibrated on the size samples alone one plant run suffices in all twelve cells and the hybrid with a learned residual beats the fine-tuned network; the first reading (calibration with the weighting of the design) is superseded.
 
+**Classifying discharge of the Dyssol spray granulator (Befund 141; descriptive probe on a placeholder, stock unit).** Within 16 h of process time at 1.35 and 1.8 kg/h no steady size distribution sets in: after a filling phase of 6 to 8 h the bed d50 keeps rising by 13 to 16 um/h, about 2 %/h at the end, and four of six attempts of the unit stood still; the stock units are exhausted for this question, further work follows on the model of TUHH-A (`docs/60_dyssol_sprgran_classify_probe.md`).
+
 **One-step bandit (Befund 93, follow-up of Befund 68).** A residual action and a separated
 moisture cost lift SAC from a negative to a clearly positive closed-regret fraction, but no cell
 meets the feasibility gate; RL stays a diagnostic finding. **Citation rule:** the median 0.91 of
